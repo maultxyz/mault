@@ -1,4 +1,6 @@
+import { CardRightsNotice } from "@/components/card-rights-notice";
 import { EmptyState } from "@/components/empty-state";
+import { ShopLogo } from "@/features/public-cards/components/shop-logo";
 import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { Button } from "@/components/ui/button";
@@ -65,7 +67,16 @@ export function WatchDisplay({
       className="flex min-h-dvh flex-col gap-4 bg-background p-4 outline-none md:h-dvh md:overflow-hidden md:p-6 2xl:gap-6 2xl:p-10"
     >
       <header className="flex shrink-0 items-center gap-3 2xl:gap-5">
-        <ShopPhoto src={info?.shopPhotoUrl} className="size-10 shrink-0 rounded-lg object-cover md:size-12 2xl:size-16" />
+        <ShopLogo
+          logos={info?.shopLogos}
+          className="h-10 w-auto max-w-48 shrink-0 md:h-12 2xl:h-16 2xl:max-w-80"
+          fallback={
+            <ShopPhoto
+              src={info?.shopPhotoUrl}
+              className="size-10 shrink-0 rounded-lg object-cover md:size-12 2xl:size-16"
+            />
+          }
+        />
         <h1 className="min-w-0 truncate font-heading text-2xl font-semibold md:text-3xl 2xl:text-5xl">
           {collectionName}
         </h1>
@@ -105,7 +116,7 @@ export function WatchDisplay({
           <section aria-labelledby={latestHeadingId} className="flex min-h-0 flex-col gap-3 2xl:gap-5">
             <h2
               id={latestHeadingId}
-              className="text-sm font-semibold tracking-wide text-foreground/70 uppercase 2xl:text-2xl"
+              className="text-sm font-semibold text-foreground/70 2xl:text-2xl"
             >
               {t("watchDisplay.latest")}
             </h2>
@@ -117,7 +128,7 @@ export function WatchDisplay({
           <section aria-labelledby={recentHeadingId} className="flex min-h-0 flex-col gap-3 2xl:gap-5">
             <h2
               id={recentHeadingId}
-              className="text-sm font-semibold tracking-wide text-foreground/70 uppercase 2xl:text-2xl"
+              className="text-sm font-semibold text-foreground/70 2xl:text-2xl"
             >
               {t("watchDisplay.recent")}
             </h2>
@@ -138,10 +149,11 @@ export function WatchDisplay({
         </div>
       )}
 
-      <footer className="flex shrink-0 items-center justify-between gap-4">
-        <PoweredByMault className="2xl:text-lg" />
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-4 md:flex-nowrap">
+        <PoweredByMault className="shrink-0 2xl:text-lg" />
+        <CardRightsNotice className="order-last basis-full md:order-none md:min-w-0 md:flex-1 md:basis-0" />
         {browseQrCodeDataUrl && (
-          <div className="flex items-center gap-3 2xl:gap-4">
+          <div className="flex shrink-0 items-center gap-3 2xl:gap-4">
             <p className="max-w-48 text-right text-sm font-semibold 2xl:max-w-72 2xl:text-2xl">
               {t("watchDisplay.scanToBrowse")}
             </p>

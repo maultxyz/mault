@@ -1,6 +1,8 @@
 import { PickImportPage } from "@/features/business/components/pick-import/pick-import-page";
-import type { ImportTemplateRow } from "@/lib/interfaces/csv-import";
-import type { FulfilmentOrderInput } from "@magic-vault/shared";
+import type {
+  FulfilmentOrderInput,
+  ImportTemplateRow,
+} from "@magic-vault/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";

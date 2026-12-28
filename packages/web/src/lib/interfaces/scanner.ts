@@ -10,6 +10,7 @@ import type {
   ScanSaveState,
   ScanSessionSummary,
   OcrRegionReadouts,
+  BinFillLevel,
 } from "@magic-vault/shared";
 import type { CAMERA_IMAGE_CONTROL_KEYS } from "@/lib/constants/scanner";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
@@ -378,12 +379,13 @@ export interface SessionScanEntry {
   condition?: CardCondition;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string;
   alternatives: PlayingCardWithDistance[];
   saveState: ScanSaveState;
 }
 
 export type SessionScanEntryPatch = Partial<
-  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType">
+  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType" | "stamp">
 >;
 
 export interface ScanCardMark {
@@ -403,7 +405,7 @@ export interface PendingScanSaveCallbacks {
   onQueued?: () => void;
 }
 
-export interface CardRemovalUndoOptions {
+export interface CardDeletionOptions {
   message?: string;
   onHidden?: () => void;
   onRestored?: () => void;
@@ -426,6 +428,32 @@ export interface MobileScanResultPanelProps {
   onPickAlternative: (card: PlayingCardWithDistance) => void;
   onDismiss: () => void;
   cardDetailsPath: string | null;
+  marking?: MobileScanMarking;
+}
+
+export interface MobileScanMarking {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  onMark: (mark: ScanCardMark) => void;
+}
+
+export interface MobileScanMarkRowProps {
+  entry: SessionScanEntry & { card: PlayingCardWithDistance };
+  foilOptions: string[];
+  onMark: (mark: ScanCardMark) => void;
+}
+
+export interface MobileScanMarkChipProps {
+  label: string;
+  accessibleName?: string;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+export interface MobileSessionStatsProps {
+  entries: SessionScanEntry[];
+  gameKey: string | null;
+  collectionName: string;
 }
 
 export interface SwipeToDismissPointerStart {
@@ -576,10 +604,10 @@ export interface ScannedCardsContextValue {
   showJamToast: (options: JamToastOptions) => void;
   removeCard: (scanId: string) => void;
   removeCards: (scanIds: string[]) => Promise<boolean>;
-  removeCardsWithUndo: (
+  deleteCards: (
     scanIds: string[],
     collectionGuid?: string,
-    options?: CardRemovalUndoOptions,
+    options?: CardDeletionOptions,
   ) => void;
   moveCardsToCollection: (
     input: MoveCardsToCollectionInput,
@@ -597,6 +625,16 @@ export interface ScannedCardsContextValue {
   setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
   clearCards: () => void;
 }
+
+export type ScannedCardEdits = Pick<
+  ScannedCardsContextValue,
+  | "confirmCard"
+  | "setCardsFoilType"
+  | "setCardsCondition"
+  | "setCardsTags"
+  | "deleteCards"
+  | "moveCardsToCollection"
+>;
 
 export type SerialBoardType = "esp32" | "uno_r4" | "raspberry_pi";
 
@@ -798,6 +836,7 @@ export interface SecondAttemptActionsProps {
   onTryAgain: () => void;
   onSortAnyway: () => void;
   disabled?: boolean;
+  actionClassName?: string;
 }
 
 export interface ScanSecondAttemptHoldControls
@@ -878,13 +917,6 @@ export interface ScanStats {
   nonFoilCount: number;
 }
 
-export interface BinFillLevel {
-  binNumber: number;
-  count: number;
-  capacity: number | null;
-  percent: number;
-}
-
 export interface BinCardCounts {
   counts: Map<number, number>;
   storageBatchStarts: Map<number, number[]>;
@@ -909,8 +941,6 @@ export interface PendingBinCard {
   savedAt: number | null;
 }
 
-export type BinLevelStatus = "normal" | "warning" | "full";
-
 export interface LastRoutedBin {
   binNumber: number;
   at: number;
@@ -933,12 +963,6 @@ export interface BinLevelCellProps {
 
 export interface BinLevelGridProps {
   className?: string;
-}
-
-export interface BinLevelSummary {
-  totalCards: number;
-  fullest: BinFillLevel | null;
-  needsEmptying: number;
 }
 
 export interface SerialRecoveryMark {
@@ -988,6 +1012,8 @@ export interface MonitorCardsState {
   sortKey: string | null;
   setSortKey: (key: string | null) => void;
   sortableFields: FieldMeta[];
+  filterableFields: FieldMeta[];
+  showsAdvancedFilters: boolean;
   filters: CardFilters;
   setFilters: (filters: CardFilters) => void;
   activeFilterCount: number;
@@ -1175,6 +1201,7 @@ export interface MobileSessionScansSheetProps {
   collectionGuid: string | undefined;
   catalogGameKey: string | null;
   entries: SessionScanEntry[];
+  collectionName: string;
 }
 
 export interface UnmatchedDiagnosticsDetailsProps {
@@ -1376,6 +1403,17 @@ export interface ScanOptionsMenuProps {
   duplicatesSetting?: ScanDuplicatesSetting;
 }
 
+export interface ScanLanguageChoice {
+  languages: string[];
+  selected: string[];
+  summary: string;
+  toggle: (option: string) => void;
+}
+
+export interface ScanLanguageMenuItemsProps {
+  choice: ScanLanguageChoice;
+}
+
 export interface ScanOptionsSubmenuTriggerProps {
   icon: ReactNode;
   label: string;
@@ -1541,6 +1579,7 @@ export interface RouteCardToBinParams {
   deviceGuid?: string;
   isAutoFeedEnabled: () => boolean;
   isPipelinedFeedEnabled: () => boolean;
+  isOverlappingRoutesEnabled?: () => boolean;
   pause: () => void;
   triggerAutoFeedAfterRoutedCard: () => Promise<void>;
   deferNextFeed?: (feedNextCard: () => Promise<void>) => void;
@@ -1788,12 +1827,6 @@ export interface ScannerStatusBarProps {
   onHandScanBinsChange: (enabled: boolean) => void;
 }
 
-export interface SessionStatsPanelProps {
-  stats: ScanStats | null;
-  totalCards: number;
-  isBordered?: boolean;
-}
-
 export interface DebugCardSet {
   mockCards: PlayingCardWithDistance[];
   multiMatch: {
@@ -1904,6 +1937,13 @@ export interface MobileScanOptionsSheetProps {
   onChooseCollection: () => void;
   onChoosePreset: () => void;
   onChooseCamera: () => void;
+  onTuneCamera: (() => void) | null;
+}
+
+export interface MobileCameraTuningSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  canCheckPrinting: boolean;
 }
 
 export interface MobileCameraSheetProps {

@@ -32,7 +32,7 @@ export const CollectionCardTile = memo(function CollectionCardTile({
     showsRouteReasons && !item.isBinEmptied && isUnexpectedScanRoute(item.routeReason) && item.routeReason
       ? scanRouteReasonMessage(item.routeReason, item.binNumber)
       : null;
-  const finish = { isFoil: item.isFoil, foilType: item.foilType };
+  const finish = { isFoil: item.isFoil, foilType: item.foilType, stamp: item.stamp };
   const price = pricing.priceOf(item.card, finish, item.condition);
   const priceAtScan = showsPriceChangeSinceScan ? pricing.priceAtScanOf(item.card, finish, item.condition) : null;
   const changeSinceScan = priceChangeSinceScan(priceAtScan, price);

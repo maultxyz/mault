@@ -1,17 +1,28 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo } from "react-native";
-import { CARD_CONDITIONS, DEFAULT_CARD_CONDITION, hasAlternativeMatches, type CardCondition } from "@magic-vault/shared";
+import { CARD_CONDITIONS, cardTagsSetOn, DEFAULT_CARD_CONDITION, hasAlternativeMatches, type CardCondition } from "@magic-vault/shared";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast-provider";
-import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-removal";
-import { cardUpdatePatch, patchCardsInCaches, restoreCardCaches } from "@/features/cards/lib/card-list-cache";
-import { invalidateCollectionCards, updateCollectionCard } from "@/features/collections/api/collection-cards";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
+import { useAvailableCardTags } from "@/features/business/api/use-marketplace-listings-enabled";
+import { useShareScanImage } from "@/features/cards/api/use-share-scan-image";
+import { useCardDeletion } from "@/features/cards/api/use-card-deletion";
+import {
+  cardUpdatePatch,
+  patchCardsInCaches,
+  restoreCardCaches,
+  setCardTagsInCaches,
+  snapshotCardCaches,
+} from "@/features/cards/lib/card-list-cache";
+import { invalidateCollectionCards, setCollectionCardTags, updateCollectionCard } from "@/features/collections/api/collection-cards";
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
+import { usePrivateMoveConfirmation } from "@/features/storage/api/use-private-move-confirmation";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import {
   moveCardsToStorageLocation,
@@ -20,20 +31,26 @@ import {
 } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { TOAST_UNDO_DURATION_MS } from "@/lib/constants/ui";
-import type { CardActionsLocationMove, CardActionsSheetProps, CardActionsUpdate } from "@/lib/interfaces/collections";
+import type { CardActionsLocationMove, CardActionsTagToggle, CardActionsSheetProps, CardActionsUpdate } from "@/lib/interfaces/collections";
 import type { CardCachePatchContext } from "@/lib/interfaces/undo";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
-export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }: CardActionsSheetProps) {
+export function CardActionsSheet({ entry, collectionGuid, foilOptions, onSelect, onClose }: CardActionsSheetProps) {
   const { t } = useTranslation();
+  const { confirmMoveToLocation, confirmMoveToCollection } = usePrivateMoveConfirmation();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  const [picker, setPicker] = useState<"foil" | "condition" | "location" | "collection" | null>(null);
+  const [picker, setPicker] = useState<"foil" | "condition" | "tags" | "location" | "collection" | null>(null);
   const activeOrgId = useActiveOrgId();
   const billing = useQuery(billingQueryOptions(activeOrgId));
   const canMoveToLocation = !!billing.data && billing.data.storage !== false;
   const locations = useQuery(storageLocationsQueryOptions(activeOrgId, canMoveToLocation));
   const moveTargets = locations.data ?? [];
+  const hasScanTools = useMobileScanToolsEnabled();
+  const availableTags = useAvailableCardTags();
+  const shareScanImage = useShareScanImage();
+  const tagsSet = entry ? cardTagsSetOn(entry).filter((tag) => availableTags.includes(tag)) : [];
   const scanIds = entry?.scanIds?.length ? entry.scanIds : entry ? [entry.scanId] : [];
   const flagged = !!entry && (!!entry.lowConfidenceMatch || hasAlternativeMatches(entry)) && !entry.corrected;
 
@@ -70,11 +87,38 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
     onSettled: () => invalidateCollectionCards(queryClient, collectionGuid),
   });
 
+  const toggleTag = useMutation({
+    mutationFn: ({ scanIds: taggedScanIds, tag, enabled }: CardActionsTagToggle) =>
+      setCollectionCardTags(collectionGuid, { scanIds: taggedScanIds, tags: [tag], enabled }),
+    onMutate: ({ scanIds: taggedScanIds, tag, enabled }: CardActionsTagToggle): CardCachePatchContext => {
+      const snapshot = snapshotCardCaches(queryClient, collectionGuid);
+      setCardTagsInCaches(queryClient, collectionGuid, taggedScanIds, [tag], enabled);
+      return { snapshot };
+    },
+    onSuccess: (_result, { tag, enabled }) =>
+      showToast({
+        message: t(enabled ? "recovery.tagAdded" : "recovery.tagRemoved", { tag: t(`cardTags.names.${tag}`) }),
+        tone: "success",
+      }),
+    onError: (_error, _toggle, context) => {
+      if (context) restoreCardCaches(queryClient, context.snapshot);
+      showToast({ message: t("cardDetail.saveFailed"), tone: "destructive" });
+    },
+    onSettled: () => invalidateCollectionCards(queryClient, collectionGuid),
+  });
+  const copyName = async () => {
+    if (!entry) return;
+    const { name } = entry.card;
+    onClose();
+    await Clipboard.setStringAsync(name);
+    showToast({ message: t("collection.actions.nameCopied", { name }), tone: "success" });
+  };
+
   const runUpdate = (change: CardActionsUpdate) => {
     onClose();
     update.mutate(change);
   };
-  const removeCardsWithUndo = useDeferredCardRemoval();
+  const deleteCards = useCardDeletion();
 
   const { targetCollections, moveToCollection } = useMoveCardsToCollection({
     sourceCollectionGuid: collectionGuid,
@@ -116,9 +160,9 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
     onSettled: refreshAfterLocationChange,
   });
 
-  const removeWithUndo = () => {
+  const removeCards = () => {
     onClose();
-    removeCardsWithUndo({ collectionGuid, scanIds });
+    deleteCards({ collectionGuid, scanIds });
   };
 
   return (
@@ -156,7 +200,38 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
               onPress={() => setPicker("collection")}
             />
           ) : null}
-          <ListRow icon="trash" tone="destructive" title={t("cardDetail.remove")} onPress={removeWithUndo} />
+          {hasScanTools ? (
+            <>
+              <ListRow icon="bookmark" title={t("cardTags.title")} onPress={() => setPicker("tags")} />
+              <ListRow icon="copy" title={t("collection.actions.copyName")} onPress={() => void copyName()} />
+              {entry && scanIds.length === 1 ? (
+                <ListRow
+                  icon="share"
+                  title={t("collection.actions.shareScanPhoto")}
+                  onPress={() => {
+                    onClose();
+                    shareScanImage.mutate({
+                      collectionGuid,
+                      scanId: entry.scanId,
+                      side: "front",
+                      cardName: entry.card.name,
+                    });
+                  }}
+                />
+              ) : null}
+              {entry && onSelect ? (
+                <ListRow
+                  icon="checkAll"
+                  title={t("collection.actions.select")}
+                  onPress={() => {
+                    onClose();
+                    onSelect(entry);
+                  }}
+                />
+              ) : null}
+            </>
+          ) : null}
+          <ListRow icon="trash" tone="destructive" title={t("cardDetail.remove")} onPress={removeCards} />
         </ListGroup>
       </Sheet>
       <OptionSheet
@@ -173,6 +248,20 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
             undoBody: { isFoil: previousFoilType != null, foilType: previousFoilType },
             changeMessage: t("recovery.foilChanged", { value: value === "" ? t("cardDetail.foilNone") : value }),
           });
+        }}
+        onClose={() => setPicker(null)}
+      />
+      <OptionSheet
+        visible={picker === "tags"}
+        title={t("cardTags.title")}
+        description={t("collection.actions.tagsDescription")}
+        options={availableTags.map((tag) => ({ value: tag, label: t(`cardTags.names.${tag}`) }))}
+        selected={tagsSet}
+        onSelect={(value) => {
+          setPicker(null);
+          onClose();
+          const tag = availableTags.find((candidate) => candidate === value);
+          if (tag) toggleTag.mutate({ scanIds, tag, enabled: !tagsSet.includes(tag) });
         }}
         onClose={() => setPicker(null)}
       />
@@ -196,16 +285,23 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
       <OptionSheet
         visible={picker === "location"}
         title={t("storage.moveToLocation")}
-        options={moveTargets.map((location) => ({ value: location.guid, label: location.name }))}
+        options={moveTargets.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchLocations")}
-        onSelect={(locationGuid) => {
+        onSelect={async (locationGuid) => {
           setPicker(null);
           onClose();
+          const previousLocationGuid = entry?.storageLocation?.guid ?? null;
+          const confirmed = await confirmMoveToLocation({
+            locationGuid,
+            sourceLocationGuid: previousLocationGuid,
+            sourceCollectionGuids: [collectionGuid],
+          });
+          if (!confirmed) return;
           moveToLocation.mutate({
             scanIds,
             locationGuid,
-            previousLocationGuid: entry?.storageLocation?.guid ?? null,
+            previousLocationGuid,
             canUndo: scanIds.length === 1,
           });
         }}
@@ -214,13 +310,17 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
       <OptionSheet
         visible={picker === "collection"}
         title={t("storage.moveToCollection")}
-        options={targetCollections.map((collection) => ({ value: collection.guid, label: collection.name }))}
+        options={targetCollections.map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchCollections")}
-        onSelect={(targetCollectionGuid) => {
+        onSelect={async (targetCollectionGuid) => {
           setPicker(null);
           onClose();
-          moveToCollection.mutate({ scanIds, targetCollectionGuid });
+          const confirmed = await confirmMoveToCollection({
+            targetCollectionGuid,
+            sourceCollectionGuids: [collectionGuid],
+          });
+          if (confirmed) moveToCollection.mutate({ scanIds, targetCollectionGuid });
         }}
         onClose={() => setPicker(null)}
       />

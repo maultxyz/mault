@@ -21,13 +21,13 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { HOTKEY_PRIORITY_FALLBACK } from "@/lib/constants/hotkeys";
 import {
   FOIL_NONE_VALUE,
-  MARKABLE_SCAN_SAVE_STATES,
   SCAN_MARK_CONDITION_HOTKEYS,
   SCAN_MARK_FINISH_BUTTONS_MAX,
 } from "@/lib/constants/scanner";
 import type { ScanCardMark } from "@/lib/interfaces/scanner";
 import {
   CARD_CONDITIONS,
+  MARKABLE_SCAN_SAVE_STATES,
   MISSING_PRICE_TEXT,
   scanFinishChoices,
   toCardCondition,
@@ -101,14 +101,14 @@ export function ScanMarkBar() {
   if (!markedScan) return null;
   const price = priceOf(
     markedScan.card,
-    { isFoil: markedScan.isFoil, foilType: markedScan.foilType },
+    { isFoil: markedScan.isFoil, foilType: markedScan.foilType, stamp: markedScan.stamp },
     condition,
   );
 
   return (
     <section
       aria-label={t("scanMark.label")}
-      className="mx-2 mt-2 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-card bg-card p-2.5"
+      className="mx-2 mt-2 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-card border bg-card p-2.5"
     >
       <div className="min-w-32 flex-1">
         <p className="truncate text-sm font-medium">{markedScan.card.name}</p>

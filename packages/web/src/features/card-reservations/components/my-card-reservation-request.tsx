@@ -26,7 +26,7 @@ function MyCardReservationTile({ reservation, isNew, isCancelling, onCancel }: M
   const isActive = isActiveCardReservationStatus(reservation.status);
   const { card } = reservation;
   return (
-    <li className="flex flex-col gap-2 rounded-card bg-card p-2">
+    <li className="flex flex-col gap-2 rounded-card border bg-card p-2">
       <CardImage
         src={card.imageUrl ?? undefined}
         alt={card.name}

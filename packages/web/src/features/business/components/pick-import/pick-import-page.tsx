@@ -13,40 +13,37 @@ import { PickImportColumns } from "@/features/business/components/pick-import/pi
 import { PickImportReview } from "@/features/business/components/pick-import/pick-import-review";
 import { PickImportSource } from "@/features/business/components/pick-import/pick-import-source";
 import { PickImportSteps } from "@/features/business/components/pick-import/pick-import-steps";
-import {
-  applyPickImportOrderNames,
-  buildPickImportRequests,
-} from "@/features/business/lib/pick-import";
 import { useCsvImport } from "@/hooks/use-csv-import";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import {
-  PICK_IMPORT_DEFAULT_VALUES,
-  PICK_IMPORT_STEPS,
-  PICKS_PATH,
-  picksPath,
-} from "@/lib/constants/business";
+import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-stages";
+import { useIsManapoolReleased } from "@/features/integrations/api/use-manapool";
+import { PICK_IMPORT_CHANNEL_PARAM, PICKS_PATH, picksPath } from "@/lib/constants/business";
 import {
   MOBILE_NAV_SCROLL_PADDING_CLASS,
   MOBILE_PAGE_BODY_CLASS,
 } from "@/lib/constants/nav";
-import type { CardListFile } from "@/lib/interfaces/card-list-import";
-import type { PickImportStep } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import {
-  pickImportSchema,
-  type PickImportFormValues,
-} from "@/schemas/business.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   composeCsvOrders,
   detectSource,
+  MANAPOOL_MARKETPLACE_KEY,
   formValidationMessage,
+  isSalesChannel,
   parseDecklist,
   salesChannelForOrderSource,
   type FulfilmentOrderInput,
   type OrderLineInput,
+  applyPickImportOrderNames,
+  buildPickImportRequests,
+  PICK_IMPORT_DEFAULT_VALUES,
+  PICK_IMPORT_FIELDS,
+  PICK_IMPORT_STEPS,
+  type PickImportStep,
+  pickImportSchema,
+  type PickImportFormValues,
 } from "@magic-vault/shared";
 import {
   IconArrowLeft,
@@ -57,7 +54,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 export function PickImportPage() {
   const { t } = useTranslation("csvImport");
@@ -71,6 +68,11 @@ export function PickImportPage() {
     resolver: zodResolver(pickImportSchema),
     defaultValues: PICK_IMPORT_DEFAULT_VALUES,
   });
+  const [searchParams] = useSearchParams();
+  const channelParam = searchParams.get(PICK_IMPORT_CHANNEL_PARAM);
+  const presetChannel = isSalesChannel(channelParam) ? channelParam : null;
+  const isManapoolReleased = useIsManapoolReleased();
+  const isWorkflowEnabled = useBusinessWorkflowEnabled();
   const text = useWatch({ control: form.control, name: "text" }) ?? "";
   const createMode = useWatch({ control: form.control, name: "createMode" });
   const pickName = useWatch({ control: form.control, name: "pickName" });
@@ -107,8 +109,8 @@ export function PickImportPage() {
 
   useEffect(() => {
     if (form.getFieldState("salesChannel").isDirty) return;
-    form.setValue("salesChannel", salesChannelForOrderSource(detectedSource));
-  }, [detectedSource, form]);
+    form.setValue("salesChannel", presetChannel ?? salesChannelForOrderSource(detectedSource));
+  }, [detectedSource, form, presetChannel]);
 
   useEffect(() => {
     form.setValue("orderNames", []);
@@ -156,7 +158,7 @@ export function PickImportPage() {
 
   const requests = requestsWithoutChannel.map((request) => ({
     ...request,
-    ...(requiresSalesChannel ? { salesChannel } : {}),
+    ...(requiresSalesChannel || presetChannel ? { salesChannel } : {}),
   }));
 
   const canLeaveSource = isTabular ? mapping !== null : plainListLines.length > 0;
@@ -170,8 +172,8 @@ export function PickImportPage() {
     (access?.canFulfilOrders ?? false);
   const canGoNext = step === "source" ? canLeaveSource : canLeaveColumns;
 
-  const readFile = ({ text: fileText }: CardListFile) =>
-    form.setValue("text", fileText, { shouldDirty: true });
+  const changeText = (nextText: string) =>
+    form.setValue("text", nextText, { shouldDirty: true });
 
   const submit = form.handleSubmit(async () => {
     if (requiresSalesChannel && !salesChannel) {
@@ -229,7 +231,9 @@ export function PickImportPage() {
   );
 
   const title = tBusiness("orders.importTitle");
-  const description = t("pickImport.description");
+  const description = t(
+    isManapoolReleased && isWorkflowEnabled ? "pickImport.descriptionWithManapool" : "pickImport.description",
+  );
   const isSubmitting = form.formState.isSubmitting;
   const isLastStep = stepIndex === steps.length - 1;
 
@@ -252,6 +256,7 @@ export function PickImportPage() {
           description={description}
           backTo={PICKS_PATH}
           backLabel={t("pickImport.back")}
+          maxWidthClassName="max-w-4xl"
         />
       )}
       <form
@@ -259,7 +264,7 @@ export function PickImportPage() {
         className={
           isMobile
             ? MOBILE_PAGE_BODY_CLASS
-            : "mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:gap-3 md:px-3 md:py-3"
+            : "mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-3 md:px-3 md:py-3"
         }
       >
         {access?.isLocked && <BusinessUpgradeCallout />}
@@ -271,27 +276,33 @@ export function PickImportPage() {
           <h2
             ref={stepHeadingRef}
             tabIndex={-1}
-            className="font-heading text-base font-semibold outline-none"
+            className="font-heading text-sm font-semibold outline-none"
           >
-            {t("pickImport.stepHeading", {
-              current: stepIndex + 1,
-              total: steps.length,
-              title: t(`pickImport.headings.${step}`),
-            })}
+            {t(`pickImport.headings.${step}`)}
           </h2>
-          <p className="text-sm text-foreground/70">
+          <p className="text-xs text-foreground/70">
             {t(`pickImport.intros.${step}`)}
           </p>
         </div>
 
+        {step === "source" && presetChannel === MANAPOOL_MARKETPLACE_KEY && (
+          <Callout variant="info">{t("pickImport.manapoolHint")}</Callout>
+        )}
         {step === "source" && (
           <PickImportSource
-            control={form.control}
-            onFileRead={readFile}
+            text={text}
+            onTextChange={changeText}
+            onFileRead={(file) => changeText(file.text)}
+            placeholder={t("pickImport.source.pastePlaceholder")}
             summary={sourceSummary}
           />
         )}
-        {step === "columns" && <PickImportColumns csvImport={csvImport} />}
+        {step === "columns" && <PickImportColumns
+            csvImport={csvImport}
+            type="orders"
+            fields={PICK_IMPORT_FIELDS}
+            fieldHintsKey="pickImport.fieldHints"
+          />}
         {step === "review" && (
           <PickImportReview
             control={form.control}

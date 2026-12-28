@@ -2,34 +2,24 @@ import {
   BROWSER_SYNC_PARALLEL,
   DELETED_ITEM_TYPES,
   SYNC_VECTORIZE_CONCURRENCY_MAX,
-  DEFAULT_APP_LIMITS,
-  DEFAULT_DATA_SECTIONS,
-  DEFAULT_VISION_WORK_LOCATIONS,
-  DEFAULT_SHARE_LINK_LENGTHS,
-  MONITOR_LINK_EXPIRY_DAYS_MAX,
-  MONITOR_LINK_EXPIRY_OPTIONS_MAX,
-  SHARE_LINK_HOUR_OPTIONS_MAX,
-  SHARE_LINK_HOURS_MAX,
   type AdminCacheOrgFormValues,
   type CustomShortLinkFormValues,
   type SyncState,
 } from "@magic-vault/shared";
-import { appSettingsToFormValues } from "@/features/admin/lib/app-settings-form";
 import { featureFlagsToFormValues } from "@/features/admin/lib/feature-flags-form";
 import type { FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
 import { defaultFeatureFlagSettings, FEATURE_FLAG_ROLLOUTS } from "@magic-vault/shared";
-import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
 import type {
-  AppSettingsSection,
   DeletedItemTypeFilter,
   FeatureFlagRolloutFilter,
-  ShareLinkLengthOptionField,
+  FeatureFlagView,
 } from "@/lib/interfaces/admin";
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
 import type { PlatformDiscordLinkedRoleFormValues } from "@/schemas/platform-discord-linked-role.schema";
 import type { PlatformStatsFormValues } from "@/schemas/platform-stats.schema";
 import {
-  IconBrandDiscord,
+  IconStack2,
+  IconBell,
   IconBug,
   IconCards,
   IconCreditCard,
@@ -107,47 +97,42 @@ export const FEATURE_FLAG_ROLLOUT_FILTERS: FeatureFlagRolloutFilter[] = [
   ...FEATURE_FLAG_ROLLOUTS,
 ];
 export const APP_SETTINGS_QUERY_KEY = ["admin", "app-settings"] as const;
-export const EMPTY_APP_SETTINGS_FORM: AppSettingsFormValues = appSettingsToFormValues({
-  shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
-  limits: DEFAULT_APP_LIMITS,
-  dataSections: DEFAULT_DATA_SECTIONS,
-  visionWork: DEFAULT_VISION_WORK_LOCATIONS,
-});
-export const SHARE_LINK_LENGTH_OPTION_FIELDS: readonly ShareLinkLengthOptionField[] = [
-  {
-    name: "tradeLinkHoursText",
-    copyKey: "tradeLinkHours",
-    maxValue: SHARE_LINK_HOURS_MAX,
-    maxOptions: SHARE_LINK_HOUR_OPTIONS_MAX,
-  },
-  {
-    name: "restrictedShareLinkHoursText",
-    copyKey: "restrictedShareLinkHours",
-    maxValue: SHARE_LINK_HOURS_MAX,
-    maxOptions: SHARE_LINK_HOUR_OPTIONS_MAX,
-  },
-  {
-    name: "monitorLinkExpiryDaysText",
-    copyKey: "monitorLinkExpiryDays",
-    maxValue: MONITOR_LINK_EXPIRY_DAYS_MAX,
-    maxOptions: MONITOR_LINK_EXPIRY_OPTIONS_MAX,
-  },
-];
-export const APP_SETTINGS_SECTION_FIELDS: Record<
-  AppSettingsSection,
-  readonly (keyof AppSettingsFormValues)[]
-> = {
-  shareLinks: SHARE_LINK_LENGTH_OPTION_FIELDS.map((field) => field.name),
-  limits: ["storageLocationsPerOrg"],
-  dataSections: ["dataSections"],
-  visionWork: ["visionWork"],
-};
+export const ADMIN_SECTION_GROUPS = ["content", "accounts", "messages", "system"] as const;
+
+export const ADMIN_CARDS_GROUP_IDS = {
+  activity: "games",
+  cardData: "card-data",
+  automation: "automation",
+} as const;
+
+export const ADMIN_PLANS_GROUP_IDS = {
+  subscriptions: "subscriptions",
+  contents: "features",
+} as const;
+
+export const ADMIN_DISCORD_GROUP_IDS = {
+  server: "discord",
+  inApp: "in-app",
+} as const;
+
+export const FEATURE_FLAG_VIEWS: FeatureFlagView[] = ["flags", "removal"];
 
 export const ADMIN_SECTIONS = [
   {
     path: "cards",
     icon: IconCards,
     labelKey: "sections.cards",
+    introKey: "sectionIntros.cards",
+    group: "content",
+    adminOnly: false,
+    showsOnMobile: true,
+  },
+  {
+    path: "sounds",
+    icon: IconMusic,
+    labelKey: "sections.sounds",
+    introKey: "sectionIntros.sounds",
+    group: "content",
     adminOnly: false,
     showsOnMobile: true,
   },
@@ -155,6 +140,8 @@ export const ADMIN_SECTIONS = [
     path: "users",
     icon: IconUserScan,
     labelKey: "sections.users",
+    introKey: "sectionIntros.users",
+    group: "accounts",
     adminOnly: false,
     showsOnMobile: true,
   },
@@ -162,13 +149,27 @@ export const ADMIN_SECTIONS = [
     path: "plans",
     icon: IconCreditCard,
     labelKey: "sections.plans",
+    introKey: "sectionIntros.plans",
+    group: "accounts",
     adminOnly: true,
     showsOnMobile: true,
   },
   {
+    path: "reports",
+    icon: IconMessageReport,
+    labelKey: "sections.reports",
+    introKey: "sectionIntros.reports",
+    group: "accounts",
+    adminOnly: false,
+    showsOnMobile: false,
+    mobileFeatureFlag: "mobileStaffTools",
+  },
+  {
     path: "discord",
-    icon: IconBrandDiscord,
+    icon: IconBell,
     labelKey: "sections.discord",
+    introKey: "sectionIntros.discord",
+    group: "messages",
     adminOnly: false,
     showsOnMobile: true,
   },
@@ -176,34 +177,17 @@ export const ADMIN_SECTIONS = [
     path: "whats-new",
     icon: IconSparkles,
     labelKey: "sections.whatsNew",
+    introKey: "sectionIntros.whatsNew",
+    group: "messages",
     adminOnly: false,
     showsOnMobile: false,
-  },
-  {
-    path: "sounds",
-    icon: IconMusic,
-    labelKey: "sections.sounds",
-    adminOnly: false,
-    showsOnMobile: true,
   },
   {
     path: "short-links",
     icon: IconLink,
     labelKey: "sections.shortLinks",
-    adminOnly: false,
-    showsOnMobile: false,
-  },
-  {
-    path: "app-settings",
-    icon: IconAdjustments,
-    labelKey: "sections.appSettings",
-    adminOnly: true,
-    showsOnMobile: false,
-  },
-  {
-    path: "reports",
-    icon: IconMessageReport,
-    labelKey: "sections.reports",
+    introKey: "sectionIntros.shortLinks",
+    group: "messages",
     adminOnly: false,
     showsOnMobile: false,
   },
@@ -211,13 +195,36 @@ export const ADMIN_SECTIONS = [
     path: "feature-flags",
     icon: IconFlag,
     labelKey: "sections.featureFlags",
+    introKey: "sectionIntros.featureFlags",
+    group: "system",
     adminOnly: false,
     showsOnMobile: false,
+  },
+  {
+    path: "queues",
+    icon: IconStack2,
+    labelKey: "sections.queues",
+    introKey: "sectionIntros.queues",
+    group: "system",
+    adminOnly: false,
+    showsOnMobile: false,
+  },
+  {
+    path: "app-settings",
+    icon: IconAdjustments,
+    labelKey: "sections.appSettings",
+    introKey: "sectionIntros.appSettings",
+    group: "system",
+    adminOnly: true,
+    showsOnMobile: false,
+    mobileFeatureFlag: "mobileStaffTools",
   },
   {
     path: "hardware",
     icon: IconRotate360,
     labelKey: "sections.hardware",
+    introKey: "sectionIntros.hardware",
+    group: "system",
     adminOnly: false,
     showsOnMobile: false,
   },
@@ -225,6 +232,8 @@ export const ADMIN_SECTIONS = [
     path: "developer",
     icon: IconBug,
     labelKey: "sections.developer",
+    introKey: "sectionIntros.developer",
+    group: "system",
     adminOnly: true,
     showsOnMobile: false,
   },
@@ -250,3 +259,5 @@ export const BROWSER_EMBED_TIMEOUT_MS = 60_000;
 export const BROWSER_EMBED_WORKER_MAX = 2;
 
 export const FEATURE_FLAG_REMOVAL_READY_DAYS = 14;
+
+export const FEATURE_FLAG_SKELETON_ROW_COUNT = 12;

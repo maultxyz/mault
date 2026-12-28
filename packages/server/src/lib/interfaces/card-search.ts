@@ -47,7 +47,7 @@ export interface TcgplayerProductCandidate {
 export interface TcgplayerProductMatch {
   numbers: string[];
   accepts(product: TcgplayerProductCandidate): boolean;
-  preferredGroupNames?: string[];
+  requiredGroupNames?: string[];
 }
 
 export interface TcgplayerFinishProduct {
@@ -63,13 +63,22 @@ export interface TcgplayerStampProduct {
   subTypes: string[];
 }
 
+export interface TcgplayerEditionSubTypes {
+  firstEdition: TcgplayerSubTypes;
+  unlimited: TcgplayerSubTypes;
+}
+
 export interface TcgplayerPricing {
   categoryId: number;
   foilTypeOfVariant?(variantWithoutEdition: string): string;
   subTypes(card: PlayingCard): TcgplayerSubTypes;
   finishProducts?(card: PlayingCard): TcgplayerFinishProduct[];
+  mainFoilTypes?(card: PlayingCard): string[];
+  mainProductHasFoilType?(card: PlayingCard, foilType: string): boolean;
+  hasNoFoilVariants?: boolean;
   stampProducts?(card: PlayingCard): TcgplayerStampProduct[];
   stampSubTypes?: Record<string, string[]>;
+  editionSubTypes?: TcgplayerEditionSubTypes;
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;
   productIdSql?: SQL;
   productMatch?(card: PlayingCard): TcgplayerProductMatch | null;
@@ -78,6 +87,9 @@ export interface TcgplayerPricing {
 export interface CardmarketPricing {
   gameId: number;
   siteGamePath?: string;
+  listsFoilOnlyCardsAsRegular?: "always" | "whenSoleFinish";
+  hasOneProductForAllEditions?: boolean;
+  foilColumnFoilType?: string;
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;
   productIdSql?: SQL;
   productNames?(card: PlayingCard): string[];
@@ -180,6 +192,7 @@ export interface CollectionMatchScope {
   gameKey: string;
   lang: string;
   matchAllLanguages: boolean;
+  matchLanguages?: string[];
 }
 
 export interface CollectionMatchTarget {
@@ -276,6 +289,7 @@ export interface CardTextMatchParams {
   gameKey: string;
   lang: string;
   matchAllLanguages: boolean;
+  matchLanguages?: string[];
   embeddings: CardSearchEmbeddings;
   readout: OcrReadout;
   preferredSetCodes?: string[];

@@ -5,11 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { deleteGame, gamesQueryOptions } from "@/features/games/api/games";
-import type { Game } from "@magic-vault/shared";
-import {
-  buildGamesExport,
-  downloadGamesExport,
-} from "@/features/games/lib/games-export";
+import { downloadGamesExport } from "@/features/games/lib/download-games-export";
+import { gamesMatchingSearch, type Game } from "@magic-vault/shared";
 import {
   IconDownload,
   IconPencil,
@@ -27,7 +24,6 @@ import {
 } from "@/lib/constants/games";
 import { ListPagination } from "@/components/list-pagination";
 import { ListSearchInput } from "@/components/list-search-input";
-import { gamesMatchingSearch } from "@/features/games/lib/games-search";
 import { useClientPagination } from "@/hooks/use-client-pagination";
 import { Link } from "react-router-dom";
 import { GamesTransferMenu } from "./games-transfer-menu";
@@ -84,7 +80,7 @@ export function GamesManager() {
       }
     >
       {!!gamesQuery.data?.length && (
-        <div className="px-4 pt-2.5">
+        <div className="px-4 pt-2.5 md:px-0 md:pt-0">
           <ListSearchInput
             value={search}
             onChange={changeSearch}
@@ -99,7 +95,7 @@ export function GamesManager() {
           </p>
         )}
         {gamesPagination.pageItems.map((game) => (
-          <div key={game.guid} className="flex items-center gap-3 px-4 py-2.5">
+          <div key={game.guid} className="flex items-center gap-3 px-4 py-2.5 md:px-0">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-medium truncate">{game.name}</p>
@@ -119,7 +115,7 @@ export function GamesManager() {
                 size="icon"
                 variant="outline"
                 onClick={() =>
-                  downloadGamesExport(buildGamesExport([game]), game.key)
+                  downloadGamesExport([game], game.key)
                 }
                 aria-label={t("gamesManager.exportTitle")}
                 title={t("gamesManager.exportTitle")}

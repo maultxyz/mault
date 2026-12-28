@@ -41,6 +41,7 @@ const isOrderedRange = (min: number | null, max: number | null) =>
 export const pricingRuleMatchSchema = z
   .object({
     gameKeys: matchValuesSchema,
+    collectionGuids: z.array(z.uuid()).max(PRICING_RULE_MATCH_VALUES_MAX),
     setCodes: matchValuesSchema,
     rarities: matchValuesSchema,
     finish: z.enum(PRICING_RULE_FINISHES),
@@ -106,10 +107,12 @@ export const repriceRequestSchema = z.object({
   collectionGuid: z.uuid().optional(),
   scanIds: z.array(z.uuid()).min(1).max(BULK_SCAN_IDS_MAX).optional(),
   keepScanIds: z.array(z.uuid()).max(REPRICE_PREVIEW_MAX_ROWS).optional(),
+  canRunInBackground: z.boolean().optional(),
 });
 
 export const repriceRevertRequestSchema = z.object({
   runId: z.uuid(),
+  canRunInBackground: z.boolean().optional(),
 });
 
 export type RepriceRequest = z.infer<typeof repriceRequestSchema>;

@@ -27,18 +27,20 @@
     "langLabel": "Language",
     "langPlaceholder": "Select a language...",
     "matchAllLanguagesLabel": "Match cards in every language",
-    "matchAllLanguagesDescription": "Scans match printings in any of this game's languages instead of only the one picked above. Searching and correcting still use the picked language.",
+    "matchAllLanguagesDescription": "Scans match printings in any of this game's languages instead of just one.",
+    "matchLanguagesLabel": "Only look for these languages",
+    "matchLanguagesHint": "Leave all unticked to match every language.",
     "experimental": "Preview",
     "limitReached_one": "Your plan includes {{count}} collection.",
     "limitReached_other": "Your plan includes {{count}} collections.",
     "upgrade": "Upgrade your plan to add more.",
     "allGamesOption": "All games (sort by game)",
     "allGamesName": "All games",
-    "allGamesDescription": "Scans only tell which game each card belongs to and sort it into that game's bin. Cards are not identified or saved."
+    "allGamesDescription": "Sorts cards into a bin per game. Cards are not identified or saved."
   },
   "requireDialog": {
     "title": "Create your first collection",
-    "description": "Collections organise your scanned cards. You need at least one before you can start scanning.",
+    "description": "You need at least one collection before you can start scanning.",
     "submit": "Create collection"
   },
   "view": {
@@ -47,7 +49,7 @@
     "notFoundTitle": "Collection not found",
     "notFoundDescription": "It may have been deleted, or it belongs to another organization.",
     "gameSortTitle": "This collection only sorts by game",
-    "gameSortDescription": "Cards scanned here go to the bin for their game and are never saved. Scan each bin into that game's collection to add the cards."
+    "gameSortDescription": "Cards are never saved here. Scan each bin into its game's collection to add them."
   },
   "page": {
     "title": "Collections",
@@ -59,6 +61,8 @@
     "cardCount_one": "{{count, compact}} card",
     "cardCount_other": "{{count, compact}} cards",
     "noGame": "No game",
+    "everyLanguage": "Every language",
+    "scansForLanguages": "Scans for: {{languages}}",
     "setActiveCollection": "Set as active collection",
     "viewCards": "View cards",
     "edit": "Edit",
@@ -87,7 +91,7 @@
     "description": "Deletes \"{{name}}\" and hides all its cards. Contact support if you need it back."
   },
   "emptyDialog": {
-    "description": "Permanently removes all cards from \"{{name}}\", but keeps the collection itself. This cannot be undone.",
+    "description": "Permanently removes all cards from \"{{name}}\" but keeps the collection. This can't be undone.",
     "confirmLabel": "Empty"
   },
   "errors": {
@@ -105,7 +109,7 @@
   "shareMonitorLink": {
     "trigger": "Share",
     "title": "Share view link",
-    "description": "Anyone with this link can watch this collection's scanning session without logging in. They can't change anything.",
+    "description": "Anyone with this link can watch scanning without logging in, but can't change anything.",
     "revoked": "Every shared link for this collection has stopped working."
   },
   "selection": {
@@ -119,10 +123,10 @@
     "delete": "Delete",
     "emptyTitle_one": "Empty {{count}} collection",
     "emptyTitle_other": "Empty {{count}} collections",
-    "emptyDescription": "Permanently removes all cards from the selected collections, but keeps the collections themselves. This cannot be undone.",
+    "emptyDescription": "Permanently removes all cards from the selected collections but keeps the collections. This can't be undone.",
     "deleteTitle_one": "Delete {{count}} collection",
     "deleteTitle_other": "Delete {{count}} collections",
-    "deleteDescription": "Deletes the selected collections and hides all their cards. Contact support if you need them back.",
+    "deleteDescription": "Deletes the selected collections and hides their cards. Contact support to get them back.",
     "progress": {
       "delete": "Deleting {{current}} of {{total}} collections",
       "empty": "Emptying {{current}} of {{total}} collections",
@@ -151,7 +155,7 @@
   "emptyChoice": {
     "title": "Empty {{name}}",
     "titleBulk": "Empty {{count}} collections",
-    "description": "Choose a storage location to move the cards into. They stay in the collection and show up in that location. Cards already in a location stay where they are.",
+    "description": "Choose a storage location for the cards. They stay in the collection.",
     "lockedDescription": "Storage isn't available on your plan, so emptying deletes the cards.",
     "locationLabel": "Move cards to",
     "placeholder": "Choose a storage location",
@@ -160,5 +164,9 @@
     "delete": "Delete cards permanently",
     "confirm": "Move cards",
     "continue": "Continue"
+  },
+  "privateCollection": {
+    "label": "Private collection",
+    "description": "Keep these cards out of Buy and sell: orders, repricing, marketplaces, trades and shop catalogs."
   }
 }

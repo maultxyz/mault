@@ -2,11 +2,12 @@ import { BrandIcon } from "@/components/brand-icon";
 import { EmptyState } from "@/components/empty-state";
 import { ControlCardTile } from "@/features/control-cards/components/control-card-tile";
 import { CardSheetCutLines } from "@/components/card-sheet-cut-lines";
-import { cardSheetGeometry, percentOf } from "@/lib/card-sheet";
+import { percentOf } from "@/lib/card-sheet";
 import {
+  cardSheetGeometry,
   CONTROL_CARD_SHEET_LAYOUT,
   CONTROL_CARDS_PER_PAGE,
-} from "@/lib/constants/control-cards";
+} from "@magic-vault/shared";
 import type { ControlCardSheetProps } from "@/lib/interfaces/control-cards";
 import { IconQrcode } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";

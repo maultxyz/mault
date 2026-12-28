@@ -50,3 +50,9 @@ export const CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS =
 
 export const NARROW_CAPTION_HIDDEN_CLASS = "@max-[11rem]:hidden";
 export const NARROW_CAPTION_ONLY_CLASS = "hidden @max-[11rem]:flex";
+
+export const CARD_TILE_OFFSCREEN_SKIP_CLASS =
+  "[content-visibility:auto] [contain-intrinsic-size:auto_20rem]";
+
+export const REVIEW_GRID_TILE_OFFSCREEN_SKIP_CLASS =
+  "[content-visibility:auto] [contain-intrinsic-size:auto_28rem]";

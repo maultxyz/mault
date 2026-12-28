@@ -5,15 +5,13 @@ import { PickImportChoice } from "@/features/business/components/pick-import/pic
 import { PickImportOrderRow } from "@/features/business/components/pick-import/pick-import-order-row";
 import { SalesChannelSelect } from "@/features/business/components/sales-channel-select";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { PICK_IMPORT_COMPOSITIONS } from "@/lib/constants/business";
-import type {
-  PickImportCreateMode,
-  PickImportReviewProps,
-} from "@/lib/interfaces/business";
+import type { PickImportReviewProps } from "@/lib/interfaces/business";
 import {
   ORDER_NAME_MAX_LENGTH,
   orderLineLabel,
   type CsvImportComposition,
+  PICK_IMPORT_COMPOSITIONS,
+  type PickImportCreateMode,
 } from "@magic-vault/shared";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -152,7 +150,7 @@ export function PickImportReview({
           <h3 id="pick-import-cards" className="text-sm font-medium">
             {t("pickImport.review.cards", { count: plainListLines.length })}
           </h3>
-          <ul className="flex flex-col divide-y divide-border rounded-card bg-card px-3">
+          <ul className="flex flex-col divide-y divide-border rounded-card border bg-card px-3">
             {plainListLines.map((line, index) => (
               <li key={index} className="flex gap-2 py-1.5 text-sm">
                 <span className="w-8 shrink-0 text-right tabular-nums text-foreground/70">

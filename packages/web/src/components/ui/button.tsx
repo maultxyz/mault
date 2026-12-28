@@ -10,12 +10,12 @@ import { useSingleKeyHotkeysEnabled } from "@/lib/single-key-hotkeys-store";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-control font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-transparent active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-control font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,translate] duration-150 ease-out-soft outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-transparent active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "border-[color-mix(in_oklch,var(--primary),black_8%)] bg-primary bg-linear-to-b from-white/8 to-white/0 font-semibold text-primary-foreground shadow-button-raised hover:bg-primary-hover active:not-aria-[haspopup]:shadow-button-raised-pressed",
+          "border-[color-mix(in_oklch,var(--primary),black_8%)] bg-primary font-semibold text-primary-foreground shadow-button-raised hover:bg-primary-hover active:not-aria-[haspopup]:shadow-button-raised-pressed",
         outline:
           "border-border bg-card shadow-button-outline hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-border/30 dark:hover:bg-border/50",
         "outline-selected":
@@ -39,6 +39,8 @@ const buttonVariants = cva(
         xl: "h-12 gap-1.5 px-3 data-icon-start:pl-2.5 data-icon-end:pr-2.5 data-kbd-end:pr-1.5 [&_svg:not([class*='size-'])]:size-4 max-md:px-5 max-md:text-sm max-md:data-icon-start:pl-4 max-md:data-icon-end:pr-4",
         marketing:
           "h-7 gap-1 px-2.5 text-sm data-icon-start:pl-2 data-icon-end:pr-2 data-kbd-end:pr-1 [&_svg:not([class*='size-'])]:size-3.5 max-md:h-10 max-md:gap-2 max-md:px-4 max-md:data-icon-start:pl-3 max-md:data-icon-end:pr-3 max-md:[&_svg:not([class*='size-'])]:size-4",
+        "marketing-lg":
+          "h-9 gap-1.5 px-3.5 text-sm font-semibold data-icon-start:pl-3 data-icon-end:pr-3 max-md:h-11 max-md:px-4 [&_svg:not([class*='size-'])]:size-4",
         icon: "size-7 [&_svg:not([class*='size-'])]:size-3.5 max-md:size-10 max-md:[&_svg:not([class*='size-'])]:size-5",
         "icon-xs": "size-5 rounded-md [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3 max-md:size-8 max-md:[&_svg:not([class*='size-'])]:size-4",

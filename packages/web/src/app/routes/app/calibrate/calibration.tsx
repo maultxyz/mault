@@ -39,11 +39,8 @@ import {
 } from "@magic-vault/shared";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
-import type {
-  AuditEntry,
-  FeederConfigAuditEntry,
-  ModuleConfigAuditEntry,
-} from "@/lib/interfaces/audit";
+import type { AuditEntry } from "@/lib/interfaces/audit";
+import type { FeederConfigAuditEntry, ModuleConfigAuditEntry } from "@magic-vault/shared";
 
 function ModuleHistoryBody({ entry }: { entry: ModuleConfigAuditEntry }) {
   const { t } = useTranslation("calibration");

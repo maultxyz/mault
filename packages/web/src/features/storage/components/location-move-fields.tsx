@@ -1,19 +1,6 @@
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  collectionGuidFromMoveTarget,
-  collectionMoveTarget,
-} from "@/features/storage/lib/move-target";
+import { MoveTargetSelect } from "@/features/storage/components/move-target-select";
 import { EMPTY_BIN_NEW_LOCATION } from "@/lib/constants/storage";
 import type { LocationMoveFieldsProps } from "@/lib/interfaces/storage";
 import { Controller } from "react-hook-form";
@@ -31,18 +18,6 @@ export function LocationMoveFields({
 
   const hasCollections = collections.length > 0;
 
-  const optionLabel = (value: string) => {
-    if (value === EMPTY_BIN_NEW_LOCATION) return t("emptyDialog.newLocation");
-    const collectionGuid = collectionGuidFromMoveTarget(value);
-    if (collectionGuid) {
-      return (
-        collections.find((collection) => collection.guid === collectionGuid)
-          ?.name ?? ""
-      );
-    }
-    return locations.find((location) => location.guid === value)?.name ?? "";
-  };
-
   return (
     <>
       <Controller
@@ -55,47 +30,15 @@ export function LocationMoveFields({
                 ? t("moveDialog.targetLabel")
                 : t("emptyDialog.locationLabel")}
             </FieldLabel>
-            <Select
-              value={field.value || null}
-              onValueChange={(value) => field.onChange(value ?? "")}
-            >
-              <SelectTrigger id={`${idPrefix}-location`} className="w-full">
-                <SelectValue placeholder={t("emptyDialog.placeholder")}>
-                  {field.value ? optionLabel(field.value) : undefined}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {showLocations && (
-                  <SelectGroup>
-                    {hasCollections && (
-                      <SelectLabel>{t("moveDialog.locationsGroup")}</SelectLabel>
-                    )}
-                    {locations.map((location) => (
-                      <SelectItem key={location.guid} value={location.guid}>
-                        {location.name}
-                      </SelectItem>
-                    ))}
-                    <SelectItem value={EMPTY_BIN_NEW_LOCATION}>
-                      {t("emptyDialog.newLocation")}
-                    </SelectItem>
-                  </SelectGroup>
-                )}
-                {showLocations && hasCollections && <SelectSeparator />}
-                {hasCollections && (
-                  <SelectGroup>
-                    <SelectLabel>{t("moveDialog.collectionsGroup")}</SelectLabel>
-                    {collections.map((collection) => (
-                      <SelectItem
-                        key={collection.guid}
-                        value={collectionMoveTarget(collection.guid)}
-                      >
-                        {collection.name}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                )}
-              </SelectContent>
-            </Select>
+            <MoveTargetSelect
+              id={`${idPrefix}-location`}
+              value={field.value}
+              onValueChange={field.onChange}
+              locations={locations}
+              showLocations={showLocations}
+              collections={collections}
+              offersNewLocation
+            />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}

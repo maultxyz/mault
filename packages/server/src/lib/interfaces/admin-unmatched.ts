@@ -4,6 +4,7 @@ export interface AdminScanRow {
   gameKey: string | null;
   lang: string;
   matchAllLanguages: boolean;
+  matchLanguages: string[];
   capturedImageKey: string | null;
   capturedImageDataUrl: string | null;
 }

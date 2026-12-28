@@ -6,6 +6,7 @@ import {
   GAMES_MARQUEE_MIN_ITEMS,
   GAMES_MARQUEE_SECONDS_PER_ITEM,
 } from "@/lib/constants/landing";
+import { MARKETING_CONTAINER_CLASS } from "@/lib/constants/marketing-pages";
 import type { PublicGame } from "@magic-vault/shared";
 import { cn } from "@/lib/utils";
 import { IconArrowsHorizontal, IconLayoutGrid } from "@tabler/icons-react";
@@ -61,7 +62,7 @@ export function LandingSupportedGames() {
           key={`${game.key}-${index}`}
           className="flex items-baseline gap-2.5"
         >
-          <span className="font-heading text-base font-semibold whitespace-nowrap text-foreground/80 md:text-lg">
+          <span className="font-heading text-base font-semibold whitespace-nowrap text-foreground/80">
             {game.name}
           </span>
           <span className="font-heading text-sm whitespace-nowrap text-foreground/70 tabular-nums">
@@ -76,16 +77,16 @@ export function LandingSupportedGames() {
   );
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-8 md:pb-12">
-      <div className="flex flex-col items-center gap-1">
-        <p aria-hidden className="text-center text-sm text-foreground/70">
+    <div className={cn(MARKETING_CONTAINER_CLASS, "grid gap-3 py-6", !isGrid && "lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-10")}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:flex-col lg:items-start">
+        <p aria-hidden className="font-heading text-base font-semibold">
           {t("supportedGames.heading")}
         </p>
         {games && (
           <Button
             variant="ghost"
             size="marketing"
-            className="text-foreground/70 hover:text-foreground"
+            className="-ml-2.5 text-foreground/70 hover:text-foreground"
             onClick={() => setIsGrid((grid) => !grid)}
           >
             {isGrid ? <IconArrowsHorizontal /> : <IconLayoutGrid />}
@@ -100,7 +101,7 @@ export function LandingSupportedGames() {
           <ul className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 md:grid-cols-4">
             {games.map((game) => (
               <li key={game.key} className="flex flex-col gap-0.5">
-                <span className="font-heading text-base font-semibold text-foreground/80 md:text-lg">
+                <span className="font-heading text-base font-semibold text-foreground/80">
                   {game.name}
                 </span>
                 <span className="font-heading text-sm text-foreground/70 tabular-nums">

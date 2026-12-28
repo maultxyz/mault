@@ -1,6 +1,7 @@
 import type { OrgProfileShowcaseCardsById } from "@/lib/interfaces/org-profile";
 import {
   DEFAULT_ORG_PROFILE_SHOWS_PRICES,
+  EMPTY_ORG_PROFILE_CONTACT,
   suggestOrgProfileHandle,
   type OrgProfile,
   type OrgProfileFormValues,
@@ -17,6 +18,7 @@ export function orgProfileFormValues(
       handle: suggestOrgProfileHandle(orgName),
       displayName: orgName,
       bio: "",
+      contact: { ...EMPTY_ORG_PROFILE_CONTACT },
       links: [],
       showcaseScanIds: [],
       shopCatalogGuids: [],
@@ -28,6 +30,7 @@ export function orgProfileFormValues(
     handle: profile.handle,
     displayName: profile.displayName,
     bio: profile.bio,
+    contact: { ...(profile.contact ?? EMPTY_ORG_PROFILE_CONTACT) },
     links: profile.links.map((link) => ({ ...link })),
     showcaseScanIds: profile.showcaseCards.map((card) => card.scanId),
     shopCatalogGuids: [...profile.shopCatalogGuids],

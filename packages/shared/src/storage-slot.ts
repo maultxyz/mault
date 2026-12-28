@@ -1,4 +1,5 @@
-import type { ClaimedStorageLocation } from "./interfaces/sort-bins.interface";
+import type { BinStack, SharedStorageRoom } from "./interfaces/bin-levels.interface";
+import type { BinConfig, ClaimedStorageLocation } from "./interfaces/sort-bins.interface";
 import type {
   BinStackItem,
   FillLocationCandidate,
@@ -130,6 +131,53 @@ export function storageLocationCurrentBatchRoom(
     ...storageBatchStarts.filter((index) => index > 0),
   );
   return Math.max(0, Math.min(roomToBatchEnd, firstBatchBreak));
+}
+
+export function claimedLocationBesideOtherBins(
+  bin: Pick<BinConfig, "binNumber" | "claimedStorageLocation">,
+  bins: Pick<BinConfig, "binNumber" | "claimedStorageLocation">[],
+  stackOf: (binNumber: number) => BinStack,
+): ClaimedStorageLocation | null {
+  const location = bin.claimedStorageLocation;
+  if (!location) return null;
+  const others = binNumbersSharingLocation(bin, bins);
+  if (others.length === 0) return location;
+  const { capacity } = location;
+  const usedSlots = others.reduce(
+    (used, binNumber) => {
+      const { cardCount, storageBatchStarts } = stackOf(binNumber);
+      return cardCount === 0 ? used : binStackLastSlot(cardCount, storageBatchStarts, used, location.batchSize);
+    },
+    location.usedSlots ??
+      (capacity != null && location.remainingSlots != null ? capacity - location.remainingSlots : 0),
+  );
+  return {
+    ...location,
+    usedSlots,
+    remainingSlots: storageLocationRemainingSlots({ capacity, usedSlots }),
+  };
+}
+
+export function sharedStorageRoomOf(
+  bin: Pick<BinConfig, "binNumber" | "claimedStorageLocation">,
+  bins: Pick<BinConfig, "binNumber" | "claimedStorageLocation">[],
+  claimedLocation: ClaimedStorageLocation | null,
+  storageBatchStarts: readonly number[],
+): SharedStorageRoom | null {
+  const binNumbers = binNumbersSharingLocation(bin, bins);
+  if (!claimedLocation || binNumbers.length === 0) return null;
+  return { binNumbers, room: storageLocationBinRoom(claimedLocation, storageBatchStarts) };
+}
+
+function binNumbersSharingLocation(
+  bin: Pick<BinConfig, "binNumber" | "claimedStorageLocation">,
+  bins: Pick<BinConfig, "binNumber" | "claimedStorageLocation">[],
+): number[] {
+  const locationGuid = bin.claimedStorageLocation?.guid;
+  if (!locationGuid) return [];
+  return bins
+    .filter((other) => other.binNumber !== bin.binNumber && other.claimedStorageLocation?.guid === locationGuid)
+    .map((other) => other.binNumber);
 }
 
 export function storageLocationRemainingSlots(

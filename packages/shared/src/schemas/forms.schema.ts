@@ -7,6 +7,7 @@ import {
   FEEDER_TEST_MIN_CARD_COUNT,
 } from "../constants/feeder-test.constant";
 import {
+  EMAIL_VERIFICATION_CODE_LENGTH,
   ORGANIZATION_NAME_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   WEBHOOK_FORM_URL_PATTERN,
@@ -16,12 +17,14 @@ import { NOTIFICATION_RULE_NAME_MAX_LENGTH } from "../constants/integrations.con
 import { PRICE_SOURCES } from "../constants/price-source.constant";
 import {
   SHOP_CATALOG_NAME_MAX_LENGTH,
+  SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
   SHOP_CATALOG_SOURCES_MAX,
 } from "../constants/shop-catalogs.constant";
 import { SET_DESCRIPTION_MAX_LENGTH, SET_NAME_MAX_LENGTH } from "../constants/sort-bins.constant";
 import { DEVICE_NAME_MAX_LENGTH } from "../constants/sorters.constant";
 import { storagePickListEntries } from "../storage-pick-list";
 import {
+  EMPTY_BIN_NEW_LOCATION,
   STORAGE_LOCATION_BATCH_SIZE_MAX,
   STORAGE_LOCATION_CAPACITY_MAX,
   STORAGE_LOCATION_NAME_MAX_LENGTH,
@@ -50,7 +53,9 @@ import {
   WEBHOOK_URL_MAX_LENGTH,
 } from "../constants/webhooks.constant";
 import { isConditionMultiplier } from "../card-condition";
+import { EMPLOYEE_TITLE_NAME_MAX_LENGTH } from "../constants/business.constant";
 import { formValidationMessage } from "../form-validation";
+import { businessPermissionsSchema } from "./business-forms.schema";
 import { PI_HOST_NAME_MAX_LENGTH, PI_SETUP_WIFI_COUNTRY_PATTERN } from "../constants/pi-link.constant";
 import { wifiPasswordSchema, wifiSsidSchema } from "../sorter-wifi";
 import { isPiPairingCode, normalizePiPairingCode } from "../pi-link";
@@ -126,15 +131,18 @@ export const createCollectionFormSchema = z.object({
   gameGuid: z.string().min(1, formValidationMessage("gameRequired")),
   lang: z.string().min(1, formValidationMessage("languageRequired")),
   matchAllLanguages: z.boolean(),
+  matchLanguages: z.array(z.string()),
+  isPrivate: z.boolean(),
 });
 
 export const newCollectionFormSchema = z.discriminatedUnion("sortsByGame", [
   createCollectionFormSchema.extend({ sortsByGame: z.literal(false) }),
-  createCollectionFormSchema.pick({ name: true }).extend({
+  createCollectionFormSchema.pick({ name: true, isPrivate: true }).extend({
     sortsByGame: z.literal(true),
     gameGuid: z.string(),
     lang: z.string(),
     matchAllLanguages: z.boolean(),
+    matchLanguages: z.array(z.string()),
   }),
 ]);
 
@@ -172,6 +180,12 @@ export const raspberryPiRunFormSchema = z.object({
 
 export const piHostNameFormSchema = z.object({
   name: nameSchema(PI_HOST_NAME_MAX_LENGTH),
+});
+
+export const employeeTitleFormSchema = z.object({
+  name: nameSchema(EMPLOYEE_TITLE_NAME_MAX_LENGTH),
+  permissions: businessPermissionsSchema,
+  memberUserIds: z.array(z.string().min(1)),
 });
 
 export const piHostSetupFormSchema = z
@@ -215,6 +229,14 @@ const shopCatalogReservationHoldDaysSchema = z
   .number()
   .refine((days) => (CARD_RESERVATION_HOLD_DAY_CHOICES as readonly number[]).includes(days));
 
+const shopCatalogReservationPolicySchema = z
+  .string()
+  .trim()
+  .max(
+    SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
+    formValidationMessage("nameTooLong", { max: SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH }),
+  );
+
 function hasShopCatalogSource(
   values: Pick<z.infer<typeof shopCatalogFieldsSchema>, "collectionGuids" | "storageLocationGuids">,
 ): boolean {
@@ -233,6 +255,8 @@ export const shopCatalogFormSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean(),
     isKiosk: z.boolean(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema,
+    reservationPolicy: shopCatalogReservationPolicySchema,
+    shortDomain: z.string().nullable(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);
 
@@ -244,6 +268,8 @@ export const shopCatalogRequestSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean().optional(),
     isKiosk: z.boolean().optional(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema.optional(),
+    reservationPolicy: shopCatalogReservationPolicySchema.optional(),
+    shortDomain: z.string().nullable().optional(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);
 
@@ -269,6 +295,24 @@ export const storageLocationNameFormSchema = z.object({
   name: nameSchema(STORAGE_LOCATION_NAME_MAX_LENGTH),
   capacity: storageLocationCapacitySchema,
   batchSize: storageLocationBatchSizeSchema,
+  isPrivate: z.boolean(),
+});
+
+export const binLocationChoiceSchema = z.object({
+  locationGuid: z.string().min(1, formValidationMessage("storageLocationRequired")),
+  newName: z
+    .string()
+    .trim()
+    .max(
+      STORAGE_LOCATION_NAME_MAX_LENGTH,
+      formValidationMessage("nameTooLong", { max: STORAGE_LOCATION_NAME_MAX_LENGTH }),
+    ),
+});
+
+export const emptyBinLocationSchema = binLocationChoiceSchema.superRefine((values, ctx) => {
+  if (values.locationGuid === EMPTY_BIN_NEW_LOCATION && !values.newName) {
+    ctx.addIssue({ code: "custom", message: formValidationMessage("nameRequired"), path: ["newName"] });
+  }
 });
 
 export const storageLocationBulkSizesFormSchema = z
@@ -370,12 +414,24 @@ export const webhookFormSchema = z.object({
     .min(1, formValidationMessage("eventsRequired")),
 });
 
+export const priceSourceSchema = z.custom<PriceSource>((value) =>
+  PRICE_SOURCES.includes(value as PriceSource),
+);
+
+export const conditionMultipliersSchema = z.custom<ConditionMultipliers>(
+  (value) =>
+    !!value &&
+    typeof value === "object" &&
+    CARD_CONDITIONS.every((condition) =>
+      isConditionMultiplier((value as Record<string, unknown>)[condition]),
+    ),
+  formValidationMessage("conditionMultipliersInvalid"),
+);
+
 export const orgSettingsDraftFormSchema = z.object({
   primaryColor: z.string().nullable(),
   scannerLayout: z.enum(["horizontal", "vertical"]),
-  priceSource: z.custom<PriceSource>((value) =>
-    PRICE_SOURCES.includes(value as PriceSource),
-  ),
+  priceSource: priceSourceSchema,
   sessionWrappedEnabled: z.boolean(),
   ocrEnabled: z.boolean(),
   highAccuracyScans: z.boolean(),
@@ -391,15 +447,7 @@ export const orgSettingsDraftFormSchema = z.object({
   pauseOnAmbiguousScans: z.boolean(),
   leaderboardOptIn: z.boolean(),
   correctionAutoCloseSeconds: z.number().int().positive().nullable(),
-  conditionMultipliers: z.custom<ConditionMultipliers>(
-    (value) =>
-      !!value &&
-      typeof value === "object" &&
-      CARD_CONDITIONS.every((condition) =>
-        isConditionMultiplier((value as Record<string, unknown>)[condition]),
-      ),
-    formValidationMessage("conditionMultipliersInvalid"),
-  ),
+  conditionMultipliers: conditionMultipliersSchema,
 });
 
 export const soundRulesDraftFormSchema = z.object({
@@ -547,6 +595,7 @@ export const presetDetailsFormSchema = presetDescriptionFormSchema.extend({
 export type PresetDetailsFormValues = z.infer<typeof presetDetailsFormSchema>;
 export type PiHostClaimFormInput = z.input<typeof piHostClaimFormSchema>;
 export type PiHostClaimFormValues = z.output<typeof piHostClaimFormSchema>;
+export type EmployeeTitleFormValues = z.infer<typeof employeeTitleFormSchema>;
 export type PiHostNameFormValues = z.infer<typeof piHostNameFormSchema>;
 export type RaspberryPiRunFormValues = z.infer<typeof raspberryPiRunFormSchema>;
 export type PiHostSetupFormInput = z.input<typeof piHostSetupFormSchema>;
@@ -558,3 +607,18 @@ export const deleteAccountPasswordSchema = (requiresPassword: boolean) =>
       ? z.string().min(1, formValidationMessage("currentPasswordRequired"))
       : z.string(),
   });
+
+export const personalApiKeyFormSchema = z.object({
+  name: z.string().trim().min(1, formValidationMessage("nameRequired")),
+});
+
+export const verifyEmailFormSchema = z.object({
+  otp: z
+    .string()
+    .trim()
+    .length(
+      EMAIL_VERIFICATION_CODE_LENGTH,
+      formValidationMessage("verificationCodeLength", { length: EMAIL_VERIFICATION_CODE_LENGTH }),
+    )
+    .regex(/^\d+$/, formValidationMessage("verificationCodeNumeric")),
+});

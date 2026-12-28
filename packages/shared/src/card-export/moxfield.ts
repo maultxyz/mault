@@ -24,16 +24,19 @@ export const moxfieldAdapter: ExportAdapter = {
     "Proxy",
     "Purchase Price (USD)",
   ],
-  row: ({ card, quantity, isFoil, condition, language }) => [
-    String(quantity),
-    csvEscape(card.name),
-    card.set.toUpperCase(),
-    conditionLabel(condition),
-    CARD_LANGUAGE_NAMES[language] ?? language.toUpperCase(),
-    isFoil ? "foil" : "",
-    card.collectorNumber,
-    "False",
-    "False",
-    purchasePrice(card, isFoil),
-  ],
+  row: (entry) => {
+    const { card, quantity, isFoil, condition, language } = entry;
+    return [
+      String(quantity),
+      csvEscape(card.name),
+      card.set.toUpperCase(),
+      conditionLabel(condition),
+      CARD_LANGUAGE_NAMES[language] ?? language.toUpperCase(),
+      isFoil ? "foil" : "",
+      card.collectorNumber,
+      "False",
+      "False",
+      purchasePrice(entry),
+    ];
+  },
 };

@@ -9,7 +9,11 @@ import {
 import { intakeLotsQueryOptions } from "@/features/business/api/business";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
-import { PRICE_LABEL_INTAKE_LOTS_PAGE } from "@/lib/constants/price-labels";
+import {
+  PRICE_LABEL_INTAKE_LOTS_PAGE,
+  PRICE_LABEL_SOURCE_GUID_PARAM,
+  PRICE_LABEL_SOURCE_PARAM,
+} from "@/lib/constants/price-labels";
 import type {
   PriceLabelSourceFieldsProps,
   PriceLabelSourceOption,
@@ -18,9 +22,11 @@ import { PRICE_LABEL_SOURCES, type PriceLabelSource } from "@magic-vault/shared"
 import { useQuery } from "@tanstack/react-query";
 import { useController, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 
 export function PriceLabelSourceFields({ form, orgId, loadedSourceName }: PriceLabelSourceFieldsProps) {
   const { t } = useTranslation("business");
+  const [, setSearchParams] = useSearchParams();
   const { collections } = useCollections();
   const source = useWatch({ control: form.control, name: "source" });
   const { data: locations = [] } = useQuery({
@@ -50,20 +56,29 @@ export function PriceLabelSourceFields({ form, orgId, loadedSourceName }: PriceL
     sourceOptions.unshift({ guid: sourceGuidField.value, name: selectedSourceName });
   }
 
+  const rememberSource = (nextSource: PriceLabelSource, nextGuid: string) =>
+    setSearchParams(
+      nextGuid
+        ? { [PRICE_LABEL_SOURCE_PARAM]: nextSource, [PRICE_LABEL_SOURCE_GUID_PARAM]: nextGuid }
+        : { [PRICE_LABEL_SOURCE_PARAM]: nextSource },
+      { replace: true },
+    );
   const changeSource = (nextSource: PriceLabelSource) => {
+    rememberSource(nextSource, "");
     sourceField.onChange(nextSource);
     form.setValue("sourceGuid", "");
     form.setValue("deselectedScanIds", []);
     form.setValue("customPrices", {});
   };
   const changeSourceGuid = (nextGuid: string) => {
+    rememberSource(source, nextGuid);
     sourceGuidField.onChange(nextGuid);
     form.setValue("deselectedScanIds", []);
     form.setValue("customPrices", {});
   };
 
   return (
-    <div data-tour="labels-source" className="grid gap-3 md:grid-cols-2 md:gap-2">
+    <div data-tour="labels-source" className="grid gap-3 md:gap-2">
       <Field>
         <FieldLabel htmlFor="price-label-source">{t("priceLabels.form.source")}</FieldLabel>
         <Select

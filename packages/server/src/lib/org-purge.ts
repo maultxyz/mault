@@ -11,6 +11,7 @@ import {
 import {
   accuracyChecks,
   autoRepriceAlertViews,
+  cardPriceWatches,
   auditLog,
   binHeights,
   binRoutes,
@@ -32,8 +33,10 @@ import {
   orgCustomDomains,
   orgProfiles,
   tradeOffers,
+  lookingForCards,
   shareLinks,
   intakeLots,
+  bulkJobNotices,
   bulkJobs,
   moduleConfigs,
   apiKeyUsageDaily,
@@ -48,6 +51,7 @@ import {
   statsSyncKeys,
   manapoolConnections,
   marketplaceStockRemovals,
+  priceSyncFollowUps,
   orgMarketplaces,
   unmatchedCards,
   notificationRules,
@@ -55,6 +59,7 @@ import {
   soundRules,
   ledRules,
   csvExportTemplates,
+  orgEvents,
   storageLocations,
   webhookEndpoints,
 } from "../db/schema";
@@ -152,6 +157,7 @@ export async function purgeOrgData(
   await tx.delete(cardSales).where(eq(cardSales.orgId, orgId));
   await tx.delete(fulfilmentOrders).where(eq(fulfilmentOrders.orgId, orgId));
   await tx.delete(tradeOffers).where(eq(tradeOffers.orgId, orgId));
+  await tx.delete(lookingForCards).where(eq(lookingForCards.orgId, orgId));
   await tx.delete(cardReservations).where(eq(cardReservations.orgId, orgId));
   await tx.delete(blockedGuests).where(eq(blockedGuests.orgId, orgId));
   await tx
@@ -198,6 +204,7 @@ export async function purgeOrgData(
   await tx.delete(soundRules).where(eq(soundRules.orgId, orgId));
   await tx.delete(ledRules).where(eq(ledRules.orgId, orgId));
   await tx.delete(csvExportTemplates).where(eq(csvExportTemplates.orgId, orgId));
+  await tx.delete(orgEvents).where(eq(orgEvents.orgId, orgId));
   await tx
     .delete(notificationRules)
     .where(eq(notificationRules.orgId, orgId));
@@ -247,6 +254,9 @@ export async function purgeOrgServerData(orgId: string): Promise<void> {
   await db.delete(marketplaceStockRemovals).where(eq(marketplaceStockRemovals.orgId, orgId));
   await db.delete(orgMarketplaces).where(eq(orgMarketplaces.orgId, orgId));
   await db.delete(autoRepriceAlertViews).where(eq(autoRepriceAlertViews.orgId, orgId));
+  await db.delete(bulkJobNotices).where(eq(bulkJobNotices.orgId, orgId));
+  await db.delete(priceSyncFollowUps).where(eq(priceSyncFollowUps.orgId, orgId));
+  await db.delete(cardPriceWatches).where(eq(cardPriceWatches.orgId, orgId));
   await purgeOrgContentReports(orgId);
   forgetDiscordGuildOrgs();
   forgetLeaderboardOptIns();

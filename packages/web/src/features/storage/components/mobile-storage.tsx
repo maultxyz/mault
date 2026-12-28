@@ -79,6 +79,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { storageLocationFillText } from "@/features/storage/lib/storage-location-fill";
 import { useStoragePlanCounts } from "@/features/storage/api/use-storage-plan-uses";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function MobileStorage() {
   const { t } = useTranslation("storage");
@@ -257,7 +258,7 @@ export function MobileStorage() {
                 <Button
                   variant="ghost"
                   className={MOBILE_CIRCLE_BUTTON_CLASS}
-                  aria-label={t("page.rename")}
+                  aria-label={t("page.edit")}
                   disabled={isMutating}
                   onClick={() => {
                     setMenuLocation(null);
@@ -483,6 +484,7 @@ export function MobileStorage() {
                         <MobileListRow
                           icon={<IconBox />}
                           label={location.name}
+                          labelAccessory={<PrivateLockIcon isPrivate={location.isPrivate} />}
                           description={[
                             storageLocationFillText(location, t) ??
                               t("page.cardCount", { count: location.cardCount }),

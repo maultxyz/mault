@@ -10,7 +10,11 @@ import {
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { ListGroup } from "@/components/ui/list-group";
-import { tradeLinkLookingForQueryOptions } from "@/features/looking-for/api/looking-for-list";
+import {
+  tradeLinkLookingForOverviewQueryOptions,
+  tradeLinkLookingForQueryOptions,
+} from "@/features/looking-for/api/looking-for-list";
+import { TradeLookingForBoard } from "@/features/looking-for/components/trade-looking-for-board";
 import { useTradeDraft } from "@/features/trade-offers/api/use-trade-draft";
 import { TradeCardRow } from "@/features/trade-offers/components/trade-card-row";
 import { addOfferedCard } from "@/features/trade-offers/lib/trade-draft";
@@ -19,8 +23,13 @@ import type { TradeLookingForSectionProps } from "@/lib/interfaces/looking-for";
 
 export function TradeLookingForSection({ link }: TradeLookingForSectionProps) {
   const { t } = useTranslation();
-  const { data: cards = [] } = useQuery(tradeLinkLookingForQueryOptions(link));
+  const { data: overview, isError } = useQuery(tradeLinkLookingForOverviewQueryOptions(link));
+  const { data: cards = [] } = useQuery({
+    ...tradeLinkLookingForQueryOptions(link),
+    enabled: isError || overview?.usesFullList === false,
+  });
   const draft = useTradeDraft();
+  if (overview?.usesFullList) return <TradeLookingForBoard link={link} overview={overview} />;
   if (cards.length === 0) return null;
 
   const offeredQuantityOf = (card: LookingForCard) =>

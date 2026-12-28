@@ -17,6 +17,7 @@ import { currentPreviewPlan } from "./plan-preview";
 import { refreshPricingMode } from "./pricing-mode";
 import { refreshAppLimits } from "./app-limits";
 import { refreshShareLinkLengths } from "./share-link-lengths";
+import { refreshShortLinkDomainDefaults } from "./short-link-domains";
 import { refreshFeatureFlags } from "./feature-flags";
 import { PLAN_CONFIG_LOAD_RETRY_MS } from "./constants/timing";
 import {
@@ -57,6 +58,7 @@ export function defaultPlanConfig(): PlanConfig {
         longShareLinks: false,
         fullResolutionScanPhotos: false,
         customCsvExports: false,
+        scanPhotoZips: false,
       },
       limits: {
         dailyScans: FREE_PLAN_DAILY_SCAN_LIMIT,
@@ -83,6 +85,7 @@ export function defaultPlanConfig(): PlanConfig {
         longShareLinks: true,
         fullResolutionScanPhotos: false,
         customCsvExports: true,
+        scanPhotoZips: true,
       },
       limits: {
         dailyScans: ENTHUSIAST_PLAN_DAILY_SCAN_LIMIT,
@@ -109,6 +112,7 @@ export function defaultPlanConfig(): PlanConfig {
         longShareLinks: true,
         fullResolutionScanPhotos: true,
         customCsvExports: true,
+        scanPhotoZips: true,
       },
       limits: {
         dailyScans: null,
@@ -135,6 +139,7 @@ export function defaultPlanConfig(): PlanConfig {
         longShareLinks: true,
         fullResolutionScanPhotos: true,
         customCsvExports: true,
+        scanPhotoZips: true,
       },
       limits: {
         dailyScans: null,
@@ -207,11 +212,17 @@ export function parsePlanConfig(input: unknown): PlanConfig | null {
   return config;
 }
 
+let markPlanConfigLoaded: () => void;
+export const whenPlanConfigIsLoaded = new Promise<void>((resolve) => {
+  markPlanConfigLoaded = resolve;
+});
+
 export async function refreshPlanConfig(): Promise<PlanConfig> {
   const [rows] = await Promise.all([
     db.select().from(planSettings),
     refreshPricingMode(),
     refreshShareLinkLengths(),
+    refreshShortLinkDomainDefaults(),
     refreshAppLimits(),
     refreshFeatureFlags(),
   ]);
@@ -223,6 +234,7 @@ export async function refreshPlanConfig(): Promise<PlanConfig> {
     next[plan] = mergeSettings(defaults[plan], row.features, row.limits);
   }
   cachedConfig = next;
+  markPlanConfigLoaded();
   return next;
 }
 

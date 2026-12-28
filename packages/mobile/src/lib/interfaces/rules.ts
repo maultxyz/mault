@@ -12,8 +12,12 @@ import type {
   OrderSortPass,
   PresetWorkflow,
   PresetWorkflowStep,
+  PlayingCard,
+  PickList,
+  SortTestGroupCheck,
   RepackSlot,
   RuleWarning,
+  StoragePlanBinAssignments,
 } from "@magic-vault/shared";
 
 export interface BinSaveInput {
@@ -30,6 +34,7 @@ export interface BinSaveInput {
   maxCopiesBy?: string | null;
   maxCards?: number | null;
   pickList?: PickListInput | null;
+  emptyIntoCollectionGuid?: string | null;
 }
 
 
@@ -119,6 +124,42 @@ export interface BinLandingPreviewProps {
   collectionGuid: string;
 }
 
+export interface SortTestSubject {
+  card: PlayingCard;
+  isFoil: boolean;
+  foilType?: string | null;
+  stamp?: string | null;
+  scannedBinNumber?: number;
+}
+
+export interface SortTestResultProps {
+  subject: SortTestSubject;
+  bins: BinConfig[];
+  binSet: BinSet | undefined;
+  fieldDefinitions: FieldMeta[];
+}
+
+export interface SortTestSheetProps extends Omit<SortTestResultProps, "subject"> {
+  subject: SortTestSubject | null;
+  onClose: () => void;
+}
+
+export interface CardSortTestRowProps {
+  collection: Collection;
+  subject: SortTestSubject;
+}
+
+export interface SortTestGroupChecksProps {
+  check: SortTestGroupCheck;
+  fieldDefinitions: FieldMeta[];
+}
+
+export interface PickListEntriesProps {
+  binGuid: string;
+  pickList: PickList;
+  disabled?: boolean;
+}
+
 export interface RuleListSectionProps {
   bins: BinConfig[];
   fieldDefinitions: FieldMeta[];
@@ -199,6 +240,7 @@ export interface BinSetHistoryEntry {
 export interface StoragePlanDraft {
   isOpen: boolean;
   locationGuids: string[];
+  binAssignments: StoragePlanBinAssignments;
 }
 
 export interface RuleGroupSkeletonProps {

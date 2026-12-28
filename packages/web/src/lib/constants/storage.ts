@@ -25,7 +25,7 @@ export {
   STORAGE_PATH,
 };
 
-export const EMPTY_BIN_NEW_LOCATION = "__new__";
+export { EMPTY_BIN_NEW_LOCATION } from "@magic-vault/shared";
 
 export const EMPTY_STORAGE_LOCATION_BULK_SIZES_FORM: StorageLocationBulkSizesFormValues = {
   changesCapacity: false,
@@ -41,6 +41,7 @@ export const EMPTY_STORAGE_LOCATION_NAME_FORM: StorageLocationNameFormValues = {
   name: "",
   capacity: null,
   batchSize: null,
+  isPrivate: false,
 };
 
 export const DEFAULT_STORAGE_LOCATION_SERIES_FORM: StorageLocationSeriesFormValues = {
@@ -53,7 +54,8 @@ export const DEFAULT_STORAGE_LOCATION_SERIES_FORM: StorageLocationSeriesFormValu
 
 export const STORAGE_LOCATION_SERIES_PREVIEW_MAX = 6;
 export const EMPTY_BIN_NO_LOCATION = "__none__";
-export const MOVE_TARGET_COLLECTION_PREFIX = "collection:";
+export const MOVE_USES_RULES_SWITCH_ID = "move-uses-rules";
+export const MOVE_USES_RULES_DESCRIPTION_ID = "move-uses-rules-description";
 export const STORAGE_CARD_SEARCH_PARAM = "card";
 export const EMPTY_BIN_INTO_LOCATION_PARAM = "emptyInto";
 export const STORAGE_REVIEW_SEARCH_PARAM = "review";
@@ -76,7 +78,7 @@ export const STORAGE_LOCATION_VIEWS: readonly StorageLocationView[] = [
   "cards",
   "verify",
 ];
-export const STORAGE_PANEL_PADDING_TOP = "0.5rem";
+export const STORAGE_PANEL_PADDING = "0.5rem";
 export const STORAGE_TOOLBAR_TOP_CSS_VARIABLE = "--storage-toolbar-top";
 
 export function storageLabelsPath(locationGuids: string[] = []): string {

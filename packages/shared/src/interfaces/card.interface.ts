@@ -27,6 +27,7 @@ export interface PlayingCardCardKingdomPrice {
   productId?: number;
   retail: number | null;
   buylist: number | null;
+  isBuying?: boolean;
   inStock: number | null;
   url: string | null;
 }
@@ -52,16 +53,34 @@ export type CardPricesAtScan = Partial<
 export type CardFinishPrices = Partial<
   Pick<
     PlayingCard,
-    "priceFoil" | "priceEurFoil" | "priceCardKingdomFoil" | "priceFoilByCondition"
+    | "priceFoil"
+    | "priceEurFoil"
+    | "priceCardKingdomFoil"
+    | "priceFoilByCondition"
+    | "listingCountFoilByCondition"
   >
+> & { lowPriceFoil?: number | null; isLowestListingFoil?: boolean };
+
+export type CardFoilTypeCoverage = Partial<
+  Pick<PlayingCard, "mainFoilTypes" | "hasSeveralFoilTypes">
 >;
 
 export type CardStampPrices = Partial<
   Pick<
     PlayingCard,
-    "price" | "priceFoil" | "priceByCondition" | "priceFoilByCondition"
+    | "price"
+    | "priceFoil"
+    | "priceByCondition"
+    | "priceFoilByCondition"
+    | "listingCountByCondition"
+    | "listingCountFoilByCondition"
   >
->;
+> & {
+  lowPrice?: number | null;
+  lowPriceFoil?: number | null;
+  isLowestListing?: boolean;
+  isLowestListingFoil?: boolean;
+};
 
 export interface CardFinish {
   isFoil?: boolean | null;
@@ -111,6 +130,8 @@ export interface PlayingCard {
   foilOnlyFoilType?: string;
   hasNoFoilPrinting?: boolean;
   finishPrices?: Record<string, CardFinishPrices>;
+  mainFoilTypes?: string[];
+  hasSeveralFoilTypes?: boolean;
   stamps?: string[];
   stampPrices?: Record<string, CardStampPrices>;
   purchaseLinks?: CardPurchaseLinks;

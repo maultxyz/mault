@@ -1,19 +1,31 @@
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CARD_CONDITIONS, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
+import { BULK_MOVE_RULES_FLAG, CARD_CONDITIONS, EXPORT_RULES_FLAG, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { Sheet } from "@/components/ui/sheet";
+import { useMobilePricing } from "@/features/business/api/use-mobile-pricing";
+import { rememberSetPricesSelection } from "@/features/business/lib/set-prices-selection-store";
 import { useCardBulkActions } from "@/features/cards/api/use-card-bulk-actions";
+import { useScanPhotoZip } from "@/features/cards/api/use-scan-photo-zip";
+import { ScanPhotoZipRow } from "@/features/cards/components/scan-photo-zip-row";
+import { setExportRulesSelection } from "@/features/cards/lib/export-rules-selection-store";
+import { setBulkMoveSelection } from "@/features/cards/lib/bulk-move-selection-store";
 import { ExportFormatGroups } from "@/features/cards/components/export-format-groups";
+import { ExportedCardsSheet } from "@/features/cards/components/exported-cards-sheet";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { SET_PRICES_ROUTE } from "@/lib/constants/business";
+import { BULK_EXPORT_ROUTE, BULK_MOVE_ROUTE } from "@/lib/constants/cards";
 import { SPACING } from "@/lib/constants/theme";
 import type { CardBulkActionsPicker, CardBulkActionsSheetProps } from "@/lib/interfaces/cards";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function CardBulkActionsSheet({
   visible,
@@ -23,18 +35,34 @@ export function CardBulkActionsSheet({
   onClose,
   onFinished,
   unmatchedActions,
+  isExportFollowUp = false,
 }: CardBulkActionsSheetProps) {
   const { t } = useTranslation();
   const [picker, setPicker] = useState<CardBulkActionsPicker | null>(null);
   const orgId = useActiveOrgId();
   const billing = useQuery(billingQueryOptions(orgId));
   const canUseStorage = !!billing.data && billing.data.storage !== false;
-  const locations = useQuery(storageLocationsQueryOptions(orgId, canUseStorage && visible));
+  const locations = useQuery(storageLocationsQueryOptions(orgId, canUseStorage && (visible || picker !== null)));
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storageLocationGuid);
-  const bulk = useCardBulkActions({ references, storageLocationGuid, exportName, onFinished });
+  const hasScanTools = useMobileScanToolsEnabled();
+  const bulk = useCardBulkActions({
+    references,
+    storageLocationGuid,
+    exportName,
+    onFinished,
+    onExported: hasScanTools ? () => setPicker("exported") : undefined,
+  });
   const count = references.length;
+  const canMoveByRules =
+    billing.data?.featureFlags?.[BULK_MOVE_RULES_FLAG] === true &&
+    bulk.ruleGameGuid !== null &&
+    ((canUseStorage && moveTargets.length > 0) || bulk.targetCollections.length > 0);
+  const photoZip = useScanPhotoZip({ exportName, onStarted: onFinished });
+  const canExportByRules =
+    billing.data?.featureFlags?.[EXPORT_RULES_FLAG] === true && bulk.ruleGameGuid !== null;
   const unmatchedCount = unmatchedActions?.count ?? 0;
   const manapool = useManapoolActions();
+  const canSetPrices = useMobilePricing().setPricesTabs.length > 0;
   const tagOptions = cardTagsFor(
     billing.data?.businessTools === true && billing.data.featureFlags?.marketplaceListings === true,
     billing.data?.featureFlags,
@@ -52,7 +80,7 @@ export function CardBulkActionsSheet({
   return (
     <>
       <Sheet
-        visible={visible && picker == null}
+        visible={visible && !isExportFollowUp && picker == null}
         onClose={onClose}
         title={t("cardBulk.selectedCount", { count: count + unmatchedCount })}
       >
@@ -75,7 +103,7 @@ export function CardBulkActionsSheet({
         ) : null}
         {count > 0 ? (
           <ListGroup>
-            {bulk.exportAdapters.length > 0 ? (
+            {bulk.exportAdapters.length > 0 || photoZip.isOffered ? (
               <ListRow icon="upload" title={t("export.button")} disabled={bulk.isPending} onPress={() => setPicker("export")} />
             ) : null}
             {bulk.foilOptions ? (
@@ -87,6 +115,22 @@ export function CardBulkActionsSheet({
               disabled={bulk.isPending}
               onPress={() => setPicker("condition")}
             />
+            {canSetPrices ? (
+              <ListRow
+                icon="tag"
+                title={t("business.setPrices.button")}
+                disabled={bulk.isPending}
+                onPress={() =>
+                  choose(() => {
+                    rememberSetPricesSelection({
+                      scanIds: references.map((reference) => reference.scanId),
+                      onFinished,
+                    });
+                    router.push(SET_PRICES_ROUTE);
+                  })
+                }
+              />
+            ) : null}
             {manapool.canUpload ? (
               <ListRow
                 icon="upload"
@@ -126,6 +170,19 @@ export function CardBulkActionsSheet({
                 onPress={() => setPicker("collection")}
               />
             ) : null}
+            {canMoveByRules ? (
+              <ListRow
+                icon="rules"
+                title={t("moveRules.title")}
+                disabled={bulk.isPending}
+                onPress={() =>
+                  choose(() => {
+                    setBulkMoveSelection({ references, storageLocationGuid, onFinished });
+                    router.push(BULK_MOVE_ROUTE);
+                  })
+                }
+              />
+            ) : null}
             {storageLocationGuid ? (
               <ListRow
                 icon="storage"
@@ -150,6 +207,13 @@ export function CardBulkActionsSheet({
           </ListGroup>
         ) : null}
       </Sheet>
+      <ExportedCardsSheet
+        visible={picker === "exported" || (visible && isExportFollowUp && picker == null)}
+        count={count}
+        onMove={canUseStorage && moveTargets.length > 0 ? () => setPicker("location") : undefined}
+        onDelete={() => choose(bulk.confirmDelete)}
+        onKeep={() => choose(onFinished)}
+      />
       <Sheet
         visible={picker === "export"}
         onClose={() => setPicker(null)}
@@ -157,9 +221,34 @@ export function CardBulkActionsSheet({
         contentContainerStyle={{ gap: SPACING.md }}
       >
         <ExportFormatGroups
+          key={picker === "export" ? "open" : "closed"}
           adapters={bulk.exportAdapters}
-          onExport={(adapter) => choose(() => bulk.exportCsv(adapter))}
+          cardCount={count}
+          onExport={(run) => choose(() => bulk.exportCsv(run))}
         />
+        {photoZip.isOffered || canExportByRules ? (
+          <ListGroup>
+            {photoZip.isOffered ? (
+              <ScanPhotoZipRow
+                isPlanLocked={photoZip.isPlanLocked}
+                disabled={photoZip.isStarting}
+                onPress={() => choose(() => photoZip.startZip(references.map((reference) => reference.scanId)))}
+              />
+            ) : null}
+            {canExportByRules ? (
+              <ListRow
+                icon="rules"
+                title={t("export.byRules")}
+                onPress={() =>
+                  choose(() => {
+                    setExportRulesSelection({ references, storageLocationGuid, exportName, onFinished });
+                    router.push(BULK_EXPORT_ROUTE);
+                  })
+                }
+              />
+            ) : null}
+          </ListGroup>
+        ) : null}
       </Sheet>
       <OptionSheet
         visible={picker === "foil"}
@@ -194,7 +283,7 @@ export function CardBulkActionsSheet({
       <OptionSheet
         visible={picker === "location"}
         title={t("storage.moveToLocation")}
-        options={moveTargets.map((location) => ({ value: location.guid, label: location.name }))}
+        options={moveTargets.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchLocations")}
         onSelect={(locationGuid) =>
@@ -207,7 +296,7 @@ export function CardBulkActionsSheet({
       <OptionSheet
         visible={picker === "collection"}
         title={t("storage.moveToCollection")}
-        options={bulk.targetCollections.map((collection) => ({ value: collection.guid, label: collection.name }))}
+        options={bulk.targetCollections.map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchCollections")}
         onSelect={(collectionGuid) =>

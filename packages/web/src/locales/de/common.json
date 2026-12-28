@@ -7,7 +7,7 @@
     "label": "Fortschritt der Community-Prüfung",
     "valueText": "{{done}} von {{total}} Prüfungen erledigt",
     "percent": "{{percent}} % erledigt",
-    "description": "Prüfe, ob die Scans anderer die richtige Karte erkannt haben. Jede Prüfung verbessert die Kartenerkennung für alle.",
+    "description": "Prüfe die Scans anderer und verbessere so die Kartenerkennung für alle.",
     "start": "Mit dem Prüfen beginnen"
   },
   "nav": {
@@ -53,7 +53,6 @@
       "trayHeading": "Preise",
       "message_one": "Die automatische Neubepreisung hat {{count}} Verkaufspreis geändert.",
       "message_other": "Die automatische Neubepreisung hat {{count}} Verkaufspreise geändert.",
-      "view": "Preisänderungen ansehen",
       "dismissLabel": "Hinweis zur automatischen Neubepreisung verwerfen"
     },
     "dismiss": "Verwerfen",
@@ -63,7 +62,18 @@
       "empty": "Du bist auf dem neuesten Stand.",
       "refresh": "Benachrichtigungen aktualisieren",
       "refreshed": "Benachrichtigungen aktualisiert",
-      "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden"
+      "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden",
+      "needsAction": "Braucht deine Aufmerksamkeit",
+      "inProgress": "Läuft gerade",
+      "updates": "Neuigkeiten",
+      "clearAll": "Alle ausblenden",
+      "dismissAnnouncement": "Diese Ankündigung ausblenden",
+      "dismissed": "Benachrichtigung ausgeblendet"
+    },
+    "priceWarnings": {
+      "message_one": "Der Preis von {{count}} Karte hat sich stärker geändert als dein Grenzwert.",
+      "message_other": "Der Preis von {{count}} Karten hat sich stärker geändert als dein Grenzwert.",
+      "view": "Karten anzeigen"
     }
   },
   "breadcrumb": {
@@ -118,12 +128,15 @@
     "healthIssues_other": "{{count}} Probleme erkannt",
     "healthIssuesTooltip": "Probleme bei: {{names}}. Für Details klicken.",
     "noCardGames": "Keine Kartenspiele",
-    "noCardGamesTooltip": "Noch kein Kartenspiel hat Karten, daher kann kein Scan zugeordnet werden. Klicken, um eines zu synchronisieren.",
-    "noCardGamesMemberTooltip": "Noch kein Kartenspiel hat Karten, daher kann kein Scan zugeordnet werden. Bitte einen Admin, eines zu synchronisieren.",
+    "noCardGamesTooltip": "Scans können noch nicht zugeordnet werden. Klicken, um ein Kartenspiel zu synchronisieren.",
+    "noCardGamesMemberTooltip": "Scans können noch nicht zugeordnet werden. Bitte einen Admin, ein Kartenspiel zu synchronisieren.",
     "health": "Status",
     "healthOk": "Alle Systeme normal",
     "healthOkTooltip": "Die Datenbank ist erreichbar. Für Details klicken.",
-    "healthChecking": "Dienststatus wird geprüft…"
+    "healthChecking": "Dienststatus wird geprüft…",
+    "bulkJobWithOthers_one": "{{status}} · {{count}} weitere",
+    "bulkJobWithOthers_other": "{{status}} · {{count}} weitere",
+    "noBackgroundTasks": "Es laufen keine Hintergrundaufgaben"
   },
   "appVersion": {
     "outdatedBanner": "Eine neue Version von Mault ist verfügbar.",
@@ -155,7 +168,7 @@
   },
   "settingScope": {
     "device": "Nur dieses Gerät",
-    "deviceDescription": "Nur in diesem Browser gespeichert. Deine anderen Computer und Telefone und alle anderen in deiner Organisation behalten ihre eigene Einstellung."
+    "deviceDescription": "Nur in diesem Browser gespeichert. Andere Geräte und Mitglieder behalten ihre eigene Einstellung."
   },
   "deleteDialog": {
     "typeDeleteToConfirm": "Gib \"delete\" ein, um zu bestätigen",
@@ -177,6 +190,7 @@
     "discard": "Verwerfen",
     "save": "Speichern",
     "saving": "Speichern…",
+    "saved": "Gespeichert",
     "leaveTitle": "Ungespeicherte Änderungen verwerfen?",
     "leaveDescription": "Du hast ungespeicherte Änderungen. Wenn du jetzt gehst, gehen sie verloren.",
     "keepEditing": "Weiter bearbeiten",
@@ -189,15 +203,7 @@
     "revert": "Zurücksetzen"
   },
   "loadingGate": {
-    "loadingVault": "Dein Vault wird geladen…",
-    "quips": {
-      "shuffling": "Deck wird gemischt…",
-      "feeding": "Sortierer wird gefüttert…",
-      "polishing": "Foils werden poliert…",
-      "counting": "Karten werden gezählt…",
-      "pricing": "Tagespreise werden geprüft…",
-      "sorting": "Alles wird sortiert…"
-    }
+    "loadingVault": "Dein Vault wird geladen…"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -208,15 +214,26 @@
     "description": "Es ist ein unerwarteter Fehler aufgetreten. Lade die Seite neu.",
     "reload": "Seite neu laden"
   },
+  "appVersionInfo": {
+    "web": "Web v{{version}}",
+    "desktop": "Desktop v{{version}}",
+    "desktopUnknown": "Desktop-Version unbekannt",
+    "desktopUnknownHint": "Diese Desktop-App ist zu alt für die Versionsanzeige. Klicke, um die bekannten Angaben zu kopieren.",
+    "copy": "Versionsangaben kopieren",
+    "copied": "Versionsangaben kopiert",
+    "copyFailed": "Die Versionsangaben konnten nicht kopiert werden"
+  },
   "footer": {
     "donate": "Spenden",
     "donateAriaLabel": "Mault auf Buy Me a Coffee unterstützen",
+    "discord": "Discord",
     "openSource": "Open Source",
     "reportIssue": "Problem melden",
     "signIn": "Anmelden",
     "privacy": "Datenschutz",
     "terms": "AGB",
-    "copyright": "© {{year}} Mault LLC"
+    "copyright": "© {{year}} Mault LLC",
+    "cardRights": "Kartennamen, Kartenbilder und alle zugehörigen Marken sind Eigentum ihrer jeweiligen Inhaber. Mault besitzt keine Rechte daran und steht in keiner Verbindung zu diesen Unternehmen, wird von ihnen nicht unterstützt und nicht gesponsert."
   },
   "publicNav": {
     "pagesAria": "Seiten der Website",
@@ -227,7 +244,7 @@
       "selfHost": "Selbst hosten",
       "discordBot": "Discord-Bot",
       "chromeExtension": "Chrome-Erweiterung",
-      "download": "Download",
+      "download": "Desktop-App",
       "shop": "Shop",
       "makerWorld": "MakerWorld"
     },
@@ -248,10 +265,11 @@
     "title": "Tastenkürzel",
     "description": "Tastenkürzel werden ignoriert, während du in ein Feld tippst oder ein Dialog geöffnet ist.",
     "then": "dann",
+    "or": "oder",
     "off": "Aus",
     "singleKey": {
       "label": "Tastenkürzel mit nur einer Taste",
-      "hint": "Wenn aus, funktionieren nur Tastenkürzel mit Strg oder Cmd, Escape, Eingabe, Entf und die Pfeiltasten. In diesem Browser gespeichert."
+      "hint": "Wenn aus, funktionieren nur Kürzel mit Strg oder Cmd, Escape, Eingabe, Entf und Pfeiltasten."
     },
     "keys": {
       "space": "Leertaste",
@@ -404,6 +422,7 @@
     }
   },
   "validation": {
+    "fixHighlighted": "Einige Felder brauchen eine Korrektur. Prüfe die markierten und speichere dann erneut.",
     "nameRequired": "Gib einen Namen ein.",
     "nameTooLong": "Höchstens {{max}} Zeichen.",
     "ruleNameRequired": "Gib der Regel einen Namen.",
@@ -417,8 +436,11 @@
     "ledStepsTooLong": "Die Schritte dürfen insgesamt höchstens {{max}} Sekunden dauern.",
     "clipRequired": "Wähle einen Soundclip.",
     "conditionsRequired": "Füge mindestens eine Bedingung hinzu.",
+    "conditionValuesRequired": "Fülle jede Bedingung aus oder entferne sie.",
+    "moveTargetRequired": "Wähle, wohin diese Karten kommen.",
     "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
     "currentPasswordRequired": "Gib dein aktuelles Passwort ein.",
+    "passwordRequired": "Gib dein Passwort ein.",
     "passwordTooShort": "Muss mindestens {{min}} Zeichen lang sein.",
     "passwordMismatch": "Passwörter stimmen nicht überein.",
     "webhookUrlInvalid": "Gib eine öffentliche https://-URL ein.",
@@ -477,22 +499,30 @@
     "pricingInputsRequired": "Wähle einen Ausgangspreis.",
     "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein.",
     "salesChannelRequired": "Wähle, wo diese Bestellung verkauft wurde.",
-    "ruleOutputRequired": "Wähle einen Sound oder schalte das Licht ein."
+    "ruleOutputRequired": "Wähle einen Sound oder schalte das Licht ein.",
+    "priceWarningLimitRequired": "Gib einen Prozentsatz, einen Betrag oder beides ein.",
+    "eventDateRequired": "Wähle ein Datum.",
+    "eventTimeInvalid": "Gib eine Uhrzeit wie 18:30 ein.",
+    "eventStartTimeRequired": "Gib zuerst einen Beginn an.",
+    "eventRepeatEndTooEarly": "Wähle ein Datum nach dem ersten.",
+    "eventEndDateInvalid": "Wähle einen letzten Tag nach dem ersten, höchstens {{max}} Tage lang.",
+    "eventMaxPlayersInvalid": "Gib eine ganze Zahl ein, z. B. 32.",
+    "phoneInvalid": "Gib eine gültige Telefonnummer ein."
   },
   "memberSeatLock": {
     "title": "Diese Organisation hat ihr Mitgliederlimit überschritten",
-    "description_one": "Der Tarif von {{name}} enthält {{count}} Mitglied, und dein Platz liegt über diesem Limit. Bitte einen Inhaber, den Tarif zu erhöhen oder Mitglieder zu entfernen.",
-    "description_other": "Der Tarif von {{name}} enthält {{count}} Mitglieder, und dein Platz liegt über diesem Limit. Bitte einen Inhaber, den Tarif zu erhöhen oder Mitglieder zu entfernen.",
+    "description_one": "Der Tarif von {{name}} enthält {{count}} Mitglied. Bitte einen Inhaber, den Tarif zu erhöhen oder Mitglieder zu entfernen.",
+    "description_other": "Der Tarif von {{name}} enthält {{count}} Mitglieder. Bitte einen Inhaber, den Tarif zu erhöhen oder Mitglieder zu entfernen.",
     "switchOrganization": "Zu einer anderen Organisation wechseln",
     "tryAgain": "Erneut versuchen",
     "signOut": "Abmelden"
   },
   "organizationMembershipLock": {
     "title": "Diese Organisation ist für dich gesperrt",
-    "description_one": "Du kannst in {{count}} Organisation außerhalb des Business-Tarifs sein, Business-Organisationen haben kein Limit. {{name}} ist nicht im Business-Tarif und du bist ihr nach deiner anderen Organisation beigetreten, deshalb bleibt sie für dich gesperrt.",
-    "description_other": "Du kannst in {{count}} Organisationen außerhalb des Business-Tarifs sein, Business-Organisationen haben kein Limit. {{name}} ist nicht im Business-Tarif und du bist ihr nach deinen anderen Organisationen beigetreten, deshalb bleibt sie für dich gesperrt.",
-    "ownerHint": "Stelle {{name}} auf den Business-Tarif um, um sie zu entsperren, oder verlasse deine andere Organisation, die nicht im Business-Tarif ist.",
-    "memberHint": "Bitte einen Inhaber von {{name}}, sie auf den Business-Tarif umzustellen, oder verlasse deine andere Organisation, die nicht im Business-Tarif ist.",
+    "description_one": "{{name}} liegt über deinem Limit von {{count}} Organisation außerhalb des Business-Tarifs.",
+    "description_other": "{{name}} liegt über deinem Limit von {{count}} Organisationen außerhalb des Business-Tarifs.",
+    "ownerHint": "Stelle {{name}} auf den Business-Tarif um oder verlasse deine andere Organisation ohne Business-Tarif.",
+    "memberHint": "Bitte einen Inhaber, {{name}} auf den Business-Tarif umzustellen, oder verlasse deine andere Organisation ohne Business-Tarif.",
     "seePlans": "Tarife ansehen"
   },
   "planLock": {
@@ -547,7 +577,8 @@
     },
     "adminNavigation": "Admin-Navigation",
     "noPrice": "Kein Preis",
-    "loadingResults": "Ergebnisse werden geladen"
+    "loadingResults": "Ergebnisse werden geladen",
+    "private": "Privat"
   },
   "shareLink": {
     "triggerWithCount_one": "{{label}} ({{count}} aktiver Link)",
@@ -560,8 +591,8 @@
     "durationDays_one": "{{count}} Tag",
     "durationDays_other": "{{count}} Tage",
     "tradeLengthNote": "Tausch-Links gelten {{duration}}.",
-    "monitorShortLengthNote": "In deinem Tarif gelten Ansichtslinks {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Ansichtslinks bis zu {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
+    "monitorShortLengthNote": "Ansichtslinks gelten in deinem Tarif {{duration}}, mit Enthusiast und Business bis zu {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "Ansichtslinks gelten in deinem Tarif bis zu {{duration}}, mit Enthusiast und Business bis zu {{longestDuration}}.",
     "create": "Link erstellen",
     "linkLabel": "Link",
     "copy": "Link kopieren",
@@ -579,33 +610,38 @@
     "qrAlt": "QR-Code für diesen Link. Scanne ihn mit einer Handykamera, um den Link zu öffnen.",
     "qrHint": "Zum Öffnen scannen",
     "showPrices": "Preise anzeigen",
-    "showPricesDescription": "Ausschalten, um Kartenpreise und Summen für alle mit diesem Link auszublenden.",
+    "showPricesDescription": "Kartenpreise und Summen.",
+    "showStats": "Statistiken zeigen",
+    "showStatsDescription": "Kartenanzahl, Wert und Seltenheiten neben den Karten.",
     "requireGuestContact": "Kontaktdaten verlangen",
-    "requireGuestContactDescription": "Ausschalten, damit man ein Tauschangebot ohne E-Mail, Telefon oder Benutzername senden kann.",
+    "requireGuestContactDescription": "Angebote brauchen eine E-Mail, Telefonnummer oder einen Benutzernamen.",
     "typeLabel": "Link-Typ",
     "monitorType": "Ansichtslink",
     "tradeType": "Tausch-Link",
     "monitorTypeDescription": "Eine Ansicht der Karten, live während du scannst. Besucher können keine Angebote senden.",
-    "tradeTypeDescription": "Besucher können Karten auswählen und dir Tauschangebote senden, die in deinen Benachrichtigungen erscheinen.",
+    "tradeTypeDescription": "Besucher können Karten auswählen und dir Tauschangebote senden.",
     "checkFailedTitle": "Dieser Link konnte nicht geöffnet werden",
     "checkFailedDescription": "Prüfe deine Verbindung und versuche es erneut.",
     "shortLinkInvalidTitle": "Dieser Link funktioniert nicht",
-    "shortLinkInvalidDescription": "Prüfe, ob er vollständig kopiert wurde, oder bitte die Person, die ihn geteilt hat, um einen neuen Link.",
+    "shortLinkInvalidDescription": "Prüfe, ob er vollständig kopiert wurde, oder bitte um einen neuen Link.",
     "poweredBy": "Bereitgestellt von",
     "poweredByLabel": "Bereitgestellt von {{site}} (öffnet in einem neuen Tab)",
     "requireGuestAccount": "Konto verlangen",
-    "requireGuestAccountDescription": "Nur wer sich anmeldet, kann über diesen Link ein Tauschangebot senden.",
+    "requireGuestAccountDescription": "Nur wer sich anmeldet, kann ein Angebot senden.",
     "displayTitle": "TV-Anzeige",
-    "displayDescription": "Öffne das auf einem Fernseher oder großen Bildschirm, um jede Karte groß anzuzeigen, sobald sie gescannt wird.",
+    "displayDescription": "Zeigt jede gescannte Karte groß auf einem Fernseher oder großen Bildschirm.",
     "copyDisplay": "Link zur TV-Anzeige kopieren",
     "openDisplay": "Anzeige öffnen",
     "showScans": "Gescannte Fotos zeigen",
-    "showScansDescription": "Ausschalten, um nur das Referenzbild der Karte zu zeigen, nie deine Fotos der Karten.",
+    "showScansDescription": "Deine eigenen Fotos der Karten, nicht nur die Referenzbilder.",
     "labelLabel": "Bezeichnung (optional)",
     "labelPlaceholder": "Zum Beispiel: Discord-Tauschabend",
     "labelDescription": "Nur du und dein Team seht das, um Links auseinanderzuhalten.",
+    "shortDomainLabel": "Kurzlink-Domain",
     "publicLink": "Öffentlicher Link",
-    "publicLinkDescription": "Jeder kann ihn ohne Schlüssel in der Adresse öffnen. Widerrufen oder Ablaufen schließt ihn trotzdem. Aus lässt den privaten Link, der seinen Schlüssel in der Adresse trägt."
+    "publicLinkDescription": "Öffnet ohne Schlüssel in der Adresse, bis er widerrufen wird oder abläuft.",
+    "optionsLabel": "Optionen",
+    "open": "Öffnen"
   },
   "tradeOffers": {
     "lookingFor": {
@@ -644,7 +680,6 @@
     "trayMessageCash": "{{name}} möchte {{wanted}} für {{cash}}",
     "trayMessageCardsAndCash": "{{name}} möchte {{wanted}} für {{offered}} eigene plus {{cash}}",
     "trayMessageNothing": "{{name}} bittet um {{wanted}} ohne Gegenleistung",
-    "review": "Ansehen",
     "newOfferToast": "Neues Tauschangebot von {{name}}",
     "theyGetValue": "Sie bekommen",
     "youGetValue": "Du bekommst",
@@ -663,7 +698,7 @@
       "rowDetails": "{{source}} · {{wanted}} gewünscht · {{offered}} angeboten",
       "loadFailed": "Tauschangebote konnten nicht geladen werden.",
       "emptyTitle": "Noch keine Tauschangebote",
-      "emptyDescription": "Angebote kommen an, wenn jemand einen deiner Tauschlinks öffnet und Karten auswählt. Erstelle einen Tauschlink über das Teilen-Menü einer Sammlung oder eines Lagerorts.",
+      "emptyDescription": "Teile einen Tauschlink aus einer Sammlung oder einem Lagerort, um Angebote zu bekommen.",
       "status": {
         "pending": "Offen",
         "accepted": "Angenommen",
@@ -684,7 +719,7 @@
       "noMatchesSearch": "Keine Tausche passen zu „{{query}}“.",
       "noMatchesDescription": "Keine Tausche haben diesen Status.",
       "selectTitle": "Tausch auswählen",
-      "selectDescription": "Wähle einen Tausch aus der Liste, um zu sehen, was gewünscht und was angeboten wird."
+      "selectDescription": "Wähle einen Tausch, um zu sehen, was gewünscht und angeboten wird."
     },
     "cardList": {
       "cardCount_one": "{{count}} Karte",
@@ -698,7 +733,7 @@
         "set": "Set"
       },
       "groupByLocation": "Nach Lagerort gruppieren",
-      "groupByLocationHint": "Karten im Lager stehen in der Reihenfolge der Box, damit du sie in einem Durchgang heraussuchen kannst.",
+      "groupByLocationHint": "Zeigt gelagerte Karten in Boxreihenfolge, damit du sie in einem Durchgang heraussuchst.",
       "filterLabel": "Karten filtern",
       "filterPlaceholder": "Name oder Set",
       "filterResults_one": "{{count}} Karte passt",
@@ -731,11 +766,11 @@
     },
     "pickList": {
       "started": "Tausch angenommen. Hake die gewünschten Karten ab, während du sie heraussuchst.",
-      "acceptHint": "Beim Annehmen bekommst du eine Pickliste. Jede gewünschte Karte wird aus deinem Bestand entfernt, sobald du sie abhakst.",
-      "acceptDescription_one": "Du bekommst eine Pickliste für die {{count}} gewünschte Karte. Sie wird wenige Sekunden nach dem Abhaken aus deinem Bestand entfernt.",
-      "acceptDescription_other": "Du bekommst eine Pickliste für die {{count}} gewünschten Karten. Jede wird wenige Sekunden nach dem Abhaken aus deinem Bestand entfernt.",
+      "acceptHint": "Beim Annehmen bekommst du eine Pickliste. Abgehakte Karten werden aus deinem Bestand entfernt.",
+      "acceptDescription_one": "Gibt dir eine Pickliste für {{count}} Karte. Abgehakt verlässt sie deinen Bestand.",
+      "acceptDescription_other": "Gibt dir eine Pickliste für {{count}} Karten. Abgehakt verlassen sie deinen Bestand.",
       "title": "Pickliste",
-      "hint": "Hake jede Karte ab, wenn du sie herausziehst. Eine abgehakte Karte wird nach wenigen Sekunden aus deinem Bestand entfernt, bis dahin kannst du es rückgängig machen.",
+      "hint": "Hake jede herausgezogene Karte ab. Sie verlässt nach wenigen Sekunden deinen Bestand, außer du machst es rückgängig.",
       "pickedUndoable": "{{name}} gepickt. Die Karte verlässt deinen Bestand in wenigen Sekunden.",
       "undo": "Rückgängig",
       "progress": "{{picked}} von {{count}} gepickt",
@@ -793,9 +828,9 @@
         "accept": "Gegenangebot annehmen",
         "decline": "Gegenangebot ablehnen",
         "acceptTitle": "Dieses Gegenangebot annehmen?",
-        "acceptDescription": "Der Tausch mit {{name}} ist mit diesen Karten und diesem Bargeld vereinbart. Melde dich, um die Übergabe abzusprechen.",
+        "acceptDescription": "Vereinbart den Tausch mit diesen Karten und diesem Bargeld. Melde dich bei {{name}} für die Übergabe.",
         "declineTitle": "Dieses Gegenangebot ablehnen?",
-        "declineDescription": "Der Tausch mit {{name}} endet. Du kannst über den Tauschlink ein neues Angebot senden.",
+        "declineDescription": "Beendet den Tausch mit {{name}}. Über den Tauschlink kannst du ein neues Angebot senden.",
         "accepted": "Gegenangebot angenommen",
         "declined": "Gegenangebot abgelehnt",
         "failed": "Das Gegenangebot konnte nicht beantwortet werden. Versuche es erneut.",
@@ -806,8 +841,6 @@
       "declineAlerts": {
         "trayHeading": "Gesendete Tauschangebote",
         "message": "{{name}} hat dein Tauschangebot abgelehnt.",
-        "view": "Angebot ansehen",
-        "dismiss": "Ausblenden",
         "dismissFor": "Abgelehntes Tauschangebot an {{name}} ausblenden"
       },
       "yourDetails": "Deine Angaben"
@@ -819,7 +852,7 @@
       "inPerson": "Tausch vor Ort",
       "inPersonHint": "Fülle beide Seiten selbst aus und erfasse einen Tausch, den du gemacht hast.",
       "linkTitle": "Tauschlink erstellen",
-      "linkDescription": "Wähle, was der Tauschlink zeigt. Wer ihn öffnet, kann Karten auswählen und dir ein Angebot senden.",
+      "linkDescription": "Wähle, was der Link zeigt. Besucher können Karten auswählen und dir ein Angebot senden.",
       "sourceLabel": "Teilen aus",
       "sourcePlaceholder": "Sammlung oder Lagerort wählen",
       "collections": "Sammlungen",
@@ -830,7 +863,7 @@
     },
     "inPerson": {
       "title": "Tausch vor Ort",
-      "description": "Erfasse einen Tausch, den du persönlich gemacht hast. Karten, die du gibst, verlassen deinen Bestand, und Karten, die du bekommst, kommen in eine Sammlung.",
+      "description": "Karten, die du gibst, verlassen deinen Bestand. Karten, die du bekommst, kommen in eine Sammlung.",
       "detailsTitle": "Tauschpartner",
       "detailsDescription": "Optional, damit du weißt, mit wem du getauscht hast",
       "partnerName": "Name (optional)",
@@ -889,7 +922,7 @@
     "received": {
       "title_one": "Erhaltene Karte hinzufügen",
       "title_other": "Die {{count}} erhaltenen Karten hinzufügen",
-      "description": "Lege die Karten aus diesem Tausch in eine Sammlung, damit sie zum Bestand zählen. Das geht nur einmal.",
+      "description": "Lege die Karten aus diesem Tausch in eine Sammlung. Das geht nur einmal.",
       "collection": "Sammlung",
       "add_one": "{{count}} Karte hinzufügen",
       "add_other": "{{count}} Karten hinzufügen",
@@ -901,17 +934,17 @@
     "pickName": "Tausch: {{name}}",
     "pickCreated": "Tausch angenommen. Die Karten sind in einer neuen Pickliste.",
     "openPick": "Pickliste öffnen",
-    "acceptChoiceHint": "Beim Annehmen wählst du, ob die gewünschten Karten in eine Pickliste kommen oder sofort aus deinem Bestand entfernt werden.",
-    "acceptRemovesHint": "Beim Annehmen werden die gewünschten Karten aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
+    "acceptChoiceHint": "Beim Annehmen wählst du, ob die Karten in eine Pickliste kommen oder sofort deinen Bestand verlassen.",
+    "acceptRemovesHint": "Beim Annehmen werden die gewünschten Karten aus deinem Bestand entfernt und als verkauft erfasst.",
     "acceptPickQuestion": "Eine Pickliste für diese Karten erstellen?",
     "acceptPickYes": "Ja, Pickliste erstellen",
     "acceptPickNo": "Nein, jetzt entfernen",
-    "removeAcceptDescription_one": "Die {{count}} gewünschte Karte wird jetzt aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
-    "removeAcceptDescription_other": "Die {{count}} gewünschten Karten werden jetzt aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
+    "removeAcceptDescription_one": "{{count}} Karte wird jetzt aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
+    "removeAcceptDescription_other": "{{count}} Karten werden jetzt aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
     "acceptedRemoved_one": "Tausch angenommen. {{count}} Karte aus deinem Bestand entfernt.",
     "acceptedRemoved_other": "Tausch angenommen. {{count}} Karten aus deinem Bestand entfernt.",
-    "pickAcceptDescription_one": "Die {{count}} gewünschte Karte kommt in eine neue Pickliste. Sie verlässt deinen Bestand, wenn du die Pickliste abschließt.",
-    "pickAcceptDescription_other": "Die {{count}} gewünschten Karten kommen in eine neue Pickliste. Sie verlassen deinen Bestand, wenn du die Pickliste abschließt.",
+    "pickAcceptDescription_one": "{{count}} Karte kommt in eine neue Pickliste und verlässt deinen Bestand, wenn du sie abschließt.",
+    "pickAcceptDescription_other": "{{count}} Karten kommen in eine neue Pickliste und verlassen deinen Bestand, wenn du sie abschließt.",
     "pickStatus": {
       "open": "Pickliste offen",
       "fulfilled": "Pickliste abgeschlossen",
@@ -927,7 +960,7 @@
       "button": "Gegenangebot",
       "title": "Gegenangebot an {{name}}",
       "titleFallback": "Gegenangebot",
-      "description": "Ändere, was du gibst und was du dir wünschst. {{name}} kann es annehmen oder ablehnen.",
+      "description": "Ändere, was du gibst und dir wünschst. {{name}} kann annehmen oder ablehnen.",
       "getDescription": "Karten, die du von {{name}} möchtest",
       "getEmpty": "Suche Karten, die du von {{name}} möchtest.",
       "searchCollection": "Karten suchen in",
@@ -943,7 +976,7 @@
       "readyHint": "Prüfe beide Seiten und sende es dann an {{name}}.",
       "emptyHint": "Füge Karten oder Bargeld hinzu, um ein Gegenangebot zu machen.",
       "waitingTitle": "Du hast ein Gegenangebot gesendet",
-      "waitingDescription": "Gesendet am {{date}}. Warte darauf, dass {{name}} es annimmt oder ablehnt. Wenn du den Tausch ablehnst, ziehst du dein Gegenangebot zurück.",
+      "waitingDescription": "Gesendet am {{date}}, warte auf {{name}}. Lehnst du den Tausch ab, ziehst du dein Gegenangebot zurück.",
       "yourNote": "Deine Nachricht: „{{note}}“",
       "badge": "Gegenangebot",
       "tabs": {
@@ -984,18 +1017,39 @@
     "tradeLinks": {
       "button": "Tauschlinks",
       "title": "Tauschlinks",
-      "description": "Alle aktiven Tauschlinks dieser Organisation. Kopiere einen, zeige seinen QR-Code oder widerrufe ihn.",
-      "qrDescription": "Teile diesen Link oder lass jemanden den QR-Code scannen, um die Tauschseite zu öffnen.",
+      "description": "Kopiere oder widerrufe aktive Tauschlinks dieser Organisation oder zeige ihren QR-Code.",
+      "qrDescription": "Teile den Link oder QR-Code, um die Tauschseite zu öffnen.",
       "back": "Alle Tauschlinks",
       "loadFailed": "Tauschlinks konnten nicht geladen werden.",
       "emptyTitle": "Keine aktiven Tauschlinks",
       "emptyDescription": "Erstelle einen über Neuer Tausch und dann Tauschlink."
+    },
+    "conflicts": {
+      "badge": "Nicht mehr möglich",
+      "wantedByOthers_one": "{{count}} weiteres Angebot möchte Karten aus diesem Angebot",
+      "wantedByOthers_other": "{{count}} weitere Angebote möchten Karten aus diesem Angebot",
+      "cardsUnavailable_one": "{{count}} Karte in diesem Angebot ist weg oder reserviert",
+      "cardsUnavailable_other": "{{count}} Karten in diesem Angebot sind weg oder reserviert",
+      "counterOrDecline": "Du kannst es gerade nicht annehmen. Lehne es ab oder mach ein Gegenangebot mit anderen Karten.",
+      "declineOnly": "Dieses Angebot ist gerade nicht möglich. Du kannst es ablehnen.",
+      "blockedTitle_one": "{{count}} Tauschangebot ist nicht mehr möglich",
+      "blockedTitle_other": "{{count}} Tauschangebote sind nicht mehr möglich",
+      "blockedDescription": "Gewünschte Karten sind weg oder reserviert.",
+      "unavailableOfTotal_one": "{{count}} von {{total}} gewünschten Karten nicht verfügbar",
+      "unavailableOfTotal_other": "{{count}} von {{total}} gewünschten Karten nicht verfügbar",
+      "review": "Ansehen",
+      "keep": "Vorerst behalten",
+      "decline_one": "{{count}} Angebot ablehnen",
+      "decline_other": "{{count}} Angebote ablehnen",
+      "declined_one": "{{count}} Tauschangebot abgelehnt",
+      "declined_other": "{{count}} Tauschangebote abgelehnt",
+      "declineFailed": "Die Tauschangebote konnten nicht abgelehnt werden."
     }
   },
   "labelSheets": {
     "template": "Etikettentyp",
     "startPosition": "Bei Etikett beginnen",
-    "startPositionHint": "Überspringe Etiketten, die auf einem angebrochenen Bogen schon verwendet wurden. Gezählt wird von links nach rechts, von oben nach unten.",
+    "startPositionHint": "Überspringe benutzte Etiketten auf einem angebrochenen Bogen, gezählt von links nach rechts, oben nach unten.",
     "print": "Drucken",
     "printTips": "Drucktipps",
     "setupTitle": "Etiketten",
@@ -1058,8 +1112,7 @@
     "newReservationToast_other": "{{name}} hat {{count}} Karten reserviert",
     "trayHeading": "Reservierungen",
     "trayToPull_one": "{{name}} hat {{count}} Karte reserviert, die bereitgelegt werden muss",
-    "trayToPull_other": "{{name}} hat {{count}} Karten reserviert, die bereitgelegt werden müssen",
-    "trayReview": "Ansehen"
+    "trayToPull_other": "{{name}} hat {{count}} Karten reserviert, die bereitgelegt werden müssen"
   },
   "myReservations": {
     "new": "Neu",
@@ -1073,7 +1126,6 @@
     "open": "Offen",
     "past": "Vergangen",
     "trayHeading": "Deine Reservierungen",
-    "view": "Reservierungen ansehen",
     "alerts": {
       "held": "{{card}} ist jetzt bei {{catalog}} für dich zurückgelegt",
       "readyForPickup": "{{card}} liegt bei {{catalog}} zur Abholung bereit",
@@ -1081,7 +1133,6 @@
       "released": "{{catalog}} hat deine Reservierung von {{card}} freigegeben",
       "unavailable": "{{card}} bei {{catalog}} ist nicht mehr verfügbar"
     },
-    "dismiss": "Ausblenden",
     "dismissFor": "Hinweis zu {{card}} ausblenden",
     "stagesLabel": "Reservierungsstatus"
   },
@@ -1107,7 +1158,7 @@
   "managersOnlySetting": "Nur Inhaber und Admins der Organisation können das ändern.",
   "piLinkSetup": {
     "title": "Diesen Sortierer mit Mault verbinden",
-    "intro": "Dieser Sortierer speichert seine Karten in deinem Mault-Konto. Verbinde ihn einmal, dann erscheint er in Mault auf all deinen Geräten.",
+    "intro": "Einmal verbinden, dann landen seine Karten in deinem Konto und er erscheint auf all deinen Geräten.",
     "signInStep": "Melde dich bei Mault als Inhaber oder Admin deiner Organisation an.",
     "signInButton": "Bei Mault anmelden",
     "linkStep": "Wähle Diesen Sortierer verbinden. Mault öffnet Einstellungen, Raspberry Pis mit diesem Code bereits ausgefüllt.",
@@ -1141,7 +1192,7 @@
     "unblocked": "Blockierung von {{name}} aufgehoben",
     "blockFailed": "Die Blockierung konnte nicht geändert werden. Versuch es noch einmal.",
     "reportTitle": "{{name}} melden",
-    "reportDescription": "Das Mault-Team prüft jede Meldung und geht gegen Missbrauch vor. Wenn du nichts mehr von dieser Person hören willst, blockiere sie zusätzlich.",
+    "reportDescription": "Das Mault-Team prüft jede Meldung. Blockiere die Person zusätzlich, um nichts mehr von ihr zu hören.",
     "reasonLabel": "Grund",
     "reasons": {
       "spam": "Spam",
@@ -1175,13 +1226,16 @@
     "failed": "{{processed}} von {{total}} Karten waren fertig, bevor es angehalten wurde. Versuche es erneut, um den Rest abzuschließen. Fertige Karten bleiben fertig.",
     "retry": "Erneut versuchen",
     "retryFailed": "Konnte nicht neu gestartet werden. Versuche es noch einmal.",
-    "started": "Läuft im Hintergrund",
+    "started": "In die Warteschlange aufgenommen",
     "startedDescription_one": "{{count}} Karte. Du bekommst eine Nachricht, wenn es fertig ist.",
     "startedDescription_other": "{{count}} Karten. Du bekommst eine Nachricht, wenn es fertig ist.",
     "finishedDescription_one": "{{count}} Karte fertig.",
     "finishedDescription_other": "{{count}} Karten fertig.",
     "failedToastDescription": "Fertige Karten bleiben fertig. Versuche es erneut, um den Rest abzuschließen.",
     "open": "Öffnen",
+    "download": "Herunterladen",
+    "downloadFor": "Herunterladen: {{task}}",
+    "downloadFailed": "Die ZIP konnte nicht heruntergeladen werden. Versuche es erneut.",
     "progressLabel": "Fortschritt der Hintergrundaktualisierung",
     "counts": "{{processed}} von {{total}} Karten fertig",
     "leaveHint": "Du kannst diese Seite verlassen. Du bekommst eine Nachricht, wenn es fertig ist.",
@@ -1196,7 +1250,13 @@
       "acceptReview": "Prüfungen in {{name}} werden übernommen",
       "remove": "Karten werden aus {{name}} entfernt",
       "collectionToLocation": "{{target}} wird in {{name}} eingelagert",
-      "cardsToLocation": "Karten werden in {{name}} eingelagert"
+      "cardsToLocation": "Karten werden in {{name}} eingelagert",
+      "cardsFromLocation": "Karten werden ausgelagert",
+      "moveByRules": "Karten werden nach Regeln verschoben",
+      "scanPhotoZip": "Foto-ZIP {{name}} wird erstellt",
+      "csvImport": "Karten werden in {{name}} importiert",
+      "reprice": "Karten werden neu bepreist",
+      "repriceUndo": "Neubepreisung wird rückgängig gemacht"
     },
     "running": {
       "intakeAccept": "Wareneingang für {{name}} wird abgeschlossen: {{percent}} %",
@@ -1209,7 +1269,13 @@
       "acceptReview": "Prüfungen in {{name}} werden übernommen: {{percent}} %",
       "remove": "Karten werden aus {{name}} entfernt: {{percent}} %",
       "collectionToLocation": "{{target}} wird in {{name}} eingelagert: {{percent}} %",
-      "cardsToLocation": "Karten werden in {{name}} eingelagert: {{percent}} %"
+      "cardsToLocation": "Karten werden in {{name}} eingelagert: {{percent}} %",
+      "cardsFromLocation": "Karten werden ausgelagert: {{percent}} %",
+      "moveByRules": "Karten werden nach Regeln verschoben: {{percent}} %",
+      "scanPhotoZip": "Foto-ZIP wird erstellt: {{percent}} %",
+      "csvImport": "Wird importiert: {{percent}} %",
+      "reprice": "Neubepreisung: {{percent}} %",
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
     },
     "status": {
       "intakeAccept": "Wird abgeschlossen: {{percent}} %",
@@ -1222,7 +1288,13 @@
       "acceptReview": "Wird aktualisiert: {{percent}} %",
       "remove": "Wird entfernt: {{percent}} %",
       "collectionToLocation": "Wird eingelagert: {{percent}} %",
-      "cardsToLocation": "Wird eingelagert: {{percent}} %"
+      "cardsToLocation": "Wird eingelagert: {{percent}} %",
+      "cardsFromLocation": "Wird entfernt: {{percent}} %",
+      "moveByRules": "Wird verschoben: {{percent}} %",
+      "scanPhotoZip": "ZIP {{percent}} %",
+      "csvImport": "Wird importiert: {{percent}} %",
+      "reprice": "Neubepreisung: {{percent}} %",
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Der Einkaufspreis jeder Karte wird gesetzt und die Karten kommen in den Bestand.",
@@ -1235,7 +1307,13 @@
       "acceptReview": "Die ausgewählten Karten werden als geprüft markiert.",
       "remove": "Die ausgewählten Karten werden entfernt.",
       "collectionToLocation": "Alle Karten aus {{target}} kommen in Scan-Reihenfolge nach {{name}}.",
-      "cardsToLocation": "Die ausgewählten Karten kommen in Scan-Reihenfolge nach {{name}}."
+      "cardsToLocation": "Die ausgewählten Karten kommen in Scan-Reihenfolge nach {{name}}.",
+      "cardsFromLocation": "Die ausgewählten Karten werden aus ihren Lagerorten genommen.",
+      "moveByRules": "Jede ausgewählte Karte kommt an den Ort, den deine Regeln vorgeben.",
+      "scanPhotoZip": "Die Scan-Fotos der ausgewählten Karten werden gesammelt. Du kannst weiterarbeiten.",
+      "csvImport": "Die Karten aus deinem Import werden hinzugefügt.",
+      "reprice": "Deine Preisregeln werden auf jede Karte angewendet.",
+      "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt."
     },
     "finished": {
       "intakeAccept": "Wareneingang für {{name}} abgeschlossen",
@@ -1248,7 +1326,62 @@
       "acceptReview": "Prüfungen in {{name}} übernommen",
       "remove": "Karten aus {{name}} entfernt",
       "collectionToLocation": "{{target}} in {{name}} eingelagert",
-      "cardsToLocation": "Karten in {{name}} eingelagert"
+      "cardsToLocation": "Karten in {{name}} eingelagert",
+      "cardsFromLocation": "Karten ausgelagert",
+      "moveByRules": "Karten nach Regeln verschoben",
+      "scanPhotoZip": "Foto-ZIP {{name}} ist fertig",
+      "csvImport": "Karten in {{name}} importiert",
+      "reprice": "Neubepreisung fertig",
+      "repriceUndo": "Neubepreisung rückgängig gemacht"
+    },
+    "tray": {
+      "waiting": "Wartet, bis es an der Reihe ist",
+      "waitingFor": "Wartet: {{task}}",
+      "dismiss": "Ausblenden",
+      "dismissFor": "Ausblenden: {{task}}",
+      "dismissFailed": "Konnte nicht ausgeblendet werden. Versuche es erneut.",
+      "retryFor": "Erneut versuchen: {{task}}",
+      "openFor": "Öffnen: {{task}}",
+      "undo": "Neubepreisung rückgängig machen",
+      "undone_one": "Neubepreisung rückgängig gemacht. {{count}} Preis ist wieder wie vorher.",
+      "undone_other": "Neubepreisung rückgängig gemacht. {{count}} Preise sind wieder wie vorher.",
+      "undoFailed": "Die Neubepreisung konnte nicht rückgängig gemacht werden. Versuche es erneut.",
+      "pricesChanged_one": "{{count}} Preis geändert.",
+      "pricesChanged_other": "{{count}} Preise geändert."
+    },
+    "page": {
+      "title": "Hintergrundaufgaben",
+      "description": "Große Vorgänge, die in deiner Organisation warten, laufen oder fertig sind.",
+      "seeAll": "Alle Hintergrundaufgaben anzeigen",
+      "loadFailed": "Hintergrundaufgaben konnten nicht geladen werden.",
+      "empty": "Nichts in der Warteschlange",
+      "emptyDescription": "Große Vorgänge, etwa das Neubepreisen tausender Karten, erscheinen hier, während sie laufen.",
+      "status": {
+        "running": "Läuft",
+        "waiting": "Wartet",
+        "stopped": "Angehalten",
+        "finished": "Fertig"
+      },
+      "statusCount": "{{status}} ({{total}})",
+      "finishedDescription": "Aufgaben, die du gestartet hast. Sie bleiben {{days}} Tage oder bis du sie ausblendest.",
+      "startedBy": "Gestartet von {{name}}",
+      "startedByYou": "Von dir gestartet",
+      "queuedAt": "Hinzugefügt: {{time}}",
+      "next": "Als Nächstes an der Reihe",
+      "ahead_one": "{{count}} Aufgabe davor",
+      "ahead_other": "{{count}} Aufgaben davor",
+      "you": "Du",
+      "finishedHint": "Von dir gestartete, fertige Aufgaben bleiben {{days}} Tage oder bis du sie ausblendest.",
+      "columns": {
+        "status": "Status",
+        "task": "Aufgabe",
+        "progress": "Fortschritt",
+        "startedBy": "Gestartet von",
+        "queuedAt": "Hinzugefügt",
+        "finishedAt": "Fertig",
+        "actions": "Aktionen"
+      },
+      "actionsFor": "Aktionen: {{task}}"
     }
   },
   "sorterModelVisibility": {
@@ -1273,9 +1406,29 @@
     "alertMessage_other": "{{count}} gelistete Karten brauchen einen neuen Preis. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
     "alertAction": "Preise prüfen"
   },
+  "exportListing": {
+    "title": "Geht dieser Export an einen Marktplatz?",
+    "description_one": "Wähle einen, dann wird diese Karte dort als eingestellt markiert. Das Tag kannst du später entfernen.",
+    "description_other": "Wähle einen, dann werden diese {{count}} Karten dort als eingestellt markiert. Das Tag kannst du später entfernen.",
+    "yes": "Ja, {{marketplace}}",
+    "no": "Nein, nur exportieren"
+  },
+  "unmatchedExportCards": {
+    "title_one": "{{count}} Karte ohne Treffer bei {{source}}",
+    "title_other": "{{count}} Karten ohne Treffer bei {{source}}",
+    "description": "Zu diesen Karten passte kein Produkt bei {{source}}. {{source}} überspringt oder verwechselt sie vielleicht. Trage sie von Hand ein.",
+    "listLabel": "Karten ohne Treffer",
+    "quantity": "{{quantity}}×",
+    "downloadList": "Liste herunterladen",
+    "done": "Fertig"
+  },
   "exportFormats": {
     "builtIn": "Integriert",
-    "custom": "Eigene"
+    "custom": "Eigene",
+    "scanPhotosZip": "Scan-Fotos (ZIP)",
+    "scanPhotosZipLocked": "Höhere Tarife",
+    "scanPhotosZipFailed": "Die Foto-ZIP konnte nicht gestartet werden. Versuche es erneut.",
+    "byRules": "Nur Karten, die zu Regeln passen"
   },
   "localVision": {
     "recognition": {
@@ -1297,5 +1450,19 @@
     "percent": "%",
     "times": "×",
     "kelvin": "K"
+  },
+  "privateInventory": {
+    "moveConfirmation": {
+      "title": "Diese Karten aus An- & Verkauf nehmen?",
+      "toCollection": "{{name}} ist eine private Sammlung. Karten, die du dorthin verschiebst, erscheinen nicht mehr in Picks, Tauschlinks, Shop-Katalogen und Marktplatz-Angeboten, und ihre Preise werden nicht mehr aktualisiert. Karten an öffentlichen Lagerorten werden außerdem aus diesen Lagerorten genommen.",
+      "toLocation": "{{name}} ist ein privater Lagerort. Karten, die du dorthin verschiebst, erscheinen nicht mehr in Picks, Tauschlinks, Shop-Katalogen und Marktplatz-Angeboten, und ihre Preise werden nicht mehr aktualisiert.",
+      "confirm": "Karten verschieben",
+      "cancel": "Abbrechen"
+    },
+    "errors": {
+      "privateCardsNeedPrivateLocation": "Karten aus einer privaten Sammlung können nur an einem privaten Lagerort liegen.",
+      "collectionHasCardsInPublicLocations": "Nimm die Karten dieser Sammlung aus öffentlichen Lagerorten, bevor du sie privat machst.",
+      "locationHoldsPrivateCards": "An diesem Lagerort liegen Karten aus einer privaten Sammlung, daher muss er privat bleiben."
+    }
   }
 }

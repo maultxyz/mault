@@ -88,10 +88,10 @@ export function CardTileCaption({
       <span className="flex min-w-0 items-center gap-1.5 text-xs tabular-nums">
         <RarityBadge rarity={card.rarity} decorative={isRarityDecorative} />
         <span
-          className="max-w-1/2 shrink-0 truncate font-semibold uppercase"
+          className="max-w-1/2 shrink-0 truncate font-semibold"
           title={setLabel}
         >
-          {card.set}
+          {card.set.toUpperCase()}
         </span>
         {card.collectorNumber && (
           <span
@@ -102,8 +102,8 @@ export function CardTileCaption({
           </span>
         )}
         {shownLanguage && shownLanguage !== DEFAULT_CARD_LANGUAGE && (
-          <span className="shrink-0 font-semibold uppercase text-foreground/70">
-            {shownLanguage}
+          <span className="shrink-0 font-semibold text-foreground/70">
+            {shownLanguage.toUpperCase()}
           </span>
         )}
         {metaAddon}

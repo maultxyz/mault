@@ -3,6 +3,7 @@ import { AppProviders } from "@/app/providers";
 import { AppHotkeys } from "@/components/app-hotkeys";
 import { AppNav } from "@/components/app-nav";
 import { AppTopBar } from "@/components/app-top-bar";
+import { AppVersion } from "@/components/app-version";
 import { AlertStack } from "@/components/alert-stack";
 import { EnvBanner } from "@/components/env-banner";
 import { SeasonalAccent, SeasonalGarlandStrip } from "@/components/seasonal-decor";
@@ -10,11 +11,13 @@ import { ImpersonationBanner } from "@/components/impersonation-banner";
 import { PlanPreviewBanner } from "@/components/plan-preview-banner";
 import { IntakeBanner } from "@/features/business/components/intake-banner";
 import { FeatureHighlightsHost } from "@/features/feature-highlights/components/feature-highlights-host";
+import { UnavailableTradeOffersHost } from "@/features/trade-offers/components/unavailable-trade-offers-host";
 import { GlobalSearchCommand } from "@/features/search/components/global-search-command";
 import { KeyboardShortcutsButton } from "@/components/keyboard-shortcuts-dialog";
 import { MobileNav } from "@/components/mobile-nav";
 import { MobileTopBar } from "@/components/mobile-top-bar";
 import { PageTransition } from "@/components/page-transition";
+import { PrivateMoveConfirmationHost } from "@/components/private-move-confirmation-host";
 import { PlanBadge } from "@/components/plan-badge";
 import { PiScanStatusBar } from "@/features/scanner/components/pi-scan-status-bar";
 import { DesktopFeatureSync } from "@/features/scanner/components/desktop-feature-sync";
@@ -42,6 +45,7 @@ import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router-dom";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
+import { UnmatchedExportCardsHost } from "@/components/unmatched-export-cards-host";
 import { RouteAnnouncer } from "@/components/route-announcer";
 import { RouteLoadingIndicator } from "@/components/route-loading-indicator";
 import { SkipLink } from "@/components/skip-link";
@@ -63,6 +67,9 @@ export default function AppLayout() {
       <GlobalSearchCommand />
       <ServiceWorkerRegistration />
       <DesktopFeatureSync />
+      <PrivateMoveConfirmationHost />
+      <UnmatchedExportCardsHost />
+      <UnavailableTradeOffersHost />
       {isMobile ? (
         <div
           className={cn(
@@ -102,12 +109,12 @@ export default function AppLayout() {
           <div aria-hidden className={SHELL_GRADIENT_CLASS} />
           <div aria-hidden className={GRADIENT_BURST_CLASS} />
           <AppTopBar />
-          <div className="relative flex flex-row flex-1 min-h-0 overflow-hidden pr-1.5">
+          <div className="relative flex flex-row flex-1 min-h-0 overflow-hidden">
             <AppNav />
             <main
               id={MAIN_CONTENT_ID}
               tabIndex={-1}
-              className="relative flex-1 min-w-0 overflow-hidden flex flex-col rounded-card bg-background outline-none"
+              className="relative flex-1 min-w-0 overflow-hidden flex flex-col rounded-tl-card border-t border-l bg-background text-foreground outline-none"
             >
               <SeasonalGarlandStrip />
               <ImpersonationBanner />
@@ -125,7 +132,7 @@ export default function AppLayout() {
           <ScannerPip />
           <DesktopScannerPip />
           <AppHotkeys />
-          <footer className="absolute bottom-0 left-0 px-4 h-6 flex items-center w-full gap-3 text-xs">
+          <footer className="absolute bottom-0 left-0 border-t px-4 h-6 flex items-center w-full gap-3 text-xs">
             <StatusFooter />
             <div className="ml-auto flex items-center gap-3 shrink-0">
               <KeyboardShortcutsButton />
@@ -153,7 +160,7 @@ export default function AppLayout() {
               <FooterDivider />
               <div className="flex items-center gap-2">
                 <SeasonalAccent className="size-3.5" />
-                <span className="text-foreground/70">v{__APP_VERSION__}</span>
+                <AppVersion />
                 <EnvBanner />
               </div>
             </div>

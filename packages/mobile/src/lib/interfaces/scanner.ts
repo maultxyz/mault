@@ -1,5 +1,6 @@
+import type { BinFillLevel, ScanSessionRecap, WrappedSlide, WrappedStorySlide } from "@magic-vault/shared";
 import type { ReactNode, RefObject } from "react";
-import type { CameraDevice, CameraFrameOutput, CameraOutput } from "react-native-vision-camera";
+import type { CameraDevice, CameraFrameOutput, CameraOutput, CameraPhotoOutput } from "react-native-vision-camera";
 import type {
   PixelSprite,
   ScanDestination,
@@ -37,6 +38,7 @@ import type {
   ScanSaveState,
   ScanSessionSummary,
   ScanTiming,
+  PrintingScoreResult,
   SerialCommand,
   SerialEventReport,
   UnmatchedCard,
@@ -89,6 +91,15 @@ export interface IdentifyOptions {
   minSharpness?: number;
   savesFullResolutionPhoto?: boolean;
   timing?: ScanTiming;
+  onImageMatchBeforeText?: (provisional: IdentifyOutcome) => Promise<void>;
+  routesEarlyBeforeEveryScanText?: boolean;
+}
+
+export interface EarlyRoutedScan {
+  scanId: string;
+  scannedAt: number;
+  bin: BinConfig;
+  routing: Promise<boolean>;
 }
 
 export interface IdentifyOutcome {
@@ -194,12 +205,13 @@ export interface ScanFeedEntry {
   condition?: CardCondition;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string;
   alternatives: PlayingCardWithDistance[];
   saveState: ScanSaveState;
 }
 
 export type ScanFeedEntryPatch = Partial<
-  Pick<ScanFeedEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "binNumber">
+  Pick<ScanFeedEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "binNumber" | "condition" | "isFoil" | "foilType">
 >;
 
 export interface PendingSaveCallbacks {
@@ -269,6 +281,7 @@ export interface PendingSavesContextValue {
 
 export interface ScanSessionInputs {
   capture: () => Promise<CapturedFrame>;
+  grabLiveFrame: () => Promise<Image>;
 }
 
 export interface ScanSessionValue extends ScanSessionState {
@@ -313,6 +326,7 @@ export interface ScanSessionValue extends ScanSessionState {
   markFullBinsEmpty: () => Promise<boolean>;
   emptyBinsInSession: (binNumbers: number[]) => Promise<boolean>;
   binsHoldingCards: () => number[];
+  binFillLevels: BinFillLevel[];
   binConfigs: BinConfig[];
   removal: ScanRemovalValue;
   holdStillProgress: number;
@@ -422,6 +436,8 @@ export interface SessionScansSheetProps {
   visible: boolean;
   entries: ScanFeedEntry[];
   collectionGuid: string | null;
+  collectionName: string;
+  gameKey: string | null;
   onClose: () => void;
   onOpenCard?: (entry: ScanFeedEntry) => void;
 }
@@ -622,6 +638,68 @@ export interface CameraTorch {
   onCameraStarted: () => void;
 }
 
+export interface SavedCameraTuning {
+  zoom: number | null;
+  isFocusLocked: boolean;
+  lensPosition: number | null;
+}
+
+export type SavedCameraTuningByDeviceId = Record<string, SavedCameraTuning>;
+
+export interface CameraTuning {
+  isAvailable: boolean;
+  appliedZoom: number | undefined;
+  zoom: number;
+  minimumZoom: number;
+  maximumZoom: number;
+  canZoom: boolean;
+  canLockFocus: boolean;
+  isFocusLocked: boolean;
+  isFocusing: boolean;
+  hasFocusFailed: boolean;
+  lensPosition: number | null;
+  setZoom: (zoom: number) => void;
+  setFocusLocked: (isLocked: boolean) => void;
+  setLensPosition: (lensPosition: number) => void;
+  focusAgain: () => void;
+  onCameraStarted: () => void;
+}
+
+export interface CameraTuningControlsProps {
+  tuning: CameraTuning;
+}
+
+export interface CameraTuningPanelProps extends CameraTuningControlsProps {
+  onCheckPrinting?: () => void;
+}
+
+export interface CameraTuningToggleProps extends CameraTuningControlsProps {
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export interface ScanCaptureSource extends LiveFrameSource {
+  photoOutput: CameraPhotoOutput;
+  capture: () => Promise<CapturedFrame>;
+}
+
+export interface PrintingCheckInput {
+  capture: () => Promise<CapturedFrame>;
+  cardId: string;
+  collectionGuid: string;
+  region: ScanRegion;
+  options: Omit<IdentifyOptions, "scope" | "matchesNeeded">;
+}
+
+export interface PrintingCheckOutcome {
+  score: PrintingScoreResult;
+  scan: IdentifyOutcome;
+}
+
+export interface PrintingCheckResultProps {
+  outcome: PrintingCheckOutcome;
+}
+
 export interface TorchControlProps {
   torch: CameraTorch;
 }
@@ -677,6 +755,75 @@ export interface ScanResultPanelProps {
   onPickAlternative: (card: PlayingCardWithDistance) => void;
   onDismiss: () => void;
   onOpenCard?: () => void;
+  marking?: ScanPanelMarking;
+}
+
+export interface ScanMark {
+  condition?: CardCondition;
+  foilType?: string | null;
+}
+
+export type ScanMarkFields = Pick<ScanFeedEntry, "condition" | "isFoil" | "foilType">;
+
+export interface HeldScanMark {
+  mark: ScanMark;
+  previous: ScanMarkFields;
+}
+
+export interface ScanMarksInputs {
+  feed: ScanFeedEntry[];
+  updateFeedEntry: (scanId: string, patch: ScanFeedEntryPatch) => void;
+  replacePileCard: (scanId: string, patch: ScanMarkFields) => void;
+}
+
+export interface ScanPanelMarking {
+  isOpen: boolean;
+  foilTypes: string[];
+  onOpenChange: (isOpen: boolean) => void;
+  onMark: (mark: ScanMark) => void;
+}
+
+export interface ScanMarkRowProps {
+  entry: ScanFeedEntry;
+  foilTypes: string[];
+  onMark: (mark: ScanMark) => void;
+}
+
+export interface ScanMarkChipProps {
+  label: string;
+  accessibilityLabel?: string;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+export interface ScanBinsSheetProps {
+  visible: boolean;
+  levels: BinFillLevel[];
+  onEmptyBin: (binNumber: number) => void;
+  onClose: () => void;
+}
+
+export interface SessionStatsProps {
+  recap: ScanSessionRecap;
+  onOpenSummary?: () => void;
+}
+
+export interface SessionStoryProps {
+  slides: WrappedSlide[];
+  recap: ScanSessionRecap;
+  collectionName: string;
+  onDone: () => void;
+}
+
+export interface SessionStorySlideProps {
+  slide: WrappedStorySlide;
+  collectionName: string;
+}
+
+export interface SessionStorySlideText {
+  eyebrow?: string;
+  title?: string;
+  detail?: string;
 }
 
 export interface ScanResultAlternativesProps {
@@ -725,6 +872,7 @@ export interface CameraNoticeActionProps {
   label: string;
   accessibilityHint?: string;
   disabled?: boolean;
+  isExpanded?: boolean;
   onPress: () => void;
 }
 
@@ -853,6 +1001,7 @@ export interface ScanGiftWrapSparkleProps {
 
 export interface CameraSessionChipProps {
   label: string;
+  icon?: IconName;
   accessibilityLabel: string;
   onPress: () => void;
 }

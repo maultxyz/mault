@@ -53,6 +53,8 @@ import {
   IconTag,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import { useSkeletonReveal } from "@/hooks/use-skeleton-reveal";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -105,6 +107,8 @@ export function HomeDashboard() {
   };
   const collectionNames = new Map(collections.map((collection) => [collection.guid, collection.name]));
 
+  const skeletonRevealClass = useSkeletonReveal(overview.isPending);
+
   return (
     <div className="flex flex-col gap-6 md:gap-2">
       {showsSetupChecklist && overviewData && (
@@ -127,7 +131,7 @@ export function HomeDashboard() {
       {overview.isPending ? (
         <HomeDashboardSkeleton />
       ) : overviewData ? (
-        <>
+        <div className={cn("flex flex-col gap-6 md:gap-2", skeletonRevealClass)}>
           <ValueHero
             label={t("hero.value")}
             value={
@@ -227,7 +231,7 @@ export function HomeDashboard() {
           )}
 
           {isAwaitingFirstScan && (
-            <div className="rounded-card bg-card px-4">
+            <div className="rounded-card border bg-card px-4">
               <EmptyState
                 icon={IconScan}
                 title={t("firstRun.title")}
@@ -244,7 +248,7 @@ export function HomeDashboard() {
           )}
 
           {isFirstRun && (
-            <div className="rounded-card bg-card px-4">
+            <div className="rounded-card border bg-card px-4">
               <EmptyState
                 icon={IconAlbum}
                 title={t("firstRun.title")}
@@ -290,7 +294,7 @@ export function HomeDashboard() {
           {overviewData.cardCount > 0 && (
             <section className="flex flex-col gap-2">
               <h2 className="font-heading text-base font-semibold text-foreground md:text-sm">{t("activity.title")}</h2>
-              <div className="flex flex-col gap-4 md:gap-2 rounded-card bg-card p-5 md:p-2.5">
+              <div className="flex flex-col gap-4 md:gap-2 rounded-card border bg-card p-5 md:p-2.5">
                 <dl className="flex gap-8">
                   <div className="flex flex-col-reverse">
                     <dt className="text-xs text-foreground/70">
@@ -338,7 +342,7 @@ export function HomeDashboard() {
             cards={overviewData.recentCards}
             captionOf={(card) => card.collectionName}
           />
-        </>
+        </div>
       ) : null}
     </div>
   );

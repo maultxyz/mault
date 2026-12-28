@@ -35,11 +35,13 @@ import {
   ORDER_SUBSTITUTE_CANDIDATES_SCANNED,
 } from "./constants/business";
 import { JOINED_COLLECTION_CARD_LANGUAGE_SQL } from "./constants/collections";
+import { businessCardSql } from "./inventory-sql";
 import { resolveOrderLineProducts } from "./order-line-products";
 import type {
   OrderSubstituteCandidateRow,
   PullSheetRow,
 } from "./interfaces/business";
+import { cardWithoutSavedPricesSql } from "./card-price-sql";
 import { hydrateSavedCards } from "./saved-cards";
 import type {
   OrderLineCandidateRequest,
@@ -156,7 +158,7 @@ export function carryOverOrderAllocations(
   });
 }
 
-async function existingScanIds(
+async function existingBusinessScanIds(
   tx: Transaction,
   orgId: string,
   ids: string[],
@@ -168,6 +170,7 @@ async function existingScanIds(
     JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
     WHERE cc.org_id = ${orgId}
       AND cc.guid = ANY(${uuidArraySql(ids)})
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
   `);
   return new Set(
     (result.rows as { scan_id: string }[]).map((row) => row.scan_id),
@@ -240,6 +243,7 @@ async function findCandidatesForLines(
       LEFT JOIN storage_locations sl ON sl.id = cc.location_id AND sl.is_deleted = false
       WHERE cc.org_id = ${orgId}
         AND (il.id IS NULL OR il.status = 'accepted')
+        AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
         AND CASE
           WHEN l.card_keys IS NOT NULL
             THEN (g.key || ${ORDER_LINE_CARD_KEY_SEPARATOR} || cc.card_id) = ANY(l.card_keys)
@@ -281,6 +285,7 @@ async function findSubstituteCandidates(
     LEFT JOIN intake_lots il ON il.id = cc.intake_lot_id
     WHERE cc.org_id = ${orgId}
       AND (il.id IS NULL OR il.status = 'accepted')
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
       AND (
         lower(cc.card_name) = ${name}
         OR lower(split_part(cc.card_name, ' // ', 1)) = ${name}
@@ -345,7 +350,7 @@ export async function allocateOrderLines(
 ): Promise<OrderLine[]> {
   const excluded = await allocatedElsewhere(tx, orgId, orderId);
   for (const id of releasedScanIds) excluded.add(id);
-  const existing = await existingScanIds(
+  const existing = await existingBusinessScanIds(
     tx,
     orgId,
     lines.flatMap((line) => line.allocations ?? []),
@@ -440,8 +445,9 @@ export async function loadPullSheet(
   if (lineOf.size === 0) return [];
   const result = await tx.execute(sql`
     SELECT cc.guid::text AS scan_id,
-      (cc.card - 'raw') AS card,
-      cc.is_foil, cc.condition, cc.bin_number, cc.location_position,
+      ${cardWithoutSavedPricesSql(sql`cc.card - 'raw'`)} AS card,
+      cc.is_foil, cc.condition, cc.location_position,
+      CASE WHEN cc.location_id IS NULL AND cc.bin_emptied_at IS NULL THEN cc.bin_number END AS bin_number,
       col.guid::text AS collection_guid, col.name AS collection_name,
       col.lang AS collection_lang, g.key AS game_key,
       ${JOINED_COLLECTION_CARD_LANGUAGE_SQL} AS language,
@@ -453,7 +459,7 @@ export async function loadPullSheet(
     LEFT JOIN storage_locations sl ON sl.id = cc.location_id AND sl.is_deleted = false
     WHERE cc.org_id = ${orgId}
       AND cc.guid = ANY(${uuidArraySql([...lineOf.keys()])})
-    ORDER BY (sl.name IS NULL), sl.name, cc.location_position, col.name, cc.bin_number, cc.card_name
+    ORDER BY (sl.name IS NULL), sl.name, cc.location_position, col.name, bin_number, cc.card_name
   `);
   const rows = result.rows as unknown as PullSheetRow[];
   const cards = await hydrateSavedCards(

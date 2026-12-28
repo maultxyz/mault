@@ -16,6 +16,10 @@ Not on the phone yet: firmware flashing, calibration history and import/export, 
 - [EAS CLI](https://docs.expo.dev/eas/) (`npm i -g eas-cli`). iOS builds run in the EAS cloud, so a Mac isn't needed.
 - Expo Go can't run this app (it uses native modules). Install a development build instead.
 
+## Your own server
+
+The store app only works with mault.xyz and has no address setting. To use the app with your own server, build it yourself with the variables below, your own bundle ID and your own EAS project.
+
 ## Configuration
 
 `app.config.ts` reads the root `.env` (when present), then these overrides:
@@ -24,7 +28,7 @@ Not on the phone yet: firmware flashing, calibration history and import/export, 
 | --- | --- | --- |
 | `MOBILE_API_URL` | `https://mault.xyz` | Origin that serves `/api/*`. For a local server, use `http://<LAN-IP>:5173` with `pnpm --filter @magic-vault/web dev -- --host`. |
 | `MOBILE_WEB_URL` | `https://mault.xyz` | Sent as `Origin` to Neon Auth (must be a trusted origin), and used for the sign-up link. |
-| `MOBILE_SHORT_LINK_URL` | | The shortener's domain (the server's `SHORT_LINK_BASE_URL`), fallback for the scan tab's QR recognition when the API's `/public/version` can't be read (the app prefers the server's value). Unset when short links are off. |
+| `MOBILE_SHORT_LINK_URL` | | The shortener's domains, separated by commas (the server's `SHORT_LINK_BASE_URL`), fallback for the scan tab's QR recognition when the API's `/public/version` can't be read (the app prefers the server's value). Unset when short links are off. |
 | `MOBILE_AUTH_PROVIDER` | `AUTH_PROVIDER`, else `neon` | `neon` or `local`. |
 | `MOBILE_MAULT_HOSTING` | `MAULT_HOSTING`, else from the auth provider | `self` for your own server (hides linked Pis, match validation and the self-hosted leaderboard toggle, and shows stats sync to mault.xyz), `hosted` for mault.xyz. Unset means `hosted` with `neon`, `self` with `local`. |
 | `MOBILE_NEON_AUTH_URL` | `VITE_NEON_AUTH_URL` | Neon Auth base URL. |

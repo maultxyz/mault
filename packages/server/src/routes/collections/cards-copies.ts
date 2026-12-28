@@ -4,6 +4,7 @@ import {
 } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
+import { applyCardPricesToScans } from "../../lib/card-search/card-prices";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { findCardsCollection, loadCardCopies } from "./cards-query";
 
@@ -34,8 +35,10 @@ export const collectionCardCopiesRoute = new Hono<AppEnv>().get(
         cardIds,
         SCAN_REMOVAL_COPIES_LIMIT,
       );
-      return { success: true, data };
+      return { success: true, gameKey: collection.gameKey, lang: collection.lang, data };
     });
-    return c.json(result);
+    if (!result.success || !("data" in result) || !result.data) return c.json(result);
+    const { gameKey, lang, data } = result;
+    return c.json({ success: true, data: await applyCardPricesToScans(gameKey, lang, data) });
   },
 );

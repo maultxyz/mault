@@ -1,5 +1,6 @@
 import {
   CARD_SEARCH_ALL_LANGUAGES,
+  collectionLanguageForMatching,
   defaultCatalogLangOf,
   LANGUAGE_LABELS,
   newCollectionFormSchema,
@@ -22,6 +23,7 @@ import { Switch } from "@/components/ui/switch";
 import { billingQueryOptions } from "@/features/billing/api/billing";
 import { checkCollectionName } from "@/features/collections/api/collections";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { MatchLanguagesField } from "@/features/collections/components/match-languages-field";
 import { useOrg } from "@/features/companies/api/use-organization";
 import {
   gameLanguagesQueryOptions,
@@ -37,15 +39,21 @@ import { useTranslation } from "react-i18next";
 import type { CreateCollectionDialogProps } from "@/lib/interfaces/collections";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { ALL_GAMES_COLLECTION_OPTION_VALUE } from "@/lib/constants/collections";
+import { PrivateInventorySwitch } from "@/components/private-inventory-switch";
+import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
 
 export function CreateCollectionDialog({
   trigger,
   open: controlledOpen,
   onOpenChange,
   prefill = null,
+  locksPrefilledGame = false,
+  offersAllGames = true,
+  activatesCreated = true,
+  onCreated,
 }: CreateCollectionDialogProps) {
   const { t } = useTranslation("collections");
-  const { isMutating, createCollection } = useCollections();
+  const { isMutating, createCollection, activeCollection, activateCollection } = useCollections();
   const { activeOrg } = useOrg();
   const { data: billing } = useQuery(billingQueryOptions(activeOrg?.id));
   const collectionLimit = billing?.maxCollections ?? null;
@@ -54,7 +62,8 @@ export function CreateCollectionDialog({
     (billing?.collectionCount ?? 0) >= collectionLimit;
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const activeGames = games.filter((g) => g.isActive);
-  const isGameSortEnabled = useFeatureFlag("gameSortCollections");
+  const isGameSortEnabled = useFeatureFlag("gameSortCollections") && offersAllGames;
+  const canMarkPrivate = usePrivateInventoryEnabled();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
   const setOpen = onOpenChange ?? setUncontrolledOpen;
@@ -67,15 +76,21 @@ export function CreateCollectionDialog({
       gameGuid: "",
       lang: "",
       matchAllLanguages: false,
+      matchLanguages: [],
+      isPrivate: false,
       sortsByGame: false,
     },
     mode: "onChange",
   });
 
+  const canChooseMatchLanguages = useFeatureFlag("collectionMatchLanguages");
+
   const [nameEdited, setNameEdited] = useState(false);
 
   const selectedGameGuid = form.watch("gameGuid");
   const sortsByGame = form.watch("sortsByGame");
+  const matchesAllLanguages = form.watch("matchAllLanguages");
+  const selectedGameKey = games.find((game) => game.guid === selectedGameGuid)?.key;
   const { data: rawGameLanguages = EMPTY_LANGUAGES } = useQuery(
     gameLanguagesQueryOptions(selectedGameGuid || undefined),
   );
@@ -127,6 +142,8 @@ export function CreateCollectionDialog({
             : prefill.lang
           : "",
       matchAllLanguages,
+      matchLanguages: [],
+      isPrivate: false,
       sortsByGame: false,
     });
     setNameEdited(!!prefilledGame);
@@ -149,19 +166,33 @@ export function CreateCollectionDialog({
     async (values: NewCollectionFormValues) => {
       const created = await createCollection(
         values.sortsByGame
-          ? { name: values.name, sortsByGame: true }
+          ? { name: values.name, sortsByGame: true, isPrivate: values.isPrivate }
           : {
               name: values.name,
               gameGuid: values.gameGuid,
-              lang: values.lang,
+              lang: collectionLanguageForMatching(values, selectedGameKey, gameLanguages),
               matchAllLanguages: values.matchAllLanguages,
+              matchLanguages: values.matchLanguages,
+              isPrivate: values.isPrivate,
             },
       );
       if (!created) return;
+      if (!activatesCreated && activeCollection) await activateCollection(activeCollection.guid);
+      onCreated?.(created);
       form.reset();
       setOpen(false);
     },
-    [createCollection, form, setOpen],
+    [
+      createCollection,
+      activatesCreated,
+      activeCollection,
+      activateCollection,
+      onCreated,
+      form,
+      gameLanguages,
+      selectedGameKey,
+      setOpen,
+    ],
   );
 
   return (
@@ -196,7 +227,7 @@ export function CreateCollectionDialog({
       <form
         id="create-collection-form"
         onSubmit={form.handleSubmit(handleCreate)}
-        className="flex flex-col gap-4 md:gap-2"
+        className="flex flex-col gap-4"
       >
         {atCollectionLimit && (
           <PlanNotice
@@ -224,6 +255,7 @@ export function CreateCollectionDialog({
                   field.onChange(choosesAllGames ? "" : value);
                   form.setValue("lang", "", { shouldValidate: true });
                   form.setValue("matchAllLanguages", false);
+                  form.setValue("matchLanguages", []);
                   if (!nameEdited) {
                     const game = activeGames.find((g) => g.guid === value);
                     form.setValue(
@@ -234,7 +266,11 @@ export function CreateCollectionDialog({
                   }
                 }}
               >
-                <SelectTrigger id="collection-game" autoFocus>
+                <SelectTrigger
+                  id="collection-game"
+                  autoFocus={!locksPrefilledGame}
+                  disabled={locksPrefilledGame}
+                >
                   <SelectValue placeholder={t("createDialog.gamePlaceholder")}>
                     {sortsByGame
                       ? t("createDialog.allGamesOption")
@@ -288,35 +324,6 @@ export function CreateCollectionDialog({
         {!sortsByGame && (
           <>
             <Controller
-              name="lang"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid || undefined}>
-                  <FieldLabel htmlFor="collection-lang">
-                    {t("createDialog.langLabel")}
-                  </FieldLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger
-                      id="collection-lang"
-                      disabled={gameLanguages.length <= 1}
-                    >
-                      <SelectValue placeholder={t("createDialog.langPlaceholder")}>
-                        {LANGUAGE_LABELS[field.value] ?? field.value}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {gameLanguages.map((lang) => (
-                        <SelectItem key={lang} value={lang}>
-                          {LANGUAGE_LABELS[lang] ?? lang}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
-            <Controller
               name="matchAllLanguages"
               control={form.control}
               render={({ field }) => (
@@ -330,17 +337,89 @@ export function CreateCollectionDialog({
                     </span>
                     <Switch
                       checked={field.value}
-                      onCheckedChange={field.onChange}
+                      onCheckedChange={(matchAllLanguages) => {
+                        field.onChange(matchAllLanguages);
+                        if (matchAllLanguages && !form.getValues("lang")) {
+                          form.setValue(
+                            "lang",
+                            collectionLanguageForMatching(
+                              { lang: "", matchAllLanguages },
+                              selectedGameKey,
+                              gameLanguages,
+                            ),
+                            { shouldValidate: true },
+                          );
+                        }
+                      }}
                       disabled={gameLanguages.length <= 1}
                     />
                   </label>
                   <p className="text-2xs text-foreground/70">
                     {t("createDialog.matchAllLanguagesDescription")}
                   </p>
+                  {canChooseMatchLanguages && field.value && gameLanguages.length > 1 && (
+                    <Controller
+                      name="matchLanguages"
+                      control={form.control}
+                      render={({ field: languagesField }) => (
+                        <MatchLanguagesField
+                          languages={gameLanguages}
+                          value={languagesField.value}
+                          onChange={languagesField.onChange}
+                        />
+                      )}
+                    />
+                  )}
                 </div>
               )}
             />
+            {!matchesAllLanguages && (
+              <Controller
+                name="lang"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid || undefined}>
+                    <FieldLabel htmlFor="collection-lang">
+                      {t("createDialog.langLabel")}
+                    </FieldLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="collection-lang"
+                        disabled={gameLanguages.length <= 1}
+                      >
+                        <SelectValue placeholder={t("createDialog.langPlaceholder")}>
+                          {LANGUAGE_LABELS[field.value] ?? field.value}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {gameLanguages.map((lang) => (
+                          <SelectItem key={lang} value={lang}>
+                            {LANGUAGE_LABELS[lang] ?? lang}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+            )}
           </>
+        )}
+        {canMarkPrivate && (
+          <Controller
+            name="isPrivate"
+            control={form.control}
+            render={({ field }) => (
+              <PrivateInventorySwitch
+                id="collection-private"
+                label={t("privateCollection.label")}
+                description={t("privateCollection.description")}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
         )}
       </form>
     </DynamicDialog>

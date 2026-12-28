@@ -3,9 +3,11 @@ import type { AppEnv } from "../../middleware/auth";
 import { accuracyRoute } from "./accuracy";
 import { activityRoute } from "./activity";
 import { autoRepriceAlertRoute } from "./auto-reprice-alert";
+import { employeeTitlesRoute } from "./employee-titles";
 import { fleetRoute } from "./fleet";
 import { buysRoute } from "./buys";
 import { intakeRoute } from "./intake";
+import { listedCardsRoute } from "./listed-cards";
 import { marketplacePriceUpdatesRoute } from "./marketplace-price-updates";
 import { marketplacesRoute } from "./marketplaces";
 import { ordersRoute } from "./orders";
@@ -15,6 +17,8 @@ import { pickRunsRoute } from "./pick-runs";
 import { priceLabelsRoute } from "./price-labels";
 import { pricingRulesRoute } from "./pricing-rules";
 import { priceChangesRoute } from "./price-changes";
+import { priceWarningsRoute } from "./price-warnings";
+import { pricingPipelineRoute } from "./pricing-pipeline";
 import { repriceRoute } from "./reprice";
 import { reportsRoute } from "./reports";
 import { reservationsRoute } from "./reservations";
@@ -23,10 +27,12 @@ import { shopCatalogsRoute } from "./shop-catalogs";
 
 const router = new Hono<AppEnv>()
   .route("/", businessSettingsRoute)
+  .route("/", employeeTitlesRoute)
   .route("/", buysRoute)
   .route("/", intakeRoute)
   .route("/", ordersRoute)
   .route("/", overviewRoute)
+  .route("/", listedCardsRoute)
   .route("/", marketplacePriceUpdatesRoute)
   .route("/", marketplacesRoute)
   .route("/", cardPricingRoute)
@@ -37,6 +43,8 @@ const router = new Hono<AppEnv>()
   .route("/", reportsRoute)
   .route("/", activityRoute)
   .route("/", priceChangesRoute)
+  .route("/", priceWarningsRoute)
+  .route("/", pricingPipelineRoute)
   .route("/", autoRepriceAlertRoute)
   .route("/", accuracyRoute)
   .route("/", fleetRoute)

@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,6 +29,8 @@ import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabl
 import { useSettingsRegroupEnabled } from "@/features/settings/api/use-settings-regroup-enabled";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
+import { useCsvExportTemplatesEnabled } from "@/features/csv-export-templates/api/use-csv-export-templates-enabled";
+import { EXPORTS_SETTINGS_KEY } from "@/lib/constants/csv-export-templates";
 import { settingsSectionLinks } from "@/features/settings/lib/settings-section-links";
 import { SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
@@ -35,7 +38,7 @@ import { Button } from "@/components/ui/button";
 import { forgetRecentSearches, readRecentSearches, rememberRecentSearch } from "@/features/search/lib/recent-searches";
 import { subscribeToGlobalSearchRequests, takeRequestedGlobalSearch } from "@/features/search/lib/global-search-requests";
 import { GLOBAL_SEARCH_TAB_VIEW_KEY } from "@/lib/constants/search";
-import type { AddCardTargetRouteParams, GlobalSearchViewProps } from "@/lib/interfaces/search";
+import type { AddCardTargetRouteParams, GlobalSearchViewProps, RecentSearch } from "@/lib/interfaces/search";
 import {
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
   GLOBAL_SEARCH_MIN_QUERY_LENGTH,
@@ -43,9 +46,11 @@ import {
   isGlobalSearchGameSelected,
   selectedGlobalSearchGameKey,
   ownedCardSearchPlacementOf,
+  savedCardFinish,
   toggledGlobalSearchSections,
   type GlobalSearchSectionKey,
 } from "@magic-vault/shared";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const { t } = useTranslation();
@@ -57,6 +62,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
     setCollapsedSections((current) => toggledGlobalSearchSections(current, section));
   const searchViewKey = useId();
   const isSearchTab = !onBack;
+  const hasScanTools = useMobileScanToolsEnabled();
   useEffect(() => {
     const viewKeys = isSearchTab ? [searchViewKey, GLOBAL_SEARCH_TAB_VIEW_KEY] : [searchViewKey];
     const applyRequestedSearch = () => {
@@ -67,7 +73,6 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
     return subscribeToGlobalSearchRequests(applyRequestedSearch);
   }, [isSearchTab, searchViewKey]);
   const [recentSearches, setRecentSearches] = useState(readRecentSearches);
-  const rememberSearch = () => setRecentSearches(rememberRecentSearch(search));
   const clearRecentSearches = () => {
     forgetRecentSearches();
     setRecentSearches([]);
@@ -82,6 +87,16 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const [requestedGameKey, setRequestedGameKey] = useState<string | null | undefined>(undefined);
   const { catalogGames: availableGames } = useCatalogGames();
   const selectedGameKey = selectedGlobalSearchGameKey(availableGames, requestedGameKey, scanTargetCollection?.game?.key);
+  const rememberSearch = () =>
+    setRecentSearches(rememberRecentSearch(search, availableGames.length > 0 ? selectedGameKey : requestedGameKey));
+  const searchAgain = ({ query: recentQuery, gameKey }: RecentSearch) => {
+    setSearch(recentQuery);
+    if (gameKey !== undefined) setRequestedGameKey(gameKey);
+  };
+  const recentSearchGameName = ({ gameKey }: RecentSearch) =>
+    gameKey === undefined || availableGames.length <= 1
+      ? undefined
+      : (availableGames.find((game) => game.gameKey === gameKey)?.gameName ?? t("search.allGames"));
   const catalogGames = useMemo(
     () => globalSearchGamesFor(availableGames, selectedGameKey),
     [availableGames, selectedGameKey],
@@ -95,16 +110,19 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const cards = useInfiniteQuery(ownedCardSearchQueryOptions(orgId, debouncedQuery, selectedGameKey, searchesCards));
   const isLedRulesEnabled = useLedRulesEnabled();
   const isSettingsRegroupEnabled = useSettingsRegroupEnabled();
+  const isExportsEnabled = useCsvExportTemplatesEnabled();
   const localResults = useMemo(
     () =>
       searchLocally(
         query,
         searchableCollections,
         locations.data ?? [],
-        settingsSectionLinks(isLedRulesEnabled, isSettingsRegroupEnabled),
+        settingsSectionLinks(isLedRulesEnabled, isSettingsRegroupEnabled).filter(
+          (section) => isExportsEnabled || section.key !== EXPORTS_SETTINGS_KEY,
+        ),
         (section) => t(`settings.sections.${section.key}.title`),
       ),
-    [query, searchableCollections, locations.data, t, isLedRulesEnabled, isSettingsRegroupEnabled],
+    [query, searchableCollections, locations.data, t, isLedRulesEnabled, isSettingsRegroupEnabled, isExportsEnabled],
   );
   const cardResults = searchesCards ? (cards.data?.pages.flatMap((page) => page.results) ?? []) : [];
   const catalogResults = searchesCatalog ? catalog.results : [];
@@ -145,7 +163,27 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   return (
     <Screen
       onRefresh={() => Promise.all([locations.refetch(), searchesCards ? cards.refetch() : null])}
-      header={<PageHeader title={t("search.title")} onBack={onBack} />}
+      header={
+        <PageHeader
+          title={t("search.title")}
+          onBack={onBack}
+          actions={
+            onBack && hasScanTools ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                label={t("quickAdd.button")}
+                onPress={() =>
+                  router.push({
+                    pathname: "/quick-add",
+                    params: { collectionGuid: addCardTarget.addToCollection, locationGuid: addCardTarget.addToLocation },
+                  })
+                }
+              />
+            ) : undefined
+          }
+        />
+      }
     >
       <SearchInput
         value={search}
@@ -191,11 +229,12 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
           <ListGroup>
             {recentSearches.map((recentSearch) => (
               <ListRow
-                key={recentSearch}
+                key={`${recentSearch.gameKey}-${recentSearch.query}`}
                 icon="clock"
-                title={recentSearch}
+                title={recentSearch.query}
+                subtitle={recentSearchGameName(recentSearch)}
                 accessibilityHint={t("search.recent.searchAgain")}
-                onPress={() => setSearch(recentSearch)}
+                onPress={() => searchAgain(recentSearch)}
               />
             ))}
           </ListGroup>
@@ -289,7 +328,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
                     <ListGroup>
                       {catalogResults.map(({ game, card, printingCount }) => {
                         const artSources = cardTileArtSources(card.image);
-                        const price = pricing.priceOf(card);
+                        const price = pricing.priceOf(card, savedCardFinish(card));
                         return (
                           <ListRow
                             key={`${game.gameKey}-${card.id}`}
@@ -359,6 +398,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
                         key={collection.guid}
                         icon="collections"
                         title={collection.name}
+                        titleIcon={privateTitleIcon(collection, t)}
                         subtitle={t("collection.cardsCount", { count: collection.cardCount })}
                         onPress={() => {
                           rememberSearch();
@@ -387,6 +427,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
                         key={location.guid}
                         icon="storage"
                         title={location.name}
+                        titleIcon={privateTitleIcon(location, t)}
                         subtitle={t("collection.cardsCount", { count: location.cardCount })}
                         onPress={() => {
                           rememberSearch();

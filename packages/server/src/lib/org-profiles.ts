@@ -1,6 +1,7 @@
 import {
   EMPTY_PUBLIC_CARD_FILTERS,
   ORG_PROFILE_SHOWCASE_CARDS_MAX,
+  buildOrgProfileUrl,
   buildShopCatalogLinkUrl,
   orgProfilePath,
   shopCatalogPath,
@@ -9,6 +10,7 @@ import {
   type OrgProfileSettings,
   type OrgProfileShopCatalogChoice,
   type OrgProfileShowcaseCard,
+  type PublicCardBrowseInfo,
   type PublicOrgProfileShopCatalog,
   type ShortenerLink,
 } from "@magic-vault/shared";
@@ -26,12 +28,12 @@ import type {
 } from "./interfaces/org-profiles";
 import {
   forgetOrgStorefrontHosts,
-  loadOrgPublicOrigin,
   loadOrgPublicSite,
-  orgProfilePublicUrl,
   orgShopCatalogPublicPath,
   orgShopCatalogPublicUrl,
 } from "./org-domains";
+import { isFeatureEnabled } from "./feature-flags";
+import { loadCurrentOrgEvents } from "./org-events";
 import { orgHasFeature } from "./plan-config";
 import { loadOrgPricing } from "./price-source";
 import { loadPublicCardGames, loadPublicCardPage } from "./public-card-browse";
@@ -57,6 +59,12 @@ const publishedOrgProfiles = createTtlCache<PublishedOrgProfile>({
   maxEntries: ORG_PROFILE_CACHE_MAX_ENTRIES,
 });
 
+const publishedProfileLinks = createTtlCache<Pick<PublicCardBrowseInfo, "profileUrl">>({
+  name: "orgProfiles.publishedLinks",
+  ttlMs: ORG_PROFILE_CACHE_TTL_MS,
+  maxEntries: ORG_PROFILE_CACHE_MAX_ENTRIES,
+});
+
 export const orgProfileReadsCache = createTtlCache<unknown>({
   name: "orgProfiles.publicReads",
   ttlMs: SHARED_STORAGE_READS_CACHE_TTL_MS,
@@ -65,12 +73,13 @@ export const orgProfileReadsCache = createTtlCache<unknown>({
 
 export function forgetOrgProfile(handle: string): void {
   publishedOrgProfiles.deleteWhere((key) => key === handle);
+  publishedProfileLinks.deleteWhere(() => true);
   orgProfileReadsCache.deleteWhere((key) => key.startsWith(`${handle}|`));
   forgetOrgStorefrontHosts();
 }
 
-export function orgProfileShortTarget(handle: string, targetOrigin: string | null): ShortenerLink {
-  return { code: handle, targetPath: orgProfilePath(handle), targetOrigin, expiresAt: null };
+export function orgProfileShortTarget(handle: string): ShortenerLink {
+  return { code: handle, targetPath: orgProfilePath(handle), targetOrigin: null, expiresAt: null };
 }
 
 export async function syncOrgProfileShortLink(
@@ -85,9 +94,7 @@ export async function syncOrgProfileShortLink(
     await deleteShortLinks([previousRegisteredHandle]);
   }
   if (next.isPublished) {
-    await registerShortLinks([
-      orgProfileShortTarget(next.handle, await loadOrgPublicOrigin(tx, next.orgId)),
-    ]);
+    await registerShortLinks([orgProfileShortTarget(next.handle)]);
   }
 }
 
@@ -227,7 +234,13 @@ async function loadPublicProfileShopCatalogs(
       guid: row.guid,
       isPublic: row.isPublic,
       linkToken,
-      shortUrl: orgShopCatalogPublicUrl(publicSite, row.id, row.shortCode, catalogPath),
+      shortUrl: orgShopCatalogPublicUrl(
+        publicSite,
+        row.id,
+        row.shortCode,
+        catalogPath,
+        row.shortDomain,
+      ),
     });
     if (!url) continue;
     const sources = await loadShopCatalogSources(
@@ -280,7 +293,11 @@ async function loadShowcaseCards(
   }));
 }
 
-export async function toOrgProfile(tx: Transaction, row: OrgProfileRow): Promise<OrgProfile> {
+export async function toOrgProfile(
+  tx: Transaction,
+  row: OrgProfileRow,
+  showsContact: boolean,
+): Promise<OrgProfile> {
   const catalogGuidById = new Map(
     (await loadOrgShopCatalogRows(tx, row.orgId)).map((catalog) => [catalog.id, catalog.guid]),
   );
@@ -288,6 +305,7 @@ export async function toOrgProfile(tx: Transaction, row: OrgProfileRow): Promise
     handle: row.handle,
     displayName: row.displayName,
     bio: row.bio,
+    ...(showsContact ? { contact: row.contact } : {}),
     links: row.links,
     showcaseCards: await loadShowcaseCards(tx, row),
     shopCatalogGuids: row.shopCatalogIds.flatMap((id) => {
@@ -296,9 +314,7 @@ export async function toOrgProfile(tx: Transaction, row: OrgProfileRow): Promise
     }),
     showsPrices: row.showsPrices,
     isPublished: row.isPublished,
-    shortUrl: row.isPublished
-      ? orgProfilePublicUrl(await loadOrgPublicSite(tx, row.orgId), row.handle)
-      : null,
+    shortUrl: null,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -311,13 +327,14 @@ export async function loadOrgProfileSettings(
   tx: Transaction,
   orgId: string,
   canEdit: boolean,
+  showsContact: boolean,
 ): Promise<OrgProfileSettings> {
   const row = await findOrgProfileRow(tx, orgId);
   const shopCatalogChoices: OrgProfileShopCatalogChoice[] = (
     await loadOrgShopCatalogRows(tx, orgId)
   ).map((catalog) => ({ guid: catalog.guid, name: catalog.name, isPublic: catalog.isPublic }));
   return {
-    profile: row ? await toOrgProfile(tx, row) : null,
+    profile: row ? await toOrgProfile(tx, row, showsContact) : null,
     canEdit,
     shopCatalogChoices,
   };
@@ -333,6 +350,7 @@ export async function saveOrgProfileRow(
     handle: input.handle,
     displayName: input.displayName,
     bio: input.bio,
+    ...(input.contact ? { contact: input.contact } : {}),
     links: input.links,
     showsPrices: input.showsPrices,
     isPublished: input.isPublished,
@@ -366,9 +384,17 @@ async function loadPublishedOrgProfileUncached(
       handle: row.handle,
       displayName: row.displayName,
       bio: row.bio,
+      contact:
+        isFeatureEnabled("profileContact", { orgId: row.orgId, isStaff: false }) &&
+        Object.values(row.contact).some(Boolean)
+          ? row.contact
+          : null,
       links: row.links,
       showsPrices: row.showsPrices,
       shopCatalogs: await loadPublicProfileShopCatalogs(tx, row.orgId, row.shopCatalogIds),
+      events: isFeatureEnabled("publicEvents", { orgId: row.orgId, isStaff: false })
+        ? await loadCurrentOrgEvents(tx, row.orgId, new Date())
+        : [],
     };
   });
 }
@@ -381,6 +407,19 @@ export async function loadPublishedOrgProfile(
   const profile = await loadPublishedOrgProfileUncached(handle);
   if (profile) publishedOrgProfiles.set(handle, profile);
   return profile;
+}
+
+export async function loadProfileLinkInfo(
+  orgId: string,
+): Promise<Pick<PublicCardBrowseInfo, "profileUrl">> {
+  const cached = publishedProfileLinks.get(orgId);
+  if (cached) return cached;
+  const [profile] = await loadPublishedOrgProfileHandles(orgId);
+  const link = profile
+    ? { profileUrl: buildOrgProfileUrl(getWebUrl(), { handle: profile.handle, shortUrl: null }) }
+    : {};
+  publishedProfileLinks.set(orgId, link);
+  return link;
 }
 
 export async function loadPublishedOrgProfileHandles(

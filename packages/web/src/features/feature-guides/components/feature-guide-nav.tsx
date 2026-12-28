@@ -19,7 +19,7 @@ export function FeatureGuideNav({
     <div className="flex flex-col gap-5">
       {FEATURE_GUIDE_GROUPS.map((group) => (
         <div key={group.key} className="flex flex-col gap-1">
-          <p className="px-2 font-heading text-xs font-medium text-foreground/70">
+          <p className="px-2 font-heading text-sm font-semibold">
             {t(`groups.${group.key}`)}
           </p>
           <ul className="flex flex-col">
@@ -37,8 +37,8 @@ export function FeatureGuideNav({
                     }
                     className={FEATURE_GUIDES_SIDEBAR_LINK_CLASS}
                   >
-                    <guide.icon aria-hidden className="size-4 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">
+                    <guide.icon aria-hidden className="mt-0.5 size-4 shrink-0" />
+                    <span className="min-w-0 flex-1 text-pretty">
                       {t(`guides.${guide.key}.title`)}
                     </span>
                     {badge?.kind === "requiresPlan" && (

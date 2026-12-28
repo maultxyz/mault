@@ -3,68 +3,48 @@
     "title": "Mault: Automated Trading Card Sorter and Scanner",
     "description": "Scan and sort Magic: The Gathering and other trading cards automatically. Build an open-source card sorter, set bin rules, and track your collection's value."
   },
-  "nav": {
-    "features": "Features",
-    "openSource": "Open source",
-    "build": "Build",
-    "discordBot": "Discord Bot",
-    "signIn": "Sign in",
-    "discordAriaLabel": "Join the Discord",
-    "privacy": "Privacy",
-    "terms": "Terms"
-  },
-  "footer": {
-    "copyright": "© {{year}} Mault LLC · v{{version}}"
-  },
   "hero": {
     "title": "Every card, <br></br><highlight>right where it belongs.</highlight>",
-    "demoTitle": "How sorting works",
-    "demoNote": "Example run",
-    "stepOfTotal": "Step {{step}} of {{total}}",
-    "narration": {
-      "feeding": "Feeding the next card from the hopper",
-      "identifying": "Identifying {{name}}",
-      "routing": "{{name}} matches the rule {{rule}}",
-      "sorted": "{{name}} dropped into {{bin}}"
-    },
+    "subtitle": "Mault scans every card, drops it into the right bin and remembers where it lives.",
     "seeFeatures": "Explore features",
-    "pauseDemo": "Pause demo",
-    "playDemo": "Play demo",
-    "nextUp": "Next up",
-    "foil": "Foil",
-    "stations": {
-      "hopper": "Hopper",
-      "camera": "Camera",
-      "bins": "Bins"
+    "photoAlt": "Two 3D-printed Mault card sorters on a workbench, one black and one in pink, yellow and teal.",
+    "demoTitle": "Watch a pile get sorted",
+    "question": "What should we do with this pile?",
+    "goals": {
+      "value": "Find the valuable cards",
+      "color": "Split by color for deck building",
+      "rarity": "Split by rarity"
     },
-    "stationHints": {
-      "hopper": "Stack your unsorted cards in the hopper.",
-      "camera": "The camera identifies each card and looks up its price.",
-      "bins": "Your rules pick the bin, like Red under $5."
+    "piles": {
+      "over20": "Over $20",
+      "from5To20": "$5 to $20",
+      "from1To5": "$1 to $5",
+      "under1": "Under $1",
+      "white": "White",
+      "blue": "Blue",
+      "black": "Black",
+      "red": "Red",
+      "green": "Green",
+      "colorless": "Colorless",
+      "mythic": "Mythic",
+      "rare": "Rare",
+      "uncommon": "Uncommon",
+      "common": "Common"
     },
-    "binRules": {
-      "1": "Blue commons",
-      "2": "Red under $5",
-      "3": "Blue uncommons",
-      "4": "Green",
-      "5": "Colorless",
-      "6": "Over $20"
-    },
-    "readout": {
-      "match": "Match",
-      "set": "Set",
-      "price": "Price",
-      "rule": "Rule"
-    },
-    "subtitle": "Mault scans every card, recognizes it from the picture and drops it into the right bin, then keeps track of where it lives and what it's worth."
+    "valueFound": "Found in {{count}} cards",
+    "bestFind": "Best find",
+    "concentration": "Just {{count}} cards hold {{percent}} of the value. Would you have spotted them in a box of 5,000?",
+    "replay": "Shuffle and sort again",
+    "cta": "Sort your own cards",
+    "phoneNote": "No sorter yet? Start by scanning cards with your phone."
   },
   "customPcbGroupBuy": {
     "eyebrow": "Group buy: goal reached",
     "title": "Custom sorter PCB",
-    "description": "One board that replaces most of the wiring in a build, so there are fewer parts to buy and fewer connections to get wrong. Pre-order one and it ships when the boards are made.",
+    "description": "One board replaces most of the wiring. Pre-order one and it ships once boards are made.",
     "preOrderLabel": "Pre-order",
     "goalLabel": "Goal reached",
-    "goalReachedNote": "The group buy reached its {{goal}} goal, so the boards will be made. You can still pre-order one, and it ships with the rest.",
+    "goalReachedNote": "We reached the {{goal}} goal, so the boards will be made. You can still pre-order one.",
     "cta": "Pre-order a board",
     "replacesHeading": "It replaces",
     "replacedParts": [
@@ -75,9 +55,8 @@
     ]
   },
   "customPcbGoalMet": {
-    "eyebrow": "Group buy: goal met",
     "title": "The custom sorter PCB is happening",
-    "description": "Thanks to everyone who pre-ordered. We met the {{goal}} goal and will be ordering the boards soon."
+    "description": "Thanks to everyone who pre-ordered. We met the {{goal}} goal and will order the boards soon."
   },
   "stats": {
     "platform": {
@@ -97,89 +76,110 @@
     "heading": "Easily sorts any TCG you love",
     "cardsIndexed_one": "{{formatted}} card indexed",
     "cardsIndexed_other": "{{formatted}} cards indexed",
-    "pauseHint": "Press Space to pause the scrolling list. Use the left and right arrow keys to scroll it.",
-    "pausedHint": "Paused. Press Space to resume the scrolling list. Use the left and right arrow keys to scroll it.",
+    "pauseHint": "Press Space to pause the list. Use the left and right arrow keys to scroll.",
+    "pausedHint": "Paused. Press Space to resume the list. Use the left and right arrow keys to scroll.",
     "showGrid": "Show all games",
     "showScrolling": "Show as scrolling list"
   },
   "features": {
-    "eyebrow": "Features",
-    "heading": "Everything you need to feel organized",
-    "subtitle": "Let Mault handle the sorting, so you can spend more time playing and less time digging through boxes.",
+    "heading": "Less digging. More playing.",
+    "subtitle": "Know what you own, find it fast, and turn that closet pile into your next deck.",
     "items": {
       "rules": {
-        "title": "Rules you control",
-        "description": "Mix and match conditions, rarity, color, set, type, and more, to send every card exactly where you'd like."
+        "title": "Find the good cards hiding in your bulk",
+        "description": "Set a rule once and every matching card lands in its own bin."
       },
       "insights": {
-        "title": "Know what you own",
-        "description": "See counts, value, costs and margins across your whole library, with daily value history, so you never have to guess what the box is worth."
+        "title": "See what your collection is worth today",
+        "description": "Prices update daily, so you see the total move and which cards are behind it."
       },
       "storage": {
-        "title": "Know which box every card is in",
-        "description": "When a bin is full, empty it into a storage box and Mault records each card's exact position in the stack. Search every box by name, see what each one is worth, and export a box as CSV."
+        "title": "Got a deck idea? See what you already own",
+        "description": "Paste a decklist and see the box and position of every card you've stored."
       },
-      "intake": {
-        "title": "Buy collections over the counter",
-        "description": "Scan cards from a customer, a vendor or a freshly opened box straight into your stock and watch a cash and store credit offer build from your buylist tiers. Cards below your minimum are struck out, and finishing records what you paid and prints a receipt."
+      "trades": {
+        "title": "Make trades that feel fair",
+        "description": "Share a link or record a trade, and see what both sides are worth first."
       }
     },
     "new": "New",
-    "stageTryIt": "Try it",
-    "stageExample": "Example",
     "demo": {
-      "intakeLot": "{{name}}'s cards",
-      "liveOffer": "Live offer",
-      "cash": "Cash",
-      "credit": "Store credit",
-      "ruleMatches_one": "{{count}} card goes to Bin {{bin}}",
-      "ruleMatches_other": "{{count}} cards go to Bin {{bin}}",
+      "caption": "Try it. Example cards and prices.",
+      "thresholdLabel": "Pull out cards worth at least",
+      "thresholdResult": "{{count}} of {{total}} cards go to Bin {{bin}}",
+      "thresholdShare": "They hold {{percent}} of the value.",
+      "boxes": {
+        "box1": "Box 1",
+        "box2": "Box 2",
+        "tradeBox": "Trade box"
+      },
+      "boxCount": "{{count}} cards",
+      "daysAgo_one": "{{count}} day ago",
+      "daysAgo_other": "{{count}} days ago",
+      "today": "Today",
+      "chooseDay": "Day",
       "collectionValue": "Collection value",
       "valueHistory": "Value over the last 30 days",
-      "ruleField": "Field",
-      "ruleOperator": "Operator",
-      "ruleValue": "Value"
+      "sinceStart": "{{change}} since day one",
+      "topCards": "Your most valuable cards",
+      "chooseDeck": "I want to build",
+      "decks": {
+        "redWhite": "Red and white",
+        "blueBlack": "Blue and black",
+        "greenRamp": "Green ramp"
+      },
+      "ownedCount": "You already own {{owned}} of {{total}} key cards",
+      "allOwned": "You already own every key card",
+      "cardLocation": "{{box}}, no. {{position}}",
+      "notStored": "Not stored",
+      "give": "You give",
+      "get": "You get",
+      "tradeEven": "That's an even trade",
+      "tradeAhead": "You come out {{amount}} ahead",
+      "tradeBehind": "You're giving {{amount}} more",
+      "tradeEmpty": "Tap the cards you want to trade"
     },
     "more": {
       "heading": "And a whole lot more",
-      "description": "Overflow bins, alphabetical passes, repacks, decklist pulls, spot checks, staff permissions, Discord alerts and more. Read how each feature works, how to set it up and which plans include it.",
+      "description": "Decklist pulls, A to Z sorting, repacks, custom sounds and more. See how each one works.",
       "cta": "Explore every feature"
+    },
+    "stores": {
+      "title": "Run a store?",
+      "description": "Buy collections, pick online orders and share your stock from the same app.",
+      "cta": "See the store tools"
     }
   },
   "openSource": {
-    "eyebrow": "Open source",
     "heading": "Fully open source",
-    "subtitle": "The software and the physical sorter are both free to build, inspect, and tinker with. Grab the code and print one of your own.",
+    "subtitle": "The software and the sorter are both free to build, inspect and tinker with.",
     "sourceCode": {
       "title": "Source code",
-      "description": "The web app, API, and sorter firmware all live together in one repo, under an open license.",
+      "description": "The web app, API and sorter firmware share one repo, under an open license.",
       "cta": "View on GitHub"
     },
     "printableSorter": {
       "title": "3D printable sorter",
-      "description": "Print your own card sorter at home. Fusion 360 and 3MF files are right there in the repo.",
+      "description": "Print your own card sorter with the Fusion 360 and 3MF files in the repo.",
       "getModel": "Get the 3D model",
       "buildGuide": "Read the build guide"
     },
     "community": {
       "title": "Community",
-      "description": "Join the Discord to share your build, get a hand when you need it, and chat with others running their own sorter.",
+      "description": "Join the Discord to share your build, get help and chat with other sorter owners.",
       "cta": "Join the Discord"
     }
   },
   "pricing": {
-    "eyebrow": "Pricing",
     "heading": "Simple, transparent pricing",
-    "subtitle": "The same app on every plan. Compare the limits and features below and pick what fits how you sort.",
-    "loadFailed": "Plan details couldn't load. Refresh the page to try again.",
+    "subtitle": "The same app on every plan. Pick what fits, and change it any time.",
+    "loadFailed": "Plan details couldn't load.",
+    "retry": "Try again",
+    "retrying": "Trying again…",
     "intervals": {
       "label": "Billing period",
       "month": "Monthly",
       "year": "Yearly"
-    },
-    "shared": {
-      "games": "Every supported card game",
-      "notifications": "Discord scan notifications"
     },
     "perMonth": "/month",
     "perYear": "/year",
@@ -256,53 +256,14 @@
       "reviewAutoCheck": "Review auto-check: rescan the photos of cards waiting for review with high accuracy and accept the ones that match",
       "longShareLinks": "View links up to 30 days: share a live view of a collection or storage box for days instead of an hour",
       "fullResolutionScanPhotos": "Full-resolution scan photos: save each card's photo at the camera's full resolution, ready for listing photos",
-      "customCsvExports": "Custom CSV exports: build export templates with the columns, order and headers your spreadsheet or store needs"
+      "customCsvExports": "Custom CSV exports: build export templates with the columns, order and headers your spreadsheet or store needs",
+      "scanPhotoZips": "Scan photos as a ZIP: download the photos of all the cards you select, front and back, in one file"
     },
-    "compare": {
-      "heading": "Compare every feature",
-      "subtitle": "Everything each plan includes, side by side.",
-      "feature": "Feature",
-      "seeAll": "Compare all features",
-      "groups": {
-        "limits": "Limits",
-        "features": "Features",
-        "included": "Included in every plan"
-      },
-      "cells": {
-        "unlimited": "Unlimited",
-        "included": "Included",
-        "notIncluded": "Not included"
-      },
-      "limits": {
-        "dailyScans": "Card scans per day",
-        "organizations": "Organizations you can join",
-        "membersPerOrg": "Members per organization",
-        "connectedSorters": "Sorters connected at once",
-        "soundRules": "Sound rules",
-        "ledRules": "Light rules",
-        "notificationRules": "Discord notification rules",
-        "collections": "Collections"
-      },
-      "features": {
-        "chaosSort": "Chaos sort",
-        "orderSort": "RI order sort",
-        "repacks": "Build repacks",
-        "customSounds": "Custom sounds",
-        "fleetHealth": "Fleet health",
-        "storage": "Storage locations",
-        "apiAccess": "API access and webhooks",
-        "businessTools": "Buy and sell",
-        "reviewAutoCheck": "Review auto-check",
-        "longShareLinks": "View links up to 30 days",
-        "fullResolutionScanPhotos": "Full-resolution scan photos",
-        "customCsvExports": "Custom CSV exports"
-      }
-    }
+    "compareAll": "Compare all features"
   },
   "cta": {
     "heading": "Let's get your cards sorted.",
-    "subtitle": "Set up your first collection in just a few minutes, and let Mault keep everything organized from here on out.",
-    "eyebrow": "Ready when you are"
+    "subtitle": "Set up your first collection in minutes, and let Mault keep it organized."
   },
   "getStartedFree": "Get started free"
 }

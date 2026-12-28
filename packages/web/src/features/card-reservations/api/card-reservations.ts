@@ -6,11 +6,14 @@ import {
   BUSINESS_LIST_SEARCH_PARAM,
   CARD_RESERVATION_LIST_VIEW_PARAM,
   type CardReservation,
+  type CardReservationBulkRequest,
+  type CardReservationBulkResult,
   type CardReservationListView,
   type CardReservationPickRequest,
   type CreatedCardReservationPick,
   type CollectedCardReservations,
   type ReleasedCardReservations,
+  type ReopenedCardReservations,
   type Result,
 } from "@magic-vault/shared";
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
@@ -55,6 +58,18 @@ export function releaseCardReservations(
   target: CardReservationActionTarget,
 ): Promise<Result<ReleasedCardReservations>> {
   return apiPost<Result<ReleasedCardReservations>>(`${reservationTargetPath(target)}/release`, {});
+}
+
+export function reopenCardReservations(
+  target: CardReservationActionTarget,
+): Promise<Result<ReopenedCardReservations>> {
+  return apiPost<Result<ReopenedCardReservations>>(`${reservationTargetPath(target)}/reopen`, {});
+}
+
+export function runCardReservationBulkAction(
+  request: CardReservationBulkRequest,
+): Promise<Result<CardReservationBulkResult>> {
+  return apiPost<Result<CardReservationBulkResult>>("/api/business/reservations/bulk", request);
 }
 
 export function createCardReservationPick(

@@ -12,6 +12,7 @@ import { auditedQuery } from "../../lib/audit/audited-query";
 import { withCardAudit } from "../../lib/audit/card-changes";
 import { logActivity } from "../../lib/activity-log";
 import { collectionCards } from "../../db/schema";
+import { priceUnpricedCardsSoon } from "../../lib/new-card-pricing";
 import { markScanCorrected } from "../../lib/scan-stats";
 import { emitToSession } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -20,6 +21,7 @@ import { databaseErrorResponse } from "../../lib/database-error-response";
 import { findFoilPrintings } from "../../lib/card-search/foil-printing";
 import { findLanguagePrinting } from "../../lib/card-search/language-printing";
 import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
+import { applyStoredPricesToScans, loadStoredScanPrices } from "../../lib/card-search/card-prices";
 import { hydrateSavedCards, toSavedCardSnapshots } from "../../lib/saved-cards";
 
 export const editCollectionCardRoute = new Hono<AppEnv>().put(
@@ -69,6 +71,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
             card: true,
             binNumber: true,
             binEmptiedAt: true,
+            locationId: true,
             isFoil: true,
             foilType: true,
             stamp: true,
@@ -87,9 +90,14 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
           gameKey: savedCardScope?.gameKey ?? null,
           lang: savedCardScope?.lang ?? "en",
         };
-        const [existingCard] = await hydrateSavedCards(
+        const [hydratedCard] = await hydrateSavedCards(
           [{ ...scope, card: existing.card as PlayingCardWithDistance }],
           { includeRaw: true },
+        );
+        const [{ card: existingCard }] = await applyStoredPricesToScans(
+          scope,
+          [{ card: hydratedCard }],
+          await loadStoredScanPrices(tx, scope.gameKey, scope.lang, [{ card: hydratedCard }]),
         );
         const foilPrinting =
           foilPrintingScope && foilType !== undefined
@@ -128,8 +136,12 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
           updates.binNumber = binNumber;
         }
         if (confirmed) updates.isCorrected = true;
-        const clearsRouteReason = binNumber !== undefined;
-        if (clearsRouteReason) updates.routeReason = null;
+        const movesToOtherBin =
+          binNumber !== undefined && binNumber !== existing.binNumber;
+        if (movesToOtherBin) {
+          updates.routeReason = null;
+          if (existing.locationId === null) updates.binEmptiedAt = null;
+        }
         const resolvesReview = card !== undefined || !!confirmed || !!reviewed;
         if (resolvesReview) {
           updates.isReviewed = true;
@@ -177,7 +189,8 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
             card: card ?? swappedPrinting ?? existingCard,
             scannedAt: existing.scannedAt,
             binNumber: binNumber !== undefined ? binNumber : existing.binNumber,
-            isBinEmptied: binNumber === undefined && existing.binEmptiedAt != null,
+            isBinEmptied:
+              updates.binEmptiedAt === undefined && existing.binEmptiedAt != null,
             isFoil: updates.isFoil ?? existing.isFoil,
             foilType: updates.foilType !== undefined ? updates.foilType : existing.foilType,
             stamp: stamp !== undefined ? stamp : existing.stamp,
@@ -188,7 +201,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
             isCorrected:
               card !== undefined || confirmed ? true : existing.isCorrected,
             lowConfidenceMatch: resolvesReview ? false : existing.lowConfidenceMatch,
-            routeReason: clearsRouteReason ? null : existing.routeReason,
+            routeReason: movesToOtherBin ? null : existing.routeReason,
             isReviewed: resolvesReview ? true : existing.isReviewed,
             isAutoReviewed: resolvesReview ? false : existing.isAutoReviewed,
           }),
@@ -197,6 +210,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
       if (result.success) {
         if (card !== undefined) void markScanCorrected(scanId);
         emitToSession(orgId, guid, "card_updated", result.data);
+        priceUnpricedCardsSoon(orgId);
       }
       return c.json(result);
     } catch (err) {

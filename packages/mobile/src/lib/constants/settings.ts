@@ -1,4 +1,5 @@
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/config";
+import { EXPORTS_SETTINGS_KEY } from "@/lib/constants/csv-export-templates";
 import { LOOKING_FOR_SETTINGS_KEY } from "@/lib/constants/looking-for";
 import type { SettingsSectionLink } from "@/lib/interfaces/settings";
 
@@ -6,6 +7,8 @@ export const CONDITION_MULTIPLIER_INPUT_WIDTH = 96;
 
 export const BUSINESS_PRICING_SETTINGS_KEY = "pricing";
 export const MARKETPLACES_SETTINGS_KEY = "marketplaces";
+export const MARKETPLACES_SETTINGS_PATH = "/settings/marketplaces";
+export const INTEGRATIONS_SETTINGS_PATH = "/settings/integrations";
 
 export const SETTINGS_SECTION_GROUPS = ["organization", "scanning", "selling", "connections"] as const;
 
@@ -21,6 +24,7 @@ export const SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/sounds", key: "sounds", keyWithLedRules: "soundsAndLights", icon: "music", group: "scanning" },
   { path: "/settings/notifications", key: "notifications", icon: "bell", group: "connections" },
   { path: "/settings/integrations", key: "integrations", icon: "key", group: "connections" },
+  { path: "/settings/exports", key: EXPORTS_SETTINGS_KEY, icon: "download", group: "connections" },
   { path: "/settings/webhooks", key: "webhooks", icon: "connection", group: "connections" },
   { path: "/settings/business", key: "business", icon: "store", group: "selling" },
   { path: "/settings/marketplaces", key: MARKETPLACES_SETTINGS_KEY, icon: "shoppingBag", group: "selling" },
@@ -40,5 +44,9 @@ export const REGROUPED_SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/marketplaces", key: MARKETPLACES_SETTINGS_KEY, icon: "shoppingBag", group: "selling" },
   { path: "/settings/notifications", key: "notifications", icon: "bell", group: "connections" },
   { path: "/settings/integrations", key: "integrations", icon: "key", group: "connections" },
+  { path: "/settings/exports", key: EXPORTS_SETTINGS_KEY, icon: "download", group: "connections" },
   { path: "/settings/webhooks", key: "webhooks", icon: "connection", group: "connections" },
 ];
+
+export const ACTIVITY_LOG_MAX_EVENTS = 100;
+export const ORG_MANAGER_ROLES: readonly string[] = ["owner", "admin"];

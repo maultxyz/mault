@@ -15,7 +15,9 @@ import {
   type PickWalkStop,
   type StorageLocationCard,
 } from "@magic-vault/shared";
-import { useQuery } from "@tanstack/react-query";import {
+import { useQuery } from "@tanstack/react-query";
+import {
+  IconArrowLeft,
   IconArrowsSort,
   IconCheck,
   IconChevronLeft,
@@ -38,13 +40,17 @@ type ContainerCard = {
 
 export function PickContainerView({
   stops,
+  initialStopKey,
   pickedScanIds,
   canPick,
   onToggle,
   onSorterPick,
+  onClose,
 }: PickContainerViewProps) {
   const { t } = useTranslation("business");
-  const [stopIndex, setStopIndex] = useState(0);
+  const [stopIndex, setStopIndex] = useState(() =>
+    Math.max(0, stops.findIndex((candidate) => candidate.stopKey === initialStopKey)),
+  );
   const [pagesLoaded, setPagesLoaded] = useState(1);
   const stop = stops[Math.min(stopIndex, stops.length - 1)] as
     | PickWalkStop
@@ -85,6 +91,15 @@ export function PickContainerView({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-1.5">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("orders.pickWalk.closeBox")}
+          title={t("orders.pickWalk.closeBox")}
+          onClick={onClose}
+        >
+          <IconArrowLeft />
+        </Button>
         <Button
           variant="outline"
           size="icon"
@@ -144,7 +159,7 @@ export function PickContainerView({
       )}
 
       {locationGuid == null ? (
-        <div className="flex flex-col overflow-hidden rounded-lg ring-1 ring-border">
+        <div className="flex flex-col overflow-hidden divide-y divide-border rounded-card border bg-card">
           {pickCards.map((entry) => {
             const isPicked = pickedScanIds.has(entry.scanId);
             return (
@@ -174,7 +189,7 @@ export function PickContainerView({
               pickTotal: pickCards.length,
             })}
           </p>
-          <div className="flex flex-col overflow-hidden rounded-lg ring-1 ring-border">
+          <div className="flex flex-col overflow-hidden divide-y divide-border rounded-card border bg-card">
             {cardsQuery.data.cards.map((card) => {
               const isPickCard = pickEntriesByScanId.has(card.scanId);
               const isPicked = pickedScanIds.has(card.scanId);
@@ -238,7 +253,7 @@ function ContainerRow({
       aria-pressed={isPickCard ? isPicked : undefined}
       disabled={!isPickCard || !canPick}
       className={cn(
-        "h-auto w-full items-center justify-start gap-2.5 rounded-none p-2 text-start max-md:min-h-12 max-md:gap-3 max-md:p-3",
+        "h-auto w-full items-center justify-start gap-2.5 rounded-none p-2 text-start max-md:h-auto max-md:min-h-12 max-md:gap-3 max-md:p-3",
         isPickCard && !isPicked && "bg-primary/5",
         isPicked && "bg-success/5 text-foreground/60",
       )}
@@ -256,7 +271,7 @@ function ContainerRow({
           {(position ?? 0) + 1}
         </span>
       )}
-      <CardThumbnail image={card.image} className="w-10 shrink-0" />
+      <CardThumbnail image={card.image} previewName={card.name} className="w-10 shrink-0" />
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
         <span
           className={cn(

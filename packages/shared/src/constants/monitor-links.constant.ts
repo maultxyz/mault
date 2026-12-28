@@ -1,12 +1,15 @@
 export const MONITOR_LINK_EXPIRY_DAYS = [1, 7, 30] as const;
 export const DEFAULT_MONITOR_LINK_EXPIRY_DAYS = 7;
 export const SHARE_LINK_TOKEN_PARAM = "t";
+export const MONITOR_LINK_ISSUER = "magic-vault-monitor-link";
+export const STORAGE_SHARE_LINK_ISSUER = "magic-vault-storage-share-link";
 export const WATCH_PATH_PREFIX = "/watch";
 export const WATCH_DISPLAY_PATH_SEGMENT = "display";
 export const SHARED_STORAGE_PATH_PREFIX = "/shared/storage";
 export const SHARED_CARD_PATH_PREFIX = "/shared/card";
 export const DEFAULT_SHARE_LINK_SHOWS_PRICES = true;
 export const DEFAULT_SHARE_LINK_SHOWS_SCANS = true;
+export const DEFAULT_SHARE_LINK_SHOWS_STATS = true;
 export const DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT = true;
 export const DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT = false;
 export const SHARE_LINK_PURPOSES = ["view", "trade"] as const;

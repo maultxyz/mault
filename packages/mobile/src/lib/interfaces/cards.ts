@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ImageProps } from "expo-image";
-import type { CARD_DETAIL_MENU_SHEETS } from "@/lib/constants/cards";
+import type { SharedValue } from "react-native-reanimated";
+import type { AUTO_CHECK_GLOW_LAYERS, CARD_DETAIL_MENU_SHEETS } from "@/lib/constants/cards";
 import type { IconName } from "@/lib/interfaces/ui";
 import type {
   CardCondition,
@@ -8,6 +9,7 @@ import type {
   CardTag,
   CollectionCardPosition,
   ExportAdapter,
+  MarketplaceKey,
   OcrOverlayRegion,
   PlayingCard,
   PlayingCardWithDistance,
@@ -49,6 +51,19 @@ export interface ReviewAutoCheckOptions {
 }
 
 export type ReviewGridAttributeField = keyof ReviewGridAttributes;
+
+export interface ReviewAutoCheckGlowProps {
+  isActive: boolean;
+}
+
+export interface ReviewAutoCheckGlowLayerProps {
+  layer: (typeof AUTO_CHECK_GLOW_LAYERS)[number];
+  index: number;
+  width: number;
+  height: number;
+  bottomCornerRadius: number;
+  cycleProgress: SharedValue<number>;
+}
 
 export interface ReviewGridAttributePicker {
   card: ReviewGridCard;
@@ -118,6 +133,7 @@ export interface CardPriceDetailsProps {
 
 export interface PriceHeadline {
   label: string;
+  note?: string;
   price: number | null;
   foilPrice: number | null;
   priceAtScan?: number | null;
@@ -146,6 +162,11 @@ export interface PriceSourceSection {
   extraTables?: PriceTableData[];
 }
 
+export interface CardExportRun {
+  adapter: ExportAdapter;
+  listedOn?: MarketplaceKey | null;
+}
+
 export interface ExportSheetProps {
   visible: boolean;
   title: string;
@@ -155,20 +176,23 @@ export interface ExportSheetProps {
   failed: boolean;
   combineDuplicates: boolean;
   onCombineDuplicatesChange: (value: boolean) => void;
-  onExport: (adapter: ExportAdapter) => void;
+  cardCount: number;
+  onExport: (run: CardExportRun) => void;
   onClose: () => void;
 }
 
 export interface ExportFormatGroupsProps {
   adapters: ExportAdapter[];
   disabled?: boolean;
-  onExport: (adapter: ExportAdapter) => void;
+  cardCount: number;
+  onExport: (run: CardExportRun) => void;
 }
 
 export interface CardDetailPrefetchTarget {
   collectionGuid: string;
   reviewMode: boolean;
   storageGuid?: string;
+  intakeGuid?: string;
 }
 
 export interface CardDetailPrefetchStep {
@@ -367,11 +391,45 @@ export interface CardPriceHistoryProps {
   gameKey: string;
   lang: string;
   isFoil: boolean;
+  foilType?: string | null;
+  stamp?: string | null;
 }
 
 export interface CardSelectionReference {
   scanId: string;
   collectionGuid: string;
+}
+
+export interface BulkMoveSelection {
+  references: CardSelectionReference[];
+  storageLocationGuid?: string;
+  onFinished: () => void;
+}
+
+export interface ExportRulesSelection extends BulkMoveSelection {
+  exportName: string;
+}
+
+export interface ScanPhotoZipOptions {
+  exportName: string;
+  onStarted: () => void;
+}
+
+export interface ScanPhotoZipRowProps {
+  isPlanLocked: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}
+
+export interface MoveRulesSample {
+  cards: ScannedCard[];
+  isLoading: boolean;
+  isError: boolean;
+}
+
+export interface MoveRulePreviewProps extends MoveRulesSample {
+  total: number;
+  isForExport?: boolean;
 }
 
 export interface CardSelectionState {
@@ -391,6 +449,7 @@ export interface CardBulkActionsOptions {
   storageLocationGuid?: string;
   exportName: string;
   onFinished: () => void;
+  onExported?: () => void;
 }
 
 export interface CardBulkActionRun {
@@ -415,7 +474,68 @@ export interface CardBulkActionsSheetProps {
   onClose: () => void;
   onFinished: () => void;
   unmatchedActions?: CardBulkUnmatchedActions;
+  isExportFollowUp?: boolean;
 }
+
+export interface ExportedCardsSheetProps {
+  visible: boolean;
+  count: number;
+  onMove?: () => void;
+  onDelete: () => void;
+  onKeep: () => void;
+}
+
+export interface CardNeighbourReference {
+  scanId: string;
+  collectionGuid: string;
+}
+
+export interface CardNeighbours {
+  previous: CardNeighbourReference | null;
+  next: CardNeighbourReference | null;
+}
+
+export interface CardNeighbourButtonsProps {
+  neighbours: CardNeighbours;
+  onOpen: (card: CardNeighbourReference) => void;
+}
+
+export interface QuickAddRequest {
+  collectionGuid: string;
+  locationGuid?: string;
+  card: PlayingCard;
+  quantity: number;
+  isFoil: boolean;
+  condition: CardCondition;
+}
+
+export type QuickAddLogEntryStatus = "saving" | "added" | "failed" | "undoing" | "undone";
+
+export interface QuickAddLogEntry extends QuickAddRequest {
+  id: string;
+  status: QuickAddLogEntryStatus;
+  scanIds: string[];
+}
+
+export interface QuickAddPreferences {
+  collectionGuid: string | null;
+  locationGuid: string | null;
+  condition: CardCondition;
+  isFoil: boolean;
+}
+
+export interface QuickAddLogProps {
+  entries: QuickAddLogEntry[];
+  onUndo: (entry: QuickAddLogEntry) => void;
+}
+
+export type QuickAddPicker = "collection" | "location" | "condition" | "language";
+
+export type QuickAddScreenParams = {
+  collectionGuid?: string;
+  locationGuid?: string;
+  addsToIntakeLot?: string;
+};
 
 export interface CardBulkUnmatchedActions {
   count: number;
@@ -424,7 +544,7 @@ export interface CardBulkUnmatchedActions {
   onRemove: () => void;
 }
 
-export type CardBulkActionsPicker = "export" | "foil" | "condition" | "addTag" | "removeTag" | "location" | "collection";
+export type CardBulkActionsPicker = "exported" | "export" | "foil" | "condition" | "addTag" | "removeTag" | "location" | "collection";
 
 export interface CardActivityTimelineProps {
   collectionGuid: string;

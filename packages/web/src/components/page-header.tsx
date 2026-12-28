@@ -7,7 +7,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 export function PageHeader({
+  ref,
   title,
+  currentPage,
+  titleAccessory,
   description,
   backTo,
   backLabel,
@@ -18,9 +21,16 @@ export function PageHeader({
   maxWidthClassName = "max-w-6xl",
 }: PageHeaderProps) {
   const { t } = useTranslation("common");
+  const heading = (
+    <>
+      {title}
+      {currentPage && currentPage !== title && <span className="sr-only">: {currentPage}</span>}
+    </>
+  );
   const backButtonLabel = backLabel ?? t("mobileMenu.back");
   return (
     <div
+      ref={ref}
       className={cn(
         "sticky top-0 z-20 border-b bg-background/80 backdrop-blur-2xl",
         !tabs && "pb-2.5",
@@ -33,7 +43,7 @@ export function PageHeader({
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 flex-1 basis-60 items-center gap-2">
             {backTo && (
               <Button
                 variant="ghost"
@@ -48,7 +58,14 @@ export function PageHeader({
               </Button>
             )}
             <div className="min-w-0">
-              <h1 className={PAGE_TITLE_CLASS}>{title}</h1>
+              {titleAccessory ? (
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <h1 className={cn(PAGE_TITLE_CLASS, "min-w-0")}>{heading}</h1>
+                  {titleAccessory}
+                </div>
+              ) : (
+                <h1 className={PAGE_TITLE_CLASS}>{heading}</h1>
+              )}
               {description && (
                 <p className="text-xs text-foreground/70">{description}</p>
               )}

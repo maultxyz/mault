@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { bulkJobLabel, bulkJobPercent, buylistOfferFor, type BulkJobQueued, type IntakeLotCard } from "@magic-vault/shared";
+import { bulkJobLabel, bulkJobPercent, buylistOfferFor, intakeReference, SALES_REPORT_BUY_PARAM, type BulkJobQueued, type IntakeLotCard } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
@@ -23,18 +23,27 @@ import {
   buyPerformanceQueryOptions,
   cancelIntakeLot,
   deleteIntakeLot,
+  reopenIntakeLot,
   intakeLotCardsQueryOptions,
   intakeLotQueryOptions,
 } from "@/features/business/api/business";
+import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-workflow-enabled";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { BusinessDetailSkeleton } from "@/features/business/components/business-detail-skeleton";
+import { BusinessNextSteps } from "@/features/business/components/business-next-steps";
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
+import { useBusinessStages } from "@/features/business/api/use-business-stages";
+import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
 import { useMobileShopToolsEnabled } from "@/features/business/api/use-mobile-shop-tools-enabled";
 import { PRICE_LABELS_PATHNAME } from "@/lib/constants/price-labels";
+import { useStartIntakeReview } from "@/features/business/api/use-start-intake-review";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { useIntakeCardEdits } from "@/features/business/api/use-intake-card-edits";
+import { IntakeGoneCards } from "@/features/business/components/intake-gone-cards";
 import { IntakeLotCardRow } from "@/features/business/components/intake-lot-card-row";
 import { IntakeOfferSummary } from "@/features/business/components/intake-offer-summary";
 import { BuyPerformanceSection } from "@/features/business/components/buy-performance-section";
@@ -42,9 +51,19 @@ import { BulkJobSection } from "@/features/bulk-jobs/components/bulk-job-section
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { ApiResultError } from "@/lib/api/api-result-error";
-import { BUSINESS_STATUS_TONES, BUY_SOURCE_ICONS, INTAKE_STATUS_ICONS } from "@/lib/constants/business";
+import {
+  BUSINESS_LISTINGS_VIEW,
+  BUSINESS_PRICING_PATH,
+  BUSINESS_SALES_VIEW,
+  BUSINESS_STAGE_ICONS,
+  BUSINESS_STATUS_TONES,
+  BUSINESS_TAB_PATHNAME,
+  BUY_SOURCE_ICONS,
+  INTAKE_STATUS_ICONS,
+} from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
-import type { IntakeLotCardAmountMode } from "@/lib/interfaces/business";
+import type { QuickAddScreenParams } from "@/lib/interfaces/cards";
+import type { BusinessNextStep, IntakeLotCardAmountMode } from "@/lib/interfaces/business";
 
 export default function IntakeLotScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -72,8 +91,15 @@ export default function IntakeLotScreen() {
   const cards = useInfiniteQuery(intakeLotCardsQueryOptions(guid));
   const access = useQuery(businessAccessQueryOptions(orgId));
   const isMobileShopToolsEnabled = useMobileShopToolsEnabled();
+  const isSellingToolsEnabled = useMobileSellingToolsEnabled();
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
+  const canOpenListings = useBusinessStages().some(({ views }) => views.includes(BUSINESS_LISTINGS_VIEW));
+  const hasScanTools = useMobileScanToolsEnabled();
+  const isWorkflowEnabled = useBusinessWorkflowEnabled();
+  const startReview = useStartIntakeReview(guid);
   const tips = useBusinessTips("buys", !!access.data && !access.data.isLocked);
   const canAccept = !!access.data?.canAcceptIntake;
+  const canCancel = !!access.data?.canCancelIntakes;
   const showMoney = !!access.data?.canViewCosts;
   const cardItems = cards.data?.pages.flatMap((page) => page.items) ?? [];
   const canTransfer =
@@ -91,7 +117,7 @@ export default function IntakeLotScreen() {
     : isOpen
       ? isOpenedProduct
         ? "none"
-        : canEditCards
+        : canEditCards && access.data?.canEditCosts
           ? "editOffer"
           : "showOffer"
       : "showCost";
@@ -127,6 +153,35 @@ export default function IntakeLotScreen() {
     ]);
   };
 
+  const confirmReopen = () => {
+    if (!lot?.reopen) return;
+    const { returningCardCount } = lot.reopen;
+    Alert.alert(
+      t("business.intake.reopen.title"),
+      returningCardCount > 0
+        ? t("business.intake.reopen.description", { count: returningCardCount })
+        : t("business.intake.reopen.emptyDescription"),
+      [
+        { text: t("business.back"), style: "cancel" },
+        {
+          text: t("business.intake.reopen.button"),
+          onPress: () =>
+            void runAction(
+              () => reopenIntakeLot(lot.guid),
+              ({ restoredCardCount }) =>
+                restoredCardCount > 0
+                  ? t("business.intake.reopen.doneWithCards", { count: restoredCardCount })
+                  : t("business.intake.reopen.done"),
+            ),
+        },
+      ],
+    );
+  };
+
+  const changeCollection = () => {
+    if (lot) router.push({ pathname: "/business/intake-transfer", params: { guid: lot.guid } });
+  };
+
   const scanIntoLot = () => {
     if (!lot) return;
     setScanTargetGuid(lot.collectionGuid);
@@ -148,22 +203,43 @@ export default function IntakeLotScreen() {
     });
 
   const menuOptions = [
+    ...(isCatchUpEnabled && lot && lot.cardCount > 0 && !lot.collectionDeleted
+      ? [{ value: "review", label: t("business.intake.review.start") }]
+      : []),
     ...(canEditCards ? [{ value: "addCard", label: t("business.intake.addCard") }] : []),
+    ...(canEditCards && hasScanTools ? [{ value: "quickAdd", label: t("quickAdd.button") }] : []),
     ...(canEditCards && cardItems.length > 0 && !isSelecting
       ? [{ value: "select", label: t("business.intake.selectCards") }]
       : []),
-    ...(canChangeLot && canAccept ? [{ value: "cancel", label: t("business.intake.cancelLot") }] : []),
-    ...(!isOpen && canAccept ? [{ value: "delete", label: t("business.delete") }] : []),
+    ...(canChangeLot && canAccept && isWorkflowEnabled && !access.data?.isLocked
+      ? [{ value: "changeCollection", label: t("business.transfer.change.button") }]
+      : []),
+    ...(canChangeLot && canCancel ? [{ value: "cancel", label: t("business.intake.cancelLot") }] : []),
+    ...(!isOpen && canCancel ? [{ value: "delete", label: t("business.delete") }] : []),
     ...(lot && isMobileShopToolsEnabled && access.data && !access.data.isLocked
       ? [{ value: "priceLabels", label: t("business.priceLabels.printForLot") }]
+      : []),
+    ...(lot && isSellingToolsEnabled && lot.cardCount > 0
+      ? [{ value: "receipt", label: t("business.receipt.open") }]
       : []),
     ...(lot && !lot.collectionDeleted ? [{ value: "collection", label: t("business.intake.openCollection") }] : []),
   ];
   const chooseMenuAction = (action: string) => {
     setMenuOpen(false);
+    if (action === "review") void startReview();
+    if (action === "receipt" && lot) {
+      router.push({ pathname: "/business/intake-receipt", params: { guid: lot.guid } });
+    }
     if (action === "addCard" && lot) {
       router.push({ pathname: "/add-card", params: { addToCollection: lot.collectionGuid } });
     }
+    if (action === "quickAdd" && lot) {
+      router.push({
+        pathname: "/quick-add",
+        params: { collectionGuid: lot.collectionGuid, addsToIntakeLot: "1" } satisfies QuickAddScreenParams,
+      });
+    }
+    if (action === "changeCollection") changeCollection();
     if (action === "select") {
       setEditingScanId(null);
       setSelectedScanIds(new Set());
@@ -175,6 +251,88 @@ export default function IntakeLotScreen() {
     }
     if (action === "collection" && lot) router.push({ pathname: "/collection/[guid]", params: { guid: lot.collectionGuid } });
   };
+
+  const isFinishedLot = lot?.status === "accepted" && !bulkJob;
+  const canPriceCards = isFinishedLot && !canTransfer && lot.cardCount > 0 && !!access.data && !access.data.isLocked;
+  const showsSales = isFinishedLot && (showMoney ? (performance.data?.soldCount ?? 0) > 0 : true);
+  const nextSteps: BusinessNextStep[] = lot
+    ? [
+        ...(lot.status === "cancelled" && lot.reopen
+          ? [
+              {
+                key: "reopen",
+                icon: "restore" as const,
+                title: t("business.intake.reopen.button"),
+                description:
+                  lot.reopen.returningCardCount > 0
+                    ? t("business.nextSteps.reopenIntake.description", { count: lot.reopen.returningCardCount })
+                    : t("business.nextSteps.reopenIntake.emptyDescription"),
+                onPress: confirmReopen,
+              },
+            ]
+          : []),
+        ...(canChangeLot && lot.collectionDeleted && canAccept && isWorkflowEnabled
+          ? [
+              {
+                key: "changeCollection",
+                icon: "transfer" as const,
+                title: t("business.transfer.change.button"),
+                onPress: changeCollection,
+              },
+            ]
+          : []),
+        ...(canPriceCards
+          ? [
+              {
+                key: "prices",
+                icon: BUSINESS_STAGE_ICONS.pricing,
+                title: t("business.nextSteps.prices.title"),
+                description: t("business.nextSteps.prices.description"),
+                onPress: () => router.push(BUSINESS_PRICING_PATH),
+              },
+            ]
+          : []),
+        ...(canPriceCards && canOpenListings
+          ? [
+              {
+                key: "list",
+                icon: BUSINESS_STAGE_ICONS.listings,
+                title: t("business.nextSteps.list.title"),
+                description: t("business.nextSteps.list.description"),
+                onPress: () =>
+                  router.navigate({ pathname: BUSINESS_TAB_PATHNAME, params: { view: BUSINESS_LISTINGS_VIEW } }),
+              },
+            ]
+          : []),
+        ...(canPriceCards && isMobileShopToolsEnabled
+          ? [
+              {
+                key: "labels",
+                icon: "printer" as const,
+                title: t("business.nextSteps.labels.title"),
+                description: t("business.nextSteps.labels.description"),
+                onPress: () =>
+                  router.push({ pathname: PRICE_LABELS_PATHNAME, params: { source: "lot", guid: lot.guid } }),
+              },
+            ]
+          : []),
+        ...(showsSales
+          ? [
+              {
+                key: "sales",
+                icon: BUSINESS_STAGE_ICONS.reports,
+                title: t("business.nextSteps.sales.title"),
+                description: t("business.nextSteps.sales.intakeDescription"),
+                onPress: () =>
+                  router.navigate({
+                    pathname: BUSINESS_TAB_PATHNAME,
+                    params: { view: BUSINESS_SALES_VIEW, [SALES_REPORT_BUY_PARAM]: lot.guid },
+                  }),
+              },
+            ]
+          : []),
+      ]
+    : [];
 
   const selectedCards = isSelecting ? cardItems.filter((card) => !!selectedScanIds?.has(card.scanId)) : [];
   const footer = !lot ? null : isSelecting ? (
@@ -287,7 +445,20 @@ export default function IntakeLotScreen() {
           {lot.collectionDeleted ? <Callout tone="warning" title={t("business.intake.collectionDeleted")} /> : null}
           <IntakeOfferSummary lot={lot} showsMoney={showMoney} isLive={isOpen} />
           {isOpen && !isOpenedProduct && lot.belowMinimumScanIds.length > 0 ? (
-            <Callout tone="info" title={t("business.intake.belowMinimum", { count: lot.belowMinimumScanIds.length })} />
+            <Callout
+              tone="info"
+              title={t("business.intake.belowMinimum", { count: lot.belowMinimumScanIds.length })}
+              action={
+                isCatchUpEnabled && canEditCards ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    label={t("business.intake.removeSelected", { count: lot.belowMinimumScanIds.length })}
+                    onPress={() => edits.removeCardsBelowMinimum(lot.collectionGuid, lot.belowMinimumScanIds)}
+                  />
+                ) : undefined
+              }
+            />
           ) : null}
           {bulkJob ? (
             <BulkJobSection job={bulkJob} />
@@ -298,7 +469,8 @@ export default function IntakeLotScreen() {
               description={t("business.intake.acceptProgress.finished", { count: lot.cardCount })}
             />
           ) : null}
-          {performance.data ? <BuyPerformanceSection buyGuid={lot.guid} performance={performance.data} /> : null}
+          <BusinessNextSteps steps={nextSteps} />
+          {performance.data ? <BuyPerformanceSection performance={performance.data} /> : null}
           {performance.isError && !performance.data ? (
             <QueryErrorState
               title={t("business.buy.performance.loadFailed")}
@@ -325,7 +497,7 @@ export default function IntakeLotScreen() {
               <ListSkeleton rows={3} leading="thumbnail" hasSubtitle />
             ) : cardItems.length === 0 ? (
               <AppText size="sm" tone="secondary">
-                {isOpen ? t("business.intake.noCardsOpen") : t("business.intake.noCardsClosed")}
+                {t(`business.intake.${isOpen ? "noCardsOpen" : lot.status === "accepted" ? "noCardsLeft" : "noCardsClosed"}`)}
               </AppText>
             ) : (
               <ListGroup>
@@ -367,7 +539,9 @@ export default function IntakeLotScreen() {
               />
             ) : null}
           </View>
+          {!isOpen && !isAcceptingNow ? <IntakeGoneCards lotGuid={lot.guid} /> : null}
           <ListGroup>
+            <ListRow title={t("business.intake.reference")} value={intakeReference(lot.guid)} />
             <ListRow
               icon={BUY_SOURCE_ICONS[lot.sourceType]}
               title={t(`business.buy.nameLabel.${lot.sourceType}`)}

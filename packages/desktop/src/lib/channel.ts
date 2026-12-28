@@ -9,4 +9,5 @@ function readBuildChannel(): DesktopChannel {
 
 export const DESKTOP_CHANNEL = readBuildChannel();
 export const CHANNEL_SETTINGS = DESKTOP_CHANNEL_SETTINGS[DESKTOP_CHANNEL];
+export const PACKAGED_APP_URL = process.env.MAULT_DESKTOP_APP_URL || CHANNEL_SETTINGS.appUrl;
 export const APP_USER_MODEL_ID = process.env.MAULT_DESKTOP_APP_USER_MODEL_ID || undefined;

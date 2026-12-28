@@ -9,6 +9,7 @@ export interface ShareTokenSignInput {
   expiresAt: Date;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats?: boolean;
   requiresGuestContact?: boolean;
   requiresGuestAccount?: boolean;
   purpose: ShareLinkPurpose;
@@ -23,12 +24,14 @@ export interface IssueShareLinkInput {
   purpose: ShareLinkPurpose;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats?: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   isPublic?: boolean;
   expiresInMinutes: number;
   createdByUserId: string;
   label?: string | null;
+  shortDomain?: string | null;
 }
 
 export interface IssuedShareLink {
@@ -49,10 +52,26 @@ export interface ShareLinkSigningRow {
   purpose: string;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   issuedAt: Date;
   expiresAt: Date;
+}
+
+export type ShareLinkSettings = Pick<
+  VerifiedShareToken,
+  "showsPrices" | "showsScans" | "showsStats" | "requiresGuestContact" | "requiresGuestAccount"
+>;
+
+export type ShareLinkSettingsChange = Partial<
+  ShareLinkSettings & { label: string | null; shortDomain: string | null }
+>;
+
+export interface ShareLinkSettingSwitches {
+  allowsLabels: boolean;
+  allowsStatsVisibility: boolean;
+  allowsShortDomain: boolean;
 }
 
 export interface RevokedShareLink {
@@ -68,6 +87,7 @@ export interface VerifiedShareToken {
   issuedAt: Date;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   purpose: ShareLinkPurpose;
@@ -102,11 +122,13 @@ export interface ShareLinkRequestBody {
   expiresInHours?: number;
   showPrices?: unknown;
   showsScans?: unknown;
+  showsStats?: unknown;
   requireGuestContact?: unknown;
   requireGuestAccount?: unknown;
   isPublic?: unknown;
   purpose?: unknown;
   label?: unknown;
+  shortDomain?: unknown;
 }
 
 export interface ShareLinkRequestedLength {
@@ -138,6 +160,7 @@ export interface ShopCatalogClaims {
   acceptsTradeOffers: boolean;
   isKiosk: boolean;
   reservationHoldDays: number;
+  reservationPolicy: string;
   hidesMarketplaceListedCards: boolean;
 }
 

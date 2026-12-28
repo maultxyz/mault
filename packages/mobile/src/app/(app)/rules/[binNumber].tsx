@@ -25,7 +25,11 @@ import { resetBinPickList, saveBinConfig } from "@/features/rules/api/bin-sets";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextField } from "@/components/ui/text-field";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
+import { useBinEmptyIntoCollection } from "@/features/rules/api/use-bin-empty-into-collection";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 import { RuleGroupEditor } from "@/features/rules/components/rule-group-editor";
+import { PickListEntries } from "@/features/rules/components/pick-list-entries";
+import { useMobileSorterToolsEnabled } from "@/features/sorter/api/use-mobile-sorter-tools-enabled";
 import { BinLandingPreview } from "@/features/rules/components/bin-landing-preview";
 import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-enabled";
 import { RuleGroupSkeleton } from "@/features/rules/components/rule-group-skeleton";
@@ -33,6 +37,7 @@ import { binSchema } from "@/features/rules/lib/bin-schema";
 import { emptyRules, modeLocksBinRules, overflowSourcesFor, overflowTargetsFor } from "@/features/rules/lib/rules";
 import {
   binSetMode,
+  checkedFirstBins,
   formatDecklist,
   getPickListTotals,
   parseDecklist,
@@ -81,6 +86,8 @@ export default function BinEditorScreen() {
   const [overflowOpen, setOverflowOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const [copiesOpen, setCopiesOpen] = useState(false);
+  const [emptyIntoCollectionOpen, setEmptyIntoCollectionOpen] = useState(false);
+  const emptyIntoCollection = useBinEmptyIntoCollection(gameGuid);
   const [catchAllError, setCatchAllError] = useState(false);
 
   const serverValues = useMemo<BinFormValues | undefined>(
@@ -91,6 +98,7 @@ export default function BinEditorScreen() {
             isCatchAll: !!bin.isCatchAll,
             isDisabled: !!bin.isDisabled,
             overflowBin: bin.overflowBin ?? null,
+            emptyIntoCollectionGuid: bin.emptyIntoCollectionGuid ?? null,
             maxCards: bin.maxCards ?? null,
             isOverride: !!bin.isOverride,
             overridePriority: bin.overridePriority ?? null,
@@ -113,6 +121,10 @@ export default function BinEditorScreen() {
   const { isDirty } = form.formState;
   const isCatchAll = form.watch("isCatchAll");
   const overflowBin = form.watch("overflowBin");
+  const emptyIntoCollectionGuid = form.watch("emptyIntoCollectionGuid");
+  const emptyIntoTarget = emptyIntoCollection.collections.find(
+    (candidate) => candidate.guid === emptyIntoCollectionGuid,
+  );
   const isDisabled = form.watch("isDisabled");
   const isOverride = form.watch("isOverride");
   const maxCopies = form.watch("maxCopies");
@@ -120,6 +132,7 @@ export default function BinEditorScreen() {
   const draftRules = form.watch("rules");
   const draftOverridePriority = form.watch("overridePriority");
   const usesBuilder = useRulesBuilderEnabled();
+  const hasSorterTools = useMobileSorterToolsEnabled();
   const previewBins = useMemo(
     () =>
       bins.map((config) =>
@@ -166,6 +179,9 @@ export default function BinEditorScreen() {
     !modeLocksRules &&
     !isScanOnly &&
     ((isCatchAll && (draftRules?.conditions.length ?? 0) > 0) || (canOverride && isOverride));
+  const ordersOnOwnPage = hasSorterTools && usesBuilder && mode === "rules";
+  const savedCheckOrder = checkedFirstBins(savedBins);
+  const savedCheckPosition = savedCheckOrder.findIndex((candidate) => candidate.binNumber === binNumber) + 1;
   const showsCopies =
     !isCatchAll &&
     !isAutoAssign &&
@@ -206,6 +222,7 @@ export default function BinEditorScreen() {
             maxCopies: null,
             maxCopiesBy: null,
             maxCards: values.maxCards,
+            emptyIntoCollectionGuid: values.emptyIntoCollectionGuid,
             pickList: { mode: values.pickList.mode, entries: parseDecklist(values.pickList.decklist) },
           })
         : saveBinConfig({
@@ -231,6 +248,7 @@ export default function BinEditorScreen() {
             ? null
             : (bin?.maxCopiesBy ?? null),
         maxCards: values.maxCards,
+        emptyIntoCollectionGuid: values.emptyIntoCollectionGuid,
         pickList: null,
       }),
     onSuccess: async (_, values) => {
@@ -420,6 +438,9 @@ export default function BinEditorScreen() {
                     />
                   </ListGroup>
                 ) : null}
+                {hasSorterTools && bin?.pickList && bin.guid ? (
+                  <PickListEntries binGuid={bin.guid} pickList={bin.pickList} disabled={readOnly || isDirty} />
+                ) : null}
                 {resetPickList.isError ? (
                   <Callout tone="destructive" title={t("rules.pickListBin.resetFailed")} error={resetPickList.error} />
                 ) : null}
@@ -528,7 +549,19 @@ export default function BinEditorScreen() {
                 />
               ) : null}
               <ListGroup>
-                {showsPriority ? (
+                {showsPriority && ordersOnOwnPage && savedCheckPosition > 0 && savedCheckOrder.length > 1 ? (
+                  <ListRow
+                    title={t("rules.checkOrder.entry")}
+                    subtitle={isDirty ? t("rules.saveChangesFirst") : undefined}
+                    value={t("rules.checkOrder.position", {
+                      position: savedCheckPosition,
+                      count: savedCheckOrder.length,
+                    })}
+                    disabled={isDirty}
+                    onPress={() => router.push("/rules/check-order")}
+                  />
+                ) : null}
+                {showsPriority && !ordersOnOwnPage ? (
                   <Controller
                     control={form.control}
                     name="overridePriority"
@@ -621,6 +654,17 @@ export default function BinEditorScreen() {
                     )}
                   />
                 ) : null}
+                {emptyIntoCollection.isEnabled ? (
+                  <ListRow
+                    title={t("rules.emptyIntoCollectionLabel")}
+                    subtitle={t("rules.emptyIntoCollectionDescription")}
+                    subtitleNumberOfLines={0}
+                    value={emptyIntoTarget ? emptyIntoTarget.name : t("rules.emptyIntoCollectionNone")}
+                    titleIcon={privateTitleIcon(emptyIntoTarget, t)}
+                    disabled={readOnly}
+                    onPress={() => setEmptyIntoCollectionOpen(true)}
+                  />
+                ) : null}
               </ListGroup>
               {maxCardsError ? (
                 <AppText size="xs" accessibilityRole="alert" style={{ color: colors.destructiveForeground }}>
@@ -641,6 +685,24 @@ export default function BinEditorScreen() {
           setOverflowOpen(false);
         }}
         onClose={() => setOverflowOpen(false)}
+      />
+      <OptionSheet
+        visible={emptyIntoCollectionOpen}
+        title={t("rules.emptyIntoCollectionLabel")}
+        options={[
+          { value: "", label: t("rules.emptyIntoCollectionNone") },
+          ...emptyIntoCollection.collections.map((candidate) => ({
+            value: candidate.guid,
+            label: candidate.name,
+            titleIcon: privateTitleIcon(candidate, t),
+          })),
+        ]}
+        selected={[emptyIntoCollectionGuid ?? ""]}
+        onSelect={(value) => {
+          form.setValue("emptyIntoCollectionGuid", value === "" ? null : value, { shouldDirty: true });
+          setEmptyIntoCollectionOpen(false);
+        }}
+        onClose={() => setEmptyIntoCollectionOpen(false)}
       />
       <OptionSheet
         visible={copiesOpen}

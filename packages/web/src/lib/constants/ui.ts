@@ -1,3 +1,20 @@
+import type { KeyboardViewport } from "@/lib/interfaces/keyboard-viewport";
+
+export const KEYBOARD_MIN_HEIGHT_PX = 100;
+export const PINCH_ZOOM_MIN_SCALE = 1.05;
+export const CLOSED_KEYBOARD_VIEWPORT: KeyboardViewport = {
+  isKeyboardOpen: false,
+  top: 0,
+  height: 0,
+  bottomInset: 0,
+};
+export const KEYBOARD_AWARE_OVERLAY_SELECTOR =
+  "[data-slot=drawer-content],[data-slot=dialog-content]";
+export const KEYBOARD_AWARE_DRAWER_CLASS =
+  "data-keyboard-open:h-auto! data-keyboard-open:max-h-[calc(var(--keyboard-viewport-height)-0.5rem)]! data-keyboard-open:data-[vaul-drawer-direction=bottom]:bottom-(--keyboard-inset)! data-keyboard-open:data-[vaul-drawer-direction=left]:top-(--keyboard-viewport-top)! data-keyboard-open:data-[vaul-drawer-direction=left]:bottom-(--keyboard-inset)! data-keyboard-open:data-[vaul-drawer-direction=right]:top-(--keyboard-viewport-top)! data-keyboard-open:data-[vaul-drawer-direction=right]:bottom-(--keyboard-inset)!";
+export const KEYBOARD_AWARE_DIALOG_CLASS =
+  "data-keyboard-open:top-[calc(var(--keyboard-viewport-top)+var(--keyboard-viewport-height)/2)]! data-keyboard-open:bottom-auto! data-keyboard-open:-translate-y-1/2! data-keyboard-open:max-h-[calc(var(--keyboard-viewport-height)-1rem)]! data-keyboard-open:overflow-y-auto!";
+
 export const MOBILE_SHEET_POSITIONER_CLASS =
   "max-md:fixed! max-md:inset-x-0! max-md:top-auto! max-md:bottom-0! max-md:left-0! max-md:w-full! max-md:transform-none!";
 
@@ -16,13 +33,13 @@ export const MOBILE_COMBOBOX_TRIGGER_CLASS =
 export const MOBILE_COMBOBOX_POSITIONER_CLASS = "max-md:bottom-(--keyboard-inset)!";
 
 export const MOBILE_COMBOBOX_POPUP_CLASS =
-  "max-md:flex max-md:max-h-[calc((100dvh-var(--keyboard-inset))*0.75)]! max-md:flex-col max-md:gap-1 max-md:*:data-[slot=input-group]:h-11 max-md:*:data-[slot=input-group]:w-auto max-md:*:data-[slot=input-group]:shrink-0 max-md:*:data-[slot=combobox-list]:max-h-none max-md:*:data-[slot=combobox-list]:min-h-0 max-md:*:data-[slot=combobox-list]:flex-1 max-md:**:data-[slot=combobox-item]:min-h-12 max-md:**:data-[slot=combobox-item]:px-3 max-md:**:data-[slot=combobox-item]:text-base";
+  "max-md:flex max-md:max-h-[calc(var(--visible-viewport-height)*0.75)]! max-md:flex-col max-md:gap-1 max-md:*:data-[slot=input-group]:h-11 max-md:*:data-[slot=input-group]:w-auto max-md:*:data-[slot=input-group]:shrink-0 max-md:*:data-[slot=combobox-list]:max-h-none max-md:*:data-[slot=combobox-list]:min-h-0 max-md:*:data-[slot=combobox-list]:flex-1 max-md:**:data-[slot=combobox-item]:min-h-12 max-md:**:data-[slot=combobox-item]:px-3 max-md:**:data-[slot=combobox-item]:text-base";
 
 export const SHELL_GRADIENT_CLASS =
   "pointer-events-none absolute inset-0 -z-10 bg-linear-to-br from-primary/10 via-primary/4 via-35% to-transparent to-60% dark:from-primary/25 dark:via-primary/8";
 
 export const GRADIENT_BURST_CLASS =
-  "pointer-events-none absolute top-8 left-8 size-60 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/50 blur-[60px]";
+  "pointer-events-none absolute top-8 left-8 -z-10 size-60 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/50 blur-[60px]";
 
 export const MENU_SCROLL_LIST_CLASS =
   "h-auto [&>[data-slot=scroll-area-viewport]]:max-h-64";
@@ -81,5 +98,18 @@ export const TOGGLE_TILE_UNSELECTED_CLASS =
 
 export const REDUCED_MOTION_MEDIA_QUERY = "(prefers-reduced-motion: reduce)";
 
+export const STAT_TILE_GRID_CLASS =
+  "grid overflow-hidden rounded-card border bg-card";
+
+export const STAT_TILE_CLASS =
+  "flex min-w-0 flex-col items-start p-3 text-left shadow-[1px_1px_0_var(--border)] md:px-2.5 md:py-2";
+
 export const STAT_TILE_LINK_CLASS =
-  "flex cursor-pointer flex-col items-start rounded-card bg-card p-3 md:p-2 text-left transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "cursor-pointer transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+
+export const OVERLAY_BACKDROP_CLASS = "bg-black/50 supports-backdrop-filter:backdrop-blur-xs";
+
+export const LAYERED_OVERLAY_BACKDROP_CLASS = "bg-black/40 supports-backdrop-filter:backdrop-blur-xs";
+
+export const TRAY_ROW_LINK_CLASS =
+  "outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring";

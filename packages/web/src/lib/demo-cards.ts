@@ -1,0 +1,156 @@
+import type { DemoCard } from "@/lib/interfaces/landing";
+
+export const DEMO_CARDS: DemoCard[] = [
+  {
+    id: "lightning-bolt",
+    name: "Lightning Bolt",
+    image: "https://cards.scryfall.io/small/front/e/7/e768c957-3a1f-42f5-853a-96942f645df5.jpg",
+    rarity: "common",
+    color: "red",
+    price: 0.80,
+  },
+  {
+    id: "sol-ring",
+    name: "Sol Ring",
+    image: "https://cards.scryfall.io/small/front/5/8/58b26011-e103-45c4-a253-900f4e6b2eeb.jpg",
+    rarity: "uncommon",
+    color: "colorless",
+    price: 1.55,
+  },
+  {
+    id: "counterspell",
+    name: "Counterspell",
+    image: "https://cards.scryfall.io/small/front/2/9/29bb1b85-9444-4bfa-b622-092a6873631c.jpg",
+    rarity: "common",
+    color: "blue",
+    price: 3.38,
+  },
+  {
+    id: "llanowar-elves",
+    name: "Llanowar Elves",
+    image: "https://cards.scryfall.io/small/front/7/3/73542493-cd0b-4bb7-a5b8-8f889c76e4d6.jpg",
+    rarity: "common",
+    color: "green",
+    price: 0.43,
+  },
+  {
+    id: "brainstorm",
+    name: "Brainstorm",
+    image: "https://cards.scryfall.io/small/front/3/e/3e4e6787-af32-44f2-ac56-6f348254aa6d.jpg",
+    rarity: "uncommon",
+    color: "blue",
+    price: 1.83,
+  },
+  {
+    id: "ragavan-nimble-pilferer",
+    name: "Ragavan, Nimble Pilferer",
+    image: "https://cards.scryfall.io/small/front/a/9/a9738cda-adb1-47fb-9f4c-ecd930228c4d.jpg",
+    rarity: "mythic",
+    color: "red",
+    price: 37.93,
+  },
+  {
+    id: "serra-angel",
+    name: "Serra Angel",
+    image: "https://cards.scryfall.io/small/front/b/5/b56b9131-4f7e-4912-ba47-63ed82f21d1b.jpg",
+    rarity: "uncommon",
+    color: "white",
+    price: 0.20,
+  },
+  {
+    id: "swords-to-plowshares",
+    name: "Swords to Plowshares",
+    image: "https://cards.scryfall.io/small/front/b/6/b6bafa7b-62a4-477c-b2f5-6b9d26c6cbf4.jpg",
+    rarity: "uncommon",
+    color: "white",
+    price: 2.08,
+  },
+  {
+    id: "pacifism",
+    name: "Pacifism",
+    image: "https://cards.scryfall.io/small/front/3/1/31279d7c-5246-40b2-a8c7-0be4a5f24a29.jpg",
+    rarity: "common",
+    color: "white",
+    price: 0.21,
+  },
+  {
+    id: "smothering-tithe",
+    name: "Smothering Tithe",
+    image: "https://cards.scryfall.io/small/front/7/a/7af082fa-86a3-4f7b-966d-2be1f1d0c0bc.jpg",
+    rarity: "rare",
+    color: "white",
+    price: 59.12,
+  },
+  {
+    id: "rhystic-study",
+    name: "Rhystic Study",
+    image: "https://cards.scryfall.io/small/front/d/6/d6914dba-0d27-4055-ac34-b3ebf5802221.jpg",
+    rarity: "rare",
+    color: "blue",
+    price: 75.11,
+  },
+  {
+    id: "opt",
+    name: "Opt",
+    image: "https://cards.scryfall.io/small/front/2/5/25f2e4d0-effd-4e83-b7aa-1a0d8f120951.jpg",
+    rarity: "common",
+    color: "blue",
+    price: 0.15,
+  },
+  {
+    id: "dark-ritual",
+    name: "Dark Ritual",
+    image: "https://cards.scryfall.io/small/front/9/5/95f27eeb-6f14-4db3-adb9-9be5ed76b34b.jpg",
+    rarity: "common",
+    color: "black",
+    price: 3.98,
+  },
+  {
+    id: "murder",
+    name: "Murder",
+    image: "https://cards.scryfall.io/small/front/6/a/6a2b22bc-e81b-4f27-a52b-9f3edad25439.jpg",
+    rarity: "common",
+    color: "black",
+    price: 0.12,
+  },
+  {
+    id: "thoughtseize",
+    name: "Thoughtseize",
+    image: "https://cards.scryfall.io/small/front/6/5/65b7275a-5305-42e6-b5c3-8b88568b4e28.jpg",
+    rarity: "rare",
+    color: "black",
+    price: 7.32,
+  },
+  {
+    id: "giant-growth",
+    name: "Giant Growth",
+    image: "https://cards.scryfall.io/small/front/e/6/e6b32578-a074-4a46-b742-84b974748903.jpg",
+    rarity: "common",
+    color: "green",
+    price: 0.17,
+  },
+  {
+    id: "birds-of-paradise",
+    name: "Birds of Paradise",
+    image: "https://cards.scryfall.io/small/front/3/0/307d4236-1e54-43e3-83f1-063d49d16dda.jpg",
+    rarity: "rare",
+    color: "green",
+    price: 12.19,
+  },
+  {
+    id: "shock",
+    name: "Shock",
+    image: "https://cards.scryfall.io/small/front/5/9/59fa8e8d-bcb8-47bf-b71a-df11c8d0f2c9.jpg",
+    rarity: "common",
+    color: "red",
+    price: 0.24,
+  },
+];
+
+export const DEMO_CARDS_TOTAL_VALUE = DEMO_CARDS.reduce((sum, card) => sum + card.price, 0);
+
+export function demoCard(id: string): DemoCard {
+  const card = DEMO_CARDS.find((candidate) => candidate.id === id);
+  if (!card) throw new Error(`Unknown demo card ${id}`);
+  return card;
+}

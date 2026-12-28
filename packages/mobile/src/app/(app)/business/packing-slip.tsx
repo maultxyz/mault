@@ -1,5 +1,5 @@
 import { buildPackingSlips, type PackingSlipPrintOptions } from "@magic-vault/shared";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { useToast } from "@/components/ui/toast-provider";
 import { orderQueryOptions } from "@/features/business/api/business";
+import { PICK_WALK_ORDERS_SEPARATOR } from "@/lib/constants/business";
 import { shopPhotoQueryOptions } from "@/features/business/api/shop-catalogs";
 import {
   readPackingSlipPrintOptions,
@@ -40,12 +41,21 @@ export default function PackingSlipScreen() {
   const { showToast } = useToast();
   const activeOrg = useActiveOrg();
   const { format } = usePricing();
-  const order = useQuery(orderQueryOptions(guid));
+  const orderQueries = useQueries({
+    queries: guid.split(PICK_WALK_ORDERS_SEPARATOR).map((orderGuid) => orderQueryOptions(orderGuid)),
+  });
+  const orders = orderQueries.flatMap((query) => (query.data ? [query.data] : []));
+  const failedOrder = orderQueries.find((query) => query.isError);
+  const isLoadingOrders = orderQueries.some((query) => query.isPending);
+  const ordersLabel =
+    orderQueries.length === 1
+      ? (orders[0]?.name ?? null)
+      : t("business.picks.bulk.selected", { count: orderQueries.length });
   const shopPhoto = useQuery(shopPhotoQueryOptions(activeOrg?.id ?? null, true));
   const [options, setOptions] = useState<PackingSlipPrintOptions>(readPackingSlipPrintOptions);
   const [runningAction, setRunningAction] = useState<"print" | "share" | null>(null);
-  const slips = order.data ? buildPackingSlips(order.data) : [];
-  const canPrint = slips.length > 0 && !shopPhoto.isPending && runningAction === null;
+  const slips = orders.flatMap(buildPackingSlips);
+  const canPrint = slips.length > 0 && !isLoadingOrders && !failedOrder && !shopPhoto.isPending && runningAction === null;
 
   const changeOption = (key: keyof PackingSlipPrintOptions, value: boolean) => {
     const next = { ...options, [key]: value };
@@ -64,7 +74,7 @@ export default function PackingSlipScreen() {
       formatDate: (value) => formatDateTime(value, i18n.language),
       language: i18n.language,
       strings: {
-        documentTitle: `${t("business.packingSlips.pageTitle")} ${order.data?.name ?? ""}`.trim(),
+        documentTitle: `${t("business.packingSlips.pageTitle")} ${ordersLabel ?? ""}`.trim(),
         title: t("business.packingSlips.title"),
         orderRef: (orderRef) => t("business.packingSlips.orderRef", { order: orderRef }),
         quantity: t("business.packingSlips.quantity"),
@@ -85,7 +95,7 @@ export default function PackingSlipScreen() {
     pageWidthMm: PACKING_SLIP_PAGE.pageWidth,
     pageHeightMm: PACKING_SLIP_PAGE.pageHeight,
     pageMarginMm: PACKING_SLIP_PAGE_MARGIN_MM,
-    fileName: `${PACKING_SLIP_FILE_NAME_PREFIX}-${order.data?.guid ?? guid}.pdf`,
+    fileName: `${PACKING_SLIP_FILE_NAME_PREFIX}-${orderQueries.length === 1 ? guid : `${orderQueries.length}-picks`}.pdf`,
   });
 
   const run = async (action: "print" | "share") => {
@@ -105,7 +115,7 @@ export default function PackingSlipScreen() {
 
   return (
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>
-      <PageHeader title={t("business.packingSlips.title")} subtitle={order.data?.name ?? null} />
+      <PageHeader title={t("business.packingSlips.title")} subtitle={ordersLabel} />
       <PinnedActionsLayout
         actionsDirection="row"
         actions={
@@ -132,10 +142,14 @@ export default function PackingSlipScreen() {
           </>
         }
       >
-        {order.isPending ? (
+        {isLoadingOrders ? (
           <Skeleton width="60%" height={FONT_SIZE.sm} />
-        ) : order.isError ? (
-          <QueryErrorState error={order.error} onRetry={() => void order.refetch()} isRetrying={order.isFetching} />
+        ) : failedOrder ? (
+          <QueryErrorState
+            error={failedOrder.error}
+            onRetry={() => orderQueries.forEach((query) => query.isError && void query.refetch())}
+            isRetrying={failedOrder.isFetching}
+          />
         ) : slips.length === 0 ? (
           <EmptyState
             icon="printer"

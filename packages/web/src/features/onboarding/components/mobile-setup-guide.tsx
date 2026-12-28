@@ -146,7 +146,7 @@ export function MobileSetupGuide() {
       <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
         <div className={MOBILE_PAGE_BODY_CLASS}>
           {isError && collections.length === 0 ? (
-            <div className="rounded-card bg-card px-4">
+            <div className="rounded-card border bg-card px-4">
               <EmptyState
                 title={tCollections("loadFailed")}
                 titleAs="h2"
@@ -163,7 +163,7 @@ export function MobileSetupGuide() {
               <p className="sr-only" role="status">
                 {stepIndex > 0 ? `${progressLabel}: ${stepView.title}` : ""}
               </p>
-              <div className="rounded-card bg-card px-4">
+              <div className="rounded-card border bg-card px-4">
                 <EmptyState
                   icon={stepView.icon}
                   title={stepView.title}

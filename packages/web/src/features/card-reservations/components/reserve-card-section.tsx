@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useCardReservationStatusText } from "@/features/card-reservations/lib/use-card-reservation-status-text";
 import { useCardReservationsContext } from "@/lib/card-reservations-context";
 import type { ReserveCardSectionProps } from "@/lib/interfaces/card-reservations";
-import { IconBookmark, IconBookmarkFilled, IconLoader2 } from "@tabler/icons-react";
+import { IconBookmark, IconBookmarkFilled, IconCheck, IconLoader2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function ReserveCardSection({ entry }: ReserveCardSectionProps) {
@@ -17,7 +17,7 @@ export function ReserveCardSection({ entry }: ReserveCardSectionProps) {
     const cancelTarget = { kind: "reservation" as const, reservationGuid: mine.guid };
     const isCancelling = reservations.isCancelling(cancelTarget);
     return (
-      <div className="mt-2 flex flex-col items-start gap-1.5" role="status">
+      <div className="flex flex-col items-start gap-1.5" role="status">
         <p className="flex items-center gap-1.5 text-sm font-medium text-success-foreground">
           <IconBookmarkFilled className="size-4 shrink-0" aria-hidden />
           {mine.status === "ready"
@@ -42,14 +42,15 @@ export function ReserveCardSection({ entry }: ReserveCardSectionProps) {
 
   const isInCart = reservations.isInCart(entry.scanId);
   return (
-    <div className="mt-2 flex flex-col items-start gap-1.5">
+    <div className="flex flex-col items-start gap-1.5">
       <Button
-        variant={isInCart ? "selected" : "outline"}
+        size="lg"
+        variant={isInCart ? "outline-selected" : "default"}
         className="max-md:w-full"
         aria-pressed={isInCart}
         onClick={() => reservations.toggleInCart(entry)}
       >
-        <IconBookmark />
+        {isInCart ? <IconCheck /> : <IconBookmark />}
         {isInCart ? t("reservations.inCart") : t("reservations.addToCart")}
       </Button>
       <p className="text-xs text-foreground/70">

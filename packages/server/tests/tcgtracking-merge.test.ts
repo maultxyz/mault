@@ -31,6 +31,7 @@ async function merge(context: TestContext, game: string, cards: SyncSourceCard[]
     if (path.endsWith("/sets")) return Response.json({ sets: sets.map((set) => ({ ...set, product_count: productsOf(set.id).length })) });
     const setId = Number(path.match(/\/sets\/(\d+)\/cards$/)?.[1]);
     if (setId) return Response.json({ products: productsOf(setId) });
+    if (path.includes("/productList/")) return Response.json({ products: [] });
     throw new Error(`Unexpected network request: ${path}`);
   });
   return mergeTcgtrackingCatalog(game, cards, "en", () => {});
@@ -126,6 +127,81 @@ if (process.env.MAULT_MERGE_HEAP_FIXTURE === "1") {
     const result = await merge(context, "sorcery", cards, [entry(31, "Avatar", "1"), entry(32, "Avatar (Foil)", "1")]);
     assert.equal(JSON.parse(result[0].data).tcgtrackingProductId, 31);
     assert.deepEqual(JSON.parse(result[0].data).tcgtrackingFinishProducts, [{ foilType: "Foil", productId: 32 }]);
+  });
+
+  test("MTG keeps Scryfall's product over a foil product sharing its Scryfall id and never guesses a token's back", async (context) => {
+    const cards = [mtg("foot", "1", { tcgplayer_id: 21 }), mtg("bird", "2"), mtg("clue", "3")];
+    const result = await merge(context, "mtg", cards, [
+      entry(21, "Card 1", "1", { scryfall_id: "foot" }),
+      entry(22, "Card 1 (Surge Foil)", "1", { scryfall_id: "foot" }),
+      entry(23, "Card 2 // Food Double-Sided Token", "2", { scryfall_id: "bird" }),
+      entry(24, "Card 2 // Rat Double-Sided Token", "2", { scryfall_id: "bird" }),
+      entry(25, "Clue // Treasure Double-Sided Token (Surge Foil)", "3", { scryfall_id: "clue" }),
+      entry(26, "Clue // Treasure Double-Sided Token", "3", { scryfall_id: "clue" }),
+    ]);
+    const [foot, bird, clue] = result.map(({ data }) => JSON.parse(data));
+    assert.equal(foot.tcgtrackingProductId, 21);
+    assert.deepEqual(foot.tcgtrackingFinishProducts, [{ foilType: "Surge", productId: 22 }]);
+    assert.equal(bird.tcgtrackingProductId, undefined);
+    assert.equal(clue.tcgtrackingProductId, 26);
+    assert.deepEqual(clue.tcgtrackingFinishProducts, [{ foilType: "Surge", productId: 25 }]);
+  });
+
+  const inNamedSet = (id: number, setId: number, setName: string, name: string, number: string) => ({
+    ...entry(id, name, number),
+    set: { id: setId, name: setName, abbreviation: `S${setId}`, published_on: new Date().toISOString() },
+  });
+
+  test("One Piece takes the product of the card's own set over its release event copy", async (context) => {
+    const cards = [
+      source("OP14-059", { card_image_id: "OP14-059", card_set_id: "OP14-059", card_name: "Please Take Me with You!!", set_id: "OP14", set_name: "The Azure Seas Seven" }),
+    ];
+    const result = await merge(context, "onepiece", cards, [
+      inNamedSet(41, 41, "OP14-EB04: The Azure Sea's Seven", "Please Take Me with You!!", "OP14-059"),
+      inNamedSet(42, 42, "OP14-EB04: The Azure Sea's Seven Release Event Cards", "Please Take Me with You!!", "OP14-059"),
+    ]);
+    assert.equal(JSON.parse(result[0].data).tcgtrackingProductId, 41);
+  });
+
+  test("editions of one set with the same names and numbers link to their own TCGplayer set", async (context) => {
+    const editions = [["Alter Edition", "alter"], ["First Edition", "first"]];
+    const numbers = [1, 2, 3, 4, 5];
+    const cards = editions.flatMap(([edition, key]) =>
+      numbers.map((number) =>
+        source(`${key}-${number}`, {
+          name: `Card ${number}`,
+          slug: `card-${number}`,
+          types: [],
+          subtypes: [],
+          classes: [],
+          elements: [],
+          editions: [{ slug: `${key}-${number}`, collector_number: String(number), rarity: 1, set: { name: `Dawn of Ashes ${edition}`, prefix: `DOA ${key}` } }],
+        }),
+      ),
+    );
+    const result = await merge(context, "grandarchive", cards, [
+      ...numbers.map((number) => inNamedSet(50 + number, 51, "Dawn of Ashes Alter Edition", `Card ${number}`, String(number))),
+      ...numbers.map((number) => inNamedSet(60 + number, 61, "Dawn of Ashes 1st Edition", `Card ${number}`, String(number))),
+    ]);
+    assert.deepEqual(
+      result.map(({ data }) => JSON.parse(data).tcgtrackingProductId),
+      [51, 52, 53, 54, 55, 61, 62, 63, 64, 65],
+    );
+  });
+
+  test("a Riftbound card the source lists twice keeps the product and is superseded by the complete row", async (context) => {
+    const riftbound = (id: string, riftboundId: string, tcgplayerId: string | null) =>
+      source(id, { id, name: "Ol' Poro", riftbound_id: riftboundId, tcgplayer_id: tcgplayerId, collector_number: 29, set: { set_id: "VEN", label: "Vendetta" }, classification: { type: "Unit", rarity: "Common", domain: [] } });
+    const result = await merge(
+      context,
+      "riftbound",
+      [riftbound("old", "ven-029-166", null), riftbound("complete", "ven-029-166", "71"), riftbound("other", "ven-029a-166", null)],
+      [inNamedSet(71, 71, "Vendetta", "Ol' Poro", "029/166")],
+    );
+    const [old, complete, other] = result.map(({ data }) => JSON.parse(data));
+    assert.deepEqual([old.tcgtrackingProductId, old.supersededByCardId], [71, "complete"]);
+    assert.deepEqual([complete.tcgtrackingProductId, complete.supersededByCardId], [71, undefined]);
+    assert.deepEqual([other.tcgtrackingProductId, other.supersededByCardId], [undefined, undefined]);
   });
 
   test("catalog merge does not retain every parsed raw card under a constrained heap", () => {

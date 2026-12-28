@@ -21,7 +21,7 @@ export function ListSkeleton({
   const colors = useTheme();
   const shownSubtitleLines = hasSubtitle ? subtitleLines : 0;
   return (
-    <View style={{ backgroundColor: colors.card, borderRadius: SURFACE_RADIUS, paddingVertical: 4 }}>
+    <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: SURFACE_RADIUS, paddingVertical: 4 }}>
       {Array.from({ length: rows }).map((_, index) => (
         <View
           key={index}

@@ -9,7 +9,6 @@ import type {
   FeederCalibration,
   ModuleConfig,
   ServoCalibration,
-  ChannelLayout,
   ScanRegion,
   FeederTestFormValues,
   FirmwareLedState,
@@ -33,7 +32,7 @@ import type {
   UnmatchedScanDiagnostics,
 } from "@magic-vault/shared";
 import type { useCalibrationPage } from "@/features/calibration/api/use-calibration-page";
-import type { PrintingScoreFormValues } from "@/schemas/printing-score.schema";
+import type { PrintingScoreFormValues } from "@magic-vault/shared";
 
 export type SystemBenchmarkStep = SystemBenchmarkStageKey | "server";
 
@@ -227,7 +226,7 @@ export interface SetupWizardContextValue {
   forceSetup: () => Promise<void>;
 }
 
-export type DeviceToggleKey = "autoConnect" | "testOnConnect" | "pipelinedFeed";
+export type DeviceToggleKey = "autoConnect" | "testOnConnect" | "pipelinedFeed" | "overlappingRoutes";
 
 export type DeviceToggles = Record<DeviceToggleKey, boolean>;
 
@@ -314,17 +313,6 @@ export interface CalibrationConflictDialogProps {
 }
 
 export type { Device } from "@magic-vault/shared";
-
-export interface CalibrationDebugParams {
-  channelLayout: ChannelLayout;
-  moduleCount: number;
-  configs: ModuleConfig[];
-  feederConfig: FeederCalibration;
-  feederStopPulse: number | null;
-  binRoutes: BinRoute[];
-  firmwareVersion: string | null;
-  board: string | null;
-}
 
 export type CalibrationPageState = ReturnType<typeof useCalibrationPage> & {
   onCalibrationAidOpenChange: (isOpen: boolean) => void;

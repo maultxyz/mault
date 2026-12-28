@@ -70,6 +70,16 @@ export const MARKETING_OPEN_GRAPH_PAGES = {
       { icon: "board", text: "ESP32 or Arduino" },
     ],
   },
+  pricing: {
+    eyebrow: "Pricing",
+    headline: "Compare every Mault plan",
+    subtitle: "What Free, Enthusiast and Business include, side by side.",
+    stats: [
+      { icon: "cards", text: "Sorting" },
+      { icon: "storageBox", text: "Storage" },
+      { icon: "shop", text: "Buy and sell" },
+    ],
+  },
   selfHost: {
     eyebrow: "Self-hosting guide",
     headline: "Run Mault on your own server",

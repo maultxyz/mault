@@ -1,7 +1,7 @@
-import type { CardReservationRequestGroup, MyCardReservation } from "@magic-vault/shared";
 import type { ScanLockInfo } from "@magic-vault/shared";
-import type { OutgoingTradeOffer, TradeOffer } from "@magic-vault/shared";
-import type { AnnouncementSeverity, AutoRepriceRun } from "@magic-vault/shared";
+import type { AnnouncementSeverity, BulkJob, NotificationTrayEntry, NotificationTrayGroups } from "@magic-vault/shared";
+import type { ReactNode } from "react";
+import type { IconName } from "@/lib/interfaces/ui";
 
 export type { ScanLockInfo };
 
@@ -10,26 +10,39 @@ export interface AppAlert {
   severity: AnnouncementSeverity;
   message: string;
   link?: string | null;
+  isDismissible?: boolean;
+}
+
+export interface TrayNotification extends NotificationTrayEntry {
+  icon: IconName;
+  isSuccess?: boolean;
+  message: string;
+  detail?: string;
+  opensExternalLink?: boolean;
+  onPress?: () => void;
+  onDismiss?: () => void;
+  dismissLabel?: string;
+  actions?: ReactNode;
+}
+
+export interface TrayNotifications extends NotificationTrayGroups<TrayNotification> {
+  runningJobs: BulkJob[];
+  hasBackgroundJobs: boolean;
+  count: number;
+}
+
+export interface TrayNotificationListProps {
+  title: string;
+  action?: ReactNode;
+  notifications: TrayNotification[];
 }
 
 export interface AlertsSheetProps {
   visible: boolean;
-  alerts: AppAlert[];
-  tradeOffers: TradeOffer[];
-  reservationAlerts: MyCardReservation[];
-  declinedTradeOffers: OutgoingTradeOffer[];
-  reservationRequestsToPull: CardReservationRequestGroup[];
-  priceUpdateCardCount: number;
-  onOpenPriceUpdates: () => void;
-  autoRepriceAlert: AutoRepriceRun | null;
-  onOpenPriceChanges: () => void;
-  onOpenTradeOffer: (guid: string) => void;
-  onOpenSentTradeOffer: (guid: string) => void;
-  onOpenReservations: () => void;
-  onOpenReservationRequests: () => void;
+  notifications: TrayNotifications;
+  onOpenBackgroundTasks: (() => void) | null;
   onClose: () => void;
 }
-
 
 export interface AlertsRefresh {
   refresh: () => Promise<boolean>;

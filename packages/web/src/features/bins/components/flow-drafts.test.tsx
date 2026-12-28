@@ -42,7 +42,10 @@ vi.mock("@/components/unsaved-changes-guard", () => ({
   UnsavedChangesGuard: () => null,
 }));
 vi.mock("@/features/collections/api/use-collections", () => ({
-  useCollections: () => ({ activeCollection: { guid: "g", lang: "en" } }),
+  useCollections: () => ({ activeCollection: { guid: "g", lang: "en" }, collections: [] }),
+}));
+vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({
+  useFeatureFlag: () => false,
 }));
 
 window.matchMedia = ((query: string) => ({

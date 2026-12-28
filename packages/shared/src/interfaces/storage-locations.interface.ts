@@ -1,3 +1,4 @@
+import type { BulkJobQueued } from "./bulk-jobs.interface";
 import type { CardMarketplaceListings } from "./marketplaces.interface";
 import type { ShareLinkPurpose } from "./monitor-links.interface";
 import type { PlayingCardWithDistance } from "./card.interface";
@@ -20,6 +21,7 @@ export interface StorageLocation {
   capacity?: number | null;
   batchSize?: number | null;
   usedSlots?: number;
+  isPrivate?: boolean;
 }
 
 export type StorageLocationSort = (typeof STORAGE_LOCATION_SORTS)[number];
@@ -59,6 +61,7 @@ export interface StorageLocationSettingsInput {
   name: string;
   capacity?: number | null;
   batchSize?: number | null;
+  isPrivate?: boolean;
 }
 
 export interface StorageLocationSeriesInput {
@@ -169,13 +172,14 @@ export type ScanCheckMatch<T extends ScanCheckCard> =
   | { kind: "unchecked"; card: T }
   | { kind: "already-checked"; card: T };
 
-export interface StorageRemoveCardsResult {
+export interface StorageRemoveCardsResult extends BulkJobQueued {
   removed: number;
 }
 
 export interface StorageLocationCardsSummary {
   stats: CardStatsAggregate;
   sortableFields: FieldMeta[];
+  filterableFields?: FieldMeta[];
 }
 
 export interface StorageLocationExportCard {
@@ -201,6 +205,7 @@ export interface EmptyBinOptions {
   locationGuid?: string;
   collectionGuid?: string;
   storeInClaimedLocation?: boolean;
+  moveToCollectionGuid?: string;
 }
 
 export interface StorageLocationExportSummary {

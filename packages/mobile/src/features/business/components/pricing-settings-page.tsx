@@ -1,47 +1,73 @@
 import { useState } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
-import { CARD_CONDITIONS, CONDITION_MULTIPLIER_MAX, PRICE_SOURCE_FIELDS, PRICE_SOURCES } from "@magic-vault/shared";
+import { AccessibilityInfo, View } from "react-native";
+import {
+  CARD_CONDITIONS,
+  CONDITION_MULTIPLIER_MAX,
+  PRICE_SOURCE_FIELDS,
+  PRICE_SOURCES,
+  pricingTabOfBusinessField,
+} from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
 import { Input } from "@/components/ui/input";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { TabStrip } from "@/components/ui/tab-strip";
+import { useToast } from "@/components/ui/toast-provider";
+import { useMobilePricing } from "@/features/business/api/use-mobile-pricing";
 import { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
 import { useAutoRepriceAlertsEnabled } from "@/features/business/api/use-auto-reprice-alert";
-import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { usePriceReviewWork } from "@/features/business/api/use-price-review-work";
+import { usePriceWarningsEnabled } from "@/features/business/api/use-price-warnings";
 import { BuylistSettings } from "@/features/business/components/buylist-settings";
-import { MarketplacePriceUpdatesSection } from "@/features/business/components/marketplace-price-updates-section";
 import { PriceChangesSection } from "@/features/business/components/price-changes-section";
+import { PriceWarningSettingsFields } from "@/features/business/components/price-warning-settings-fields";
+import { MarketplacePricingSection } from "@/features/business/components/marketplace-pricing-section";
+import { PricingReviewLink } from "@/features/business/components/pricing-review-link";
 import { PricingRulesOverview } from "@/features/business/components/pricing-rules-overview";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
-import { PRICING_CHANGES_TAB, PRICING_SETTINGS_TABS, PRICING_UPDATES_TAB } from "@/lib/constants/business";
+import { PRICING_CHANGES_TAB, PRICING_SETTINGS_TABS } from "@/lib/constants/business";
 import { CONDITION_MULTIPLIER_INPUT_WIDTH } from "@/lib/constants/settings";
 import type { PricingSettingsPageProps, PricingSettingsTab } from "@/lib/interfaces/business";
 import { SPACING } from "@/lib/constants/theme";
 
 export function PricingSettingsPage({ title, initialTab }: PricingSettingsPageProps) {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const draft = useOrgSettingsDraft();
   const businessDraft = useBusinessSettingsDraft();
   const isSaving = draft.isSaving || businessDraft.isSaving;
   const disabled = draft.isLoading || isSaving || !draft.canManageOrgSettings;
   const businessDisabled = isSaving || !businessDraft.canManage;
   const [selectedTab, setTab] = useState<PricingSettingsTab>(initialTab ?? "selling");
-  const isPriceUpdatesEnabled = useMarketplacePriceUpdatesEnabled();
   const isPriceChangesEnabled = useAutoRepriceAlertsEnabled();
-  const tabs = PRICING_SETTINGS_TABS.filter((value) => {
-    if (value === PRICING_UPDATES_TAB) return isPriceUpdatesEnabled;
-    if (value === PRICING_CHANGES_TAB) return isPriceChangesEnabled;
-    return true;
-  });
+  const isPriceWarningsEnabled = usePriceWarningsEnabled();
+  const mobilePricing = useMobilePricing();
+  const priceReview = usePriceReviewWork();
+  const tabs = PRICING_SETTINGS_TABS.filter(
+    (value) => value !== PRICING_CHANGES_TAB || isPriceChangesEnabled,
+  );
   const tab = tabs.includes(selectedTab) ? selectedTab : "selling";
   const hasTabs = businessDraft.hasBusinessTools;
   const showsMarket = !hasTabs || tab === "market";
+  const save = async () => {
+    const isOrgFieldInvalid = draft.isDirty && (await draft.findInvalidField()) !== null;
+    const businessFieldPath =
+      !isOrgFieldInvalid && businessDraft.isDirty ? await businessDraft.findInvalidField() : null;
+    if (isOrgFieldInvalid || businessFieldPath !== null) {
+      setTab(businessFieldPath === null ? "market" : pricingTabOfBusinessField(businessFieldPath));
+      const message = t("settings.draft.fixHighlighted");
+      AccessibilityInfo.announceForAccessibility(message);
+      showToast({ message, tone: "destructive" });
+      return;
+    }
+    if (draft.isDirty) draft.save();
+    if (businessDraft.isDirty) businessDraft.save();
+  };
   return (
     <SettingsPage
       title={title}
@@ -56,10 +82,7 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
       isDirty={draft.isDirty || businessDraft.isDirty}
       isSaving={isSaving}
       saveError={draft.saveError || businessDraft.saveError}
-      onSave={() => {
-        if (draft.isDirty) draft.save();
-        if (businessDraft.isDirty) businessDraft.save();
-      }}
+      onSave={() => void save()}
       onDiscard={() => {
         draft.discard();
         businessDraft.discard();
@@ -74,6 +97,9 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
         ) : undefined
       }
     >
+      {hasTabs && priceReview.views.length > 0 && !priceReview.isLoading ? (
+        <PricingReviewLink views={priceReview.views} counts={priceReview.counts} />
+      ) : null}
       {showsMarket ? (
         <>
           <SettingsSection title={t("settings.pricing.heading")} description={t("settings.pricing.description")}>
@@ -148,10 +174,19 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
           hasUnsavedChanges={businessDraft.isDirty}
         />
       ) : null}
+      {hasTabs && tab === "selling" && isPriceWarningsEnabled ? (
+        <PriceWarningSettingsFields
+          control={businessDraft.control}
+          disabled={businessDisabled}
+          canHoldPrices={mobilePricing.canHoldPrices}
+        />
+      ) : null}
+      {hasTabs && tab === "selling" && mobilePricing.canPriceMarketplaces ? (
+        <MarketplacePricingSection control={businessDraft.control} disabled={businessDisabled} />
+      ) : null}
       {hasTabs && tab === "buying" ? (
         <BuylistSettings control={businessDraft.control} disabled={businessDisabled} />
       ) : null}
-      {hasTabs && tab === PRICING_UPDATES_TAB && businessDraft.canManage ? <MarketplacePriceUpdatesSection /> : null}
       {hasTabs && tab === PRICING_CHANGES_TAB ? <PriceChangesSection /> : null}
     </SettingsPage>
   );

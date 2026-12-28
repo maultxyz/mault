@@ -81,7 +81,7 @@ export function GameSortBinsPanel() {
               name={`bins.${index}.gameValue`}
               control={form.control}
               render={({ field: gameField }) => (
-                <Field className="rounded-card bg-card p-3 md:p-2">
+                <Field className="rounded-card border bg-card p-3 md:p-2">
                   <FieldLabel htmlFor={selectId}>
                     {t("gameBins.gameLabel", { number: field.binNumber })}
                   </FieldLabel>
@@ -111,7 +111,7 @@ export function GameSortBinsPanel() {
           );
         })}
         {catchAllBinNumber != null && (
-          <div className="flex flex-col gap-0.5 rounded-card bg-card p-3 md:p-2">
+          <div className="flex flex-col gap-0.5 rounded-card border bg-card p-3 md:p-2">
             <p className="text-sm font-medium">
               {t("binLabel", { number: catchAllBinNumber })} · {t("catchAll")}
             </p>

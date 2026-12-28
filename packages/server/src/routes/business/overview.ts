@@ -1,17 +1,17 @@
 import {
   BUSINESS_OVERVIEW_LATEST_ITEMS,
-  BUSINESS_OVERVIEW_SALES_DAYS,
   cardReservationGroupStage,
   groupCardReservationsByRequest,
-  MARKETPLACE_KEYS,
-  MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
   releasedMarketplaces,
+  type BusinessAccess,
   type BusinessOverview,
   type BusinessOverviewReservations,
   type BusinessOverviewSales,
   type BusinessOverviewSalesChannel,
+  type FeatureFlagKey,
 } from "@magic-vault/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
+import { isEmployeeTitlesEnabled } from "../../lib/business-access";
 import { bulkJobForSubjectSql } from "../../lib/bulk-jobs/jobs";
 import { Hono } from "hono";
 import type { Transaction } from "../../db";
@@ -20,11 +20,16 @@ import {
   BUSINESS_OVERVIEW_CACHE_MAX_ENTRIES,
   BUSINESS_OVERVIEW_CACHE_TTL_MS,
 } from "../../lib/constants/business-overview";
-import type { BusinessMarketplaceOverviews } from "../../lib/interfaces/business-overview";
+import type { BusinessOverviewParts } from "../../lib/interfaces/business-overview";
+import {
+  businessOverviewWithoutSales,
+  businessWorkflowForAccess,
+  loadBusinessWorkflow,
+} from "../../lib/business-workflow";
+import { loadSalesWindows, overviewWindowStartSql } from "../../lib/business-workflow-sales";
+import { loadInventoryOverview } from "../../lib/business-workflow-stock";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { listOwnerCardReservations } from "../../lib/card-reservations";
-import { inventoryCardSql } from "../../lib/inventory-sql";
-import { isListedOnMarketplaceSql, marketplaceListedAtSql } from "../../lib/marketplace-listings";
 import { isOrderReadyToComplete, summarizeOrder, toOrderLines } from "../../lib/orders";
 import { loadOrgPricing } from "../../lib/price-source";
 import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
@@ -115,66 +120,11 @@ async function loadReservationsOverview(
   return counts;
 }
 
-async function loadSalesOverview(
-  tx: Transaction,
-  orgId: string,
-  canViewCosts: boolean,
-): Promise<BusinessOverview["sales"]> {
-  const currency = pricingCurrency(await loadOrgPricing(tx, orgId));
-  const result = await tx.execute(sql`
-    SELECT
-      to_char(sales_day.day, 'YYYY-MM-DD') AS day,
-      count(${cardSales.id})::int AS card_count,
-      sum(${cardSales.salePrice}) FILTER (WHERE ${cardSales.currency} = ${currency}) AS revenue,
-      sum(${cardSales.acquisitionCost}) FILTER (WHERE ${cardSales.currency} = ${currency} AND ${cardSales.acquisitionCost} IS NOT NULL AND ${cardSales.salePrice} IS NOT NULL) AS cost_of_sold,
-      sum(${cardSales.salePrice}) FILTER (WHERE ${cardSales.currency} = ${currency} AND ${cardSales.acquisitionCost} IS NOT NULL AND ${cardSales.salePrice} IS NOT NULL) AS costed_revenue,
-      count(${cardSales.id}) FILTER (WHERE ${cardSales.currency} = ${currency} AND ${cardSales.acquisitionCost} IS NOT NULL AND ${cardSales.salePrice} IS NOT NULL)::int AS costed_count
-    FROM generate_series(
-      date_trunc('day', now() AT TIME ZONE 'UTC') - make_interval(days => ${BUSINESS_OVERVIEW_SALES_DAYS - 1}::int),
-      date_trunc('day', now() AT TIME ZONE 'UTC'),
-      interval '1 day'
-    ) AS sales_day(day)
-    LEFT JOIN ${cardSales}
-      ON ${cardSales.orgId} = ${orgId}
-      AND ${cardSales.soldAt} >= sales_day.day
-      AND ${cardSales.soldAt} < sales_day.day + interval '1 day'
-    GROUP BY sales_day.day
-    ORDER BY sales_day.day
-  `);
-  const rows = result.rows as {
-    day: string;
-    card_count: number;
-    revenue: string | number | null;
-    cost_of_sold: string | number | null;
-    costed_revenue: string | number | null;
-    costed_count: number;
-  }[];
-  const roundMoney = (value: number) => Math.round(value * 100) / 100;
-  const history = rows.map((row) => ({
-    day: row.day,
-    cardCount: Number(row.card_count),
-    revenue: canViewCosts ? roundMoney(Number(row.revenue ?? 0)) : null,
-  }));
-  const costOfSold = roundMoney(rows.reduce((sum, row) => sum + Number(row.cost_of_sold ?? 0), 0));
-  const costedRevenue = rows.reduce((sum, row) => sum + Number(row.costed_revenue ?? 0), 0);
-  return {
-    cardCount: history.reduce((sum, day) => sum + day.cardCount, 0),
-    total: canViewCosts
-      ? roundMoney(history.reduce((sum, day) => sum + (day.revenue ?? 0), 0))
-      : null,
-    costOfSold: canViewCosts ? costOfSold : null,
-    profit: canViewCosts ? roundMoney(costedRevenue - costOfSold) : null,
-    costedCount: canViewCosts ? rows.reduce((sum, row) => sum + Number(row.costed_count ?? 0), 0) : 0,
-    currency,
-    history,
-  };
-}
-
 async function loadSalesChannelsOverview(
   tx: Transaction,
   orgId: string,
+  currency: string,
 ): Promise<BusinessOverviewSalesChannel[]> {
-  const currency = pricingCurrency(await loadOrgPricing(tx, orgId));
   const result = await tx.execute(sql`
     SELECT
       ${cardSales.salesChannel} AS channel,
@@ -183,8 +133,7 @@ async function loadSalesChannelsOverview(
       sum(${cardSales.salePrice}) FILTER (WHERE ${cardSales.currency} = ${currency}) AS revenue
     FROM ${cardSales}
     WHERE ${cardSales.orgId} = ${orgId}
-      AND ${cardSales.soldAt} >= date_trunc('day', now() AT TIME ZONE 'UTC')
-        - make_interval(days => ${BUSINESS_OVERVIEW_SALES_DAYS - 1}::int)
+      AND ${cardSales.soldAt} >= ${overviewWindowStartSql()}
     GROUP BY ${cardSales.salesChannel}
   `);
   const byChannel = new Map<string, BusinessOverviewSalesChannel>();
@@ -212,60 +161,6 @@ async function loadSalesChannelsOverview(
   );
 }
 
-async function loadMarketplaceOverviews(
-  tx: Transaction,
-  orgId: string,
-): Promise<BusinessMarketplaceOverviews> {
-  const listings = sql`cc.marketplace_listings`;
-  const marketplaceCounts = MARKETPLACE_KEYS.map(
-    (marketplace, index) => sql`
-      count(*) FILTER (WHERE ${isListedOnMarketplaceSql(listings, marketplace)})::int AS ${sql.raw(`listed_${index}`)},
-      count(*) FILTER (
-        WHERE ${isListedOnMarketplaceSql(listings, marketplace)}
-          AND ${marketplaceListedAtSql(listings, marketplace)}
-            > now() - make_interval(hours => ${MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS}::int)
-      )::int AS ${sql.raw(`recently_listed_${index}`)}`,
-  );
-  const result = await tx.execute(sql`
-    SELECT
-      c.guid::text AS guid,
-      c.name AS name,
-      count(*) FILTER (WHERE cc.marketplace_listings = '{}'::jsonb AND cc.ready_to_list_at IS NOT NULL)::int AS ready,
-      count(*) FILTER (WHERE cc.marketplace_listings = '{}'::jsonb AND cc.ready_to_list_at IS NULL)::int AS not_ready,
-      count(*) FILTER (WHERE cc.marketplace_listings <> '{}'::jsonb)::int AS listed,
-      ${sql.join(marketplaceCounts, sql`, `)}
-    FROM collection_cards cc
-    LEFT JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
-    WHERE cc.org_id = ${orgId}
-      AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
-    GROUP BY c.id, c.guid, c.name
-    ORDER BY c.name
-  `);
-  const rows = result.rows as Record<string, string | number | null>[];
-  const collectionRows = rows
-    .filter((row) => row.guid !== null)
-    .map((row) => ({
-      guid: String(row.guid),
-      name: String(row.name),
-      readyCardCount: Number(row.ready),
-      notReadyCardCount: Number(row.not_ready),
-      listedCardCount: Number(row.listed),
-    }));
-  const sumOf = (column: string) => rows.reduce((total, row) => total + Number(row[column] ?? 0), 0);
-  return {
-    marketplaceListings: MARKETPLACE_KEYS.map((marketplace, index) => ({
-      marketplace,
-      listedCardCount: sumOf(`listed_${index}`),
-      recentlyListedCardCount: sumOf(`recently_listed_${index}`),
-    })),
-    listingReadiness: {
-      readyCardCount: collectionRows.reduce((total, row) => total + row.readyCardCount, 0),
-      notReadyCardCount: collectionRows.reduce((total, row) => total + row.notReadyCardCount, 0),
-      collections: collectionRows,
-    },
-  };
-}
-
 function withoutSalesCosts(sales: BusinessOverviewSales): BusinessOverviewSales {
   return {
     ...sales,
@@ -286,17 +181,51 @@ const businessOverviewCache = createOrgReadCache<BusinessOverview>(
 async function loadBusinessOverview(
   tx: Transaction,
   orgId: string,
-  includesReservations: boolean,
-  includesMarketplaceListings: boolean,
-  includesSalesChannels: boolean,
+  { includesReservations, includesMarketplaceListings, includesSalesChannels, workflow }: BusinessOverviewParts,
 ): Promise<BusinessOverview> {
+  const currency = pricingCurrency(await loadOrgPricing(tx, orgId));
+  const salesWindows = await loadSalesWindows(tx, orgId, currency, { includesPreviousWindow: !!workflow });
+  const inventory =
+    includesMarketplaceListings || workflow ? await loadInventoryOverview(tx, orgId) : null;
   return {
     intake: await loadIntakeOverview(tx, orgId),
     picks: await loadPicksOverview(tx, orgId, true),
     reservations: includesReservations ? await loadReservationsOverview(tx, orgId) : null,
-    sales: await loadSalesOverview(tx, orgId, true),
-    ...(includesMarketplaceListings ? await loadMarketplaceOverviews(tx, orgId) : {}),
-    ...(includesSalesChannels ? { salesChannels: await loadSalesChannelsOverview(tx, orgId) } : {}),
+    sales: salesWindows.sales,
+    ...(includesMarketplaceListings ? inventory?.marketplaces : {}),
+    ...(includesSalesChannels ? { salesChannels: await loadSalesChannelsOverview(tx, orgId, currency) } : {}),
+    ...(workflow && inventory
+      ? {
+          workflow: await loadBusinessWorkflow(tx, orgId, {
+            ...workflow,
+            currency,
+            stock: inventory.stock,
+            salesWindows,
+            includesSalesChannels,
+          }),
+        }
+      : {}),
+  };
+}
+
+function overviewParts(orgId: string, isStaff: boolean, access: BusinessAccess): BusinessOverviewParts {
+  const isEnabled = (key: FeatureFlagKey) => isFeatureEnabled(key, { orgId, isStaff });
+  const includesMarketplaceListings = isEnabled("marketplaceListings");
+  return {
+    includesReservations: access.canManageReservations,
+    includesMarketplaceListings,
+    includesSalesChannels: isEnabled("salesChannels"),
+    workflow: isEnabled("businessWorkflow")
+      ? {
+          includesPricingAttention:
+            !access.isLocked && isEnabled("pricingPipeline") && isEnabled("priceChangeApprovals"),
+          includesPriceWarnings: !access.isLocked && isEnabled("priceWarnings"),
+          takeDownMarketplaces:
+            includesMarketplaceListings && isEnabled("marketplaceSync")
+              ? releasedMarketplaces(resolvedFeatureFlags({ orgId, isStaff })).map(({ key }) => key)
+              : [],
+        }
+      : null,
   };
 }
 
@@ -304,20 +233,10 @@ export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, re
   const isStaff = await isPlatformStaff(c.get("userId"));
   return businessQuery(c, async (tx, access) => {
     const orgId = c.get("orgId");
-    const includesReservations = access.canFulfilOrders;
-    const includesMarketplaceListings = isFeatureEnabled("marketplaceListings", { orgId, isStaff });
-    const includesSalesChannels = isFeatureEnabled("salesChannels", { orgId, isStaff });
-    const overview = await businessOverviewCache.get(
-      orgId,
-      JSON.stringify([includesReservations, includesMarketplaceListings, includesSalesChannels]),
-      () =>
-        loadBusinessOverview(
-          tx,
-          orgId,
-          includesReservations,
-          includesMarketplaceListings,
-          includesSalesChannels,
-        ),
+    const parts = overviewParts(orgId, isStaff, access);
+    const hidesSales = !access.canViewSales && (await isEmployeeTitlesEnabled(orgId, c.get("userId")));
+    const overview = await businessOverviewCache.get(orgId, JSON.stringify(parts), () =>
+      loadBusinessOverview(tx, orgId, parts),
     );
     const releasedMarketplaceKeys = new Set<string>(
       releasedMarketplaces(resolvedFeatureFlags({ orgId, isStaff })).map((marketplace) => marketplace.key),
@@ -344,6 +263,12 @@ export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, re
               }
             : {}),
         };
-    return { success: true, data };
+    const visibleData = hidesSales ? businessOverviewWithoutSales(data) : data;
+    return {
+      success: true,
+      data: visibleData.workflow
+        ? { ...visibleData, workflow: businessWorkflowForAccess(visibleData.workflow, access) }
+        : visibleData,
+    };
   });
 });

@@ -1,6 +1,6 @@
 {
   "title": "Valider les correspondances",
-  "description": "Aide la communauté à améliorer la reconnaissance des cartes : compare les scans récents avec la carte associée. Chaque scan demande {{required}} vérifications. Les réponses ne modifient jamais une collection.",
+  "description": "Aide à améliorer la reconnaissance des cartes. Chaque scan demande {{required}} vérifications, et les réponses ne modifient jamais une collection.",
   "counts": "Tu en as vérifié {{yours}} · {{community}} vérifications de la communauté jusqu'ici",
   "sessionCounts": "Cette session : {{correct}} justes, {{incorrect}} fausses, {{badScan}} mauvais scans",
   "scanPhoto": "Photo du scan",
@@ -28,7 +28,7 @@
   },
   "empty": {
     "title": "Plus rien à vérifier",
-    "description": "Tu as vérifié chaque scan ouvert, ou ignoré le reste. Actualise pour recharger les scans ignorés."
+    "description": "Tu as vérifié ou ignoré chaque scan ouvert. Actualise pour recharger les scans ignorés."
   },
   "toasts": {
     "saveError": "Impossible d'enregistrer ta réponse. Réessaie ce scan."
@@ -65,7 +65,7 @@
   "guide": {
     "open": "Comment vérifier une correspondance",
     "title": "Comment vérifier une correspondance",
-    "intro": "Comparez la photo du scan avec la carte reconnue. Regardez le nom, le symbole d'extension, le numéro de collection et l'illustration.",
+    "intro": "Comparez le nom, le symbole d'extension, le numéro de collection et l'illustration avec la carte reconnue.",
     "done": "Compris",
     "items": {
       "correct": "La photo montre la même carte dans la même impression : même nom, même symbole d'extension, même numéro de collection et même illustration. De légères différences de couleur ou d'éclairage ne posent pas de problème.",

@@ -1,10 +1,14 @@
 import type {
+  BulkMoveRules,
   BulkJob,
   BulkJobKind,
   BulkJobOutcome,
   CardCondition,
   CardTag,
   IntakePayoutMethod,
+  OrgPricing,
+  PlayingCard,
+  SellPriceConfig,
 } from "@magic-vault/shared";
 import type { Transaction } from "../../db";
 import type { AuditActor, AuditRecorder } from "./audit";
@@ -37,6 +41,7 @@ export interface IntakeTransferJobPlan {
   targetCollectionGuid: string;
   ownsCollection: boolean;
   deleteSource: boolean;
+  changesOpenIntake?: boolean;
   items: number[];
 }
 
@@ -78,13 +83,79 @@ export interface CardsToLocationJobPlan {
   items: number[];
 }
 
+export interface CardsFromLocationJobPlan {
+  kind: "cardsFromLocation";
+  items: string[];
+}
+
+export interface MoveByRulesJobPlan extends BulkMoveRules {
+  kind: "moveByRules";
+  gameId: number;
+  items: number[];
+}
+
+export interface CsvImportJobItem {
+  quantity: number;
+  card: PlayingCard;
+  isFoil: boolean;
+  foilType: string | null;
+  condition: CardCondition;
+  language: string | null;
+  cost: number | null;
+}
+
+export interface CsvImportJobPlan {
+  kind: "csvImport";
+  collectionId: number;
+  collectionGuid: string;
+  copyCount: number;
+  currency: string;
+  importedAt: string;
+  items: CsvImportJobItem[];
+}
+
+export interface RepriceJobPlan {
+  kind: "reprice";
+  runId: string | null;
+  isWholeOrg: boolean;
+  keepScanIds: string[];
+  pricing: OrgPricing;
+  config: SellPriceConfig;
+  pricedAt: string;
+  items: number[];
+}
+
+export interface RepriceUndoJobPlan {
+  kind: "repriceUndo";
+  runId: string;
+  items: number[];
+}
+
+export interface ScanPhotoZipJobPlan {
+  kind: "scanPhotoZip";
+  watermarksPhotos: boolean;
+  items: number[];
+}
+
 export type BulkJobPlan =
   | IntakeAcceptJobPlan
   | IntakeTransferJobPlan
   | IntakeCancelJobPlan
   | CollectionCardsJobPlan
   | CollectionToLocationJobPlan
-  | CardsToLocationJobPlan;
+  | CardsToLocationJobPlan
+  | CardsFromLocationJobPlan
+  | MoveByRulesJobPlan
+  | CsvImportJobPlan
+  | RepriceJobPlan
+  | RepriceUndoJobPlan
+  | ScanPhotoZipJobPlan;
+
+export interface BulkJobTotals {
+  changedCount: number;
+  valueBefore: number;
+  valueAfter: number;
+}
 
 export type BulkJobPlanSettings<TPlan extends BulkJobPlan = BulkJobPlan> = TPlan extends unknown
   ? Omit<TPlan, "items">
@@ -103,7 +174,9 @@ export interface BulkJobRow<TPlan extends BulkJobPlan = BulkJobPlan> {
   actor: AuditActor;
   processedCount: number;
   totalCount: number;
+  totals: BulkJobTotals | null;
   status: string;
+  createdAt: Date;
 }
 
 export type BulkJobRowWithChunkItems = BulkJobRow & { chunkItems: unknown[] };
@@ -114,12 +187,17 @@ export interface BulkJobChunk<TPlan extends BulkJobPlan> {
   job: BulkJobRow<TPlan>;
   items: TPlan["items"];
   startIndex: number;
+  totals: BulkJobTotals;
 }
+
+export type PreparedBulkJobChunk<TPlan extends BulkJobPlan> = Omit<BulkJobChunk<TPlan>, "totals">;
 
 export interface BulkJobHandler<TPlan extends BulkJobPlan> {
   chunkSize: number;
   chunkSizeByAction?: Partial<Record<CollectionCardsJobAction["action"], number>>;
   finishChangesNonCardData: boolean;
+  leavesCardsUnchanged?: boolean;
+  prepareChunk?: (chunk: PreparedBulkJobChunk<TPlan>) => Promise<void>;
   runChunk: (
     tx: Transaction,
     audit: AuditRecorder,
@@ -135,8 +213,10 @@ export interface BulkJobHandler<TPlan extends BulkJobPlan> {
 export interface BulkJobStepResult {
   orgId: string;
   job: BulkJob;
+  starterUserId: string | null;
   outcome: BulkJobOutcome;
   changesNonCardData: boolean;
+  leavesCardsUnchanged: boolean;
   afterCommit: AfterBulkJobCommit;
 }
 
@@ -148,4 +228,16 @@ export interface NewBulkJob {
   targetName?: string | null;
   plan: BulkJobPlan;
   actor: AuditActor;
+}
+
+export interface BulkJobSchedulerOptions {
+  maxRunningOrgs: number;
+  runStep: (jobId: number) => Promise<{ hasMoreSteps: boolean }>;
+  onStepFailed: (jobId: number, error: unknown) => Promise<void>;
+}
+
+export interface BulkJobScheduler {
+  enqueue: (orgId: string, jobId: number) => void;
+  isQueued: (jobId: number) => boolean;
+  whenIdle: () => Promise<void>;
 }

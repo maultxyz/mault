@@ -18,6 +18,7 @@ export function PublicCardResults({
   onRetry,
   onPageChange,
   onOpenCard,
+  noResults,
 }: PublicCardResultsProps) {
   const { t } = useTranslation("cards");
   const cards = cardPage?.cards ?? [];
@@ -36,9 +37,6 @@ export function PublicCardResults({
 
   return (
     <div className="@container flex flex-col gap-4">
-      <p role="status" className="sr-only">
-        {isPending ? "" : t("publicBrowse.resultCount", { count: total })}
-      </p>
       {info.cardCount === 0 ? (
         <EmptyState icon={IconCards} title={t("publicBrowse.empty")} />
       ) : isError ? (
@@ -48,10 +46,9 @@ export function PublicCardResults({
           <PublicCardTileSkeletons />
         </SkeletonStatus>
       ) : cards.length === 0 ? (
-        <EmptyState icon={IconCards} title={t("publicBrowse.noResults")} />
+        noResults
       ) : (
         <>
-          <ListPagination alignsEnd pagination={pagination} />
           <div className={CARD_GRID_CLASS}>
             {cards.map((entry) => (
               <PublicCardTile

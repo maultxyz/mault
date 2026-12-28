@@ -31,6 +31,7 @@ import {
   JAM_COMMAND_TIMEOUT_MS,
   NUS_SERVICE_UUID,
   isFirmwareFeatureSupported,
+  routeOptionsForFirmware,
   isServoDriverMissing,
   SELF_TEST_RESPONSE_TIMEOUT_MS,
   SERIAL_HEARTBEAT_INTERVAL_MS,
@@ -689,13 +690,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
   );
   const sendRoute = useCallback(
     (route: BinRoute, options?: RouteOptions) =>
-      link.sendRoute(route, {
-        ...options,
-        firmwareChecksLoadedCard: isFirmwareFeatureSupported(
-          versionRef.current,
-          "sensorCheckedCommands",
-        ),
-      }),
+      link.sendRoute(route, routeOptionsForFirmware(options ?? {}, versionRef.current)),
     [],
   );
   const feed = useCallback(() => link.feed(), []);

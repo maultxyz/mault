@@ -1,6 +1,7 @@
 import { SHOP_CATALOG_GUID_PARAM } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import { createMiddleware } from "hono/factory";
+import { loadProfileLinkInfo } from "../../lib/org-profiles";
 import type { ShopCatalogClaims } from "../../lib/interfaces/share-tokens";
 import { rejectWhenShareLinkRateLimited } from "../../lib/share-link-rate-limit";
 import { shopCatalogScope, shopCatalogTradeOfferLink } from "../../lib/share-link-scopes";
@@ -10,8 +11,14 @@ import {
   verifyPublicShopCatalog,
   verifyShopCatalogLink,
 } from "../../lib/shop-catalogs";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
-import { loadPublicLookingForCards } from "../../lib/looking-for-list";
+import {
+  loadPublicLookingForCards,
+  loadPublicLookingForOverview,
+  loadPublicLookingForPage,
+} from "../../lib/looking-for-list";
+import { readLookingForCardsRequest } from "../../lib/looking-for-list-request";
 import { PUBLIC_SHOP_CATALOG_CACHE_PREFIX } from "../../lib/constants/shop-catalogs";
 import type { AppEnv } from "../../middleware/auth";
 import { createPublicCardBrowseRoute } from "./card-browse";
@@ -44,19 +51,23 @@ const shopCatalogBrowseRoute = createPublicCardBrowseRoute({
   },
   infoExtras: async (c) => {
     const claims = await claimsFor(c);
-    return claims
-      ? {
-          catalogGuid: claims.catalogGuid,
-          name: claims.name,
-          allowsReservations: claims.allowsReservations,
-          reservationsRequireAccount: claims.reservationsRequireAccount && !claims.isKiosk,
-          ...(isCatalogTradeOffersEnabled(claims.orgId)
-            ? { acceptsTradeOffers: claims.acceptsTradeOffers }
-            : {}),
-          ...(claims.isKiosk ? { isKiosk: true } : {}),
-          reservationHoldDays: claims.reservationHoldDays,
-        }
-      : {};
+    if (!claims) return {};
+    return {
+      catalogGuid: claims.catalogGuid,
+      name: claims.name,
+      allowsReservations: claims.allowsReservations,
+      reservationsRequireAccount: claims.reservationsRequireAccount && !claims.isKiosk,
+      ...(isCatalogTradeOffersEnabled(claims.orgId)
+        ? { acceptsTradeOffers: claims.acceptsTradeOffers }
+        : {}),
+      ...(claims.isKiosk ? { isKiosk: true } : {}),
+      reservationHoldDays: claims.reservationHoldDays,
+      ...(claims.reservationPolicy &&
+      isFeatureEnabled("catalogReservationPolicy", { orgId: claims.orgId, isStaff: false })
+        ? { reservationPolicy: claims.reservationPolicy }
+        : {}),
+      ...(claims.isKiosk ? {} : await loadProfileLinkInfo(claims.orgId)),
+    };
   },
 });
 
@@ -67,6 +78,19 @@ export const publicShopCatalogRoute = new Hono<AppEnv>()
     const claims = await claimsFor(c);
     if (!claims) return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
     return c.json({ success: true, data: await loadPublicLookingForCards(claims.orgId) });
+  })
+  .get("/shop-catalog/looking-for/overview", async (c) => {
+    const claims = await claimsFor(c);
+    if (!claims) return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
+    return c.json({ success: true, data: await loadPublicLookingForOverview(claims.orgId) });
+  })
+  .get("/shop-catalog/looking-for/cards", async (c) => {
+    const claims = await claimsFor(c);
+    if (!claims) return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
+    return c.json({
+      success: true,
+      data: await loadPublicLookingForPage(claims.orgId, readLookingForCardsRequest(c)),
+    });
   })
   .route("/shop-catalog", createPublicCardReservationsRoute(claimsFor))
   .route(

@@ -5,24 +5,33 @@ import { useCardReservationTileLabel } from "@/features/card-reservations/lib/us
 import { PublicCardBadges } from "@/features/public-cards/components/public-card-badges";
 import { usePublicCardPrice } from "@/features/public-cards/api/use-public-card-price";
 import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
+import { CARD_TILE_OFFSCREEN_SKIP_CLASS } from "@/lib/constants/card-grid";
 import { FOIL_FRAME_CLASS } from "@/lib/constants/ui";
 import type { PublicCardTileProps } from "@/lib/interfaces/public-cards";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { PublicCardTileAction } from "@/features/public-cards/components/public-card-tile-action";
+import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
+import { RarityGameKeyContext } from "@/lib/rarity-game-key-context";
 import { useTradeOfferContext } from "@/lib/trade-offer-context";
-import { rarityLabel, cardTileImageUrl } from "@magic-vault/shared";
-import { IconCheck, IconPlus } from "@tabler/icons-react";
+import { MISSING_PRICE_TEXT, rarityLabel, cardTileImageUrl } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTileProps) {
   const { t } = useTranslation("cards");
-  const { price, formattedPrice } = usePublicCardPrice(entry);
+  const { formattedPrice } = usePublicCardPrice(entry);
   const finish = entry.isFoil ? (entry.foilType ?? t("foil")) : null;
+  const pageRarityGameKey = useRarityGameKey();
   const tradeOffer = useTradeOfferContext();
   const isWanted = tradeOffer?.isWanted(entry.scanId) ?? false;
   const reservationLabel = useCardReservationTileLabel(entry.scanId);
   return (
-    <div className="relative flex flex-col">
+    <div
+      className={cn(
+        "group/tile relative flex flex-col rounded-card border bg-card p-1.5 transition-shadow motion-reduce:transition-none hover:shadow-popover",
+        CARD_TILE_OFFSCREEN_SKIP_CLASS,
+        isWanted && "border-primary ring-1 ring-primary",
+      )}
+    >
       <button
         type="button"
         data-shop-card={entry.scanId}
@@ -40,10 +49,7 @@ export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTilePro
             .filter(Boolean)
             .join(", "),
         })}
-        className={cn(
-          "flex flex-1 cursor-pointer flex-col rounded-card bg-card p-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          isWanted && "ring-2 ring-primary",
-        )}
+        className="flex flex-1 cursor-pointer flex-col rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span
           className={cn(
@@ -60,28 +66,29 @@ export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTilePro
             className={cn(entry.isFoil && "rounded-md")}
           />
         </span>
-        <CardTileCaption
-          card={entry.card}
-          price={showsPrices ? price : undefined}
-          isRarityDecorative
-        />
+        <RarityGameKeyContext value={entry.gameKey ?? pageRarityGameKey}>
+          <CardTileCaption card={entry.card} isRarityDecorative />
+        </RarityGameKeyContext>
       </button>
-      {tradeOffer && (
-        <Button
-          type="button"
-          size="icon"
-          variant={isWanted ? "default" : "outline"}
-          className={cn("absolute top-2.5 right-2.5 z-30 shadow-popover", !isWanted && "dark:bg-card")}
-          aria-pressed={isWanted}
-          aria-label={t(isWanted ? "tradeOffers.quickRemove" : "tradeOffers.quickAdd", {
-            name: entry.card.name,
-          })}
-          onClick={() => tradeOffer.toggleWanted(entry)}
-        >
-          {isWanted ? <IconCheck /> : <IconPlus />}
-        </Button>
-      )}
-      {!tradeOffer && <CardReservationQuickToggle entry={entry} />}
+      <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1 pb-0.5 empty:hidden">
+        {showsPrices && (
+          <span aria-hidden className="text-sm font-semibold tabular-nums">
+            {formattedPrice ?? MISSING_PRICE_TEXT}
+          </span>
+        )}
+        {tradeOffer ? (
+          <PublicCardTileAction
+            isAdded={isWanted}
+            label={t("publicBrowse.catalogModeTrade")}
+            accessibleLabel={t(isWanted ? "tradeOffers.quickRemove" : "tradeOffers.quickAdd", {
+              name: entry.card.name,
+            })}
+            onToggle={() => tradeOffer.toggleWanted(entry)}
+          />
+        ) : (
+          <CardReservationQuickToggle entry={entry} />
+        )}
+      </div>
     </div>
   );
 }

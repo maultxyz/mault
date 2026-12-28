@@ -17,8 +17,12 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "ledStepsTooLong",
   "ruleOutputRequired",
   "conditionsRequired",
+  "conditionValuesRequired",
+  "moveTargetRequired",
   "emailInvalid",
+  "phoneInvalid",
   "currentPasswordRequired",
+  "passwordRequired",
   "passwordTooShort",
   "passwordMismatch",
   "webhookUrlInvalid",
@@ -37,6 +41,7 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "tiersRequired",
   "tooManyTiers",
   "pricingInputsRequired",
+  "priceWarningLimitRequired",
   "rangeInvalid",
   "customerNameRequired",
   "buyNameRequired",
@@ -76,8 +81,16 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "customDomainRequired",
   "customDomainInvalid",
   "subdomainInvalid",
+  "eventDateRequired",
+  "eventTimeInvalid",
+  "eventStartTimeRequired",
+  "eventRepeatEndTooEarly",
+  "eventEndDateInvalid",
+  "eventMaxPlayersInvalid",
 ] as const;
 
 export const ORGANIZATION_NAME_MAX_LENGTH = 100;
 export const PASSWORD_MIN_LENGTH = 8;
 export const WEBHOOK_FORM_URL_PATTERN = /^https:\/\/\S+$/;
+
+export const EMAIL_VERIFICATION_CODE_LENGTH = 6;

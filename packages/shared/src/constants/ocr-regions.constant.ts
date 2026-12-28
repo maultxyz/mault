@@ -57,6 +57,7 @@ function printedLanguageLinePattern(gameKey: string): string {
 }
 
 const POKEMON_COLLECTOR_NUMBER_LINE_PATTERN = String.raw`\d\s*/\s*\d|[A-Z]{2,}\s*\d{2,}`;
+const LORCANA_COLLECTOR_LINE_PATTERN = String.raw`\d\s*/\s*\d`;
 
 export const OCR_REGIONS_BY_GAME_KEY: Record<string, OcrRegion[]> = {
   mtg: [
@@ -215,6 +216,36 @@ export const OCR_REGIONS_BY_GAME_KEY: Record<string, OcrRegion[]> = {
       y: 0.964,
       width: 0.25,
       height: 0.018,
+      anchorLinePattern: printedLanguageLinePattern("lorcana"),
+    },
+    {
+      field: "name",
+      x: 0.505,
+      y: 0.16,
+      width: 0.11,
+      height: 0.68,
+      multiline: true,
+      fallback: true,
+      rotationDegrees: 270,
+    },
+    {
+      field: "setLine",
+      x: 0.936,
+      y: 0.83,
+      width: 0.042,
+      height: 0.145,
+      fallback: true,
+      rotationDegrees: 270,
+      anchorLinePattern: LORCANA_COLLECTOR_LINE_PATTERN,
+    },
+    {
+      field: "language",
+      x: 0.936,
+      y: 0.83,
+      width: 0.042,
+      height: 0.145,
+      fallback: true,
+      rotationDegrees: 270,
       anchorLinePattern: printedLanguageLinePattern("lorcana"),
     },
   ],

@@ -1,6 +1,7 @@
 import { MobilePageHeader } from "@/components/mobile-page-header";
-import { PageIntro } from "@/components/page-intro";
-import { SectionNav } from "@/components/section-nav";
+import { SettingsSearchTargetProvider } from "@/components/settings-search-target-provider";
+import { SettingsPageShell } from "@/components/settings-page-shell";
+import { useBilling } from "@/features/billing/api/use-billing";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   MOBILE_ACCOUNT_PATH,
@@ -11,11 +12,12 @@ import { SettingsSectionLayoutContext } from "@/lib/settings-section-context";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ADMIN_PATH, ADMIN_SECTIONS } from "@/lib/constants/admin";
-import { useRole } from "@/hooks/use-role";
+import { useAdminSections } from "@/hooks/use-admin-sections";
 
 export default function AdminLayout() {
   const { t } = useTranslation("admin");
-  const { isAdmin } = useRole();
+  const sections = useAdminSections();
+  const { isLoading: isLoadingFlags } = useBilling();
   const { pathname } = useLocation();
   const isMobile = useIsMobile();
 
@@ -24,13 +26,18 @@ export default function AdminLayout() {
   );
 
   if (isMobile) {
-    if (current && !current.showsOnMobile) {
+    const isWaitingForFlags = isLoadingFlags && !!current && "mobileFeatureFlag" in current;
+    if (current && !isWaitingForFlags && !sections.some((section) => section.path === current.path)) {
       return <Navigate to={ADMIN_PATH} replace />;
     }
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         {current ? (
-          <MobilePageHeader title={t(current.labelKey)} backTo={ADMIN_PATH} />
+          <MobilePageHeader
+            title={t(current.labelKey)}
+            subtitle={t(current.introKey)}
+            backTo={ADMIN_PATH}
+          />
         ) : (
           <MobilePageHeader
             title={t("page.title")}
@@ -46,7 +53,9 @@ export default function AdminLayout() {
         >
           <div className="flex w-full flex-col gap-5 md:gap-2 p-4">
             <SettingsSectionLayoutContext value="card">
+              <SettingsSearchTargetProvider>
               <Outlet />
+            </SettingsSearchTargetProvider>
             </SettingsSectionLayoutContext>
           </div>
         </div>
@@ -55,32 +64,15 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 overflow-hidden lg:grid lg:grid-cols-12">
-      <SectionNav
-        title={t("page.title")}
-        subtitle={t("page.subtitle")}
-        items={ADMIN_SECTIONS.filter(
-          (item) => isAdmin || !item.adminOnly,
-        ).map((item) => ({
-          to: item.path,
-          icon: <item.icon size={16} />,
-          label: t(item.labelKey),
-        }))}
-        className="lg:col-span-2"
-      />
-
-      <div className="flex-1 lg:col-span-10 min-h-0 lg:h-full overflow-y-auto">
-        <div className="flex flex-col p-4 md:px-3 md:py-2 max-w-4xl mx-auto w-full gap-6 md:gap-2">
-          <PageIntro
-            isPageHeading
-            title={current ? t(current.labelKey) : t("page.title")}
-            description={current ? undefined : t("page.subtitle")}
-          />
-          <SettingsSectionLayoutContext value="card">
-            <Outlet />
-          </SettingsSectionLayoutContext>
-        </div>
-      </div>
-    </div>
+    <SettingsPageShell
+      key={pathname}
+      searchScope={{ area: "admin", page: current?.path }}
+      title={current ? t(current.labelKey) : t("page.title")}
+      description={current ? t(current.introKey) : t("page.subtitle")}
+      backTo={current && ADMIN_PATH}
+      backLabel={t("page.title")}
+    >
+      <Outlet />
+    </SettingsPageShell>
   );
 }

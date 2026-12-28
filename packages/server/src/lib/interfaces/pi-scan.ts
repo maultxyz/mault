@@ -68,6 +68,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   settleMs: number;
   feedRetryCount: number;
   pipelinedFeed: boolean;
+  overlappingRoutes?: boolean;
   ledBrightness: number | null;
   sorterLedControls?: boolean;
   tofSensorCalibrationEnabled?: boolean;
@@ -78,6 +79,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   flipCamera: boolean;
   matchesNeeded: number;
   matchAllLanguages: boolean;
+  matchLanguages?: string[];
   ocrEnabled: boolean;
   isFoilStarDetectionEnabled: boolean;
   highAccuracyScans: boolean;
@@ -175,6 +177,7 @@ export interface PiScanPrefetchedCard {
 
 export interface PiScanPipelineOptions {
   enabled: () => boolean;
+  overlapsRoutes?: () => boolean;
   onFed: (reply: Record<string, unknown>) => void;
 }
 

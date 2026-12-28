@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import type { RuleFieldScope } from "@/lib/interfaces/bins";
 import type { ClientPagination } from "@/lib/interfaces/pagination";
 import type { EmptyBinLocationFormValues } from "@/schemas/storage.schema";
 import type { UseFormReturn } from "react-hook-form";
 import type { ScanStats } from "@/lib/interfaces/scanner";
 import type {
+  CardFilterSidebarToggleProps,
   CardGridDensity,
   CardViewMode,
   SelectToggleOptions,
@@ -25,6 +27,7 @@ import type {
   StorageLocationCard,
   StorageLocationSearchResult,
   ScanCheckCard,
+  ScannedCard,
   StorageLocationNameFormValues,
   StorageLocationSeriesInput,
   StorageLocationSeriesResult,
@@ -63,6 +66,7 @@ export interface MoveCardsToLocationInput {
   guid: string;
   scanIds: string[];
   collectionGuid: string | undefined;
+  sourceLocationGuid?: string;
 }
 
 export interface RemoveCardFromLocationInput {
@@ -108,6 +112,7 @@ export interface LocationMoveFieldsProps {
 export interface MoveToLocationDialogProps {
   open: boolean;
   count: number;
+  scanIds?: string[];
   excludedLocationGuid?: string;
   isMoving: boolean;
   showLocations?: boolean;
@@ -115,6 +120,44 @@ export interface MoveToLocationDialogProps {
   onOpenChange: (open: boolean) => void;
   onMove: (locationGuid: string) => Promise<boolean>;
   onMoveToCollection?: (collectionGuid: string) => Promise<boolean>;
+  onMovedByRules?: () => void;
+}
+
+export interface MoveByRulesSource {
+  scanIds: string[];
+  sourceCollectionGuids: string[];
+  sourceLocationGuid?: string;
+}
+
+export interface MoveRulesSample {
+  cards: ScannedCard[];
+  isLoading: boolean;
+  isError: boolean;
+}
+
+export interface MoveRulePreviewProps extends MoveRulesSample {
+  total: number;
+  isForExport?: boolean;
+}
+
+export interface MoveByRulesFormProps extends MoveByRulesSource {
+  scope: RuleFieldScope;
+  locations: StorageLocation[];
+  showLocations: boolean;
+  collections: Collection[];
+  onMoved?: () => void;
+  onClose: () => void;
+}
+
+export interface MoveTargetSelectProps {
+  id: string;
+  value: string;
+  onValueChange: (target: string) => void;
+  locations: StorageLocation[];
+  showLocations?: boolean;
+  collections?: Collection[];
+  offersNewLocation?: boolean;
+  offersStay?: boolean;
 }
 
 export interface EmptyBinToLocationDialogProps {
@@ -246,6 +289,8 @@ export interface StorageLocationCardQueryState {
   sortKey: string | null;
   setSortKey: (sortKey: string | null) => void;
   sortableFields: FieldMeta[];
+  filterableFields: FieldMeta[];
+  showsAdvancedFilters: boolean;
   filters: CardFilters;
   setFilters: (filters: CardFilters) => void;
   activeFilterCount: number;
@@ -253,7 +298,7 @@ export interface StorageLocationCardQueryState {
   stats: ScanStats | null;
 }
 
-export interface StorageCardQueryToolbarProps {
+export interface StorageCardQueryToolbarProps extends CardFilterSidebarToggleProps {
   cardQuery: StorageLocationCardQueryState;
   allSelected: boolean;
   canSelectAll: boolean;
@@ -277,6 +322,17 @@ export interface StorageCardGridProps extends StoredCardSelectionProps {
   entries: StorageLocationSearchResult[];
   density: CardGridDensity;
   onOpenCard: (entry: StorageLocationSearchResult) => void;
+}
+
+export interface StorageCardGridTileProps {
+  entry: StorageLocationSearchResult;
+  isSelected: boolean;
+  canListOnMarketplaces: boolean;
+  onOpenCard: (entry: StorageLocationSearchResult) => void;
+  onToggleSelect?: (
+    entry: StorageLocationSearchResult,
+    options: SelectToggleOptions,
+  ) => void;
 }
 
 export interface StorageCardSelectionBarProps {
@@ -326,6 +382,10 @@ export interface StorageCardListProps extends StoredCardSelectionProps {
   onOpenLocation?: (guid: string) => void;
   onOpenCard: (entry: StorageLocationSearchResult) => void;
   stickyHeaderTop?: string;
+}
+
+export interface MobileStorageCardListProps extends StorageCardListProps {
+  sellPriceOf?: (scanId: string) => number | null | undefined;
 }
 
 export interface StorageSearchResultsProps {

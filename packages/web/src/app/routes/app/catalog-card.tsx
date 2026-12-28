@@ -36,12 +36,14 @@ import {
 } from "@/lib/constants/search";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { type Collection, type PlayingCard } from "@magic-vault/shared";
+import { savedCardFinish, type Collection, type PlayingCard } from "@magic-vault/shared";
 import { IconArrowLeft, IconInfoCircle, IconPlus } from "@tabler/icons-react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export default function CatalogCardPage() {
   const { t } = useTranslation(["search", "common"]);
@@ -73,7 +75,7 @@ export default function CatalogCardPage() {
     <CardDetailTopBarTitle
       card={card}
       name={card.name}
-      price={priceOf(card, { isFoil: false, foilType: null, stamp: null })}
+      price={priceOf(card, { ...savedCardFinish(card), stamp: null })}
     />
   );
   const searchButton = <CatalogCardSearchButton query={searchQuery} compact={isTitleScrolledPast} />;
@@ -157,7 +159,7 @@ export default function CatalogCardPage() {
               <CardDetailTitle
                 name={card.name}
                 titleTag={isMobile ? "p" : "h1"}
-                price={priceOf(card, { isFoil: false, foilType: null, stamp: null })}
+                price={priceOf(card, { ...savedCardFinish(card), stamp: null })}
                 typeLine={card.typeLine}
               />
             </div>
@@ -188,12 +190,15 @@ export default function CatalogCardPage() {
             {targets.length > 1 && (
               <Select value={target?.guid ?? null} onValueChange={(value) => setPickedCollectionGuid(value as string)}>
                 <SelectTrigger aria-label={t("catalogCard.chooseCollection")} className="w-48">
-                  <SelectValue>{target?.name ?? ""}</SelectValue>
+                  <SelectValue>
+                    <PrivateName name={target?.name ?? ""} isPrivate={target?.isPrivate} />
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {targets.map((collection) => (
                     <SelectItem key={collection.guid} value={collection.guid}>
                       {collection.name}
+                      <PrivateLockIcon isPrivate={collection.isPrivate} />
                     </SelectItem>
                   ))}
                 </SelectContent>

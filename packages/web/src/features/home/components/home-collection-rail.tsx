@@ -1,4 +1,5 @@
 import { CardImage } from "@/components/card-image";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 import { collectionViewPath } from "@/lib/constants/collections";
 import {
   HOME_COLLECTION_RAIL_COUNT,
@@ -45,7 +46,7 @@ export function HomeCollectionRail({ collections }: HomeCollectionRailProps) {
             <li key={collection.guid} className="w-44 shrink-0 snap-start">
               <Link
                 to={collectionViewPath(collection.guid)}
-                className="flex flex-col gap-3 rounded-card bg-card p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex flex-col gap-3 rounded-card border bg-card p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span aria-hidden className="flex h-14 items-center">
                   {previews.length === 0 ? (
@@ -65,8 +66,11 @@ export function HomeCollectionRail({ collections }: HomeCollectionRailProps) {
                   )}
                 </span>
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-semibold text-foreground">
-                    {collection.name}
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span className="truncate text-sm font-semibold text-foreground">
+                      {collection.name}
+                    </span>
+                    <PrivateLockIcon isPrivate={collection.isPrivate} />
                   </span>
                   <span className="truncate text-xs text-foreground/70">
                     {[

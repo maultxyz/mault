@@ -18,6 +18,8 @@ import {
   saveFeederConfig,
   saveModuleConfig,
 } from "@/features/calibration/api/calibration-configs";
+import { useCalibrationTarget } from "@/features/calibration/api/use-calibration-target";
+import { useDiscardOnTargetChange } from "@/features/calibration/api/use-discard-on-target-change";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import {
   CALIBRATION_PREVIEW_DEBOUNCE_MS,
@@ -38,9 +40,11 @@ import type {
 
 export function useCalibration(): CalibrationState {
   const sorter = useSorter();
+  const target = useCalibrationTarget();
+  const { isOffline } = target;
   const queryClient = useQueryClient();
-  const deviceGuid = sorter.device?.guid ?? null;
-  const moduleCount = sorter.device?.moduleCount ?? DEFAULT_MODULE_COUNT;
+  const deviceGuid = target.device?.guid ?? null;
+  const moduleCount = target.device?.moduleCount ?? DEFAULT_MODULE_COUNT;
   const modules = useMemo(() => Array.from({ length: moduleCount }, (_, i) => i + 1), [moduleCount]);
   const modulesQuery = useQuery(moduleConfigsQueryOptions(deviceGuid));
   const feederQuery = useQuery(feederConfigQueryOptions(deviceGuid));
@@ -48,14 +52,14 @@ export function useCalibration(): CalibrationState {
   const feederConfig = feederQuery.data ?? DEFAULT_FEEDER_CALIBRATION;
 
   const busy = (BUSY_PHASES as readonly string[]).includes(sorter.phase);
-  const canCalibrate = sorter.isConnected && !busy;
+  const canCalibrate = (sorter.isConnected && !busy) || isOffline;
 
   const [active, setActive] = useState<ActivePositions>({});
   const [sliderValues, setSliderValues] = useState<Partial<Record<SliderKey, number>>>({});
   const [pendingCalibration, setPendingCalibration] = useState<Record<number, Partial<ServoCalibration>>>({});
   const [feederDraft, setFeederDraft] = useState<Partial<FeederCalibration>>({});
   const [feederStopDraft, setFeederStopDraft] = useState<number | null | undefined>(undefined);
-  const savedFeederStopPulse = sorter.device?.feederStopPulse ?? null;
+  const savedFeederStopPulse = target.device?.feederStopPulse ?? null;
   const feederStopPulse = feederStopDraft === undefined ? savedFeederStopPulse : feederStopDraft;
   const isFeederStopDirty = feederStopDraft !== undefined && feederStopDraft !== savedFeederStopPulse;
   const [testingServos, setTestingServos] = useState<Partial<Record<SliderKey, boolean>>>({});
@@ -356,7 +360,7 @@ export function useCalibration(): CalibrationState {
       }
       if (isFeederStopDirty) {
         const savedDevice = await saveDevice(deviceGuid, { feederStopPulse });
-        latest.current.sorter.updateDevice(savedDevice);
+        target.updateDevice(savedDevice);
         void queryClient.invalidateQueries({ queryKey: ["devices"] });
         setFeederStopDraft(undefined);
       }
@@ -376,7 +380,7 @@ export function useCalibration(): CalibrationState {
     } finally {
       setIsSaving(false);
     }
-  }, [deviceGuid, dirtyModules, feederStopPulse, feederValues, isFeederDirty, isFeederStopDirty, queryClient]);
+  }, [deviceGuid, dirtyModules, feederStopPulse, feederValues, isFeederDirty, isFeederStopDirty, queryClient, target]);
 
   const discard = useCallback(() => {
     setPendingCalibration({});
@@ -388,11 +392,14 @@ export function useCalibration(): CalibrationState {
     void restoreSavedOnDevice();
   }, [restoreSavedOnDevice]);
 
+  useDiscardOnTargetChange(deviceGuid, discard);
+
   return {
     modules,
     configs,
     isLoading: modulesQuery.isPending || feederQuery.isPending,
     canCalibrate,
+    isOffline,
     isReady: sorter.isReady,
     active,
     sliderValues,

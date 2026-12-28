@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/empty-state";
 import { MobileIconBadge } from "@/components/mobile-icon-badge";
 import { MobileListRow } from "@/components/mobile-list-row";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useCollections } from "@/features/collections/api/use-collections";
@@ -44,6 +45,7 @@ export function MobileCollectionSheet({
               <MobileListRow
                 key={collection.guid}
                 label={collection.name}
+                labelAccessory={<PrivateLockIcon isPrivate={collection.isPrivate} />}
                 description={t("cardCount", { count: collection.cardCount })}
                 selected={collection.guid === activeCollection?.guid}
                 leading={

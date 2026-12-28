@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
@@ -10,6 +11,7 @@ import {
 } from "@/features/collections/api/collections";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { billingQueryOptions } from "@/features/org/api/billing";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { useActiveShareLinkCount } from "@/features/share-links/api/use-active-share-link-count";
 import { useScanLocks } from "@/features/stream/api/use-app-stream";
 import { useToast } from "@/components/ui/toast-provider";
@@ -31,6 +33,8 @@ export function useCollectionActions({
   const orgId = useActiveOrgId();
   const collectionsOptions = collectionsQueryOptions(orgId);
   const canGiveUpSession = useQuery(billingQueryOptions(orgId)).data?.featureFlags?.mobileGiveUpSession === true;
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
+  const hasScanTools = useMobileScanToolsEnabled();
   const locks = useScanLocks();
   const { user } = useSession();
   const { showToast } = useToast();
@@ -72,6 +76,7 @@ export function useCollectionActions({
         : t("collections.shareLink"),
     },
     { value: "addCard", label: t("collections.addCard") },
+    ...(hasScanTools ? [{ value: "quickAdd", label: t("quickAdd.button") }] : []),
     { value: "edit", label: t("collections.edit") },
     { value: "importCsv", label: t("collections.importCsv.button") },
     { value: "empty", label: t("collections.empty") },
@@ -86,12 +91,16 @@ export function useCollectionActions({
       giveUpSession.mutate(collection.guid);
     } else if (action === "addCard") {
       router.push({ pathname: "/add-card", params: { addToCollection: collection.guid } });
+    } else if (action === "quickAdd") {
+      router.push({ pathname: "/quick-add", params: { collectionGuid: collection.guid } });
     } else if (action === "edit") {
       router.push({ pathname: "/collection-edit", params: { guid: collection.guid } });
     } else if (action === "importCsv") {
       router.push({ pathname: "/collection-csv-import", params: { guid: collection.guid } });
     } else if (action === "share") {
       router.push({ pathname: "/share-link", params: { kind: "collection", guid: collection.guid } });
+    } else if (action === "empty" && isCatchUpEnabled) {
+      router.push({ pathname: "/collection-empty", params: { guids: collection.guid } });
     } else if (action === "empty") {
       Alert.alert(t("collections.empty"), t("collections.emptyDescription", { name: collection.name }), [
         { text: t("collections.cancel"), style: "cancel" },

@@ -1,6 +1,6 @@
 {
   "heading": "Ankündigungen",
-  "description": "Sende eine Nachricht an alle App-Nutzer - sie erscheint als Banner und bleibt im Benachrichtigungsfach jedes Nutzers, bis du sie deaktivierst.",
+  "description": "Zeigt allen App-Nutzern eine Nachricht, bis du sie deaktivierst.",
   "addAnnouncement": "Ankündigung hinzufügen",
   "loading": "Wird geladen...",
   "active": "Aktiv",

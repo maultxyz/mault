@@ -11,7 +11,7 @@ export function PresetDescriptionNote() {
   return (
     <section
       aria-label={t("presetSelector.descriptionLabel")}
-      className="flex items-start gap-2 rounded-card bg-card p-3 md:p-2.5"
+      className="flex items-start gap-2 rounded-card border bg-card p-3 md:p-2.5"
     >
       <IconNotes aria-hidden className="mt-0.5 size-4 shrink-0 text-foreground/70" />
       <p className="min-w-0 whitespace-pre-line break-words text-sm text-foreground">{description}</p>

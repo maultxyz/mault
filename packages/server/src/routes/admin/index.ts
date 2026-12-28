@@ -15,6 +15,7 @@ import { discordLinkedRoleRoute } from "./discord-linked-role";
 import { featureHighlightsAdminRoute } from "./feature-highlights";
 import { foilLabelsRoute } from "./foil-labels";
 import { plansRoute } from "./plans";
+import { queuesRoute } from "./queues";
 import { platformStatsRoute } from "./platform-stats";
 import { errorReportingTestRoute } from "./error-reporting-test";
 import { scanMetricsRoute } from "./scan-metrics";
@@ -65,6 +66,7 @@ const router = new Hono<AppEnv>()
   .route("/", appSettingsRoute)
   .route("/", featureFlagsRoute)
   .route("/", featureHighlightsAdminRoute)
-  .route("/", contentReportsRoute);
+  .route("/", contentReportsRoute)
+  .route("/", queuesRoute);
 
 export { router as adminRouter };

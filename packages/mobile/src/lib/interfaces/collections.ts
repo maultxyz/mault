@@ -1,6 +1,9 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type {
+  BinCondition,
   CardFilters,
+  CardTag,
+  FieldMeta,
   Collection,
   CollectionCsvParseResult,
   GroupedScannedCard,
@@ -8,6 +11,7 @@ import type {
   ScanTimelineGrouping,
   UnmatchedCard,
 } from "@magic-vault/shared";
+import type { COLLECTION_EMPTY_MODES } from "@/lib/constants/collections";
 import type { CardUpdateBody } from "@/lib/interfaces/cards";
 import type { PriceFormatter } from "@/lib/interfaces/pricing";
 import type { StatsBreakdown } from "@/lib/interfaces/stats";
@@ -27,7 +31,10 @@ export interface CollectionCardTileProps {
   onToggleSelected?: (item: GroupedScannedCard) => void;
 }
 
-export type CollectionCardListRowProps = Omit<CollectionCardTileProps, "width" | "showsListingState" | "showsRouteReasons" | "showsPriceChangeSinceScan">;
+export interface CollectionCardListRowProps
+  extends Omit<CollectionCardTileProps, "width" | "showsListingState" | "showsRouteReasons" | "showsPriceChangeSinceScan"> {
+  sellPrice?: number | null;
+}
 
 export interface CollectionUnmatchedTileProps {
   entry: InlineUnmatchedCard;
@@ -86,8 +93,11 @@ export interface CardViewOptionsSheetProps {
   scanTimeline?: CollectionScanTimeline;
   onScanTimelineChange?: (scanTimeline: CollectionScanTimeline) => void;
   sortOptions: CardSortOption[];
+  thenSortOptions?: CardSortOption[];
   onSortChange: (sort: string) => void;
   filters: CardFilters;
+  filterableFields?: FieldMeta[];
+  showsAdvancedFilters?: boolean;
   breakdown: StatsBreakdown | null;
   binCount?: number;
   openBuyGuid?: string | null;
@@ -97,12 +107,25 @@ export interface CardViewOptionsSheetProps {
   onClose: () => void;
 }
 
+export interface CardPropertyFiltersSectionProps {
+  conditions: BinCondition[];
+  filterableFields: FieldMeta[];
+  onAdd: () => void;
+  onEdit: (condition: BinCondition) => void;
+}
+
+export interface CardPropertyFilterEdit {
+  condition: BinCondition;
+  isNew: boolean;
+}
+
 export type CardSize = "small" | "medium" | "large";
 
 export interface CardActionsSheetProps {
   entry: GroupedScannedCard | null;
   collectionGuid: string;
   foilOptions: string[];
+  onSelect?: (entry: GroupedScannedCard) => void;
   onClose: () => void;
 }
 
@@ -163,6 +186,8 @@ export type ScanTimelineListRow =
   | { kind: "header"; key: string; bucketKey: string; cardCount: number }
   | { kind: "cards"; key: string; cards: GroupedScannedCard[] };
 
+export type CollectionEmptyMode = (typeof COLLECTION_EMPTY_MODES)[number];
+
 export interface CollectionActionTarget {
   guid: string;
   name: string;
@@ -183,6 +208,12 @@ export interface CardActionsUpdate {
   isUndo?: boolean;
 }
 
+export interface CardActionsTagToggle {
+  scanIds: string[];
+  tag: CardTag;
+  enabled: boolean;
+}
+
 export interface CardActionsLocationMove {
   scanIds: string[];
   locationGuid: string;
@@ -193,6 +224,23 @@ export interface CardActionsLocationMove {
 export interface CollectionCsvImportFile {
   fileName: string;
   parsed: CollectionCsvParseResult;
+}
+
+export interface MatchLanguagesFieldProps {
+  languages: readonly string[];
+  value: string[];
+  onChange: (languages: string[]) => void;
+}
+
+export interface MatchLanguagesSheetProps {
+  visible: boolean;
+  title: string;
+  description: string;
+  everyLanguageValue?: string;
+  languages: readonly string[];
+  selected: string[];
+  onToggle: (language: string) => void;
+  onClose: () => void;
 }
 
 export interface CardPriceRangeFieldsProps {

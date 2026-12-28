@@ -61,3 +61,6 @@ __pycache__/
 
 # Local review tool state
 .mimosa/
+
+# Impeccable motion and design review captures
+**/.impeccable/review/

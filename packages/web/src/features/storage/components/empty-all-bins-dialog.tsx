@@ -14,7 +14,7 @@ import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
 import { ResetAutoAssignToggle } from "@/features/storage/components/reset-auto-assign-toggle";
 import { StorageLocationSelect } from "@/features/storage/components/storage-location-select";
-import { lastUsedLocationGuid } from "@/features/storage/lib/last-used-location";
+import { lastUsedLocationGuid } from "@magic-vault/shared";
 import {
   EMPTY_BIN_NEW_LOCATION,
   EMPTY_BIN_NO_LOCATION,

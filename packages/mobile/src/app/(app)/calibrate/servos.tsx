@@ -13,12 +13,14 @@ import { SaveBar } from "@/components/ui/save-bar";
 import { SectionHeader } from "@/components/ui/section-header";
 import { useCalibration } from "@/features/calibration/api/use-calibration";
 import { useRollerCleaning } from "@/features/calibration/api/use-roller-cleaning";
+import { OfflineCalibrationCallout } from "@/features/calibration/components/offline-calibration-callout";
 import { FeederPanel } from "@/features/calibration/components/feeder-panel";
 import { ModuleCard } from "@/features/calibration/components/module-card";
 import { ModuleCardSkeleton } from "@/features/calibration/components/module-card-skeleton";
 import { ToFCalibrationPanel } from "@/features/calibration/components/tof-calibration-panel";
 import { tofFeatureFlagQueryOptions } from "@/features/calibration/api/tof-feature-flag";
 import { useRetractCard } from "@/features/sorter/api/use-retract-card";
+import { useCalibrationTarget } from "@/features/calibration/api/use-calibration-target";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -30,6 +32,7 @@ export default function CalibrateScreen() {
   const colors = useTheme();
   const navigation = useNavigation();
   const sorter = useSorter();
+  const target = useCalibrationTarget();
   const state = useCalibration();
   const { data: isToFEnabled = false } = useQuery(tofFeatureFlagQueryOptions(useActiveOrgId()));
   const tof = useMemo(() => createToFCalibration(sorter.sendRequest), [sorter.sendRequest, sorter.device?.guid]);
@@ -80,12 +83,13 @@ export default function CalibrateScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <PageHeader
         title={t("calibration.sections.servos.title")}
-        subtitle={sorter.device?.name ?? t("calibration.subtitle")}
+        subtitle={target.device?.name ?? t("calibration.subtitle")}
         onBack={() => router.back()}
         subtitleAccessory={<Pill tone={PHASE_TONES[sorter.phase]} label={t(`sorter.phase.${sorter.phase}`)} />}
       />
       <ScrollView contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xxl, gap: SPACING.lg + SPACING.xs }}>
-        {!sorter.isConnected ? (
+        <OfflineCalibrationCallout />
+        {!sorter.isConnected && !target.isOffline ? (
           <Callout
             tone="warning"
             title={t("calibration.notConnectedTitle")}
@@ -205,7 +209,7 @@ export default function CalibrateScreen() {
             />
           }
         />
-        {state.isLoading && sorter.isConnected ? (
+        {state.isLoading && (sorter.isConnected || target.isOffline) ? (
           <>
             <ModuleCardSkeleton />
             <ModuleCardSkeleton />

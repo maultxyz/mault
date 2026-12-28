@@ -1,0 +1,18 @@
+export const CARD_RIGHTS_NOTICES = [
+  "Magic: The Gathering © Wizards of the Coast.",
+  "Pokémon © Nintendo / Creatures Inc. / GAME FREAK inc.",
+  "Yu-Gi-Oh! © Studio Dice / SHUEISHA / TV TOKYO / KONAMI.",
+  "Disney Lorcana © Disney / Ravensburger.",
+  "One Piece Card Game © Eiichiro Oda / Shueisha / Toei Animation / Bandai.",
+  "Digimon Card Game © Akiyoshi Hongo / Toei Animation / Bandai.",
+  "Gundam Card Game © SOTSU / SUNRISE / Bandai.",
+  "Union Arena © Bandai and its licensors.",
+  "Flesh and Blood © Legend Story Studios.",
+  "Star Wars: Unlimited © Fantasy Flight Games / Lucasfilm.",
+  "Riftbound © Riot Games.",
+  "Weiß Schwarz © Bushiroad and its licensors.",
+  "Grand Archive © Weebs of the Shore.",
+  "Sorcery: Contested Realm © Erik's Curiosa.",
+  "Elestrals © Elestrals LLC.",
+  "Cyberpunk Trading Card Game © CD PROJEKT RED / WeirdCo.",
+].join(" ");

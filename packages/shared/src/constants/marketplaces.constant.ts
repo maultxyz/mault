@@ -25,6 +25,19 @@ export const MARKETPLACES = [
       stockSync: "automatic",
     },
   },
+  {
+    key: "cardmarket",
+    name: "Cardmarket",
+    listedTag: "listedOnCardmarket",
+    releaseFlag: "exportListingChoice",
+    listingCurrency: "EUR",
+    integration: {
+      listing: "csvExport",
+      priceUpdates: "csvExport",
+      orderImport: "fileImport",
+      stockSync: "checklist",
+    },
+  },
 ] as const;
 
 export const TCGPLAYER_MARKETPLACE_KEY = "tcgplayer";
@@ -33,7 +46,7 @@ export const MARKETPLACE_KEYS = MARKETPLACES.map((marketplace) => marketplace.ke
 
 export const MARKETPLACE_LISTED_TAGS = MARKETPLACES.map((marketplace) => marketplace.listedTag);
 
-export const MARKETPLACE_INTEGRATION_METHODS = ["automatic", "chromeExtension", "fileImport", "byHand"] as const;
+export const MARKETPLACE_INTEGRATION_METHODS = ["automatic", "chromeExtension", "csvExport", "fileImport", "byHand", "checklist"] as const;
 
 export const MARKETPLACE_ACTIVITY_KINDS = ["listing", "priceUpdates", "orderImport", "stockSync"] as const;
 
@@ -50,6 +63,22 @@ export const MARKETPLACE_LISTING_STATES = ["listed", "unlisted"] as const;
 export const MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS = 24;
 
 export const MARKETPLACE_PRICE_UPDATES_MAX_ROWS = 50;
+
+export const MARKETPLACE_PRICE_FILES = {
+  tcgplayer: { format: "tcgplayer", addsNoCopies: true },
+  manapool: { format: "tcgplayer", addsNoCopies: true },
+  cardmarket: { format: "powertools-cardmarket", addsNoCopies: false },
+} as const;
+
+export const MARKETPLACE_PRICE_FILE_MAX_COPIES = 100_000;
+
+export const MARKETPLACE_MAX_PRICE = 1_000_000;
+
+export const LISTED_CARDS_PAGE_SIZE = 50;
+
+export const LISTED_CARDS_SEARCH_MAX_LENGTH = 100;
+
+export const LISTED_CARD_SORTS = ["newest", "oldest", "name", "priceHigh", "priceLow"] as const;
 
 export const MARKETPLACE_PRICE_UPDATE_ERROR_CODES = [
   "reconnectNeeded",

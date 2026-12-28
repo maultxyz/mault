@@ -16,7 +16,7 @@ export function PendingScanCardItem({
   return (
     <div
       aria-busy="true"
-      className="relative rounded-card bg-card p-1.5 animate-in fade-in-0 zoom-in-90 duration-300 motion-reduce:animate-none"
+      className="relative rounded-card border bg-card p-1.5 animate-in fade-in-0 zoom-in-90 duration-300 motion-reduce:animate-none"
     >
       <span className="sr-only">
         {t("cardGrid.pendingScanSavingName", { name: card.name })}

@@ -12,6 +12,8 @@ export interface AppExtraConfig {
 
 export interface PublicVersionInfo {
   shortLinkBaseUrl?: string | null;
+  shortLinkBaseUrls?: string[];
   billingEnabled?: boolean;
   maxSorterModules?: number;
+  latestFirmwareVersion?: string | null;
 }

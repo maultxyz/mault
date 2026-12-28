@@ -23,10 +23,12 @@ import {
   IconScan,
 } from "@tabler/icons-react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { DOWNLOAD_PATH } from "@/lib/constants/download";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { ConnectSorterButtons } from "@/features/scanner/components/connect-sorter-buttons";
 import { CameraMenuItems } from "@/features/scanner/components/camera-menu-items";
 import { flatbedInstruction } from "@/features/scanner/lib/flatbed-instruction";
@@ -38,10 +40,13 @@ import {
   CATCH_ALL_WARNING_HIDDEN_STATUSES,
   FLATBED_OVERRIDDEN_STATUSES,
 } from "@/lib/constants/scanner";
+import { STATUS_PILL_ACTION_CLASS } from "@/lib/constants/colors";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
+import { STATUS_CHANGE_CLASS } from "@/lib/constants/motion";
+import { StatusPillChangeKeyContext } from "@/lib/status-pill-change-key-context";
 
 const statusPill = cva(
-  "border text-xs px-2 py-1 flex flex-row gap-1.5 items-center text-foreground",
+  "border text-xs px-2 py-1 flex flex-row items-center text-foreground transition-colors duration-200",
   {
     variants: {
       placement: {
@@ -52,8 +57,10 @@ const statusPill = cva(
       variant: {
         default: "bg-card border-border",
         loading: "bg-card border-border",
-        warning: "bg-warning-strong border-warning-strong text-white",
-        error: "bg-destructive-strong border-destructive-strong text-white",
+        warning:
+          "bg-warning-strong border-warning-strong text-white animate-status-attention motion-reduce:animate-none",
+        error:
+          "bg-destructive-strong border-destructive-strong text-white animate-status-attention motion-reduce:animate-none",
       },
     },
     defaultVariants: { placement: "overlay", variant: "default" },
@@ -68,9 +75,18 @@ function StatusPill({
 }: { children?: React.ReactNode; className?: string } & VariantProps<
   typeof statusPill
 >) {
+  const changeKey = useContext(StatusPillChangeKeyContext);
   return (
     <div className={cn(statusPill({ placement, variant }), className)}>
-      {children}
+      <div
+        key={changeKey}
+        className={cn(
+          "flex min-w-0 flex-1 flex-row items-center gap-1.5 [flex-wrap:inherit]",
+          STATUS_CHANGE_CLASS,
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -117,12 +133,24 @@ export function ScannerOverlay({
   const isPhoneMode = cameraSource === "phone";
   const pillPlacement = region === "status-strip" ? "strip" : "overlay";
   const fullOverlay = renderFullOverlay();
+  const statusPillChangeKey = [
+    sessionLive ? sessionDetail : "",
+    status,
+    pauseReason,
+    secondAttemptHold ? secondAttemptHoldText(t, secondAttemptHold) : "",
+    isConnected,
+    handScanActive,
+    sensorBlockedModule,
+    errorMessage,
+  ].join("|");
 
   if (region === "status-strip") {
     if (fullOverlay) return null;
     return (
       <div role="status" aria-live="polite">
-        {renderStatusPill() ?? <StatusPill placement={pillPlacement} />}
+        <StatusPillChangeKeyContext value={statusPillChangeKey}>
+          {renderStatusPill() ?? <StatusPill placement={pillPlacement} />}
+        </StatusPillChangeKeyContext>
       </div>
     );
   }
@@ -139,7 +167,7 @@ export function ScannerOverlay({
         {handScanActive && lastRoutedBin && (
           <div
             key={lastRoutedBin.at}
-            className="flex flex-col items-center rounded-lg border border-primary bg-primary px-4 py-2 text-primary-foreground shadow-lg animate-in fade-in zoom-in-95 motion-reduce:animate-none"
+            className="flex flex-col items-center rounded-lg border border-primary bg-primary px-4 py-2 text-primary-foreground shadow-lg animate-in fade-in zoom-in-90 duration-300 ease-out-soft motion-reduce:animate-none"
           >
             <span className="text-xs font-medium">
               {t("scannerOverlay.handScanBinLabel")}
@@ -154,7 +182,9 @@ export function ScannerOverlay({
       </div>
       {region === "all" && (
         <div role="status" aria-live="polite">
-          {renderStatusPill()}
+          <StatusPillChangeKeyContext value={statusPillChangeKey}>
+            {renderStatusPill()}
+          </StatusPillChangeKeyContext>
         </div>
       )}
     </>
@@ -215,7 +245,7 @@ export function ScannerOverlay({
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-              {!isPhoneMode && !window.maultDesktop && (
+              {IS_HOSTED_INSTANCE && !isPhoneMode && !window.maultDesktop && (
                 <Button variant="ghost" nativeButton={false} role="link" render={<Link to={DOWNLOAD_PATH} />}>
                   <IconScan />
                   {t("scannerOverlay.connectingScanner")}
@@ -291,7 +321,7 @@ export function ScannerOverlay({
               onConnectCloud={onConnectScannerCloud}
               offersOtherConnections={!!bluetoothSupported || hasWifiSorters}
             />
-            <Button variant="secondary" onClick={onEnableHandScan}>
+            <Button variant="outline" className={STATUS_PILL_ACTION_CLASS} onClick={onEnableHandScan}>
               {t("scannerOverlay.scanByHand")}
             </Button>
           </div>
@@ -308,7 +338,7 @@ export function ScannerOverlay({
           <span className="flex-1">
             {t("scannerOverlay.sensorBlocked", { module: sensorBlockedModule })}
           </span>
-          <Button variant="secondary" onClick={onResolveSensorBlocked}>
+          <Button variant="outline" className={STATUS_PILL_ACTION_CLASS} onClick={onResolveSensorBlocked}>
             {t("scannerOverlay.resolveSensorBlocked")}
           </Button>
         </StatusPill>
@@ -333,7 +363,8 @@ export function ScannerOverlay({
             {t("scannerOverlay.runTest")}
           </Button>
           <Button
-            variant="secondary"
+            variant="outline"
+            className={STATUS_PILL_ACTION_CLASS}
             nativeButton={false}
             render={<Link to={CALIBRATE_PATH} />}
           >
@@ -358,7 +389,8 @@ export function ScannerOverlay({
           <IconAlertTriangle className="size-3.5 shrink-0" />
           <span className="flex-1">{t("scannerOverlay.noCatchAllBin")}</span>
           <Button
-            variant="secondary"
+            variant="outline"
+            className={STATUS_PILL_ACTION_CLASS}
             nativeButton={false}
             render={<Link to={SORTING_RULES_PATH} />}
           >
@@ -379,7 +411,7 @@ export function ScannerOverlay({
           <span className="flex-1">
             {secondAttemptHoldText(t, secondAttemptHold)}
           </span>
-          <SecondAttemptActions {...secondAttemptHold} />
+          <SecondAttemptActions {...secondAttemptHold} actionClassName={STATUS_PILL_ACTION_CLASS} />
         </StatusPill>
       );
     }
@@ -445,7 +477,7 @@ export function ScannerOverlay({
               variant="outline"
               size="icon"
               onClick={onRetryError}
-              className="shrink-0"
+              className={STATUS_PILL_ACTION_CLASS}
             >
               <IconRefresh />
             </Button>
@@ -486,7 +518,11 @@ export function ScannerOverlay({
                 : t("scannerOverlay.paused")}
             </span>
             {pauseFix && (
-              <Button variant="secondary" onClick={pauseFix.onClick}>
+              <Button
+                variant={pauseReason ? "outline" : "secondary"}
+                className={pauseReason ? STATUS_PILL_ACTION_CLASS : undefined}
+                onClick={pauseFix.onClick}
+              >
                 {pauseFix.label}
               </Button>
             )}

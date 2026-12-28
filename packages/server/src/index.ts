@@ -57,6 +57,7 @@ import { billingRouter } from "./routes/billing";
 import { featureFlagsRouter } from "./routes/feature-flags";
 import { businessRouter } from "./routes/business";
 import { bulkJobsRouter } from "./routes/bulk-jobs";
+import { scanPhotoZipsRouter } from "./routes/scan-photo-zips";
 import { cardHoldsRouter } from "./routes/card-holds";
 import { tradeOffersRouter } from "./routes/trade-offers";
 import { cardReservationsRouter } from "./routes/card-reservations";
@@ -96,6 +97,7 @@ import { manapoolRouter } from "./routes/manapool";
 import { manapoolCallbackRouter } from "./routes/manapool/callback";
 import { soundsRouter } from "./routes/sounds";
 import { ledRulesRouter } from "./routes/led-rules";
+import { orgEventsRouter } from "./routes/org-events";
 import { csvExportTemplatesRouter } from "./routes/csv-export-templates";
 import { createSorterLinkRouter } from "./routes/sorter-link";
 import { storageLocationsRouter } from "./routes/storage-locations";
@@ -114,6 +116,9 @@ import { startDeviceOfflineAlerts } from "./lib/device-alerts";
 import { startInventorySnapshots } from "./lib/inventory";
 import { startApiUsageFlushing } from "./lib/api-usage";
 import { CardMatchIndexLoadingError, startCardMatchIndexWarmup } from "./lib/card-match-index";
+import { PrivateCardsNeedPrivateLocationError } from "./lib/private-inventory";
+import { startPriceSyncFollowUps } from "./lib/price-sync-follow-up";
+import { startUnfinishedBulkJobs } from "./lib/bulk-jobs/runner";
 import { startShortLinkStartupSync } from "./lib/short-links";
 import { startStatsSyncSchedule } from "./lib/stats-sync-connection";
 
@@ -201,6 +206,7 @@ app.route("/looking-for-list", lookingForListRouter);
 app.route("/sounds", soundsRouter);
 app.route("/led-rules", ledRulesRouter);
 app.route("/csv-export-templates", csvExportTemplatesRouter);
+app.route("/org-events", orgEventsRouter);
 app.route("/storage-locations", storageLocationsRouter);
 for (const path of MARKETPLACE_STOCK_SYNC_WRITE_PATHS) app.use(path, syncMarketplaceStockAfterWrites);
 app.route("/integrations", integrationsRouter);
@@ -211,6 +217,7 @@ app.route("/billing", billingRouter);
 app.route("/feature-flags", featureFlagsRouter);
 app.route("/business", businessRouter);
 app.route("/bulk-jobs", bulkJobsRouter);
+app.route("/scan-photo-zips", scanPhotoZipsRouter);
 app.route("/card-holds", cardHoldsRouter);
 app.route("/trade-offers", tradeOffersRouter);
 app.route(BLOCKED_GUESTS_PATH, blockedGuestsRouter);
@@ -240,6 +247,9 @@ app.onError((err, c) => {
     console.warn(`[card-match-index] ${c.req.method} ${c.req.path} answered 503: ${err.message}`);
     return c.json({ success: false, message: "Card matching is still loading. Try again in a moment." }, 503);
   }
+  if (err instanceof PrivateCardsNeedPrivateLocationError) {
+    return c.json({ success: false, message: err.message, errorCode: err.errorCode });
+  }
   console.error("[server] Unhandled error:", err);
   reportServerError(
     err,
@@ -256,6 +266,8 @@ startInventorySnapshots();
 startApiUsageFlushing();
 startCardMatchIndexWarmup();
 startShortLinkStartupSync();
+startPriceSyncFollowUps();
+startUnfinishedBulkJobs();
 startStatsSyncSchedule();
 startPiHostMachineStatusPublisher();
 setPiScanApi(localPiScanApi);

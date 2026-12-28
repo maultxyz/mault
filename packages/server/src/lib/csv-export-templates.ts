@@ -5,6 +5,7 @@ import {
   type CsvExportTemplateColumn,
   type CsvExportTemplateInput,
   type FieldMeta,
+  type MarketplaceKey,
 } from "@magic-vault/shared";
 import { and, asc, eq } from "drizzle-orm";
 import type { Transaction } from "../db";
@@ -13,6 +14,18 @@ import { isFeatureEnabled } from "./feature-flags";
 
 export function isCsvExportTemplatesEnabledFor(orgId: string, isStaff: boolean): boolean {
   return isFeatureEnabled("customCsvExports", { orgId, isStaff });
+}
+
+export function isExportMarketplaceEnabledFor(orgId: string, isStaff: boolean): boolean {
+  const audience = { orgId, isStaff };
+  return isFeatureEnabled("marketplaceListings", audience) && isFeatureEnabled("exportListingChoice", audience);
+}
+
+export function withoutTemplateMarketplace<T extends { marketplace?: MarketplaceKey | null }>(
+  template: T,
+): Omit<T, "marketplace"> {
+  const { marketplace: _marketplace, ...rest } = template;
+  return rest;
 }
 
 export const liveCsvExportTemplateOf = (orgId: string, guid: string) =>
@@ -29,6 +42,7 @@ function templateSelection() {
   return {
     guid: csvExportTemplates.guid,
     name: csvExportTemplates.name,
+    marketplace: csvExportTemplates.marketplace,
     columns: csvExportTemplates.columns,
     gameGuid: games.guid,
     gameKey: games.key,
@@ -39,6 +53,7 @@ function templateSelection() {
 function toTemplate(row: {
   guid: string;
   name: string;
+  marketplace: MarketplaceKey | null;
   columns: unknown;
   gameGuid: string | null;
   gameKey: string;
@@ -50,6 +65,7 @@ function toTemplate(row: {
     gameGuid: row.gameGuid ?? "",
     gameKey: row.gameKey,
     gameName: row.gameName,
+    marketplace: row.marketplace,
     columns: row.columns as CsvExportTemplateColumn[],
   };
 }
@@ -107,6 +123,7 @@ export function toCsvExportTemplateValues(input: CsvExportTemplateInput, gameId:
   return {
     name: input.name,
     gameId,
+    ...(input.marketplace !== undefined ? { marketplace: input.marketplace } : {}),
     columns: input.columns.map((column) => ({
       source: column.source,
       key: column.key,

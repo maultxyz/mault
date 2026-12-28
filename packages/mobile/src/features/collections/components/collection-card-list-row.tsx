@@ -8,6 +8,7 @@ import type { CollectionCardListRowProps } from "@/lib/interfaces/collections";
 export const CollectionCardListRow = memo(function CollectionCardListRow({
   item,
   pricing,
+  sellPrice,
   onOpen,
   onPrefetch,
   onShowActions,
@@ -16,7 +17,7 @@ export const CollectionCardListRow = memo(function CollectionCardListRow({
   onToggleSelected,
 }: CollectionCardListRowProps) {
   const { t } = useTranslation();
-  const price = pricing.priceOf(item.card, { isFoil: item.isFoil, foilType: item.foilType }, item.condition);
+  const price = pricing.priceOf(item.card, { isFoil: item.isFoil, foilType: item.foilType, stamp: item.stamp }, item.condition);
   const needsReview =
     cardReviewStatus({
       hasAlternatives: hasAlternativeMatches(item),
@@ -37,6 +38,7 @@ export const CollectionCardListRow = memo(function CollectionCardListRow({
       imageUrl={cardThumbnailUrl(item.card.image)}
       quantity={item.quantity}
       price={price != null ? pricing.format(price) : MISSING_PRICE_TEXT}
+      sellPrice={sellPrice != null ? pricing.format(sellPrice) : null}
       lowConfidence={needsReview}
       checked={isSelecting ? isSelected : undefined}
       onPress={() => (isSelecting ? onToggleSelected?.(item) : onOpen(item.scanId))}

@@ -21,6 +21,8 @@ import {
   SHORTENER_SECRET_MISSING_MESSAGE,
 } from "./constants/short-links";
 import { getShortLinkBaseUrl, getShortenerUrl } from "./constants/urls";
+import type { ShortLinkDomainRequest } from "./interfaces/short-link-domains";
+import { shortLinkBaseUrlFor } from "./short-link-domains";
 
 export function shortLinksEnabled(): boolean {
   return getShortLinkBaseUrl() !== null;
@@ -110,8 +112,11 @@ export async function findShortLinkTargetPath(code: string): Promise<string | nu
   return result.data?.targetPath ?? null;
 }
 
-export function shortLinkUrlFor(shortCode: string): string | null {
-  const baseUrl = getShortLinkBaseUrl();
+export function shortLinkUrlFor(
+  shortCode: string,
+  domain?: ShortLinkDomainRequest,
+): string | null {
+  const baseUrl = shortLinkBaseUrlFor(domain);
   return baseUrl ? buildShortenerUrl(baseUrl, shortCode) : null;
 }
 

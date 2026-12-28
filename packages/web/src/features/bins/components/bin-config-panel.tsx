@@ -70,9 +70,11 @@ import {
 } from "@magic-vault/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IconArrowsExchange } from "@tabler/icons-react";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useShowsRuleList } from "@/features/bins/api/use-shows-rule-list";
 import { BinRuleTransferDialog } from "@/features/bins/components/bin-rule-transfer-dialog";
 import { BinMatchPreview } from "@/features/bins/components/bin-match-preview";
+import { BinEmptyIntoCollectionRow } from "@/features/bins/components/bin-empty-into-collection-row";
 import { CheckFirstOrderControl } from "@/features/bins/components/check-first-order-control";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import type {
@@ -126,6 +128,7 @@ export function BinConfigPanel({
   } = useBinConfigs();
 
   const showsRuleList = useShowsRuleList();
+  const hasSorterTools = useFeatureFlag("mobileSorterTools");
   const ordersByFlow = keepsBinDrafts && showsRuleList;
   const autoAssignField = effectiveMode.autoAssignField;
   const autoAssignFieldLabel =
@@ -145,6 +148,7 @@ export function BinConfigPanel({
       maxCopiesBy: REPACK_UNIQUE_BY_PRINTING,
       maxCards: null,
       overflowBin: null,
+      emptyIntoCollectionGuid: null,
       lowMatchPercent: null,
       pickList: null,
     },
@@ -300,6 +304,7 @@ export function BinConfigPanel({
         maxCopiesBy: REPACK_UNIQUE_BY_PRINTING,
         maxCards: form.getValues("maxCards"),
         overflowBin: null,
+        emptyIntoCollectionGuid: form.getValues("emptyIntoCollectionGuid"),
         lowMatchPercent: null,
         pickList: null,
       },
@@ -540,7 +545,30 @@ export function BinConfigPanel({
     </BinSettingRow>
   );
 
-  const priorityRow = keepsBinDrafts ? checkFirstOrderRow : priorityNumberRow;
+  const mobileOrderRow = showPriority &&
+    checkedFirstPosition > 0 &&
+    checkedFirstSteps.length > 1 && (
+      <BinSettingRow
+        key="priority"
+        id="bin-check-first-order"
+        label={t("ruleBuilder.checkFirst.positionLabel")}
+        control={
+          <span className="text-xs text-foreground/70">
+            {t("ruleBuilder.checkFirst.position", {
+              position: checkedFirstPosition,
+              count: checkedFirstSteps.length,
+            })}
+          </span>
+        }
+      />
+    );
+
+  const ordersOnOwnScreen = hasSorterTools && showsRuleList;
+  const priorityRow = keepsBinDrafts
+    ? checkFirstOrderRow
+    : ordersOnOwnScreen
+      ? mobileOrderRow
+      : priorityNumberRow;
 
   const disableRow = !isCatchAll && (
     <BinSettingRow
@@ -1127,18 +1155,26 @@ export function BinConfigPanel({
     </section>
   );
 
+  const emptyIntoCollectionRow = (
+    <BinEmptyIntoCollectionRow
+      key="empty-into-collection"
+      control={form.control}
+      gameGuid={selectedSet?.game?.guid ?? undefined}
+    />
+  );
   const settingsRows = (
     isPickList
-      ? [disableRow, maxCardsRow]
+      ? [disableRow, maxCardsRow, emptyIntoCollectionRow]
       : isCatchAll
-        ? [lowMatchRow, maxCardsRow]
+        ? [lowMatchRow, maxCardsRow, emptyIntoCollectionRow]
         : ordersByFlow
-          ? [disableRow, maxCardsRow, overflowRow, copiesRow]
+          ? [disableRow, maxCardsRow, overflowRow, copiesRow, emptyIntoCollectionRow]
           : [
               disableRow,
               maxCardsRow,
               overflowRow,
               copiesRow,
+              emptyIntoCollectionRow,
               overrideRow,
               isOverride && priorityRow,
             ]

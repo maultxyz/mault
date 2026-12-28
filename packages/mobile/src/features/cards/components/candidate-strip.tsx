@@ -1,4 +1,4 @@
-import { rarityLabel } from "@magic-vault/shared";
+import { rarityLabel, savedCardFinish } from "@magic-vault/shared";
 import { ScrollView, View } from "react-native";
 import { CardTile } from "@/components/cards/card-tile";
 import { usePricing } from "@/hooks/use-pricing";
@@ -18,7 +18,7 @@ export function CandidateStrip({ candidates, selectedId, selectedLabel, thumbWid
       contentContainerStyle={{ paddingHorizontal: CANDIDATE_SECTION_PADDING, gap: SPACING.md }}
     >
       {candidates.map((candidate) => {
-        const price = pricing.priceOf(candidate, false);
+        const price = pricing.priceOf(candidate, savedCardFinish(candidate));
         const printing = `${candidate.set.toUpperCase()} #${candidate.collectorNumber}`;
         const isSelected = candidate.id === selectedId;
         const rarityCaptions = candidate.rarity ? [rarityLabel(candidate.rarity)] : NO_EXTRA_CAPTIONS;

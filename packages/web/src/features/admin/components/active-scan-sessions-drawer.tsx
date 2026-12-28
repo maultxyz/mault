@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getActiveScanSessions } from "@/lib/api/admin";
 import { ACTIVE_SCANNING_REFRESH_MS } from "@/lib/constants/admin";
 import type { ActiveScanSessionsDrawerProps } from "@/lib/interfaces/admin";
-import type { ActiveScanSession } from "@magic-vault/shared";
+import { activeScanSessionsByOrg, type ActiveScanSession } from "@magic-vault/shared";
 import { IconScan, IconX } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -25,16 +25,6 @@ function formatTime(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
-}
-
-function groupByOrg(sessions: ActiveScanSession[]) {
-  const groups = new Map<string, ActiveScanSession[]>();
-  for (const session of sessions) {
-    const group = groups.get(session.orgId);
-    if (group) group.push(session);
-    else groups.set(session.orgId, [session]);
-  }
-  return [...groups.entries()];
 }
 
 export function ActiveScanSessionsDrawer({
@@ -52,7 +42,7 @@ export function ActiveScanSessionsDrawer({
   });
 
   const groups = useMemo(
-    () => groupByOrg(sessionsQuery.data ?? []),
+    () => activeScanSessionsByOrg(sessionsQuery.data ?? []),
     [sessionsQuery.data],
   );
 
@@ -126,14 +116,14 @@ export function ActiveScanSessionsDrawer({
             />
           ) : (
             <div className="flex flex-col gap-3 md:gap-2 p-3">
-              {groups.map(([orgId, sessions]) => (
+              {groups.map((sessions) => (
                 <section
-                  key={orgId}
+                  key={sessions[0].orgId}
                   className="overflow-hidden rounded-lg bg-foreground/6"
                 >
                   <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
                     <p className="truncate text-sm font-medium">
-                      {sessions[0].orgName ?? orgId}
+                      {sessions[0].orgName ?? sessions[0].orgId}
                     </p>
                     <Badge variant="secondary" className="shrink-0">
                       {t("activeScanSessions.sessionCount", {

@@ -17,6 +17,7 @@ export interface OrgSettingsDraft {
   isSaving: boolean;
   saveError: boolean;
   save: () => void;
+  findInvalidField: () => Promise<string | null>;
   discard: () => void;
 }
 
@@ -39,7 +40,8 @@ export interface SettingsSectionLink {
     | "/settings/members"
     | "/settings/public-page"
     | "/settings/sorter"
-    | "/settings/marketplaces";
+    | "/settings/marketplaces"
+    | "/settings/exports";
   key: string;
   keyWithLedRules?: string;
   icon: IconName;
@@ -96,6 +98,12 @@ export interface OrgInvitation {
   email: string;
   role: OrgRole;
   status: string;
+  expiresAt?: string;
+}
+
+export interface OrgInviteLink {
+  inviteUrl: string;
+  emailSent: boolean;
 }
 
 export interface OrgDetails {

@@ -8,21 +8,32 @@ import {
   type UnmovedBuy,
   BUSINESS_LIST_STATUS_PARAM,
   type BusinessOverview,
+  type ListedCardsPage,
+  type ListedCardsQuery,
+  type MarketplaceKey,
+  type MarketplacePriceFile,
+  type MarketplacePriceFileSent,
   type MarketplacePriceUpdates,
   type MarketplacePriceUpdateResult,
   type AutoRepriceAlertSeenInput,
   type AutoRepriceRun,
   type CardPriceChangePage,
+  type PriceWarningPage,
+  type PriceWarningsReviewedInput,
+  type PriceWarningSummary,
+  type ReviewedPriceWarnings,
   type CardPriceChangeSource,
   CARD_RESERVATION_LIST_VIEW_PARAM,
   type CardReservation,
+  type CardReservationBulkRequest,
+  type CardReservationBulkResult,
   type CardReservationListView,
   type CardReservationPickRequest,
   type CreatedCardReservationPick,
   type CollectedCardReservations,
   type ReleasedCardReservations,
   type FulfilmentOrder,
-  type FulfilmentOrderStatus,
+  type FulfilmentOrderListFilter,
   type FulfilmentOrderDetail,
   type FulfilmentOrderCreated,
   type FulfilmentOrderInput,
@@ -30,7 +41,13 @@ import {
   type IntakeAcceptInput,
   type BulkJobQueued,
   type IntakeCancelInput,
+  type IntakeCreated,
+  type IntakeReopenResult,
+  type OrderReopenResult,
+  type ReopenedCardReservations,
   type IntakeLot,
+  type IntakeGoneCard,
+  type IntakeGoneCardPage,
   type IntakeLotCard,
   type IntakeLotDetail,
   type IntakeLotInput,
@@ -42,6 +59,15 @@ import {
   type OrderLineSubstituteInput,
   type OrderPickedBatchInput,
   type OrderAssigneeInput,
+  type ActivityAction,
+  type ActivityPage,
+  type IntakeLotReceipt,
+  type StaffReport,
+  type StatsRange,
+  SALES_REPORT_TO_PARAM,
+  type OrderBulkActionInput,
+  type OrderBulkActionResult,
+  type OrderBulkAssigneeInput,
   type PickAssignee,
   FULFILMENT_ORDER_ASSIGNED_TO_ME,
   FULFILMENT_ORDER_ASSIGNEE_PARAM,
@@ -49,16 +75,18 @@ import {
   type Result,
 } from "@magic-vault/shared";
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query";
-import { apiDelete, apiGet, apiPost, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
+import { apiDelete, apiGet, apiGetText, apiPost, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
 import {
   BUSINESS_RESERVATIONS_QUERY_KEY,
   BUSINESS_INTAKE_QUERY_KEY,
   BUSINESS_INVENTORY_MARGIN_QUERY_KEY,
+  BUSINESS_QUERY_KEY,
   BUSINESS_SALES_QUERY_KEY,
   BUSINESS_OVERVIEW_QUERY_KEY,
   MARKETPLACE_PRICE_UPDATES_QUERY_KEY,
   AUTO_REPRICE_ALERT_QUERY_KEY,
   PRICE_CHANGES_QUERY_KEY,
+  PRICE_WARNINGS_QUERY_KEY,
   BUSINESS_LIST_PAGE_SIZE,
   BUSINESS_ORDERS_QUERY_KEY,
   INTAKE_LOT_CARDS_PAGE_SIZE,
@@ -104,6 +132,42 @@ export const marketplacePriceUpdatesQueryOptions = (orgId: string | null, isEnab
     staleTime: QUERY_STALE_MS,
   });
 
+export function createMarketplacePriceFile(marketplace: MarketplaceKey): Promise<MarketplacePriceFile> {
+  return unwrap(
+    apiPost<Result<MarketplacePriceFile>>("/api/business/marketplace-price-updates/file", { marketplace }),
+  );
+}
+
+export function confirmMarketplacePriceFileSent({
+  marketplace,
+  sentPrices,
+}: MarketplacePriceFile): Promise<MarketplacePriceFileSent> {
+  return unwrap(
+    apiPost<Result<MarketplacePriceFileSent>>("/api/business/marketplace-price-updates/file/sent", {
+      marketplace,
+      sentPrices,
+    }),
+  );
+}
+
+export const listedCardsQueryOptions = (orgId: string | null, query: Omit<ListedCardsQuery, "page">) =>
+  infiniteQueryOptions({
+    queryKey: [...BUSINESS_QUERY_KEY, "listed-cards", orgId, query] as const,
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ sort: query.sort, page: String(pageParam) });
+      if (query.search) params.set("search", query.search);
+      if (query.marketplace) params.set("marketplace", query.marketplace);
+      if (query.collectionGuid) params.set("collection", query.collectionGuid);
+      return unwrap(apiGet<Result<ListedCardsPage>>(`/api/business/listed-cards?${params}`));
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last: ListedCardsPage) =>
+      last.page * last.pageSize < last.total ? last.page + 1 : undefined,
+    placeholderData: keepPreviousData,
+    enabled: !!orgId,
+    staleTime: QUERY_STALE_MS,
+  });
+
 export const autoRepriceAlertQueryOptions = (orgId: string | null, isEnabled: boolean) =>
   queryOptions({
     queryKey: [...AUTO_REPRICE_ALERT_QUERY_KEY, orgId] as const,
@@ -136,6 +200,33 @@ export const priceChangesQueryOptions = (
     enabled: !!orgId && isEnabled,
     staleTime: QUERY_STALE_MS,
   });
+
+export const priceWarningSummaryQueryOptions = (orgId: string | null, isEnabled: boolean) =>
+  queryOptions({
+    queryKey: [...PRICE_WARNINGS_QUERY_KEY, "summary", orgId] as const,
+    queryFn: () => unwrap(apiGet<Result<PriceWarningSummary>>("/api/business/price-warnings/summary")),
+    enabled: !!orgId && isEnabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export const priceWarningsQueryOptions = (orgId: string | null, isEnabled: boolean, search: string) =>
+  infiniteQueryOptions({
+    queryKey: [...PRICE_WARNINGS_QUERY_KEY, "list", orgId, search] as const,
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ page: String(pageParam) });
+      if (search) params.set("search", search);
+      return unwrap(apiGet<Result<PriceWarningPage>>(`/api/business/price-warnings?${params.toString()}`));
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last: PriceWarningPage) =>
+      last.page * last.pageSize < last.total ? last.page + 1 : undefined,
+    enabled: !!orgId && isEnabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export function markPriceWarningsReviewed(input: PriceWarningsReviewedInput): Promise<ReviewedPriceWarnings> {
+  return unwrap(apiPost<Result<ReviewedPriceWarnings>>("/api/business/price-warnings/reviewed", input));
+}
 
 export function updateMarketplacePrices(): Promise<MarketplacePriceUpdateResult> {
   return unwrap(apiPost<Result<MarketplacePriceUpdateResult>>("/api/business/marketplace-price-updates", {}));
@@ -176,14 +267,61 @@ export const buyPerformanceQueryOptions = (guid: string | undefined, enabled: bo
     staleTime: QUERY_STALE_MS,
   });
 
-export const salesReportQueryOptions = (orgId: string | null, filter: SalesReportFilter) =>
+function salesReportParams(filter: SalesReportFilter): URLSearchParams {
+  const params = new URLSearchParams();
+  if (filter.fromDay) params.set(SALES_REPORT_FROM_PARAM, filter.fromDay);
+  if (filter.toDay) params.set(SALES_REPORT_TO_PARAM, filter.toDay);
+  if (filter.buyGuid) params.set(SALES_REPORT_BUY_PARAM, filter.buyGuid);
+  if (filter.search) params.set(BUSINESS_LIST_SEARCH_PARAM, filter.search);
+  return params;
+}
+
+export function fetchSalesReportCsv(filter: SalesReportFilter): Promise<string> {
+  return apiGetText(`/api/business/sales/export?${salesReportParams(filter)}`);
+}
+
+export const intakeReceiptQueryOptions = (guid: string | undefined) =>
+  queryOptions({
+    queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "receipt", guid] as const,
+    queryFn: () => unwrap(apiGet<Result<IntakeLotReceipt>>(`/api/business/intake/${guid}/receipt`)),
+    enabled: !!guid,
+  });
+
+export const staffReportQueryOptions = (orgId: string | null, range: StatsRange, enabled: boolean) =>
+  queryOptions({
+    queryKey: [...BUSINESS_QUERY_KEY, "staff", orgId, range] as const,
+    queryFn: () => unwrap(apiGet<Result<StaffReport>>(`/api/business/staff?range=${range}`)),
+    placeholderData: keepPreviousData,
+    enabled: !!orgId && enabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export const staffActivityQueryOptions = (
+  orgId: string | null,
+  userId: string | null,
+  action: ActivityAction | null,
+  enabled: boolean,
+) =>
   infiniteQueryOptions({
-    queryKey: [...BUSINESS_SALES_QUERY_KEY, orgId, filter.fromDay, filter.buyGuid, filter.search] as const,
+    queryKey: [...BUSINESS_QUERY_KEY, "activity", orgId, userId, action] as const,
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ page: String(pageParam) });
-      if (filter.fromDay) params.set(SALES_REPORT_FROM_PARAM, filter.fromDay);
-      if (filter.buyGuid) params.set(SALES_REPORT_BUY_PARAM, filter.buyGuid);
-      if (filter.search) params.set(BUSINESS_LIST_SEARCH_PARAM, filter.search);
+      if (userId) params.set("user", userId);
+      if (action) params.set("action", action);
+      return unwrap(apiGet<Result<ActivityPage>>(`/api/business/activity?${params}`));
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last: ActivityPage) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
+    enabled: !!orgId && enabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export const salesReportQueryOptions = (orgId: string | null, filter: SalesReportFilter) =>
+  infiniteQueryOptions({
+    queryKey: [...BUSINESS_SALES_QUERY_KEY, orgId, filter.fromDay, filter.toDay, filter.buyGuid, filter.search] as const,
+    queryFn: ({ pageParam }) => {
+      const params = salesReportParams(filter);
+      params.set("page", String(pageParam));
       return unwrap(apiGet<Result<SalesReport>>(`/api/business/sales?${params}`));
     },
     initialPageParam: 1,
@@ -222,8 +360,21 @@ export const intakeLotCardsQueryOptions = (guid: string | undefined) =>
     enabled: !!guid,
   });
 
-export function createIntakeLot(input: IntakeLotInput): Promise<{ guid: string }> {
-  return unwrap(apiPost<Result<{ guid: string }>>("/api/business/intake", input));
+export const intakeGoneCardsQueryOptions = (guid: string) =>
+  infiniteQueryOptions({
+    queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "gone-cards", guid] as const,
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        apiGet<Result<IntakeGoneCardPage>>(
+          `/api/business/intake/${guid}/gone-cards?page=${pageParam}&limit=${INTAKE_LOT_CARDS_PAGE_SIZE}`,
+        ),
+      ),
+    initialPageParam: 1,
+    getNextPageParam: nextPageOf<IntakeGoneCard>,
+  });
+
+export function createIntakeLot(input: IntakeLotInput): Promise<IntakeCreated> {
+  return unwrap(apiPost<Result<IntakeCreated>>("/api/business/intake", input));
 }
 
 export function acceptIntakeLot(guid: string, input: IntakeAcceptInput): Promise<BulkJobQueued | null> {
@@ -251,6 +402,10 @@ export function cancelIntakeLot(guid: string, input: IntakeCancelInput): Promise
   );
 }
 
+export function reopenIntakeLot(guid: string): Promise<IntakeReopenResult> {
+  return unwrap(apiPost<Result<IntakeReopenResult>>(`/api/business/intake/${guid}/reopen`));
+}
+
 export function deleteIntakeLot(guid: string): Promise<null> {
   return unwrapOr(apiDelete<Result<null>>(`/api/business/intake/${guid}`), null);
 }
@@ -259,7 +414,7 @@ export const ordersQueryOptions = (
   orgId: string | null,
   enabled: boolean,
   search = "",
-  status: FulfilmentOrderStatus | null = null,
+  status: FulfilmentOrderListFilter | null = null,
   onlyAssignedToMe = false,
 ) =>
   infiniteQueryOptions({
@@ -304,6 +459,10 @@ export function updateOrder(guid: string, input: FulfilmentOrderUpdateInput): Pr
   return unwrapOr(apiPut<Result<null>>(`/api/business/orders/${guid}`, input), null);
 }
 
+export function reopenOrder(guid: string): Promise<OrderReopenResult> {
+  return unwrap(apiPost<Result<OrderReopenResult>>(`/api/business/orders/${guid}/reopen`));
+}
+
 export function allocateOrder(guid: string): Promise<null> {
   return unwrapOr(apiPost<Result<null>>(`/api/business/orders/${guid}/allocate`), null);
 }
@@ -318,6 +477,14 @@ export const pickAssigneesQueryOptions = (orgId: string | null, enabled: boolean
 
 export function assignOrder(guid: string, input: OrderAssigneeInput): Promise<null> {
   return unwrapOr(apiPut<Result<null>>(`/api/business/orders/${guid}/assignee`, input), null);
+}
+
+export function assignOrders(input: OrderBulkAssigneeInput): Promise<OrderBulkActionResult> {
+  return unwrap(apiPost<Result<OrderBulkActionResult>>("/api/business/orders/bulk-assignee", input));
+}
+
+export function runOrderBulkAction(input: OrderBulkActionInput): Promise<OrderBulkActionResult> {
+  return unwrap(apiPost<Result<OrderBulkActionResult>>("/api/business/orders/bulk", input));
 }
 
 export function setOrdersPicked(input: OrderPickedBatchInput): Promise<null> {
@@ -370,6 +537,14 @@ export function collectCardReservations(target: MobileCardReservationTarget): Pr
 
 export function releaseCardReservations(target: MobileCardReservationTarget): Promise<ReleasedCardReservations> {
   return unwrap(apiPost<Result<ReleasedCardReservations>>(`${cardReservationTargetPath(target)}/release`));
+}
+
+export function reopenCardReservations(target: MobileCardReservationTarget): Promise<ReopenedCardReservations> {
+  return unwrap(apiPost<Result<ReopenedCardReservations>>(`${cardReservationTargetPath(target)}/reopen`));
+}
+
+export function runCardReservationBulkAction(request: CardReservationBulkRequest): Promise<CardReservationBulkResult> {
+  return unwrap(apiPost<Result<CardReservationBulkResult>>("/api/business/reservations/bulk", request));
 }
 
 export function createCardReservationPick(

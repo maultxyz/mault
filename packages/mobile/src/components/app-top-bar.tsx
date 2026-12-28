@@ -1,29 +1,18 @@
 import { router, useGlobalSearchParams } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { getInitials } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
+import { Button } from "@/components/ui/button";
 import { InitialBadge } from "@/components/ui/initial-badge";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { Icon } from "@/components/ui/icon";
 import { BrandIcon } from "@/components/ui/brand-icon";
-import { useAppAlerts } from "@/features/stream/api/use-app-alerts";
-import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
+import { useMobileAccountToolsEnabled } from "@/features/org/api/use-mobile-account-tools-enabled";
+import { useTrayNotifications } from "@/features/stream/api/use-tray-notifications";
 import { AlertsSheet } from "@/features/stream/components/alerts-sheet";
-import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
-import { useAutoRepriceAlert } from "@/features/business/api/use-auto-reprice-alert";
-import { useReservationRequestsToPull } from "@/features/business/api/use-reservation-requests-to-pull";
-import {
-  BUSINESS_PRICING_PATH,
-  BUSINESS_RESERVATIONS_VIEW,
-  BUSINESS_TAB_PATHNAME,
-  PRICING_CHANGES_TAB,
-  PRICING_UPDATES_TAB,
-} from "@/lib/constants/business";
-import { myCardReservationsQueryOptions } from "@/features/card-reservations/api/my-card-reservations";
-import { outgoingTradeOffersQueryOptions } from "@/features/trade-offers/api/outgoing-trade-offers";
+import { BACKGROUND_TASKS_PATHNAME } from "@/lib/constants/bulk-jobs";
 import { useSession } from "@/lib/auth/session";
 import { ValidateMatchesTopBarButton } from "@/features/match-validations/components/validate-matches-top-bar-button";
 import { useMatchValidationsEnabled } from "@/features/match-validations/api/use-match-validations-enabled";
@@ -49,31 +38,15 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
   const { t } = useTranslation();
   const colors = useTheme();
   const org = useActiveOrg();
-  const orgId = org?.id ?? null;
-  const alerts = useAppAlerts();
   const showsMatchValidations = useMatchValidationsEnabled();
-  const { data: tradeOffers = [] } = useQuery(pendingTradeOffersQueryOptions(orgId));
   const { user, organizations } = useSession();
-  const userId = user?.id ?? null;
   const switchOrg = useSwitchOrg();
-  const canSwitchOrganization = organizations.length > 1;
-  const { data: myReservations = [] } = useQuery(myCardReservationsQueryOptions(userId));
-  const reservationAlerts = myReservations.filter((reservation) => reservation.guestAlert !== null);
-  const { data: outgoingTradeOffers = [] } = useQuery(outgoingTradeOffersQueryOptions(userId));
-  const declinedTradeOffers = outgoingTradeOffers.filter((offer) => offer.hasUnseenDecline === true);
-  const reservationRequestsToPull = useReservationRequestsToPull();
-  const priceUpdateCardCount = usePriceUpdateCardCount();
-  const { alert: autoRepriceAlert } = useAutoRepriceAlert();
-  const notificationCount =
-    (priceUpdateCardCount > 0 ? 1 : 0) +
-    (autoRepriceAlert ? 1 : 0) +
-    alerts.length +
-    tradeOffers.length +
-    reservationRequestsToPull.length +
-    reservationAlerts.length +
-    declinedTradeOffers.length;
+  const canCreateOrganization = useMobileAccountToolsEnabled();
+  const canSwitchOrganization = organizations.length > 1 || canCreateOrganization;
   const [openSheet, setOpenSheet] = useState<AppTopBarSheet | null>(null);
   const closeSheet = () => setOpenSheet(null);
+  const notifications = useTrayNotifications(closeSheet);
+  const notificationCount = notifications.count;
   const openNotificationsFromLink = useGlobalSearchParams()[OPEN_NOTIFICATIONS_LINK_PARAM];
 
   useEffect(() => {
@@ -195,43 +168,34 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         selected={org ? [org.id] : []}
         onSelect={(organizationId) => {
           closeSheet();
-          switchOrg(organizationId);
+          if (organizationId !== org?.id) switchOrg(organizationId);
         }}
         onClose={closeSheet}
+        footer={
+          canCreateOrganization ? (
+            <Button
+              variant="secondary"
+              icon="plus"
+              label={t("home.organizationNew.title")}
+              onPress={() => {
+                closeSheet();
+                router.push("/organization-new");
+              }}
+            />
+          ) : undefined
+        }
       />
       <AlertsSheet
         visible={openSheet === "alerts"}
-        alerts={alerts}
-        tradeOffers={tradeOffers}
-        reservationAlerts={reservationAlerts}
-        declinedTradeOffers={declinedTradeOffers}
-        reservationRequestsToPull={reservationRequestsToPull}
-        priceUpdateCardCount={priceUpdateCardCount}
-        onOpenPriceUpdates={() => {
-          closeSheet();
-          router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } });
-        }}
-        autoRepriceAlert={autoRepriceAlert}
-        onOpenPriceChanges={() => {
-          closeSheet();
-          router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_CHANGES_TAB } });
-        }}
-        onOpenReservationRequests={() => {
-          closeSheet();
-          router.navigate({ pathname: BUSINESS_TAB_PATHNAME, params: { view: BUSINESS_RESERVATIONS_VIEW } });
-        }}
-        onOpenReservations={() => {
-          closeSheet();
-          router.navigate({ pathname: "/collections", params: { view: "trades", box: "reservations" } });
-        }}
-        onOpenTradeOffer={(guid) => {
-          closeSheet();
-          router.push({ pathname: "/trade-offer/[guid]", params: { guid } });
-        }}
-        onOpenSentTradeOffer={(guid) => {
-          closeSheet();
-          router.push({ pathname: "/sent-trade-offer/[guid]", params: { guid } });
-        }}
+        notifications={notifications}
+        onOpenBackgroundTasks={
+          notifications.hasBackgroundJobs
+            ? () => {
+                closeSheet();
+                router.push(BACKGROUND_TASKS_PATHNAME);
+              }
+            : null
+        }
         onClose={closeSheet}
       />
     </View>

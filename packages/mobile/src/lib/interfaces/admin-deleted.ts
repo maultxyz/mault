@@ -6,6 +6,7 @@ export type DeletedItemTypeFilter = DeletedItemType | "all";
 export interface DeletedItemsRequest {
   search: string;
   type: DeletedItemType | null;
+  orgId: string | null;
 }
 
 export interface DeletedItemsNotice {

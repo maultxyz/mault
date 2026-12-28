@@ -84,17 +84,21 @@ export interface TradeOfferPickListRowProps {
   onUndoPick: (scanId: string) => void;
 }
 
+export interface TradeOfferReceivedCardsProps {
+  offer: TradeOffer;
+}
+
 export interface TradeOfferReviewProps {
   offer: TradeOffer;
 }
 
-export interface OutgoingTradeOfferReviewProps {
-  offer: OutgoingTradeOffer;
+export interface TradeOfferConflictNoticesProps {
+  offer: TradeOffer;
+  canCounter: boolean;
 }
 
-export interface DeclinedTradeOfferAlertsProps {
-  offers: OutgoingTradeOffer[];
-  onOpenSentTradeOffer: (guid: string) => void;
+export interface OutgoingTradeOfferReviewProps {
+  offer: OutgoingTradeOffer;
 }
 
 export interface OutgoingTradeOfferCounterProps {

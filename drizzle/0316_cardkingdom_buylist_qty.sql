@@ -1,0 +1,1 @@
+ALTER TABLE "cardkingdom_prices" ADD COLUMN "buylist_qty" integer;

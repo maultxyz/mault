@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
+import { SettingsGroupCard } from "@/components/settings-group-card";
 import { SettingsSectionSkeleton } from "@/components/settings-section-skeleton";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { TableSkeleton } from "@/components/table-skeleton";
@@ -30,7 +31,7 @@ export default function AdminGameEditorPage() {
             <Skeleton className="h-4 w-48" />
           </div>
         </div>
-        <div className="flex flex-col gap-4 md:gap-2">
+        <SettingsGroupCard>
           <SettingsSectionSkeleton fields={4} fieldGridClassName="sm:grid-cols-2" />
           <SettingsSectionSkeleton fields={1} hasFieldDescriptions controlClassName="max-w-32" />
           <SettingsSectionSkeleton hasAction>
@@ -38,7 +39,7 @@ export default function AdminGameEditorPage() {
               <TableSkeleton columns={GAME_FIELD_DEFINITIONS_SKELETON_COLUMNS} rows={4} />
             </div>
           </SettingsSectionSkeleton>
-        </div>
+        </SettingsGroupCard>
       </SkeletonStatus>
     );
   }

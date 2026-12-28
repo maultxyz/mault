@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo } from "react-native";
 import {
   DEFAULT_ORG_PROFILE_SHOWS_PRICES,
+  EMPTY_ORG_PROFILE_CONTACT,
+  withFormattedContactPhone,
   ORG_PROFILE_DISPLAY_NAME_MAX_LENGTH,
   orgProfileFormSchema,
   suggestOrgProfileHandle,
@@ -33,6 +35,7 @@ function toFormValues(profile: OrgProfile | null, orgName: string): OrgProfileFo
       handle: suggestOrgProfileHandle(orgName),
       displayName: orgName.trim().slice(0, ORG_PROFILE_DISPLAY_NAME_MAX_LENGTH),
       bio: "",
+      contact: { ...EMPTY_ORG_PROFILE_CONTACT },
       links: [],
       showcaseScanIds: [],
       shopCatalogGuids: [],
@@ -44,6 +47,7 @@ function toFormValues(profile: OrgProfile | null, orgName: string): OrgProfileFo
     handle: profile.handle,
     displayName: profile.displayName,
     bio: profile.bio,
+    contact: { ...(profile.contact ?? EMPTY_ORG_PROFILE_CONTACT) },
     links: profile.links,
     showcaseScanIds: profile.showcaseCards.map((card) => card.scanId),
     shopCatalogGuids: profile.shopCatalogGuids,
@@ -91,7 +95,7 @@ export function useOrgProfileDraft(): OrgProfileDraft {
   const submit = async (input: OrgProfileInput) => {
     setSaveError(false);
     try {
-      const result = await saveOrgProfile(input);
+      const result = await saveOrgProfile(withFormattedContactPhone(input));
       if (!result.success || !result.data) {
         if (result.errorCode === "handleTaken") {
           form.setError("handle", { type: "server", message: t("settings.orgProfile.handleTaken") });

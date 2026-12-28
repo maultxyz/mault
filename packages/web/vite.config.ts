@@ -12,6 +12,27 @@ const { version } = JSON.parse(
 
 const BRAND_COLOR = "#6366f1";
 
+const STARTUP_VENDOR_CHUNKS: Record<string, string[]> = {
+  "vendor-react": ["react", "react-dom", "scheduler", "react-router", "react-router-dom"],
+  "vendor-query": ["@tanstack/react-query", "@tanstack/query-core"],
+  "vendor-ui": ["@base-ui/react", "@floating-ui", "vaul", "sonner"],
+  "vendor-forms": ["zod", "react-hook-form", "@hookform/resolvers"],
+  "vendor-i18n": ["i18next", "react-i18next"],
+};
+
+function startupVendorChunk(moduleId: string) {
+  const normalizedId = moduleId.replaceAll("\\", "/");
+  const nodeModulesIndex = normalizedId.lastIndexOf("/node_modules/");
+  if (nodeModulesIndex === -1) return undefined;
+  const packagePath = normalizedId.slice(nodeModulesIndex + "/node_modules/".length);
+  for (const [chunkName, packageNames] of Object.entries(STARTUP_VENDOR_CHUNKS)) {
+    if (packageNames.some((packageName) => packagePath === packageName || packagePath.startsWith(`${packageName}/`))) {
+      return chunkName;
+    }
+  }
+  return undefined;
+}
+
 const CROSS_ORIGIN_ISOLATION_HEADERS = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "credentialless",
@@ -94,6 +115,13 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(`${version}`),
     __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()),
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: startupVendorChunk,
+      },
+    },
   },
   envDir: path.resolve(__dirname, "../../"),
   resolve: {

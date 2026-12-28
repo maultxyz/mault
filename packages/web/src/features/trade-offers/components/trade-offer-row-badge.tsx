@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { TRADE_OFFER_STATUS_BADGE_VARIANTS } from "@/lib/constants/trade-offers";
 import type { TradeOfferRowBadgeProps } from "@/lib/interfaces/trade-offers";
-import { isTradeOfferBeingPicked, isTradeOfferCountered } from "@magic-vault/shared";
+import { isTradeOfferBeingPicked, isTradeOfferCountered, isTradeOfferUnavailable } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function TradeOfferRowBadge({ offer, hidesPending = false }: TradeOfferRowBadgeProps) {
@@ -9,6 +9,9 @@ export function TradeOfferRowBadge({ offer, hidesPending = false }: TradeOfferRo
   const remainingPickCount = isTradeOfferBeingPicked(offer) ? (offer.remainingPickScanIds?.length ?? 0) : 0;
   if (remainingPickCount > 0) {
     return <Badge variant="info">{t("tradeOffers.library.picking", { count: remainingPickCount })}</Badge>;
+  }
+  if (isTradeOfferUnavailable(offer)) {
+    return <Badge variant="warning">{t("tradeOffers.conflicts.badge")}</Badge>;
   }
   if (isTradeOfferCountered(offer)) {
     return <Badge variant="info">{t("tradeOffers.counter.badge")}</Badge>;

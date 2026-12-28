@@ -8,6 +8,14 @@ export function inventoryCardSql(
   return sql`(${intakeLotIdColumn} IS NULL OR EXISTS (SELECT 1 FROM ${intakeLots} WHERE ${intakeLots.id} = ${intakeLotIdColumn} AND ${intakeLots.status} = 'accepted'))`;
 }
 
+export function businessCardSql(
+  collectionIdColumn: SQL | AnyColumn = collectionCards.collectionId,
+  locationIdColumn: SQL | AnyColumn = collectionCards.locationId,
+): SQL {
+  return sql`(NOT EXISTS (SELECT 1 FROM collections private_collection WHERE private_collection.id = ${collectionIdColumn} AND private_collection.is_private)
+    AND NOT EXISTS (SELECT 1 FROM storage_locations private_location WHERE private_location.id = ${locationIdColumn} AND private_location.is_private AND private_location.is_deleted = false))`;
+}
+
 export function inventoryRowsOfGroupLateralSql(
   orgId: string,
   groupAlias: string,

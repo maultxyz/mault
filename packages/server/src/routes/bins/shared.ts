@@ -17,9 +17,10 @@ import {
   type PickList,
   type PickListInput,
 } from "@magic-vault/shared";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { loadBinEmptiedTimes } from "../../lib/bin-emptying";
 import {
+  assignedBinNumbers,
   loadFillLocations,
   toClaimedStorageLocation,
 } from "../../lib/storage-fill-claims";
@@ -213,6 +214,9 @@ function toBinConfig(
         ? undefined
         : fillLocations.get(bin.claimedStorageLocationId),
     ),
+    ...(bin.emptyIntoCollection && !bin.emptyIntoCollection.isDeleted
+      ? { emptyIntoCollectionGuid: bin.emptyIntoCollection.guid }
+      : {}),
   };
 }
 
@@ -244,6 +248,7 @@ function toBinSet(row: {
   isResortMode: boolean;
   matchGameKeys: string[];
   fillStorageLocationIds: number[];
+  fillStorageLocationBins: Record<string, number | number[]>;
   description: string;
   createdAt: Date;
   updatedAt: Date;
@@ -288,6 +293,17 @@ function toBinSet(row: {
     fillStorageLocationGuids: row.fillStorageLocationIds
       .map((id) => fillLocations.get(id)?.guid)
       .filter((guid): guid is string => guid != null),
+    ...(Object.keys(row.fillStorageLocationBins).length > 0
+      ? {
+          fillStorageLocationBins: Object.fromEntries(
+            row.fillStorageLocationIds.flatMap((id) => {
+              const guid = fillLocations.get(id)?.guid;
+              const binNumbers = assignedBinNumbers(row.fillStorageLocationBins, id);
+              return guid == null || binNumbers.length === 0 ? [] : [[guid, binNumbers]];
+            }),
+          ),
+        }
+      : {}),
     description: row.description,
     bins: row.bins.map((bin) => toBinConfig(bin, emptiedTimes, fillLocations)),
     game: row.game
@@ -331,6 +347,7 @@ const binSetQuery = {
     isResortMode: true,
     matchGameKeys: true,
     fillStorageLocationIds: true,
+    fillStorageLocationBins: true,
     description: true,
     createdAt: true,
     updatedAt: true,
@@ -354,6 +371,9 @@ const binSetQuery = {
         pickList: true,
         repackPriority: true,
         claimedStorageLocationId: true,
+      },
+      with: {
+        emptyIntoCollection: { columns: { guid: true, isDeleted: true } },
       },
     },
     game: {
@@ -403,6 +423,7 @@ export async function loadBinConfigs(
   const rows = await tx.query.bins.findMany({
     where: (t, { eq, and }) => and(eq(t.binSet, binSetId), eq(t.isDeleted, false)),
     columns: binSetQuery.with.bins.columns,
+    with: binSetQuery.with.bins.with,
   });
   const emptiedTimes = await loadBinEmptiedTimes(tx, orgId);
   const claimedLocations = await loadFillLocations(
@@ -489,6 +510,21 @@ export function activeBinSetWhere(
     eq(t.orgId, orgId),
     eq(t.isDeleted, false),
   );
+}
+
+export function shownBinSetQuery(orgId: string, gameId: number | null) {
+  return {
+    where: (t: (typeof binSets)["_"]["columns"]) =>
+      and(
+        gameId === null ? isNull(t.gameId) : eq(t.gameId, gameId),
+        eq(t.orgId, orgId),
+        eq(t.isDeleted, false),
+      ),
+    orderBy: (t: (typeof binSets)["_"]["columns"]) => [
+      desc(t.isActive),
+      desc(t.updatedAt),
+    ],
+  };
 }
 
 export function editableBinSetWhere(

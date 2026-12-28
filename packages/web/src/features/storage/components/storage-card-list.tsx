@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table";
 import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon";
 import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
+import { useOffersPhonePricing } from "@/features/business/api/use-offers-phone-pricing";
 import { ListSellPrice } from "@/features/business/components/list-sell-price";
 import { useRemoveCardFromLocation } from "@/features/storage/api/use-storage-locations";
 import { MobileStorageCardList } from "@/features/storage/components/mobile-storage-card-list";
@@ -45,8 +46,9 @@ export function StorageCardList({
   const [pendingRemoval, setPendingRemoval] =
     useState<StorageLocationSearchResult | null>(null);
   const isMobile = useIsMobile();
+  const offersSellPrices = useOffersPhonePricing({ onDesktop: true });
   const { showsSellPrices, sellPriceOf } = useListSellPrices(
-    isMobile ? [] : entries.map((entry) => entry.scanId),
+    offersSellPrices ? entries.map((entry) => entry.scanId) : [],
   );
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const selectedOnPageCount = isSelected
@@ -63,6 +65,7 @@ export function StorageCardList({
         onOpenCard={onOpenCard}
         isSelected={isSelected}
         onToggleSelect={onToggleSelect}
+        sellPriceOf={offersSellPrices && showsSellPrices ? sellPriceOf : undefined}
       />
     );
   }
@@ -129,7 +132,7 @@ export function StorageCardList({
           </TableHeader>
           <TableBody>
             {entries.map((entry) => {
-              const finish = { isFoil: entry.isFoil, foilType: entry.foilType };
+              const finish = { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp };
               const price = priceOf(entry.card, finish, entry.condition);
               const priceAtScan = priceAtScanOf(
                 entry.card,
@@ -197,7 +200,7 @@ export function StorageCardList({
                     </TableCell>
                   )}
                   <TableCell>
-                    <CardThumbnail image={entry.card.image} />
+                    <CardThumbnail image={entry.card.image} previewName={entry.card.name} />
                   </TableCell>
                   <TableCell className="max-w-48 font-medium">
                     <div className="flex min-w-0 items-center gap-1.5">

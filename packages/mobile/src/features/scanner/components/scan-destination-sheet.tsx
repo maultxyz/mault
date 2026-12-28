@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { NO_STORAGE_LOCATION_OPTION, SORT_DESTINATION_OPTION } from "@/lib/constants/scanner";
 import type { ScanDestinationSheetProps } from "@/lib/interfaces/scanner";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function ScanDestinationSheet({
   visible,
@@ -37,7 +38,7 @@ export function ScanDestinationSheet({
       title={t("scan.destination.title")}
       description={description}
       options={[
-        ...scanDestination.storageLocations.map((location) => ({ value: location.guid, label: location.name })),
+        ...scanDestination.storageLocations.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) })),
         {
           value: NO_STORAGE_LOCATION_OPTION,
           label: t("scan.destination.noLocation"),

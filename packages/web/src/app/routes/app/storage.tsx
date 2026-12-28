@@ -61,7 +61,7 @@ import {
   LEGACY_STORAGE_VIEW_PARAM,
   STORAGE_PICK_LIST_PATH,
   STORAGE_REVIEW_SEARCH_PARAM,
-  STORAGE_PANEL_PADDING_TOP,
+  STORAGE_PANEL_PADDING,
   STORAGE_TOOLBAR_TOP_CSS_VARIABLE,
 } from "@/lib/constants/storage";
 import { writeStorageSelectionSearchParams } from "@/features/storage/lib/storage-search-params";
@@ -86,6 +86,7 @@ import { useCallback, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { storageLocationFillText } from "@/features/storage/lib/storage-location-fill";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 function DesktopStoragePage() {
   const { t } = useTranslation("storage");
@@ -302,7 +303,7 @@ function DesktopStoragePage() {
             />
           </section>
         ) : (
-          <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-sidebar/70 p-2 lg:col-span-3">
+          <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-muted/50 p-2 lg:col-span-3">
             {!isLoading && hasLocations && (
               <DeferredSearchInput
                 value={searchQuery}
@@ -378,21 +379,24 @@ function DesktopStoragePage() {
           </section>
         ) : (
           <section
-            className="col-span-8 flex max-h-full flex-col gap-4 overflow-y-auto p-4 md:gap-2 md:px-3 md:py-2 lg:col-span-9"
+            className="col-span-8 flex max-h-full flex-col gap-4 overflow-y-auto [container-type:size] p-4 md:gap-2 md:px-3 md:py-2 lg:col-span-9"
             style={
               {
-                [STORAGE_TOOLBAR_TOP_CSS_VARIABLE]: `calc(${locationHeaderHeight}px - ${STORAGE_PANEL_PADDING_TOP})`,
+                [STORAGE_TOOLBAR_TOP_CSS_VARIABLE]: `calc(${locationHeaderHeight}px - ${STORAGE_PANEL_PADDING})`,
               } as CSSProperties
             }
           >
             {selected && !isSearching && (
               <div
                 ref={setLocationHeaderElement}
-                className="sticky -top-4 z-50 -mx-4 -mt-4 flex items-center gap-1.5 border-b bg-background/80 p-2 pl-4 backdrop-blur-2xl md:-top-2 md:-mx-3 md:-mt-2 md:pl-3">
+                className="sticky -top-4 z-50 -mx-4 -mt-4 flex items-center gap-1.5 border-b bg-background/95 p-2 pl-4 md:-top-2 md:-mx-3 md:-mt-2 md:pl-3">
                 <div className="mr-auto min-w-0">
-                  <h2 className={cn(PAGE_TITLE_CLASS, "truncate")}>
-                    {selected.name}
-                  </h2>
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <h2 className={cn(PAGE_TITLE_CLASS, "min-w-0 truncate")}>
+                      {selected.name}
+                    </h2>
+                    <PrivateLockIcon isPrivate={selected.isPrivate} className="size-4" />
+                  </div>
                   <p className="text-xs tabular-nums text-foreground/70">
                     {[
                       t("page.summary", {
@@ -461,8 +465,8 @@ function DesktopStoragePage() {
                     <Button
                       variant="outline"
                       size="icon"
-                      aria-label={t("page.rename")}
-                      title={t("page.rename")}
+                      aria-label={t("page.edit")}
+                      title={t("page.edit")}
                       disabled={isMutating}
                       onClick={() => {
                         setMenuLocation(null);

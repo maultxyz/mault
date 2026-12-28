@@ -121,7 +121,7 @@ export function OutgoingTradeOfferExchangeBoard({ offer }: OutgoingTradeOfferExc
   const offeredRows = useMemo(() => groupTradeOfferCards(offer.offered), [offer.offered]);
   const wantedRows = useMemo(() => groupTradeOfferCards(offer.wanted), [offer.wanted]);
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] rounded-card bg-card">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] rounded-card border bg-card">
       <TradeOfferExchangeColumn
         label={t("tradeOffers.exchange.youGive")}
         value={null}
@@ -165,7 +165,7 @@ export function TradeOfferExchangeBoard({ offer, pickList }: TradeOfferExchangeB
     offer.wantedPrices.some((price) => price == null) || offer.offeredPrices.some((price) => price == null);
 
   return (
-    <div className="flex flex-col rounded-card bg-card">
+    <div className="flex flex-col rounded-card border bg-card">
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <TradeOfferExchangeColumn
           label={t("tradeOffers.exchange.youGive")}

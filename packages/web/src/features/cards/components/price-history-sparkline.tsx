@@ -10,11 +10,12 @@ export function PriceHistorySparkline({
   onSelectedIndexChange,
   ariaLabel,
   ariaValueText,
+  dimensions = CARD_PRICE_HISTORY_SPARKLINE,
 }: PriceHistorySparklineProps) {
   const fillId = useId();
   const [sliderElement, setSliderElement] = useState<HTMLDivElement | null>(null);
   const measuredWidth = useElementWidth(sliderElement);
-  const { width: minWidth, height, verticalPadding, strokeWidth } = CARD_PRICE_HISTORY_SPARKLINE;
+  const { width: minWidth, height, verticalPadding, strokeWidth } = dimensions;
   const width = Math.max(minWidth, measuredWidth);
   const plotHeight = height - verticalPadding * 2;
   const paths = sparklinePaths(values, width, plotHeight, verticalPadding);

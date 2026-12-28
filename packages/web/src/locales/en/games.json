@@ -1,7 +1,7 @@
 {
   "gamesManager": {
     "heading": "Games",
-    "description": "Configure which trading card games can be scanned into and how their cards are matched against bin rules.",
+    "description": "Choose which games can be scanned and how their cards match bin rules.",
     "loading": "Loading...",
     "fieldCount_one": "{{count}} field",
     "fieldCount_other": "{{count}} fields",
@@ -10,7 +10,7 @@
     "deleteTitle": "Delete",
     "deleteDialog": {
       "title": "Delete game",
-      "description": "Delete \"{{name}}\"? Collections using this game will keep their scanned cards, but no new cards can be matched against it."
+      "description": "Delete \"{{name}}\"? Collections keep their scanned cards, but new cards can't be matched."
     },
     "toasts": {
       "createError": "Failed to create game",
@@ -30,8 +30,8 @@
     "import": "Import from file",
     "confirmDialog": {
       "title": "Overwrite existing games?",
-      "description_one": "This file replaces the settings and field definitions of {{names}}. Bin rules, sound rules and notification rules that use a field the file leaves out stop matching.",
-      "description_other": "This file replaces the settings and field definitions of {{count}} games: {{names}}. Bin rules, sound rules and notification rules that use a field the file leaves out stop matching.",
+      "description_one": "This replaces the settings and fields of {{names}}. Rules using a field missing from the file stop matching.",
+      "description_other": "This replaces the settings and fields of {{count}} games: {{names}}. Rules using a field missing from the file stop matching.",
       "creates_one": "It also adds {{names}}.",
       "creates_other": "It also adds {{count}} new games: {{names}}.",
       "confirm_one": "Import game",
@@ -56,11 +56,11 @@
     },
     "physical": {
       "heading": "Cards",
-      "description": "Physical card properties, used for foil options and working out when a bin is full."
+      "description": "Used for foil options and to work out when a bin is full."
     },
     "cardBack": {
       "heading": "Card back",
-      "description": "A photo of this game's card back, straight and cropped to the card. Scans that look like it are treated as face-down cards and skip the full search, so they reach the catch-all bin much faster.",
+      "description": "A straight photo cropped to the card. Face-down cards then reach the catch-all bin faster.",
       "upload": "Upload card back",
       "replace": "Replace",
       "uploading": "Uploading...",
@@ -83,7 +83,7 @@
     "apiDocsUrlPlaceholder": "https://scryfall.com/docs/api/cards/id",
     "cardThicknessLabel": "Card thickness (mm)",
     "cardThicknessPlaceholder": "e.g. 0.3",
-    "cardThicknessDescription": "Used with each bin's calibrated height (set in Sorter setup) to automatically work out when a bin is full.",
+    "cardThicknessDescription": "Used with each bin's calibrated height to work out when it's full.",
     "validation": {
       "required": "Required",
       "keyFormat": "Lowercase letters, numbers, and hyphens only",
@@ -95,7 +95,7 @@
   },
   "fieldMapping": {
     "heading": "Field mapping",
-    "description": "Search for a real card and click a value below to add it as a field.",
+    "description": "Search for a real card, then click a value to add it as a field.",
     "queryPlaceholder": "Search for a card (e.g. Pikachu)",
     "search": "Search",
     "loading": "Searching…",
@@ -134,7 +134,7 @@
   },
   "gameCoverage": {
     "heading": "Card Coverage",
-    "description": "Which trading card games are supported and how many cards are in the database for each.",
+    "description": "Supported games and how many cards the database has for each.",
     "cardCount_one": "{{count}} card",
     "cardCount_other": "{{count}} cards",
     "lastUpdated": "Updated {{date}}"

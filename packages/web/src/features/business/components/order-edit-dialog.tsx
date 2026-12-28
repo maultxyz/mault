@@ -21,10 +21,6 @@ import { SalesChannelSelect } from "@/features/business/components/sales-channel
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useBusinessAction } from "@/features/business/api/use-business";
 import type { OrderEditDialogProps } from "@/lib/interfaces/business";
-import {
-  orderEditSchema,
-  type OrderEditFormValues,
-} from "@/schemas/business.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   addOrderLines,
@@ -34,9 +30,11 @@ import {
   orderLineLabel,
   parseOrderImport,
   toOrderLineInput,
+  orderEditSchema,
+  type OrderEditFormValues,
 } from "@magic-vault/shared";
 import { IconLoader2, IconPlus, IconTrash } from "@tabler/icons-react";
-import { useEffect } from "react";
+import { useOnOpen } from "@/hooks/use-on-open";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -60,15 +58,14 @@ export function OrderEditDialog({
   const cardsToAdd = useWatch({ control: form.control, name: "cardsToAdd" });
   const linesToAdd = parseOrderImport(cardsToAdd ?? "").lines;
 
-  useEffect(() => {
-    if (!open) return;
+  useOnOpen(open, () =>
     form.reset({
       name: order.name,
       salesChannel: isSalesChannel(order.salesChannel) ? order.salesChannel : null,
       lines: order.lines.map(toOrderLineInput),
       cardsToAdd: "",
-    });
-  }, [open, order, form]);
+    }),
+  );
 
   const addCards = () => {
     if (linesToAdd.length === 0) return;
@@ -145,8 +142,8 @@ export function OrderEditDialog({
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <li className="flex flex-col gap-1 px-2.5 py-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate text-sm">
+                      <div className="flex items-center gap-2 max-md:flex-wrap">
+                        <span className="min-w-0 flex-1 truncate text-sm max-md:basis-full max-md:whitespace-normal">
                           {orderLineLabel(lineField)}
                           {lineField.condition && (
                             <span className="ml-1.5 text-xs text-foreground/70">
@@ -156,7 +153,7 @@ export function OrderEditDialog({
                           {lineField.isFoil && <FoilFinishBadge className="ml-1.5" />}
                         </span>
                         <Input
-                          className="w-28"
+                          className="w-28 max-md:flex-1"
                           placeholder={t("orders.orderRefPlaceholder")}
                           aria-label={t("orders.orderRefInputLabel", {
                             name: lineField.name,

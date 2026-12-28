@@ -45,7 +45,7 @@ export function usePickAssignment(order: FulfilmentOrder | null | undefined) {
   const access = useQuery(businessAccessQueryOptions(activeOrgId));
   const { run } = useBusinessAction();
   const queryClient = useQueryClient();
-  const isManager = access.data?.canManageSettings ?? false;
+  const isManager = access.data?.canAssignPicks ?? false;
   const isTracked = !!order && isPickAssignmentTracked(order);
   const state = order && isTracked ? pickAssignmentState(order, userId) : null;
   const assignees = useQuery(pickAssigneesQueryOptions(activeOrgId, isTracked && isManager));

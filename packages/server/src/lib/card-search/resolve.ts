@@ -112,6 +112,7 @@ async function loadCollectionMatchTarget(
         gameKey: games.key,
         lang: collections.lang,
         matchAllLanguages: collections.matchAllLanguages,
+        matchLanguages: collections.matchLanguages,
         sortsByGame: collections.sortsByGame,
       })
       .from(collections)
@@ -125,9 +126,9 @@ async function loadCollectionMatchTarget(
       )
       .limit(1);
     if (!row) return null;
-    const { gameKey, lang, matchAllLanguages, sortsByGame } = row;
+    const { gameKey, lang, matchAllLanguages, matchLanguages, sortsByGame } = row;
     return {
-      scope: gameKey ? { gameKey, lang, matchAllLanguages } : null,
+      scope: gameKey ? { gameKey, lang, matchAllLanguages, matchLanguages } : null,
       sortsByGame,
     };
   });

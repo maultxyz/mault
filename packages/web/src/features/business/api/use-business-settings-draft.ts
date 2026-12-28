@@ -11,7 +11,9 @@ import {
   DEFAULT_BUSINESS_PERMISSIONS,
   DEFAULT_BUYLIST_CONFIG,
   DEFAULT_SELL_PRICE_CONFIG,
+  firstFormErrorPath,
   sortBuylistTiers,
+  toSellPriceConfig,
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -26,7 +28,7 @@ export function useBusinessSettingsDraft() {
   const values = useMemo<BusinessSettingsDraftValues>(
     () => ({
       buylist: settings?.buylist ?? DEFAULT_BUYLIST_CONFIG,
-      sell: settings?.sell ?? DEFAULT_SELL_PRICE_CONFIG,
+      sell: settings ? toSellPriceConfig(settings.sell) : DEFAULT_SELL_PRICE_CONFIG,
       permissions: settings?.permissions ?? DEFAULT_BUSINESS_PERMISSIONS,
     }),
     [settings],
@@ -54,7 +56,7 @@ export function useBusinessSettingsDraft() {
       });
       form.reset({
         buylist: result.data.buylist,
-        sell: result.data.sell,
+        sell: toSellPriceConfig(result.data.sell),
         permissions: result.data.permissions,
       });
       toast.success(t("settings.saved"));
@@ -66,11 +68,20 @@ export function useBusinessSettingsDraft() {
   return {
     form,
     control: form.control,
-    canManage: access?.canManageSettings ?? false,
+    canManage: access?.canManagePricing ?? false,
+    canManagePermissions: access?.canManageSettings ?? false,
     isLoading,
     isDirty: form.formState.isDirty,
     isSaving: form.formState.isSubmitting,
-    save: () => void form.handleSubmit(save)(),
+    save: () =>
+      void form.handleSubmit(save, () => toast.error(t("common:validation.fixHighlighted")))(),
+    findInvalidField: () =>
+      new Promise<string | null>((resolve) => {
+        void form.handleSubmit(
+          () => resolve(null),
+          (errors) => resolve(firstFormErrorPath(errors)),
+        )();
+      }),
     discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }

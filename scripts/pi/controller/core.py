@@ -6,9 +6,13 @@ import time
 from pathlib import Path
 
 
-VERSION = "pi-0.4.0"
+VERSION = "pi-0.5.0"
 SENSOR_TIMEOUT_MS = 3000
 CARD_ENTER_DELAY_MS = 300
+FLAP_CLEAR_GRACE_MS = 120
+FLAP_CLOSE_MS = 200
+BOTTOM_DROP_MS = 600
+SERVO_STAGGER_MS = 25
 UNSEEN_CARD_ARRIVAL_WAIT_MS = 1000
 PUSHER_NUDGE_MAX_PULSE = 20
 PUSHER_NUDGE_MAX_TRAVEL_PERCENT = 50
@@ -262,6 +266,104 @@ class Controller:
         await self.move(self.channel(module, "paddle"), config["paddleClosed"])
         await self.wait(200)
 
+    async def servo_gap(self):
+        while (self.clock() - self.last_move) * 1000 < SERVO_STAGGER_MS:
+            await self.wait(2)
+
+    async def staggered_move(self, module, part, field):
+        await self.servo_gap()
+        await self.move(self.channel(module, part), self.config["modules"][module - 1][field])
+
+    async def wait_until_left(self, module, timeout):
+        deadline = self.clock() + timeout / 1000
+        clear_since = None
+        while self.clock() < deadline:
+            if self.hardware.present(module):
+                clear_since = None
+            elif clear_since is None:
+                clear_since = self.clock()
+            elif (self.clock() - clear_since) * 1000 >= FLAP_CLEAR_GRACE_MS:
+                return True
+            await self.wait(2)
+        return False
+
+    async def wait_until_seen_below_module_one(self, module):
+        deadline = self.clock() + SENSOR_TIMEOUT_MS / 1000
+        while self.clock() < deadline:
+            if any(self.hardware.present(lower) for lower in range(2, module + 1)):
+                return True
+            await self.wait(2)
+        return False
+
+    async def route_overlapped(self, module, direction, feed_next, emit):
+        """Feeds the next card while this one is still on its way out.
+
+        Unlike the Arduino firmware the command still ends with the card's own
+        reply, so a client sends the next route only after it.
+        """
+        for lower in range(2, module + 1):
+            if self.hardware.present(lower):
+                return dict(error=f"module {lower} still holds a card - remove it before continuing")
+        for preceding in range(1, module):
+            await self.staggered_move(preceding, "bottom", "bottomOpen")
+        if module == 1:
+            await self.finish_overlapped(module, direction)
+            return self.routed_reply(module, direction, feed_next)
+        seen = await self.wait_until_seen_below_module_one(module)
+        stuck_module = 0 if seen else await self.recover_falling(module)
+        if stuck_module:
+            await self.neutral()
+            return dict(error=f"timeout: no card detected at module {stuck_module + 1}")
+        await self.wait_until_left(1, SENSOR_TIMEOUT_MS)
+        await self.staggered_move(1, "bottom", "bottomClosed")
+
+        async def land_and_finish():
+            stuck = await self.drop_through_to_module(module, first=2)
+            if stuck:
+                return stuck
+            await self.wait(CARD_ENTER_DELAY_MS)
+            for preceding in range(2, module):
+                await self.staggered_move(preceding, "bottom", "bottomClosed")
+            await self.finish_overlapped(module, direction)
+            return 0
+
+        finishing = asyncio.ensure_future(land_and_finish())
+        try:
+            if feed_next:
+                await self.wait(FLAP_CLOSE_MS)
+                await emit(dict(event="fed", **await self.feed()))
+            stuck_module = await finishing
+        finally:
+            if not finishing.done():
+                finishing.cancel()
+                await asyncio.gather(finishing, return_exceptions=True)
+        if stuck_module:
+            await self.neutral()
+            return dict(error=f"timeout: no card detected at module {stuck_module + 1}")
+        return self.routed_reply(module, direction, feed_next)
+
+    async def finish_overlapped(self, module, direction):
+        config = self.config["modules"][module - 1]
+        if direction == "bottom":
+            await self.staggered_move(module, "bottom", "bottomOpen")
+            await self.wait_until_left(module, BOTTOM_DROP_MS)
+            await self.staggered_move(module, "bottom", "bottomClosed")
+        else:
+            await self.staggered_move(module, "paddle", "paddleOpen")
+            await self.wait(config["paddleOpenDelay"])
+            await self.staggered_move(module, "pusher", "pusherLeft" if direction == "left" else "pusherRight")
+            fired = self.clock()
+            await self.wait(config["pusherHoldDuration"])
+            await self.staggered_move(module, "pusher", "pusherNeutral")
+            await self.wait(config["paddleCloseDelay"] - (self.clock() - fired) * 1000)
+            await self.staggered_move(module, "paddle", "paddleClosed")
+        await self.wait(FLAP_CLOSE_MS)
+
+    @staticmethod
+    def routed_reply(module, direction, feed_next):
+        return dict(status="routed", module=module, direction=direction,
+                    **({"fedNext": True} if feed_next else {}))
+
     async def recover(self, module, arrival_module=None):
         config = self.config["modules"][module - 1]
         for attempt in range(3):
@@ -287,6 +389,8 @@ class Controller:
         if "error" in loaded:
             return loaded
         feed_next = route.get("feedNext") is True
+        if route.get("overlap") is True and not (module == 1 and feed_next):
+            return await self.route_overlapped(module, direction, feed_next, emit)
         fed = False
         for preceding in range(1, module):
             if preceding > 1:
@@ -314,24 +418,26 @@ class Controller:
             await self.push(module, direction, {}, reset=True)
         if feed_next and not fed:
             await emit(dict(event="fed", **await self.feed()))
-        return dict(status="routed", module=module, direction=direction,
-                    **({"fedNext": True} if feed_next else {}))
+        return self.routed_reply(module, direction, feed_next)
 
-    def find_card_before_module(self, module):
-        return next((candidate for candidate in range(module - 1, 0, -1)
+    def find_card_before_module(self, module, first=1):
+        return next((candidate for candidate in range(module - 1, first - 1, -1)
                      if self.hardware.present(candidate)), 0)
 
-    async def drop_through_to_module(self, module):
+    async def drop_through_to_module(self, module, first=1):
         if await self.wait_sensor(module):
             return 0
+        return await self.recover_falling(module, first)
+
+    async def recover_falling(self, module, first=1):
         flapped_for_unseen_card = False
         for _ in range(1, module):
-            stuck = self.find_card_before_module(module)
+            stuck = self.find_card_before_module(module, first)
             if stuck:
                 await self.recover(stuck)
             elif not flapped_for_unseen_card:
                 flapped_for_unseen_card = True
-                for preceding in range(1, module):
+                for preceding in range(first, module):
                     await self.recover(preceding, module)
                     if self.hardware.present(module):
                         return 0
@@ -342,7 +448,7 @@ class Controller:
                 break
             if await self.wait_sensor(module):
                 return 0
-        return self.find_card_before_module(module) or module - 1
+        return self.find_card_before_module(module, first) or module - 1
 
     async def maintenance(self, emit):
         now = self.clock()

@@ -70,6 +70,10 @@ export function ToastProvider({ children }: ToastProviderProps) {
 
   const showToast = useCallback(
     (options: ToastOptions) => {
+      const isAnotherToastShown =
+        toastRef.current != null &&
+        (options.toastKey == null || toastRef.current.toastKey !== options.toastKey);
+      if (isAnotherToastShown && options.skipsWhileAnotherToastIsShown) return;
       if (toastRef.current) finish(false);
       const next: VisibleToast = { ...options, toastId: nextToastIdRef.current++ };
       toastRef.current = next;
@@ -168,6 +172,8 @@ export function ToastProvider({ children }: ToastProviderProps) {
                   paddingVertical: SPACING.md,
                   borderRadius: SURFACE_RADIUS,
                   borderCurve: "continuous",
+                  borderWidth: 1,
+                  borderColor: colors.border,
                   backgroundColor: colors.card,
                   shadowColor: colors.popoverShadow,
                   shadowOffset: { width: 0, height: 6 },

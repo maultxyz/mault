@@ -1,4 +1,9 @@
 {
+  "search": {
+    "thisPage": "Search this page",
+    "resultCount_one": "{{count}} setting found",
+    "resultCount_other": "{{count}} settings found"
+  },
   "mobileMenu": {
     "searchPlaceholder": "Search settings",
     "noResults": "No settings match \"{{query}}\""
@@ -55,7 +60,7 @@
   },
   "pricing": {
     "heading": "Pricing",
-    "description": "Choose which marketplace prices your organization's cards, collection values and Discord posts use. Card Kingdom only prices Magic: The Gathering cards.",
+    "description": "Choose which marketplace prices your organization uses. Card Kingdom only covers Magic: The Gathering.",
     "sources": {
       "tcgplayer": "TCGplayer",
       "cardmarket": "Cardmarket",
@@ -64,8 +69,8 @@
   },
   "conditionPricing": {
     "heading": "Condition pricing",
-    "description": "How much of the Near Mint price a card in each condition is worth. Card values, collection totals, stats and storage values all use these.",
-    "baseNote": "Near Mint is always the full market price. The defaults match what most big sellers use."
+    "description": "How much of the Near Mint price a card in each condition is worth.",
+    "baseNote": "Near Mint is always the full market price. The defaults match most big sellers."
   },
   "sessionWrapped": {
     "heading": "Session Wrapped",
@@ -74,29 +79,29 @@
   },
   "ocr": {
     "heading": "Text recognition (OCR)",
-    "description": "When a scan isn't a confident match, read the card's name and set line to find it. Applies to every scanner in this organization, for games with text regions set up.",
+    "description": "Reads the card's name and set line when a scan is unsure, on every scanner.",
     "toggleLabel": "Enable text recognition",
     "highAccuracyToggleLabel": "Higher accuracy scans",
-    "highAccuracyDescription": "Read the text on every card, not only uncertain ones, so the set and number can correct a confident but wrong match. Scans take a little longer."
+    "highAccuracyDescription": "Read the text on every card to catch wrong matches. Scans take a little longer."
   },
   "foilDetection": {
     "heading": "Foil detection",
-    "description": "Mark a scan as foil automatically. Only used for printings that come in both foil and non-foil, and only while the scanner's foil setting is off.",
+    "description": "Marks foils automatically while the scanner's foil setting is off, for printings with both finishes.",
     "starToggleLabel": "Read the Magic foil star",
-    "starToggleDescription": "Mark Magic cards as foil when the collector line shows the ★ printed on foils. Works on every device and adds no time.",
+    "starToggleDescription": "Marks Magic cards as foil when the collector line shows the ★.",
     "lightingToggleLabel": "Check foils by LED color shift",
-    "lightingToggleDescription": "Needs a sorter with an LED strip, firmware 2.14.0 or later, a locked camera exposure and foil detection calibrated on the Camera page. Single LEDs light the card one after another while it stays still, and a card whose colors change from one LED to the next like foil is saved as foil. Only printings that come in both finishes are checked. It doesn't run on a Raspberry Pi host. Adds a few seconds per card.",
+    "lightingToggleDescription": "Needs an LED strip, firmware 2.14.0 or later, locked exposure and foil calibration on the Camera page. Not on Raspberry Pi hosts. Slows each card.",
     "lightingNotCalibrated": "Foils aren't checked yet on {{sorters}}. Run Foil detection calibration on the Camera page for each sorter first.",
     "badge": "Preview"
   },
   "sorterLeds": {
     "heading": "Sorter lights",
-    "description": "Light the card with the sorter's LED strip while a scan runs. When you press play, the lights come on half a second before the first card is fed, so the camera has time to adjust. Each sorter's brightness is set when you calibrate its camera.",
+    "description": "Lights the card with the sorter's LED strip during scans. Set brightness when calibrating the camera.",
     "toggleLabel": "Use the sorter lights while scanning"
   },
   "fullResolutionScanPhotos": {
     "heading": "High-quality scan photos",
-    "description": "Save each card's photo at the camera's full resolution, cut out along the card's edges, instead of the small square image used for matching. Useful for listing photos. Photos take more storage and each scan takes a little longer.",
+    "description": "Save each photo at full camera resolution. Uses more storage and makes scans a little slower.",
     "toggleLabel": "Save full-resolution scan photos"
   },
   "draft": {
@@ -105,14 +110,14 @@
   },
   "correctionConfirmation": {
     "heading": "Correction confirmation",
-    "description": "Asks before a card is changed to a different match, so a stray click or tap doesn't swap a correct card.",
+    "description": "Asks before changing a card to a different match, to prevent accidental swaps.",
     "toggleLabel": "Ask before correcting a card"
   },
   "correctionAutoClose": {
     "heading": "Card correction prompt",
     "promptToggleLabel": "Ask me to move corrected cards",
-    "promptToggleDescription": "Turn this off if you leave corrected cards where they were sorted. The card keeps its current bin and no prompt is shown.",
-    "description": "After you correct or identify a card, a prompt shows which bin it's in and which bin it belongs in. Auto-close accepts that you moved the card once the time runs out, so you don't have to click.",
+    "promptToggleDescription": "Turn this off if you leave corrected cards in the bin they were sorted into.",
+    "description": "Shows where a corrected card belongs. Auto-close counts it as moved when time runs out.",
     "toggleLabel": "Auto-close and mark the card as moved",
     "secondsLabel": "Close after",
     "seconds_one": "{{count}} second",
@@ -120,60 +125,60 @@
   },
   "secondAttempt": {
     "heading": "Unsure scans",
-    "description": "With an automatic sorter, stop before a card is sorted when its scan is unsure. The card stays in module 1, so you can straighten it and try again, or sort it anyway.",
+    "description": "Automatic sorters stop before sorting an unsure scan, so you can try again or sort anyway.",
     "unidentifiedLabel": "Pause on unidentified cards",
     "ambiguousLabel": "Pause on unsure matches"
   },
   "deployPause": {
     "heading": "Updates",
-    "description": "When Mault is being updated, any sorter that's scanning is paused and a prompt explains why, so no cards are lost if a save fails mid-update. You can resume straight away from the prompt.",
+    "description": "Pauses scanning while Mault updates, so no cards are lost. You can resume straight away.",
     "toggleLabel": "Pause scanning during updates"
   },
   "leaderboard": {
     "heading": "Leaderboard",
-    "description": "Every organization is ranked by how many cards it has scanned on the leaderboard in Stats and in the Discord bot. Organizations that don't opt in show as anonymous.",
+    "description": "Ranks organizations by cards scanned, in Stats and Discord. Yours is anonymous unless you opt in.",
     "toggleLabel": "Show my organization's name on the leaderboard"
   },
   "scanImageWatermark": {
     "heading": "Scan photo downloads",
-    "description": "Downloaded scan photos get a Mault strip along the bottom. Turn it off to download the photo as it was saved, including on your shared links and shop pages.",
+    "description": "Adds a Mault strip to downloaded scan photos, including on shared links and shop pages.",
     "toggleLabel": "Add the Mault strip to downloaded scan photos"
   },
   "sectionIntros": {
-    "general": "Your language, accent color and scanner layout, and whether your organization's name shows on the leaderboard.",
+    "general": "Your language, accent color, scanner layout and leaderboard visibility.",
     "organization": "Rename your organization, invite people and choose what each member can do.",
     "billing": "See your plan and usage, and upgrade or manage your subscription.",
-    "scanning": "Choose how cards are identified, print control cards, and decide what happens when a scan needs a correction.",
-    "pricing": "Choose where card prices come from, how much each condition is worth, and how you price cards you sell and buy.",
-    "sounds": "Play a sound when a scanned card matches a rule, like a chime for valuable cards.",
-    "notifications": "Choose which scans, alerts and customer updates are sent, and where. Link your Discord server to post them there.",
-    "integrations": "Create API keys and webhooks so your shop or other tools can see where your cards are stored.",
+    "scanning": "Choose how cards are identified and corrected, and print control cards.",
+    "pricing": "Choose your price source, condition values, and sell and buy prices.",
+    "sounds": "Play a sound when a scanned card matches a rule.",
+    "notifications": "Choose which scans, alerts and customer updates are sent, and where.",
+    "integrations": "Create API keys and webhooks to connect your shop or other tools.",
     "business": "Choose what members can see and do.",
-    "raspberry-pis": "Link a Raspberry Pi sorter to this organization, then start and stop its scans from here.",
+    "raspberry-pis": "Link a Raspberry Pi sorter and control its scans from here.",
     "profile": "Your public page at mault.xyz/@handle with your links, shop catalogs and favorite cards.",
-    "soundsAndLights": "Play a sound or light the sorter when a scanned card matches a rule or something happens while scanning.",
+    "soundsAndLights": "Play a sound or light the sorter for matching cards and scan events.",
     "looking-for": "Cards you want. People see this list on your trade links and shop catalogs.",
-    "marketplaces": "See what Mault does on each marketplace you sell on, and keep stock in step so a card that sells in one place comes off the others.",
+    "marketplaces": "See what Mault does on each marketplace and keep stock in step.",
     "preferences": "Your accent color, scanner layout and language.",
     "organizationRegrouped": "Rename your organization, choose what it shares outside the app, and delete it.",
-    "members": "See who is in your organization, invite people and choose what each member can do.",
-    "public-page": "Your public profile page, the cards you are looking for, your domains and shop photo, and guests you have blocked.",
-    "scanningRegrouped": "Choose how cards are identified and photographed, how foils are checked, and what happens when a scan needs a correction.",
+    "members": "Invite people and choose what each member can do.",
+    "public-page": "Your public profile, looking for list, domains, shop photo and blocked guests.",
+    "scanningRegrouped": "Choose how cards are identified, photographed, checked for foil and corrected.",
     "sorter": "Your sorter lights and control cards, pausing for app updates, and linked Raspberry Pis.",
-    "exports": "Build your own CSV export templates: pick the columns, their order and their headers, then choose the template from any export menu."
+    "exports": "Build your own CSV export templates to use in any export menu."
   },
   "controlCards": {
     "heading": "Control cards",
-    "description": "Print QR cards that switch the collection, rule preset, foil type, set, condition or scan options when the sorter reads one. Feed a card through mid-run and it goes where unmatched cards go.",
+    "description": "Print QR cards that change the collection, preset or scan options mid-run.",
     "action": "Create control cards"
   },
   "raspberryPis": {
     "heading": "Linked Raspberry Pis",
-    "description": "A linked Pi saves the cards it scans to this organization. Start its scans from Sort on a computer.",
+    "description": "Linked Pis save cards to this organization. Start scans from Sort on a computer.",
     "link": "Link a Raspberry Pi",
     "linkWithCode": "Link with a code",
     "linkTitle": "Link a Raspberry Pi",
-    "linkDescription": "Turn on the Pi and set it up with Mault. It shows an 8-character code: enter it here.",
+    "linkDescription": "Set up the Pi with Mault, then enter the 8-character code it shows.",
     "codeLabel": "Code from the Pi",
     "codePlaceholder": "ABCD-2345",
     "codeDescription": "Open http://mault.local on the Pi's network to see its code again.",
@@ -189,7 +194,7 @@
     "lastSeen": "last seen {{date}}",
     "remove": "Remove",
     "removeConfirmTitle": "Remove {{name}}?",
-    "removeConfirmDescription": "The Pi stops scanning for this organization and needs a new code to link again. Cards it already saved stay.",
+    "removeConfirmDescription": "It stops scanning here and needs a new code to link again. Saved cards stay.",
     "removed": "Raspberry Pi removed",
     "removeFailed": "Could not remove the Raspberry Pi.",
     "offlineHint": "Check that the Pi is turned on and connected to the internet.",
@@ -228,14 +233,14 @@
     "setup": {
       "open": "Set up a Raspberry Pi",
       "title": "Set up a Raspberry Pi",
-      "description": "Mault makes a setup file for the Pi's SD card. The Pi joins your Wi-Fi and links itself to this organization, so there's no code to type.",
+      "description": "Create an SD card file that connects the Pi to Wi-Fi and this organization.",
       "emptyDescription": "Set one up here: Mault makes a setup file and the Pi links itself.",
       "wifiNameLabel": "Wi-Fi network",
       "wifiNameDescription": "Leave this empty if the Pi uses an Ethernet cable.",
       "wifiPasswordLabel": "Wi-Fi password",
       "wifiPasswordDescription": "Goes only into the setup file on this device, never to Mault.",
       "wifiCountryLabel": "Country",
-      "wifiCountryDescription": "Two-letter code of the country the Pi is in, for example US, GB, DE or FR.",
+      "wifiCountryDescription": "Two-letter code of the country the Pi is in, such as US.",
       "create": "Make setup file",
       "createFailed": "Could not make a setup code.",
       "stepImage": "Download the Mault SD card image and write it to a microSD card (16 GB or larger) with Raspberry Pi Imager. Skip Imager's customisation screen.",
@@ -260,7 +265,7 @@
   },
   "timing": {
     "heading": "Scan timing diagnostics",
-    "description": "Temporarily record scan stages to troubleshoot slow scans. Off by default. Changes save immediately for this organization. Browser scanners adopt changes when reopened or focused.",
+    "description": "Temporarily record scan stages to troubleshoot slow scans. Changes save immediately for this organization.",
     "retention": "The latest {{count}} records are held in server memory. Logging switches off and reports are cleared when the server restarts or its diagnostic cache is cleared.",
     "reportTitle": "Scan timing report",
     "reportDescription": "Choose a session to compare stage timings and inspect individual cards.",
@@ -369,15 +374,17 @@
       "automatic": "Automatic",
       "chromeExtension": "Chrome extension",
       "fileImport": "Import the order file on Picks",
-      "byHand": "Checklist here and in the Chrome extension"
+      "byHand": "Checklist here and in the Chrome extension",
+      "csvExport": "CSV export",
+      "checklist": "Checklist here"
     },
     "lastSucceeded": "Done {{date}}",
     "lastFailed": "Failed {{date}}",
     "neverRan": "Not run yet",
     "syncStock": "Keep stock in sync",
     "syncStockDescriptions": {
-      "automatic": "When a copy listed on {{marketplace}} sells somewhere else, is set aside for a pick, trade or reservation, or is deleted, Mault lowers its quantity on {{marketplace}}.",
-      "checklist": "When a copy listed on {{marketplace}} sells somewhere else, is set aside for a pick, trade or reservation, or is deleted, Mault adds it to a checklist of copies to take off {{marketplace}}. The Chrome extension shows the same list."
+      "automatic": "Lowers {{marketplace}} stock when a copy listed on {{marketplace}} sells elsewhere, is set aside or deleted.",
+      "checklist": "Lists {{marketplace}} copies to take off {{marketplace}} once sold elsewhere, set aside or deleted."
     },
     "pending_one": "{{count}} copy is waiting to come off {{marketplace}}.",
     "pending_other": "{{count}} copies are waiting to come off {{marketplace}}.",
@@ -417,7 +424,8 @@
     "profile": "Profile page",
     "lookingFor": "Looking for",
     "domains": "Domains and shop photo",
-    "guests": "Guests"
+    "guests": "Guests",
+    "events": "Events"
   },
   "jumpList": {
     "label": "On this page"
@@ -431,7 +439,7 @@
   "csvExports": {
     "list": {
       "heading": "Export templates",
-      "description": "Each template belongs to one game and shows up in the export menus of that game's collections and storage locations, on the web and in the mobile app.",
+      "description": "Each template appears in the export menus of its game.",
       "add": "New template",
       "emptyTitle": "No export templates yet",
       "emptyDescription": "Create one to export exactly the columns your spreadsheet or store needs.",
@@ -449,10 +457,13 @@
     "dialog": {
       "addTitle": "New export template",
       "editTitle": "Edit export template",
-      "description": "Choose the columns of the CSV file in the order they should appear. Leave a header empty to use the one shown.",
+      "description": "Choose the columns and their order. Empty headers use the one shown.",
       "name": "Name",
       "game": "Game",
       "gameLocked": "A template's game can't be changed.",
+      "marketplace": "Marketplace",
+      "marketplaceNone": "None",
+      "marketplaceDescription": "Suggested for marking cards as listed when you export with this template.",
       "columnsHeading": "Columns",
       "columnsDescription": "Each row is one column of the file, from left to right.",
       "headerFor": "Header for {{column}}",

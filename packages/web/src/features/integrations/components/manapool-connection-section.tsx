@@ -4,19 +4,24 @@ import { DividedRowsSkeleton } from "@/components/divided-rows-skeleton";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { SettingsSection } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
+import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-stages";
 import { useManapoolConnection } from "@/features/integrations/api/use-manapool";
+import { MANAPOOL_PICK_IMPORT_PATH } from "@/lib/constants/business";
 import { formatShortDate, formatShortDateTime } from "@/lib/format";
 import { MANAPOOL_SELLER_INVENTORY_URL } from "@magic-vault/shared";
 import {
   IconAlertTriangle,
   IconBuildingStore,
   IconExternalLink,
+  IconFileImport,
   IconLink,
   IconLoader2,
   IconReceipt,
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 export function ManapoolConnectionSection() {
   const { t, i18n } = useTranslation("integrations");
@@ -30,6 +35,8 @@ export function ManapoolConnectionSection() {
   } = useManapoolConnection();
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const numberFormat = new Intl.NumberFormat(i18n.language);
+  const { access } = useBusinessAccess();
+  const isWorkflowEnabled = useBusinessWorkflowEnabled();
   const connection = status?.connection ?? null;
   const canManage = status?.canManage ?? false;
   return (
@@ -76,6 +83,16 @@ export function ManapoolConnectionSection() {
 
       {status && !connection && !canManage && (
         <Callout variant="neutral">{t("manapool.notConnected")}</Callout>
+      )}
+
+      {status && !connection && isWorkflowEnabled && access?.canFulfilOrders && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="min-w-48 flex-1 text-sm text-foreground/70">{t("manapool.csvHint")}</p>
+          <Button variant="outline" nativeButton={false} render={<Link to={MANAPOOL_PICK_IMPORT_PATH} />}>
+            <IconFileImport />
+            {t("manapool.importCsv")}
+          </Button>
+        </div>
       )}
 
       {connection && (

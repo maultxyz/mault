@@ -1,4 +1,4 @@
-import { CARD_CONDITIONS, priceChangeSinceScan, tcgplayerHeadlinePrices, MISSING_PRICE_TEXT } from "@magic-vault/shared";
+import { CARD_CONDITIONS, cardReferencePricesFor, priceChangeSinceScan, tcgplayerHeadlinePrices, MISSING_PRICE_TEXT } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -16,20 +16,23 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
   const colors = useTheme();
   const { source } = usePricing();
   const [open, setOpen] = useState(false);
-  const { isConditionPrice, ...tcgplayerHeadline } = tcgplayerHeadlinePrices(
-    card,
-    foilType,
-    condition,
-    stamp,
-  );
+  const cardmarketReference = cardReferencePricesFor(card, foilType, "cardmarket", stamp);
+  const cardkingdomReference = cardReferencePricesFor(card, foilType, "cardkingdom", stamp);
+  const { isConditionPrice, isLowestListing, isFoilLowestListing, ...tcgplayerHeadline } =
+    tcgplayerHeadlinePrices(card, foilType, condition, stamp);
+  const showsLowestListing =
+    isFoil && tcgplayerHeadline.foilPrice != null ? isFoilLowestListing : isLowestListing;
 
   const sections: PriceSourceSection[] = [
     {
       source: "tcgplayer",
       headline: {
-        label: isConditionPrice
-          ? t("priceTable.tcgplayerMarketCondition", { condition })
-          : t("priceTable.tcgplayerMarket"),
+        label: showsLowestListing
+          ? t("priceTable.tcgplayerLowestListing")
+          : isConditionPrice
+            ? t("priceTable.tcgplayerMarketCondition", { condition })
+            : t("priceTable.tcgplayerMarket"),
+        note: showsLowestListing ? t("priceTable.tcgplayerLowestListingNote") : undefined,
         ...tcgplayerHeadline,
         format: formatUsd,
       },
@@ -79,10 +82,10 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
       source: "cardmarket",
       headline: {
         label: t("priceTable.cardmarketAvg"),
-        price: card.priceEur ?? null,
-        foilPrice: card.priceEurFoil ?? null,
-        priceAtScan: card.pricesAtScan?.priceEur,
-        foilPriceAtScan: card.pricesAtScan?.priceEurFoil,
+        price: cardmarketReference.regular,
+        foilPrice: cardmarketReference.foil,
+        priceAtScan: stamp ? null : card.pricesAtScan?.priceEur,
+        foilPriceAtScan: cardmarketReference.foil === null ? null : card.pricesAtScan?.priceEurFoil,
         format: formatEur,
       },
       table: {
@@ -118,10 +121,10 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
       source: "cardkingdom",
       headline: {
         label: t("priceTable.cardKingdomRetail"),
-        price: card.priceCardKingdom ?? null,
-        foilPrice: card.priceCardKingdomFoil ?? null,
-        priceAtScan: card.pricesAtScan?.priceCardKingdom,
-        foilPriceAtScan: card.pricesAtScan?.priceCardKingdomFoil,
+        price: cardkingdomReference.regular,
+        foilPrice: cardkingdomReference.foil,
+        priceAtScan: stamp ? null : card.pricesAtScan?.priceCardKingdom,
+        foilPriceAtScan: cardkingdomReference.foil === null ? null : card.pricesAtScan?.priceCardKingdomFoil,
         format: formatUsd,
       },
       table: {
@@ -196,6 +199,11 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
                 <AppText size="sm" weight="medium">
                   {headline.label}
                 </AppText>
+                {headline.note ? (
+                  <AppText size="xs" tone="secondary">
+                    {headline.note}
+                  </AppText>
+                ) : null}
                 {secondary != null ? (
                   <AppText size="xs" tone="secondary">
                     {t(showFoil ? "priceTable.nonFoilPrice" : "priceTable.foilPrice", {

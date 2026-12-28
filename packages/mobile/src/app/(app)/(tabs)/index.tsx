@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
-import { BUSINESS_PRICING_PATH, PRICING_UPDATES_TAB } from "@/lib/constants/business";
+import { PRICE_REVIEW_ROUTE, PRICE_UPDATES_REVIEW_VIEW } from "@/lib/constants/business";
 import {
   cardPriceChangeInLatestUpdateOf,
   linkedPiMachineId,
@@ -33,6 +33,7 @@ import { HomeCardRail } from "@/features/home/components/home-card-rail";
 import { HomeCollectionRail } from "@/features/home/components/home-collection-rail";
 import { QuickActions } from "@/components/ui/quick-actions";
 import { HomeHero } from "@/features/home/components/home-hero";
+import { EmailVerificationBanner } from "@/features/account/components/email-verification-banner";
 import { HomeHighlightRow } from "@/features/home/components/home-highlight-row";
 import { HomeTopCardsList } from "@/features/home/components/home-top-cards-list";
 import { useSetupGuideAutoStart } from "@/features/onboarding/api/use-setup-guide-auto-start";
@@ -116,6 +117,7 @@ export default function HomeScreen() {
 
   return (
     <Screen onRefresh={refresh}>
+      <EmailVerificationBanner />
       {overview.isError && !overviewData ? (
         <QueryErrorState
           title={t("home.loadFailed")}
@@ -288,7 +290,7 @@ export default function HomeScreen() {
                   title={t("home.priceUpdates.title", { count: priceUpdateCardCount })}
                   description={t("home.priceUpdates.description")}
                   actionLabel={t("home.priceUpdates.open")}
-                  onPress={() => router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } })}
+                  onPress={() => router.push({ pathname: PRICE_REVIEW_ROUTE, params: { view: PRICE_UPDATES_REVIEW_VIEW } })}
                 />
               ) : null}
             </View>

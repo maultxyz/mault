@@ -24,16 +24,19 @@ export const manaboxAdapter: ExportAdapter = {
     "Language",
     "Purchase price (USD)",
   ],
-  row: ({ card, quantity, isFoil, condition, language }) => [
-    csvEscape(card.name),
-    card.set.toUpperCase(),
-    csvEscape(card.setName),
-    card.collectorNumber,
-    isFoil ? "foil" : "",
-    String(quantity),
-    card.id,
-    conditionLabel(condition),
-    MANABOX_LANGUAGE_CODES[language] ?? language,
-    purchasePrice(card, isFoil),
-  ],
+  row: (entry) => {
+    const { card, quantity, isFoil, condition, language } = entry;
+    return [
+      csvEscape(card.name),
+      card.set.toUpperCase(),
+      csvEscape(card.setName),
+      card.collectorNumber,
+      isFoil ? "foil" : "",
+      String(quantity),
+      card.id,
+      conditionLabel(condition),
+      MANABOX_LANGUAGE_CODES[language] ?? language,
+      purchasePrice(entry),
+    ];
+  },
 };

@@ -165,7 +165,7 @@ jobs:
           SHORTENER=false
           if grep -qE '^(packages/web/|packages/shared/|Dockerfile\.web$|nginx\.conf$|docker/web-env\.sh$)' <<< "$FILES"; then WEB=true; fi
           if grep -qE '^(packages/server/|packages/shared/|drizzle/|Dockerfile\.server$)' <<< "$FILES"; then SERVER=true; fi
-          if grep -qE '^(packages/api-docs/|packages/shared/|Dockerfile\.api-docs$)' <<< "$FILES"; then DOCS=true; fi
+          if grep -qE '^(packages/api-docs/|packages/shared/|Dockerfile\.api-docs$|docker/api-docs-nginx\.conf$)' <<< "$FILES"; then DOCS=true; fi
           if grep -qE '^(packages/bot/|Dockerfile\.bot$)' <<< "$FILES"; then BOT=true; fi
           if grep -qE '^(packages/shortener/|packages/shared/|Dockerfile\.shortener$)' <<< "$FILES"; then SHORTENER=true; fi
 

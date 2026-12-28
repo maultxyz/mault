@@ -12,6 +12,7 @@ import type { PickFocusViewProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
 import {
   IconAlertTriangle,
+  IconArrowsMinimize,
   IconCheck,
   IconChevronLeft,
   IconEyeOff,
@@ -36,6 +37,7 @@ export function PickFocusView({
   onComplete,
   completedCount,
   completeLabel,
+  onClose,
 }: PickFocusViewProps) {
   const { t } = useTranslation("business");
   const firstUnpickedIndex = entries.findIndex(
@@ -115,7 +117,19 @@ export function PickFocusView({
   const swiping = swipeDelta !== 0;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-card bg-card">
+    <div className="relative flex flex-col overflow-hidden rounded-card border bg-card">
+      {onClose && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute top-1.5 right-1.5 z-10"
+          aria-label={t("orders.pickWalk.shrink")}
+          title={t("orders.pickWalk.shrink")}
+          onClick={onClose}
+        >
+          <IconArrowsMinimize />
+        </Button>
+      )}
       {complete ? (
         <div className="flex flex-col items-center justify-center gap-4 p-6 text-center">
           <p className="text-lg font-semibold">{t("orders.pickWalk.allPicked")}</p>
@@ -134,30 +148,14 @@ export function PickFocusView({
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
           >
-            {entry.locationName ? (
-              <div className="flex shrink-0 flex-col items-center gap-1 text-center">
-                <p className="max-w-full truncate text-sm font-medium text-foreground/70">
-                  {pickWalkPlaceTitle(entry, t)}
-                </p>
-                <p className="font-heading text-6xl leading-none font-semibold tabular-nums">
-                  {(entry.locationPosition ?? 0) + 1}
-                </p>
-                <p className="text-2xs font-medium uppercase tracking-wider text-foreground/50">
-                  {t("orders.pickWalk.slot", {
-                    position: (entry.locationPosition ?? 0) + 1,
-                  })}
-                </p>
-              </div>
-            ) : (
-              <div className="flex shrink-0 flex-col items-center gap-1 text-center">
-                <p className="max-w-full truncate text-sm font-medium text-foreground/70">
-                  {pickWalkPlaceTitle(entry, t)}
-                </p>
-                <p className="font-heading text-3xl leading-tight font-semibold">
-                  {pickWalkSpotLabel(entry, t)}
-                </p>
-              </div>
-            )}
+            <div className="flex max-w-full shrink-0 flex-col items-center gap-1 text-center">
+              <p className="max-w-full truncate text-base font-semibold">
+                {pickWalkPlaceTitle(entry, t)}
+              </p>
+              <p className="font-heading text-4xl leading-none font-semibold text-primary tabular-nums">
+                {pickWalkSpotLabel(entry, t)}
+              </p>
+            </div>
             <div
               className={cn(
                 "relative touch-pan-y select-none transition-transform",
@@ -180,7 +178,7 @@ export function PickFocusView({
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute inset-x-0 top-6 text-center text-2xl font-bold uppercase tracking-wider",
+                    "absolute inset-x-0 top-6 text-center text-2xl font-bold",
                     swipeDelta > 0 ? "text-success-foreground" : "text-warning-strong",
                   )}
                 >
@@ -208,10 +206,10 @@ export function PickFocusView({
                 </p>
               )}
             </div>
-            <p className="text-2xs text-foreground/50">
+            <p className="text-xs text-foreground/70">
               {t("orders.batch.focusSwipeHint")}
             </p>
-            <p className="text-2xs tabular-nums text-foreground/50">
+            <p className="text-xs text-foreground/70 tabular-nums">
               {t("orders.pickWalk.cardPosition", {
                 index: cursor + 1,
                 total: entries.length,

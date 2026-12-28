@@ -19,15 +19,8 @@ import { useModuleConfigs } from "@/features/calibration/api/use-module-configs"
 import { useOfflineCalibration } from "@/features/calibration/api/use-offline-calibration";
 import { useResetToNeutral } from "@/features/scanner/api/use-reset-to-neutral";
 import { useRetractCard } from "@/features/scanner/api/use-retract-card";
-import {
-  buildCalibrationDebugText,
-  defaultSliderValues,
-} from "@/features/calibration/lib/calibration-utils";
-import {
-  buildCalibrationExport,
-  downloadCalibrationExport,
-  parseCalibrationExport,
-} from "@/features/calibration/lib/calibration-export";
+import { defaultSliderValues } from "@/features/calibration/lib/calibration-utils";
+import { downloadCalibrationExport } from "@/features/calibration/lib/calibration-export";
 import { useConnectWithStaleCheck } from "@/hooks/use-connect-with-stale-check";
 import type {
   ActivePositions,
@@ -47,6 +40,8 @@ import {
   SERVO_TEST_PUSHER_HOLD_MS,
 } from "@/lib/constants/timing";
 import {
+  buildCalibrationDebugText,
+  buildCalibrationExport,
   computeBinCount,
   DEFAULT_CALIBRATION,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
@@ -56,6 +51,7 @@ import {
   DEFAULT_SCAN_REGION,
   type BinRoute,
   type FeederCalibration,
+  parseCalibrationExport,
   parseSerialReply,
   recenterSpeedPulse,
   type ScanRegion,

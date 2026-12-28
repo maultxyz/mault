@@ -57,7 +57,8 @@ function isKnownScope(scope: unknown): scope is CollectionMatchScope {
     typeof candidate.gameKey === "string" &&
     candidate.gameKey in ADAPTERS_BY_GAME_KEY &&
     typeof candidate.lang === "string" &&
-    typeof candidate.matchAllLanguages === "boolean"
+    typeof candidate.matchAllLanguages === "boolean" &&
+    (candidate.matchLanguages === undefined || Array.isArray(candidate.matchLanguages))
   );
 }
 
@@ -84,6 +85,10 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
       isStaff: await isPlatformStaff(c.get("userId")),
     }),
     isScanSecondAttemptEnabled: isFeatureEnabled("scanSecondAttempt", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
+    isOverlappingRoutesEnabled: isFeatureEnabled("overlappingRoutes", {
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),
     }),

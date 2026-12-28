@@ -6,16 +6,28 @@ import {
   groupExportCards,
   exportEntryKey,
   supportsGame,
+  unmatchedExportCards,
+  type CardExportFile,
+  type ExportAdapter,
   type ExportContext,
 } from "@magic-vault/shared";
 import type { Context } from "hono";
+import { db } from "../db";
+import { cardKingdomPrices } from "../db/schema";
 import type { CardExportInput, CardExportResult } from "./interfaces/card-export";
 import { resolveTcgplayerSkus } from "./tcgplayer-skus";
+
+async function hasProductsToMatch(adapter: ExportAdapter): Promise<boolean> {
+  if (adapter.productMatch?.source !== "cardkingdom") return true;
+  const rows = await db.select({ productId: cardKingdomPrices.productId }).from(cardKingdomPrices).limit(1);
+  return rows.length > 0;
+}
 
 export async function buildCardExport({
   format,
   customTemplate,
   combineDuplicates,
+  includesUnmatchedCards,
   cards,
   gameKeys,
   game,
@@ -53,10 +65,24 @@ export async function buildCardExport({
     success: true,
     csv: buildExportCsv(adapter, cards, ctx, combineDuplicates),
     filename: exportFilename(adapter, slug),
+    ...(includesUnmatchedCards
+      ? {
+          unmatchedCards: (await hasProductsToMatch(adapter))
+            ? unmatchedExportCards(adapter, cards, ctx)
+            : [],
+        }
+      : {}),
   };
 }
 
-export function csvResponse(c: Context, csv: string, filename: string): Response {
+export function cardExportResponse(
+  c: Context,
+  { csv, filename, unmatchedCards }: Extract<CardExportResult, { success: true }>,
+): Response {
+  if (unmatchedCards) {
+    const data: CardExportFile = { csv, unmatchedCards };
+    return c.json({ success: true, data });
+  }
   return c.body(csv, 200, {
     "Content-Type": "text/csv; charset=utf-8",
     "Content-Disposition": `attachment; filename="${filename.replace(/[^\w.-]/g, "_")}"`,

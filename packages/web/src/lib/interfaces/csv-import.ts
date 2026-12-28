@@ -2,10 +2,10 @@ import type {
   CsvImportField,
   CsvImportMapping,
   CsvImportTable,
+  CsvImportTemplateType,
+  ImportTemplateRow,
   PickListEntryInput,
 } from "@magic-vault/shared";
-
-export type CsvImportDialogType = "orders" | "picks";
 
 export interface CsvImportDialogProps {
   open: boolean;
@@ -16,17 +16,8 @@ export interface CsvImportDialogProps {
   onImport: (entries: PickListEntryInput[]) => Promise<boolean>;
 }
 
-export interface ImportTemplateRow {
-  guid: string;
-  name: string;
-  type: string;
-  mapping: CsvImportMapping;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface UseCsvImportOptions {
-  type: CsvImportDialogType;
+  type: CsvImportTemplateType;
   text: string;
   enabled: boolean;
 }

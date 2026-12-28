@@ -1,5 +1,5 @@
 import type { CardPriceDetails } from "./card-prices";
-import type { ApiScannedCard } from "@magic-vault/shared";
+import type { ApiCollection, ApiScannedCard } from "@magic-vault/shared";
 
 export interface PublicApiCardCursor {
   t?: string;
@@ -66,6 +66,7 @@ export interface PublicApiCardRow {
   collector_number: string;
   rarity: string;
   tcgplayer_product_id: string | null;
+  is_in_priced_language?: boolean | null;
   price_usd: number | string | null;
   price_usd_foil: number | string | null;
   price_eur: number | string | null;
@@ -104,6 +105,20 @@ export type PublicApiCardWriteResult =
   | { status: "ok"; card: ApiScannedCard }
   | { status: "card_not_found" }
   | { status: "location_not_found" };
+
+export interface PublicApiNewCollection {
+  name: string;
+  gameId: number;
+  gameKey: string;
+  lang: string;
+  matchAllLanguages: boolean;
+  matchLanguages: string[];
+}
+
+export type PublicApiCollectionCreateResult =
+  | { status: "ok"; collection: ApiCollection }
+  | { status: "name_taken" }
+  | { status: "limit_reached"; message: string };
 
 export interface PublicApiDeletedCard {
   imageKey: string | null;

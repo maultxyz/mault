@@ -10,12 +10,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { CsvExportColumnEditorProps } from "@/lib/interfaces/csv-export-templates";
 import {
+  CSV_EXPORT_TEMPLATE_COLUMNS_MAX,
+  CSV_EXPORT_TEMPLATE_HEADER_MAX_LENGTH,
   csvExportColumnId,
   csvExportColumnOptions,
-} from "@/features/csv-export-templates/lib/column-options";
-import type { CsvExportColumnEditorProps } from "@/lib/interfaces/csv-export-templates";
-import { CSV_EXPORT_TEMPLATE_COLUMNS_MAX, CSV_EXPORT_TEMPLATE_HEADER_MAX_LENGTH } from "@magic-vault/shared";
+} from "@magic-vault/shared";
 import { IconArrowDown, IconArrowUp, IconTrash } from "@tabler/icons-react";
 import { useId } from "react";
 import { useFieldArray } from "react-hook-form";
@@ -25,7 +26,7 @@ export function CsvExportColumnEditor({ control, register, game }: CsvExportColu
   const { t } = useTranslation("settings");
   const addLabelId = useId();
   const { fields, append, remove, move } = useFieldArray({ control, name: "columns" });
-  const options = csvExportColumnOptions(game, t);
+  const options = csvExportColumnOptions(game, (key) => t(`csvExports.copyColumns.${key}`));
   const optionsById = new Map(options.map((option) => [csvExportColumnId(option), option]));
   const usedIds = new Set(fields.map(csvExportColumnId));
   const availableOptions = options.filter((option) => !usedIds.has(csvExportColumnId(option)));
@@ -40,13 +41,13 @@ export function CsvExportColumnEditor({ control, register, game }: CsvExportColu
           const option = optionsById.get(csvExportColumnId(column));
           const label = option?.label ?? column.key;
           return (
-            <li key={column.id} className="flex items-center gap-3 px-3 py-2 md:gap-2 md:py-1.5">
+            <li key={column.id} className="flex items-center gap-3 px-3 py-2 max-md:flex-wrap md:gap-2 md:py-1.5">
               <span className="w-6 shrink-0 text-right text-xs tabular-nums text-foreground/70">
                 {index + 1}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm">{label}</span>
               <Input
-                className="w-48 shrink-0"
+                className="shrink-0 max-md:order-last max-md:w-full md:w-48"
                 maxLength={CSV_EXPORT_TEMPLATE_HEADER_MAX_LENGTH}
                 placeholder={option?.defaultHeader ?? column.key}
                 aria-label={t("csvExports.dialog.headerFor", { column: label })}

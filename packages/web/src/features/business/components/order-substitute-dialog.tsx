@@ -83,7 +83,7 @@ export function OrderSubstituteDialog({ order, lineIndex, onOpenChange }: OrderS
           <ul className="flex max-h-[60svh] flex-col divide-y divide-border overflow-y-auto rounded-lg bg-foreground/6">
             {substitutes.map(({ entry, differences }) => (
               <li key={entry.scanId} className="flex items-center gap-2.5 px-2.5 py-2">
-                <CardThumbnail image={entry.card.image} className="w-10 shrink-0" />
+                <CardThumbnail image={entry.card.image} previewName={entry.card.name} className="w-10 shrink-0" />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <p className="truncate text-sm font-medium">
                     {t("orders.printing", {

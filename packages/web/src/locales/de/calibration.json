@@ -3,7 +3,7 @@
     "start": "Rollen reinigen",
     "stop": "Rollen stoppen",
     "activeTitle": "Die Rollen drehen sich",
-    "activeDescription": "Halte ein feuchtes, fusselfreies Tuch an die Rollen. Drücke auf Rollen stoppen, wenn sie sauber sind."
+    "activeDescription": "Halte ein feuchtes, fusselfreies Tuch daran. Drücke auf Rollen stoppen, wenn sie sauber sind."
   },
   "page": {
     "title": "Sortierer einrichten",
@@ -24,10 +24,10 @@
     "label": "Sortiermodule",
     "value": "{{count}} Modul",
     "value_other": "{{count}} Module",
-    "description": "Wie viele physische Sortiermodule verbaut sind. Ändert die Anzahl der verfügbaren Fächer sowie die Abschnitte unten.",
+    "description": "Wie viele Sortiermodule verbaut sind. Bestimmt die Anzahl der Fächer.",
     "reduceConfirm": {
       "title": "Modulanzahl verringern?",
-      "description": "Eine Reduzierung auf {{count}} Module entfernt die Sortierregeln und Kalibrierungsdaten für Module und Fächer über dieser Anzahl, in allen Vorlagen.",
+      "description": "Entfernt Sortierregeln und Kalibrierung für Module und Fächer über {{count}} Module hinaus, in allen Vorlagen.",
       "confirm": "Modulanzahl ändern"
     },
     "detect": {
@@ -42,7 +42,7 @@
     "banner": "Dieser Sortierer nutzt das veraltete Legacy-Kanallayout, begrenzt auf 3 Module. Verkable Modul 1 so, dass es bei Kanal 0 beginnt, und wechsle dann zum Standard-Layout, um bis zu 5 Module zu unterstützen.",
     "bannerAction": "Auf Standard umstellen",
     "confirmTitle": "Zum Standard-Layout wechseln?",
-    "confirmDescription": "Mach das erst, nachdem Modul 1 so verkabelt ist, dass es bei PCA9685-Kanal 0 beginnt (Modul 2 bei 3, Modul 3 bei 6, der Einzug direkt nach dem letzten Modul). Bis dahin bewegen sich die Servos auf den falschen Kanälen. Das Legacy-Layout kann danach nicht mehr ausgewählt werden.",
+    "confirmDescription": "Erst umverkabeln: Modul 1 ab PCA9685-Kanal 0, Modul 2 ab 3, Modul 3 ab 6, dann der Einzug. Sonst bewegen sich falsche Servos. Du kannst nicht zurückwechseln.",
     "confirm": "Neu verkabelt, umstellen",
     "cancel": "Abbrechen",
     "done": "Auf das Standard-Kanallayout umgestellt.",
@@ -52,7 +52,12 @@
     "title": "Vorschaufunktionen",
     "badge": "Vorschau",
     "pipelinedFeedLabel": "Nächste Karte während des Sortierens scannen",
-    "pipelinedFeedDescription": "Führt die nächste Karte zu und scannt sie, sobald die vorherige Modul 1 verlassen hat, statt zu warten, bis sie ihr Fach erreicht. Erfordert Firmware 2.1.0 oder neuer und aktivierte automatische Zufuhr. Schalte dies aus, wenn Karten klemmen oder Scans die sich bewegende Karte erfassen."
+    "pipelinedFeedDescription": "Beschleunigt das Sortieren. Erfordert Firmware 2.1.0 oder neuer und automatische Zufuhr. Ausschalten, wenn Karten klemmen.",
+    "overlappingRoutesLabel": "Wahnsinnsgeschwindigkeit",
+    "overlappingRoutesConfirmTitle": "Wahnsinnsgeschwindigkeit einschalten?",
+    "overlappingRoutesConfirmDescription": "Karten können zusammenstoßen, klemmen, beschädigt werden oder im falschen Fach landen. Teste mit Karten, bei denen Schäden egal sind, und bleib beim Sortierer.",
+    "overlappingRoutesConfirm": "Einschalten",
+    "overlappingRoutesDescription": "Sortiert mehrere Karten gleichzeitig. Erfordert „Nächste Karte während des Sortierens scannen“. Ausschalten, wenn Karten klemmen."
   },
   "sections": {
     "scanRegion": "Kamera",
@@ -101,29 +106,29 @@
     "hideAdvanced": "Rohwerte ausblenden",
     "speedLabel": "Zuführgeschwindigkeit",
     "stopPulseLabel": "Haltepunkt",
-    "stopPulseDescription": "Der Impuls, bei dem dieser Zuführmotor stillsteht. Er unterscheidet sich etwas von Servo zu Servo. Stelle ihn so ein, dass sich die Zuführung bei der kurzen Vorschau nicht mehr bewegt; die Geschwindigkeitsprozente werden dann von hier aus gemessen.",
+    "stopPulseDescription": "Der Impuls, bei dem der Zuführmotor stillsteht. Stelle ihn ein, bis er sich in der Vorschau nicht mehr bewegt.",
     "stopPulseDefault": "Standard ({{pulse}})",
     "resetStopPulse": "Haltepunkt zurücksetzen",
-    "speedTooltip": "Wie schnell und in welche Richtung der Zuführmotor dreht. 0 % bedeutet gestoppt; ziehe in eine der beiden Richtungen, um dort schneller zu werden.",
+    "speedTooltip": "Wie schnell und in welche Richtung der Zuführmotor dreht. 0 % bedeutet gestoppt.",
     "forward": "Vorwärts",
     "reverse": "Rückwärts",
     "timeoutLabel": "Timeout (ms)",
     "feedRetryCountLabel": "Einzugswiederholungen",
-    "feedRetryCountDescription": "Wenn ein Einzug ohne Karte abläuft, wird der Einzugsbefehl bis zu so oft erneut gesendet, bevor pausiert wird. 0 schaltet Wiederholungen aus.",
+    "feedRetryCountDescription": "Wie oft ein Einzug ohne Karte wiederholt wird, bevor pausiert wird. 0 schaltet Wiederholungen aus.",
     "pulseDurationLabel": "Impulsdauer (ms)",
     "continuousFeedButton": "Dauerhafte Zuführung",
     "pauseDurationLabel": "Pausendauer (ms)",
     "settleDurationLabel": "Verzögerung für letzte Kartenerkennung (ms)",
-    "settleDurationDescription": "Zusätzliche Zeit, um die Zuführung fortzusetzen, nachdem der Sensor von Modul 1 die letzte Karte im Zuführbehälter erkannt hat, damit sie vollständig in den Mechanismus einläuft, bevor der Motor stoppt.",
+    "settleDurationDescription": "Zusätzliche Zuführzeit, damit die letzte Karte vollständig einläuft.",
     "reverseDurationLabel": "Nach dem Einzug zurückrollen (ms)",
-    "reverseDurationDescription": "Sobald eine Karte Modul 1 erreicht, dreht die Rolle so lange rückwärts, damit die nächste Karte im Magazin zurückgezogen wird, statt nachzurutschen und doppelt eingezogen zu werden. 0 schaltet es aus.",
+    "reverseDurationDescription": "Dreht die Rolle nach jeder Karte rückwärts, um doppelten Einzug zu verhindern. 0 schaltet es aus.",
     "reverseSpeedLabel": "Rückrollgeschwindigkeit",
     "off": "Aus",
     "stopPulseDefaultNote": "Standard"
   },
   "feederTest": {
     "heading": "Zuführungstest",
-    "description": "Karten ohne Scan direkt ins untere Fach zuführen. Lass den Test laufen und passe die Zuführung auf der Seite „Servos & Zuführung“ an: Änderungen gelten ab der nächsten Karte und bleiben ungespeichert, bis du speicherst.",
+    "description": "Führt Karten ohne Scan ins untere Fach, damit du die Zuführung live einstellen kannst.",
     "runUntilStoppedLabel": "Zuführen bis zum Stopp",
     "cardsToSendLabel": "Anzahl Karten",
     "start": "Zuführung starten",
@@ -156,7 +161,7 @@
     "positionLabel": "Position",
     "editingPosition": "Bearbeite: {{position}}",
     "noPositionSelected": "Wähle oben eine Position zum Bearbeiten",
-    "percentSliderTooltip": "Wie weit dieser Servo bewegt ist, als Prozentsatz seines gesamten Bewegungsbereichs. Wähle oben eine Position und ziehe diesen Regler, um sie zu ändern. Sie wird zusammen mit allem anderen gespeichert, wenn du auf Speichern klickst.",
+    "percentSliderTooltip": "Wie weit dieser Servo bewegt ist. Wähle oben eine Position und ziehe, um sie zu ändern.",
     "rawPulseTooltip": "Rohe Servo-Impulsposition (120-490), der genaue an das Gerät gesendete Wert.",
     "rawPulseToggleLabel": "Rohe Impulswerte",
     "testServoTooltipGate": "Test: öffnet die Klappe kurz und schließt sie wieder, damit du die Bewegung beobachten kannst.",
@@ -170,17 +175,17 @@
     },
     "pusherOffsetWarning": "Mehr als {{percent}}% von neutral entfernt. Der Arm sollte die Innenwand nicht berühren, und je weiter du gehst, desto größer das Risiko, dass Zahnräder überspringen oder der Hebel auf der Welle verrutscht.",
     "paddleOpenDelayLabel": "Paddel-Öffnungsverzögerung (ms)",
-    "paddleOpenDelayDescription": "Wie lange sich das Paddel absenken kann, bevor der Schieber auslöst. Länger einstellen, wenn der Schieber die Karte trifft, bevor das Paddel ganz unten ist; kürzer für schnelleres Sortieren.",
+    "paddleOpenDelayDescription": "Zeit zum Absenken des Paddels, bevor der Schieber auslöst. Erhöhen, wenn Karten zu früh getroffen werden.",
     "pusherHoldDurationLabel": "Schieber-Haltezeit (ms)",
-    "pusherHoldDurationDescription": "Wie lange der Schieber ausgefahren bleibt, bevor er in die Neutralstellung zurückkehrt. Länger einstellen, wenn Karten nicht vollständig hinausgeschoben werden; möglichst kurz halten, da das Drücken gegen den Anschlag das Servohorn belastet.",
+    "pusherHoldDurationDescription": "Wie lange der Schieber ausgefahren bleibt. Kurz halten, da das Drücken das Servohorn belastet.",
     "paddleCloseDelayLabel": "Paddel-Schließverzögerung (ms)",
-    "paddleCloseDelayDescription": "Wie lange nach dem Auslösen des Schiebers, bis sich das Paddel dieses Moduls wieder schließt, unabhängig davon, wann der Schieber selbst zurückkehrt. Länger einstellen, wenn Karten nicht vollständig frei sind, bevor sich das Tor schließt.",
+    "paddleCloseDelayDescription": "Wartezeit nach dem Schieber, bis sich das Paddel schließt. Erhöhen, wenn Karten nicht frei sind.",
     "pushTestLabel": "Schiebe-Timing testen",
-    "pushTestTooltip": "Führt den Schiebevorgang dieses Moduls genau wie beim Sortieren aus, mit der Haltezeit und Paddel-Schließverzögerung oben (auch ungespeichert). Es wird keine Karte zugeführt; lege vorher eine Karte in das Modul, um zu sehen, wie sie hinausgeschoben wird."
+    "pushTestTooltip": "Führt den Schiebevorgang mit den Zeiten oben aus. Lege vorher zum Testen eine Karte ein."
   },
   "scanRegionCalibrationPanel": {
     "instructions": "Ziehe das Rechteck, um es zu verschieben, oder ziehe den Griff, um die Größe zu ändern. Richte es an einer Karte in Modul 1 aus.",
-    "liveDetectionHint": "Das gestrichelte Rechteck ist der Ausweich-Zuschnitt, der verwendet wird, wenn die Live-Erkennung die Karte nicht findet. Das bearbeitest du hier. Die durchgezogene Kontur ist eine Live-Vorschau dessen, was die Erkennung sieht.",
+    "liveDetectionHint": "Du bearbeitest den gestrichelten Ausweich-Zuschnitt. Die durchgezogene Kontur zeigt, was die Live-Erkennung sieht.",
     "connecting": "Verbindung wird hergestellt…",
     "reconnectWebcam": "Webcam erneut verbinden",
     "connectWebcam": "Webcam verbinden",
@@ -188,20 +193,20 @@
     "resetToDefault": "Auf Standard zurücksetzen",
     "currentSummary": "{{coverage}}% Abdeckung, {{offsetX}}% / {{offsetY}}% Versatz",
     "captureSettleLabel": "Aufnahme-Verzögerung (ms)",
-    "captureSettleDescription": "Wie lange nach der Bestätigung der Zuführung gewartet wird, bevor ein Bild aufgenommen wird, damit die Karte vollständig still liegt und scharf ist.",
+    "captureSettleDescription": "Wartezeit nach dem Eintreffen einer Karte, damit sie still liegt und scharf ist.",
     "stillCardTimeoutLabel": "Zeitlimit für ruhige Karte (ms)",
-    "stillCardTimeoutDescription": "Wie lange nach der Aufnahme-Verzögerung noch gewartet wird, bis die Karte still liegt, bevor trotzdem aufgenommen wird. Das Bild wird aufgenommen, sobald die Karte still liegt. Stelle die Aufnahme-Verzögerung auf 0, um aufzunehmen, sobald die Karte sich nicht mehr bewegt.",
+    "stillCardTimeoutDescription": "Wie lange nach der Aufnahme-Verzögerung auf Stillstand gewartet wird, bevor trotzdem aufgenommen wird.",
     "matchesNeededLabel": "Benötigte Übereinstimmungen",
-    "matchesNeededDescription": "Wie viele aufeinanderfolgende Bilder dieselbe Karte bestätigen müssen, bevor ein Scan akzeptiert wird. 1 ist am schnellsten; höhere Werte sind zuverlässiger, aber langsamer.",
+    "matchesNeededDescription": "Aufeinanderfolgende Bilder, die übereinstimmen müssen. Höhere Werte sind zuverlässiger, aber langsamer.",
     "flipCameraLabel": "Kamera um 180° drehen",
-    "flipCameraDescription": "Dreht das Kamerabild auf den Kopf, für eine Kamera, die andersherum montiert ist. Gilt für Scans und jede Vorschau der angeschlossenen Kamera dieses Sortierers, nicht für Telefonfotos.",
+    "flipCameraDescription": "Für eine Kamera, die andersherum montiert ist. Gilt nicht für Telefonfotos.",
     "checkBothOrientationsLabel": "Beide Richtungen prüfen",
-    "checkBothOrientationsDescription": "Gleicht die Karte zusätzlich um 180° gedreht ab, damit auch verkehrt herum eingezogene Karten erkannt werden. Deaktivieren, wenn alle Karten gleich ausgerichtet eingezogen werden, um jeden Scan zu beschleunigen.",
+    "checkBothOrientationsDescription": "Erkennt auch verkehrt herum eingezogene Karten. Ausschalten für schnellere Scans, wenn alle gleich ausgerichtet sind.",
     "executionProviderLabel": "KI-Erkennungs-Backend",
-    "executionProviderDescription": "Welches Backend das Modell für den Kartenabgleich in deinem Browser ausführt (die Kartenerkennung läuft immer auf WASM, weil sie dort schneller ist). WASM ist die Standardeinstellung und funktioniert überall, betreibt aber jeweils nur einen Sortierer. WebGPU kann auf manchen GPUs schneller sein, betreibt mehrere Sortierer gleichzeitig und fällt auf WASM zurück, wenn es nicht startet.",
+    "executionProviderDescription": "WASM funktioniert überall, betreibt aber jeweils nur einen Sortierer. WebGPU betreibt mehrere.",
     "executionProviderWebGpu": "WebGPU",
     "regionLabel": "Scanbereich",
-    "regionKeyboardHint": "Ziehe den gestrichelten Rahmen oder fokussiere ihn, verschiebe ihn mit den Pfeiltasten und ändere seine Größe mit Plus und Minus. Halte die Umschalttaste gedrückt für größere Schritte.",
+    "regionKeyboardHint": "Ziehe den Rahmen oder nutze Pfeiltasten zum Verschieben und Plus oder Minus für die Größe.",
     "executionProviderWasm": "WASM (Standard)",
     "executionProviderNative": "Mault Desktop führt Kartenerkennung und Abgleich direkt auf diesem Computer aus. Das ist schneller als beide Browser-Backends, daher gilt diese Einstellung hier nicht.",
     "usePhoneAsCamera": "Telefon als Kamera verwenden",
@@ -223,14 +228,14 @@
     "backToCameraSettings": "Zurück zu den Kameraeinstellungen",
     "setup": {
       "heading": "Kamera und Scanbereich",
-      "description": "Wähle die Kamera und stelle ihr Bild ein. Richte dann den Scanbereich an einer Karte in Modul 1 aus.",
+      "description": "Stelle die Kamera ein und richte den Scanbereich an einer Karte in Modul 1 aus.",
       "sourceHeading": "Kameraquelle",
       "scanAreaHeading": "Scanbereich",
       "pictureHeading": "Bild"
     },
     "timing": {
       "heading": "Aufnahmezeitpunkt",
-      "description": "Wann das Foto nach dem Eintreffen einer Karte aufgenommen wird und wie viele Bilder übereinstimmen müssen."
+      "description": "Wann das Foto aufgenommen wird und wie viele Bilder übereinstimmen müssen."
     },
     "recognition": {
       "heading": "Erkennung",
@@ -241,30 +246,30 @@
       "description": "Werkzeuge im Vollbild, um Scans zu prüfen oder die Erkennung für diesen Sortierer einzustellen.",
       "printingCheck": {
         "title": "Scanprüfung",
-        "description": "Lege eine bekannte Karte in Modul 1 und sieh, wie ein Scan sie erkennen würde."
+        "description": "Lege eine bekannte Karte in Modul 1 und sieh, wie ein Scan sie erkennt."
       },
       "foilCalibration": {
         "title": "Foil-Erkennung kalibrieren",
-        "description": "Lass einen Stapel Foil-Karten und einen Stapel normaler Karten durchlaufen, um die LED-Farbverschiebungsprüfung für diesen Sortierer einzustellen."
+        "description": "Lass einen Foil-Stapel und einen normalen Stapel durchlaufen, um die Foil-Erkennung dieses Sortierers einzustellen."
       }
     }
   },
   "foilLightingCalibration": {
     "heading": "Foil-Erkennung kalibrieren",
-    "description": "Lässt erst einen Stapel Foil-Karten und dann einen Stapel normaler Karten durch den Sortierer laufen, fotografiert jede Karte unter jeder LED des Streifens bei den gewählten Kamerabelichtungen und sucht die Belichtung, die LEDs und die Schwelle für Farbverschiebung, die beide Stapel am besten trennen. Gemessene Karten bleiben für diesen Sortierer gespeichert, du kannst falsch erkannte Karten also später ergänzen. Übernommene Einstellungen werden gespeichert, wenn du auf Speichern drückst.",
+    "description": "Misst einen Foil-Stapel und einen normalen Stapel, um die besten Einstellungen für diesen Sortierer zu finden.",
     "exposureNotLocked": "Sperre zuerst die Belichtung der Kamera. Die Foil-Prüfung läuft nur mit gesperrter Belichtung, also braucht die Kalibrierung sie auch.",
     "measuredCount_one": "{{count}} Karte gemessen",
     "measuredCount_other": "{{count}} Karten gemessen",
     "stacks": {
       "foil": {
         "heading": "1. Foil-Karten",
-        "help": "Lege nur Foil-Karten in den Einzug. Jede Karte wird gemessen und dann ins unterste Fach geworfen, bis der Einzug leer ist.",
+        "help": "Lege nur Foil-Karten ein. Jede wird gemessen und dann ins unterste Fach geworfen.",
         "run": "Foil-Stapel starten",
         "runMore": "Weitere Foil-Karten messen"
       },
       "nonFoil": {
         "heading": "2. Normale Karten",
-        "help": "Lege nur normale Karten ohne Foil ein. Glänzende und helle Karten helfen am meisten, weil gerade sie wie Foil aussehen können.",
+        "help": "Lege nur normale Karten ohne Foil ein. Glänzende und helle helfen am meisten.",
         "run": "Normalen Stapel starten",
         "runMore": "Weitere normale Karten messen"
       }
@@ -309,7 +314,7 @@
     "unsavedNotice": "Die Einstellungen der Foil-Erkennung wurden geändert. Drücke auf der Kameraseite auf Speichern, um sie beim Scannen zu verwenden.",
     "log": {
       "heading": "Gemessene Karten",
-      "help": "Neueste zuerst. Entferne eine Karte, die im falschen Stapel lag, dann werden die Ergebnisse ohne sie neu berechnet. Behalte echte Foils, die übersehen wurden, sonst sehen die Ergebnisse besser aus, als sie sind.",
+      "help": "Entferne nur Karten aus dem falschen Stapel. Behalte übersehene Foils, sonst wirken die Ergebnisse zu gut.",
       "removedCount_one": "{{count}} Karte entfernt",
       "removedCount_other": "{{count}} Karten entfernt",
       "photo": "Foto von Karte {{number}}",
@@ -348,12 +353,12 @@
       "noLeds": "LEDs aus"
     },
     "exposuresHeading": "Zu messende Kamerabelichtungen",
-    "exposuresHelp": "Weniger Belichtungen machen jede Karte schneller. Empfohlen werden nur Belichtungen, bei denen jede gespeicherte Karte gemessen wurde.",
+    "exposuresHelp": "Weniger ist schneller. Empfohlen werden nur Belichtungen, die für jede gespeicherte Karte gemessen wurden.",
     "noExposureChosen": "Wähle mindestens eine Kamerabelichtung.",
     "noSharedExposure": "Die gespeicherten Karten haben keine gemeinsame Kamerabelichtung und lassen sich deshalb nicht vergleichen. Entferne die Karten mit anderen Belichtungen oder beginne neu.",
     "keptNotice": "Enthält auch Karten aus früheren Läufen. Beginne neu, wenn sich das Licht um die Kamera geändert hat, zum Beispiel nach dem Anbringen oder Entfernen einer Abschirmung.",
     "startOverTitle": "Neu beginnen?",
-    "startOverDescription": "Das löscht alle gemessenen Karten dieses Sortierers. Die aktuellen Einstellungen der Foil-Erkennung bleiben unverändert.",
+    "startOverDescription": "Löscht alle gemessenen Karten dieses Sortierers. Die aktuellen Einstellungen der Foil-Erkennung bleiben.",
     "startOverConfirm": "Gemessene Karten löschen",
     "cancel": "Abbrechen",
     "loading": "Gespeicherte Karten werden geladen",
@@ -363,7 +368,7 @@
     "download": "Messwerte herunterladen",
     "strictness": {
       "label": "Strenge",
-      "help": "Strenger heißt, dass sich die Farbe zwischen den LEDs stärker ändern muss, bevor eine Karte als Foil zählt: Weniger normale Karten werden als Foil erkannt, aber mehr Foil-Karten übersehen.",
+      "help": "Strenger markiert weniger normale Karten als Foil, übersieht aber mehr Foil-Karten.",
       "value": "Farbverschiebung {{threshold}}",
       "counts": "Bei den gespeicherten Karten: {{missed}} von {{foilTotal}} Foil-Karten übersehen, {{falseFoils}} von {{nonFoilTotal}} normalen Karten als Foil erkannt.",
       "notMeasured": "Miss Karten bei der aktuellen Kamerabelichtung, um zu sehen, wie viele Fehler diese Strenge macht."
@@ -388,7 +393,7 @@
       "showDetails": "Alle Einstellungen anzeigen",
       "showWizard": "Schritt-für-Schritt-Anleitung",
       "prepare": {
-        "intro": "Der Sortierer beleuchtet jede Karte nacheinander mit seinen LEDs und misst, wie stark sich die Farben ändern. Foil ändert die Farbe zwischen den LEDs, normale Karten kaum. Diese Schritte finden die Einstellungen, die beide an diesem Sortierer unterscheiden.",
+        "intro": "Foil ändert zwischen den LEDs die Farbe, normale Karten kaum. Diese Schritte stellen den Sortierer darauf ein.",
         "met": "bereit",
         "notMet": "nicht bereit",
         "checks": {
@@ -477,7 +482,7 @@
     "noCards": "Keine passenden Karten.",
     "rate": "Bewerten",
     "rating": "Bewerte…",
-    "description": "Wähle das Set und dann die Karte im Scanner und bewerte ein Bild der Kamera. Zoome, bis die Karte den Scanbereich füllt, stelle den Fokus so ein, dass der Text scharf ist, und bewerte erneut. Der Übereinstimmungswert reicht von 0 bis 100: Höher ist näher am gespeicherten Bild dieses Drucks, und 0 bedeutet, dass das Bild die Abstandsgrenze von {{threshold}} erreicht oder überschreitet. Ein Scan akzeptiert die Karte nur, wenn sie die nächste Übereinstimmung ist und deutlich näher als jede andere Karte. Der Wert ist keine Zustandsbewertung und kann sich zwischen Versuchen ändern. Beim Bewerten wird nichts gespeichert.",
+    "description": "Bewerte ein Kamerabild der gewählten Karte. 0 heißt, die Abstandsgrenze von {{threshold}} ist erreicht.",
     "fieldsRequired": "Wähle ein Set und eine Karte.",
     "noCollection": "Wähle zuerst eine Sammlung. Die Bewertung nutzt das Spiel dieser Sammlung.",
     "noCamera": "Verbinde eine Kamera oder nimm ein Telefonfoto auf, bevor du bewertest.",
@@ -485,7 +490,7 @@
     "distanceLabel": "Abstand",
     "matchScoreLabel": "Übereinstimmungswert",
     "matchScoreValue": "{{score}} / 100",
-    "matchScoreHelp": "Die meisten guten Kamerascans erreichen 50 oder mehr. Niedrigere Werte passen auch, haben aber bei anderem Licht weniger Spielraum. Unter 20 prüfe Zoom, Fokus und Spiegelungen.",
+    "matchScoreHelp": "Die meisten guten Scans erreichen 50 oder mehr. Unter 20 prüfe Zoom, Fokus und Spiegelungen.",
     "nearestDifferent": "Die nächste Karte im Katalog ist {{name}} ({{set}} {{number}}) mit {{distance}}.",
     "cardLine": "{{name}}, {{set}} {{number}}",
     "failed": "Dieses Bild konnte nicht bewertet werden.",
@@ -550,13 +555,13 @@
   "storedCalibration": {
     "dialog": {
       "title": "Kalibrierung weicht vom Sortierer ab",
-      "description": "Auf {{name}} ist eine Kalibrierung gespeichert, die nicht mit der in der App gespeicherten übereinstimmt. Wähle, welche du behalten möchtest.",
+      "description": "Die Kalibrierung auf {{name}} stimmt nicht mit der in der App überein. Wähle, welche du behältst.",
       "setting": "Einstellung",
       "app": "App",
       "sorter": "Sortierer",
       "module": "Modul {{module}}",
       "feeder": "Zuführung",
-      "hint": "Mit der Kalibrierung der App wird die des Sortierers überschrieben. Mit der des Sortierers werden seine Werte in der App gespeichert, wo du sie über den Kalibrierungsverlauf weiterhin rückgängig machen kannst.",
+      "hint": "Die der App überschreibt die des Sortierers. Die des Sortierers lässt sich im Kalibrierungsverlauf rückgängig machen.",
       "useSorter": "Vom Sortierer",
       "useApp": "Aus der App"
     },
@@ -603,15 +608,15 @@
     }
   },
   "offlineCalibration": {
-    "wizardBody": "Beim Einstellen bewegt sich nichts, daher kannst du diese Positionen nicht prüfen. Sensorprüfung und Selbsttest werden übersprungen, und die gespeicherten Werte werden beim nächsten Verbinden an den Sortierer gesendet.",
+    "wizardBody": "Nichts bewegt sich, daher werden Positionen und Sensoren nicht geprüft. Werte werden beim nächsten Verbinden gesendet.",
     "notConnectedTitle": "Kein Sortierer verbunden",
     "notConnectedBody": "Verbinde einen Sortierer, um ihn live zu kalibrieren, oder bearbeite seine gespeicherte Kalibrierung ohne ihn.",
     "start": "Ohne Sortierer kalibrieren",
     "activeTitle": "Kalibrierung ohne Sortierer",
-    "activeBody": "Beim Einstellen bewegt sich nichts, daher kannst du diese Positionen nicht prüfen. Gespeicherte Werte werden beim nächsten Verbinden an den Sortierer gesendet.",
+    "activeBody": "Nichts bewegt sich, daher sind Positionen nicht prüfbar. Gespeicherte Werte werden beim nächsten Verbinden gesendet.",
     "stop": "Beenden",
     "warningTitle": "Ohne Sortierer kalibrieren?",
-    "warningDescription": "Du kannst die Kalibrierung dieses Sortierers ohne Verbindung ändern und speichern, lies aber zuerst Folgendes.",
+    "warningDescription": "Du kannst diesen Sortierer ohne Verbindung kalibrieren, lies aber zuerst Folgendes.",
     "warningNoPreview": "Die Servos bewegen sich beim Einstellen nicht, daher siehst du nicht, ob eine Position stimmt.",
     "warningDamage": "Eine falsche Position kann einen Servo beim nächsten Lauf gegen seinen Anschlag fahren. Das belastet oder zerstört den Servo und kann Karten verklemmen.",
     "warningSync": "Gespeicherte Werte werden beim nächsten Verbinden an den Sortierer gesendet. Weichen sie von den im Sortierer gespeicherten ab, wirst du gefragt, welche du behalten willst.",
@@ -688,23 +693,23 @@
     "nudgeUp": "Etwas weiter",
     "intro": {
       "heading": "Lass uns diesen Sortierer kalibrieren",
-      "body": "Jeder Servo hält an einer leicht anderen Stelle, deshalb muss jede Position einmal eingestellt werden, bevor dieser Sortierer laufen kann. Hier gehst du sie nacheinander durch. Jeder Schieberegler bewegt den echten Servo, während du ziehst, also behalte den Sortierer beim Einstellen im Blick.",
+      "body": "Stelle vor dem Sortieren jede Servoposition einmal ein. Die Regler bewegen echte Servos, behalte den Sortierer im Blick.",
       "parts": {
         "feeder": {
           "name": "Zuführung",
-          "desc": "Die Rolle unter dem Trichter, die jeweils eine Karte in Modul 1 zieht."
+          "desc": "Die Rolle, die jeweils eine Karte in Modul 1 zieht."
         },
         "module": {
           "name": "Module",
-          "desc": "Die gestapelten Sortierstufen. Jedes fängt die Karte auf und schiebt sie in eines seiner zwei Fächer oder lässt sie ins Modul darunter fallen."
+          "desc": "Jede Stufe schiebt die Karte in eines von zwei Fächern oder lässt sie nach unten fallen."
         },
         "bottom": {
           "name": "Bodenklappe",
-          "desc": "Die Klappe am Boden jedes Moduls. Geschlossen hält sie die Karte, offen lässt sie sie ins nächste Modul fallen."
+          "desc": "Der Boden jedes Moduls. Geschlossen hält er die Karte, offen lässt er sie fallen."
         },
         "paddle": {
           "name": "Paddel",
-          "desc": "Die seitlichen Tore. Sie halten die Karte und öffnen sich, damit sie hinausgeschoben werden kann."
+          "desc": "Seitliche Tore, die die Karte halten und sich zum Hinausschieben öffnen."
         },
         "pusher": {
           "name": "Schieber",
@@ -715,7 +720,7 @@
     },
     "moduleCount": {
       "heading": "Wie viele Module hat dieser Sortierer?",
-      "body": "Zähle die gestapelten Sortiermodule, ohne die Zuführung. Jedes Modul bringt zwei Fächer."
+      "body": "Zähle die gestapelten Sortiermodule, ohne die Zuführung. Jedes bringt zwei Fächer."
     },
     "servos": {
       "bottom": "Die Bodenklappe ist der Boden des Moduls. Sie hält die Karte, während das Modul entscheidet, wohin sie geht.",
@@ -725,15 +730,15 @@
     "positions": {
       "bottomClosed": {
         "title": "Bodenklappe: geschlossen",
-        "body": "Ziehe, bis die Bodenklappe den Boden des Moduls verschließt, sodass eine aufliegende Karte nicht durchfallen kann. Sie muss nicht ganz waagerecht sein. Hör auf, sobald sie zu ist; weiter drücken belastet den Servo."
+        "body": "Ziehe, bis die Bodenklappe den Boden verschließt, dann hör auf. Weiter drücken belastet den Servo."
       },
       "bottomOpen": {
         "title": "Bodenklappe: offen",
-        "body": "Ziehe, bis die Bodenklappe ganz aufschwingt und eine Karte sauber ins Modul darunter fallen würde. Hör dort auf, wo sie sich nicht mehr bewegt."
+        "body": "Ziehe, bis die Bodenklappe ganz offen ist. Hör auf, wo sie sich nicht mehr bewegt."
       },
       "paddleClosed": {
         "title": "Paddel: geschlossen",
-        "body": "Ziehe, bis die Paddel zugehen und eine Karte festhalten, ohne sie einzuklemmen."
+        "body": "Ziehe, bis die Paddel eine Karte festhalten, ohne sie einzuklemmen."
       },
       "paddleOpen": {
         "title": "Paddel: offen",
@@ -741,20 +746,20 @@
       },
       "pusherNeutral": {
         "title": "Schieber: neutral",
-        "body": "Ziehe, bis der Arm mittig und außerhalb des Kartenwegs steht, sodass Karten gerade an ihm vorbeifallen."
+        "body": "Ziehe, bis der Arm mittig und außerhalb des Kartenwegs steht."
       },
       "pusherLeft": {
         "title": "Schieber: links",
-        "body": "Ziehe, bis der Arm zur Innenwand des Moduls schwingt und eine Karte, von vorne gesehen, rechts hinausschiebt. Stoppe, bevor der Arm die Wand berührt, etwa {{min}}-{{max}}% von neutral entfernt. Der Schieber muss die Wand nicht treffen, um die Karte hinauszuschleudern, und Druck dagegen belastet den Servo."
+        "body": "Ziehe, bis der Arm eine Karte, von vorne gesehen, rechts hinausschiebt. Stoppe {{min}}-{{max}}% von neutral: Druck gegen die Wand belastet den Servo."
       },
       "pusherRight": {
         "title": "Schieber: rechts",
-        "body": "Jetzt in die andere Richtung: Ziehe, bis der Arm zur Innenwand auf der anderen Seite schwingt und eine Karte, von vorne gesehen, links hinausschiebt. Stoppe auch hier, bevor er die Wand berührt, etwa {{min}}-{{max}}% von neutral entfernt."
+        "body": "Ziehe, bis der Arm eine Karte, von vorne gesehen, links hinausschiebt. Stoppe vor der Wand, etwa {{min}}-{{max}}% von neutral."
       }
     },
     "irSensors": {
       "heading": "Sensoren prüfen",
-      "body": "Jedes Modul hat am Tor einen Infrarotsensor, der erkennt, wenn eine Karte ankommt, und ein weiterer im Trichter erkennt, ob Karten warten. Halte nacheinander eine Karte vor jeden Sensor und beobachte, wie seine Zeile aufleuchtet. Jeder Sensor bekommt einen Haken, sobald er eine Karte erkannt hat.",
+      "body": "Halte nacheinander eine Karte vor jeden Sensor, bis seine Zeile einen Haken bekommt.",
       "moduleSensor": "Tor von Modul {{module}}",
       "moduleHint": "Halte eine Karte dorthin, wo die Karte in diesem Modul liegt.",
       "hopperSensor": "Trichter",
@@ -763,11 +768,11 @@
       "clear": "Frei",
       "verified": "Sensor geprüft",
       "waiting": "Warte auf den ersten Messwert vom Sortierer…",
-      "footnote": "Ein Sensor, der nie aufleuchtet, ist meist nicht eingesteckt, am falschen Pin angeschlossen oder zeigt nicht auf den Kartenweg. Du kannst weitermachen und das später beheben. Leuchtet ein Sensor auf, obwohl nichts vor ihm ist, oder erkennt er eine Karte nur direkt davor, drehe an der Schraube in seinem blauen Gehäuse (dem Potentiometer), bis er eine Karte in 2,5 cm Entfernung erkennt."
+      "footnote": "Leuchtet nie auf: Prüfe Stecker, Pin und Ausrichtung. Sonst drehe an der Schraube im blauen Gehäuse, bis er eine Karte in 2,5 cm Entfernung erkennt."
     },
     "feederStop": {
       "heading": "Haltepunkt der Zuführung",
-      "body": "Jeder Zuführmotor hat einen etwas anderen Punkt, an dem er stillsteht. Bei jeder Änderung läuft die Rolle kurz mit 0 % Geschwindigkeit, am richtigen Haltepunkt bewegt sie sich also gar nicht.",
+      "body": "Stelle nach, bis die Rolle ganz stillsteht. Jede Änderung lässt sie kurz mit 0 % laufen.",
       "pulseLabel": "Halteimpuls",
       "hint": "Mit den Tasten gehst du jeweils einen Impuls weiter.",
       "saveFailed": "Der Haltepunkt der Zuführung konnte nicht gespeichert werden.",
@@ -780,18 +785,18 @@
     },
     "feeder": {
       "heading": "Zuführgeschwindigkeit",
-      "body": "Die Zuführrolle zieht die unterste Karte aus dem Trichter in Modul 1. Ziehe, bis sie in die Richtung dreht, die Karten hineinzieht, mit gleichmäßiger Geschwindigkeit.",
+      "body": "Ziehe, bis die Rolle Karten mit gleichmäßiger Geschwindigkeit hineinzieht.",
       "speedLabel": "Geschwindigkeit",
-      "hint": "0 % ist Stillstand. Ziehe in eine Richtung, um sie so drehen zu lassen. Sie stoppt ein paar Sekunden nach dem Loslassen von selbst."
+      "hint": "0 % ist Stillstand. Sie stoppt ein paar Sekunden nach dem Loslassen von selbst."
     },
     "test": {
       "heading": "Selbsttest ausführen",
-      "body": "Der Sortierer öffnet jede Bodenklappe und jedes Paddel, schwenkt jeden Schieber in beide Richtungen und dreht kurz die Zuführung. Achte darauf, dass keine Karten in den Modulen sind, und starte ihn dann.",
+      "body": "Bewegt alle Klappen, Paddel und Schieber, dann die Zuführung. Nimm vorher alle Karten aus den Modulen.",
       "run": "Test ausführen",
       "running": "Test läuft…",
       "passed": "Test bestanden. Dieser Sortierer ist einsatzbereit.",
       "failed": "Test fehlgeschlagen",
-      "failedHint": "Geh zurück, stelle jede Position nach, die sich nicht sauber bewegt hat, und führe den Test erneut aus."
+      "failedHint": "Stelle jede Position nach, die sich nicht sauber bewegt hat, und teste erneut."
     },
     "sections": {
       "intro": "Erste Schritte",
@@ -809,34 +814,34 @@
     "howToSet": "So stellst du es ein",
     "moduleDelays": {
       "heading": "Timing",
-      "body": "Diese Verzögerungen steuern, wie eine Karte von diesem Modul geschoben wird. Die Standardwerte passen für die meisten Sortierer. Ändere sie nur, wenn Karten geschoben werden, bevor die Klappe unten ist, oder der Schieber zu früh zurückfährt. Die Info-Symbole erklären jeden Wert.",
-      "testHint": "Mit dem Schiebetest siehst du einen kompletten Schiebevorgang mit diesen Werten. Er läuft auf einem leeren Modul.",
+      "body": "Nur ändern, wenn Karten zu früh geschoben werden oder der Schieber zu früh zurückfährt.",
+      "testHint": "Zeigt einen kompletten Schiebevorgang mit diesen Werten. Läuft auf einem leeren Modul.",
       "offlineHint": "Schiebetests brauchen einen verbundenen Sortierer. Du kannst diese Werte später unter Sortierer einrichten anpassen."
     },
     "finished": {
       "title": "Sortierer eingerichtet",
-      "description": "Richte als Nächstes die Kamera auf die Karte aus und lege dann fest, welche Karten in welches Fach kommen.",
+      "description": "Richte als Nächstes die Kamera aus und lege fest, welche Karten in welches Fach kommen.",
       "cameraSettings": "Kameraeinstellungen",
       "sortingRules": "Sortierregeln"
     },
     "sorter": {
       "heading": "Sortierer benennen",
-      "body": "Gib ihm einen Namen, den du in der Sortierer-Liste wiedererkennst, und lege fest, ob er sich von selbst neu verbindet.",
+      "body": "Gib ihm einen Namen, den du wiedererkennst, und lege fest, ob er sich selbst neu verbindet.",
       "name": "Name des Sortierers",
       "autoConnect": "Automatisch neu verbinden",
-      "autoConnectDescription": "Verbindet diesen Sortierer, wenn die App geöffnet oder der Sortierer eingesteckt oder eingeschaltet wird. Du kannst das im Sortierer-Menü ändern.",
+      "autoConnectDescription": "Verbindet, wenn die App geöffnet oder der Sortierer eingesteckt oder eingeschaltet wird.",
       "firmwareCurrent": "Firmware v{{version}}, aktuell.",
       "firmwareOutdatedTitle": "Firmware v{{version}} ist älter als v{{latest}}",
-      "firmwareOutdatedBody": "Du kannst weitermachen. Aktualisiere sie später über das Banner oben auf der Seite.",
+      "firmwareOutdatedBody": "Du kannst sie später über das Banner oben aktualisieren.",
       "saveFailed": "Der Name des Sortierers konnte nicht gespeichert werden"
     }
   },
   "connectionSettings": {
     "title": "Verbindung",
     "autoConnectLabel": "Beim Einstecken automatisch verbinden",
-    "autoConnectDescription": "Wenn dieser Sortierer per USB eingesteckt wird, während die App offen ist (oder beim Laden der App schon eingesteckt ist), verbindet er sich selbst und führt seinen Selbsttest aus, damit er scanbereit ist. Über Bluetooth versucht die App nach einem Verbindungsabbruch oder Neustart so lange erneut zu verbinden, bis der Tab geschlossen wird. Verbinde ihn zuerst einmal manuell in diesem Browser, damit der Browser es erlaubt.",
+    "autoConnectDescription": "Verbindet sich auch über Bluetooth erneut. Verbinde ihn zuerst einmal manuell in diesem Browser.",
     "testOnConnectLabel": "Selbsttest beim Verbinden",
-    "testOnConnectDescription": "Wenn aktiviert, bewegt der Sortierer bei jeder Verbindung alle Servos und prüft seine Sensoren. Wenn deaktiviert, lädt er nur seine gespeicherte Kalibrierung und ist sofort bereit. Den Test kannst du weiterhin unter Sortierer einrichten ausführen."
+    "testOnConnectDescription": "Bewegt bei jeder Verbindung alle Servos und prüft die Sensoren."
   },
   "firmware": {
     "title": "Firmware",
@@ -849,24 +854,24 @@
     "flashConnected": "Firmware flashen",
     "flashBoard": "Board flashen",
     "getRelease": "Firmware herunterladen",
-    "bluetoothNote": "Flashen funktioniert nicht über Bluetooth. Verbinde den Sortierer per USB-Kabel, um ihn zu flashen.",
-    "unoNote": "Arduino Uno R4 Boards können nicht im Browser geflasht werden. Lade die Firmware herunter und spiele sie mit der Arduino IDE auf.",
-    "notConnectedHint": "Verbinde einen Sortierer, um seine Version zu sehen, oder flashe einen ESP32-S3 per USB, ohne ihn vorher zu verbinden.",
+    "bluetoothNote": "Flashen funktioniert nicht über Bluetooth. Verbinde den Sortierer per USB-Kabel.",
+    "unoNote": "Arduino Uno R4 kann nicht im Browser geflasht werden. Spiele die Firmware mit der Arduino IDE auf.",
+    "notConnectedHint": "Verbinde einen Sortierer, um seine Version zu sehen, oder flashe einen ESP32-S3 direkt per USB.",
     "unsupported": "Dieser Browser kann keine Boards flashen. Verwende Chrome oder Edge auf einem Computer.",
-    "cloudNote": "Flashen funktioniert nicht über WLAN. Schließe den Sortierer per USB-Kabel an, um ihn zu flashen.",
+    "cloudNote": "Flashen funktioniert nicht über WLAN. Verbinde den Sortierer per USB-Kabel.",
     "bundled": "In Mault enthalten",
     "piDescription": "Der integrierte GPIO-Controller wird zusammen mit Mault auf diesem Pi aktualisiert."
   },
   "sectionIntros": {
-    "connection": "Verbinde den Sortierer per USB oder Bluetooth, halte seine Firmware aktuell und lege fest, was beim Verbinden passiert.",
-    "layout": "Sag der App, wie viele Module verbaut sind, in welchem Platz jedes Fach sitzt und wie groß jedes Fach ist.",
+    "connection": "Verbinde den Sortierer, aktualisiere seine Firmware und lege fest, was beim Verbinden passiert.",
+    "layout": "Lege fest, wie viele Module verbaut sind und wo jedes Fach sitzt und wie groß es ist.",
     "calibration": "Stimme die Zuführung und die Servos jedes Moduls ab, bis Karten sauber laufen, und speichere dann.",
-    "scanRegion": "Rahme den Teil des Kamerabilds ein, in dem die Karte liegt, und lege fest, wie genau jeder Scan abgeglichen wird.",
-    "test": "Prüfe vor dem Sortieren, ob die Sensoren Karten erkennen und jedes Fach sie erhält."
+    "scanRegion": "Rahme die Karte im Kamerabild ein und lege fest, wie genau Scans abgeglichen werden.",
+    "test": "Prüfe, ob die Sensoren Karten erkennen und jedes Fach sie erhält."
   },
   "sorterModel": {
     "heading": "3D-Kalibrierung",
-    "description": "Klicke auf eine Markierung, um dieses Teil zu kalibrieren. Das Teil, das du einstellst, leuchtet auf und die Ansicht zoomt auf sein Modul. Deine gespeicherten Positionen werden als die Stellungen gezeigt, für die die Teile konstruiert sind.",
+    "description": "Klicke auf eine Markierung, um dieses Teil zu kalibrieren.",
     "label": "3D-Modell des Kartensortierers",
     "hint": "Ziehen zum Drehen, scrollen zum Zoomen, mit rechter Maustaste ziehen zum Verschieben.",
     "resetView": "Ansicht zurücksetzen",
@@ -883,7 +888,7 @@
       "feeder": "Einzug",
       "frame": "Rahmen und Fächer"
     },
-    "betaDescription": "Einschalten, um an einem 3D-Modell des Sortierers zu kalibrieren: Klicke auf eine Markierung an einem Teil, um es einzustellen, und sieh zu, wie es sich bewegt.",
+    "betaDescription": "Kalibriere, indem du Teile an einem 3D-Modell des Sortierers anklickst.",
     "betaToggle": "3D-Kalibrierung verwenden",
     "hotspotLabel": "Modul {{module}}: {{part}}",
     "closeDrawer": "Schließen",
@@ -898,7 +903,7 @@
   },
   "systemBenchmark": {
     "heading": "Systembenchmark",
-    "description": "Miss, wie schnell dieses Gerät und der Server jeden Schritt eines Scans verarbeiten, um zu sehen, was das Scannen langsam oder schnell macht. Das dauert weniger als eine Minute und pausiert währenddessen die Live-Kartenerkennung oben.",
+    "description": "Finde heraus, was das Scannen bremst. Dauert unter einer Minute und pausiert die Live-Erkennung.",
     "run": "Benchmark starten",
     "runAgain": "Erneut ausführen",
     "running": "Benchmark läuft…",
@@ -976,73 +981,73 @@
     "findings": {
       "allFast": {
         "title": "Dieses System ist schnell genug zum Scannen",
-        "description": "Erkennung und Identifizierung sind schnell erledigt, daher bestimmen Kamera und Sortierer das Tempo, nicht dieses System."
+        "description": "Kamera und Sortierer bestimmen das Tempo, nicht dieses System."
       },
       "webGpuActive": {
         "title": "Grafikkarte wird genutzt",
-        "description": "Die Kartenidentifizierung läuft per WebGPU auf der Grafikkarte, was meist die schnellste Option ist."
+        "description": "Die Kartenidentifizierung nutzt WebGPU, meist die schnellste Option."
       },
       "webGpuAvailable": {
         "title": "Die Grafikkarte könnte helfen",
-        "description": "Dieser Browser kann die Grafikkarte nutzen. Stelle oben das KI-Erkennungs-Backend auf WebGPU um und führe den Benchmark zum Vergleich erneut aus."
+        "description": "Stelle oben das KI-Erkennungs-Backend auf WebGPU und führe den Benchmark erneut aus."
       },
       "singleThreadedWasm": {
         "title": "Läuft auf nur einem Prozessor-Thread",
-        "description": "Die Seite ist nicht cross-origin-isoliert, daher kann der Browser nur einen Thread für die Kartenidentifizierung nutzen. Öffne Mault direkt in einem aktuellen Chrome, Edge, Firefox oder Safari, nicht innerhalb einer anderen Website oder App."
+        "description": "Öffne Mault direkt in einem aktuellen Chrome, Edge, Firefox oder Safari, nicht in einer anderen Website."
       },
       "fewCores": {
         "title": "Wenige Prozessorkerne",
-        "description": "Dieses Gerät hat weniger als 4 Prozessorkerne, daher konkurriert die Kartenidentifizierung mit der Kamera und dem Rest der Seite. Schließe beim Scannen andere Tabs und Apps."
+        "description": "Dieses Gerät hat weniger als 4 Kerne. Schließe beim Scannen andere Tabs und Apps."
       },
       "lowMemory": {
         "title": "Wenig Arbeitsspeicher",
-        "description": "Dieses Gerät meldet weniger als 4 GB Arbeitsspeicher. Der Browser kann bei langen Scan-Sitzungen langsamer werden oder die Seite neu laden."
+        "description": "Mit weniger als 4 GB können lange Scan-Sitzungen langsamer werden oder die Seite neu laden."
       },
       "slowDetector": {
         "title": "Kartenerkennung ist langsam",
-        "description": "Das Finden der Karte in jedem Kamerabild dauert hier eine Weile, daher wartet jede Karte länger, bevor sie aufgenommen wird."
+        "description": "Jede Karte wartet länger, bevor sie aufgenommen wird."
       },
       "slowEmbedding": {
         "title": "Kartenidentifizierung ist langsam",
-        "description": "Das Erstellen des Bild-Fingerabdrucks für den Abgleich ist auf diesem Gerät langsam und verlängert jeden Scan."
+        "description": "Der Bildabgleich ist auf diesem Gerät langsam und verlängert jeden Scan."
       },
       "slowNetwork": {
         "title": "Langsame Verbindung zum Server",
-        "description": "Jeder Scan kommuniziert mehrmals mit dem Server, daher verlängert eine langsame oder weit entfernte Verbindung jede Karte. Eine kabelgebundene oder nähere Netzwerkverbindung hilft."
+        "description": "Das verlängert jede Karte. Eine kabelgebundene oder nähere Verbindung hilft."
       },
       "slowServerEmbedding": {
         "title": "Kartenidentifizierung auf dem Server ist langsam",
-        "description": "Der Raspberry Pi braucht eine Weile, um Bild-Fingerabdrücke zu erstellen. Ein Raspberry Pi 5, aktive Kühlung und ein gutes Netzteil helfen am meisten."
+        "description": "Ein Raspberry Pi 5, aktive Kühlung und ein gutes Netzteil helfen am meisten."
       },
       "slowServerMatch": {
         "title": "Abgleich auf dem Server ist langsam",
-        "description": "Das Durchsuchen des Kartenkatalogs dauert auf diesem Raspberry Pi eine Weile. Weniger Spiele oder Sprachen im Katalog oder mehr freier Arbeitsspeicher helfen."
+        "description": "Weniger Spiele oder Sprachen im Katalog oder mehr freier Arbeitsspeicher helfen."
       },
       "slowServerOcr": {
         "title": "Texterkennung auf dem Server ist langsam",
-        "description": "Das Lesen von Kartentext dauert auf diesem Raspberry Pi eine Weile. Text nur zu lesen, wenn der Bildabgleich unsicher ist, hält Scans schnell."
+        "description": "Text nur bei unsicherem Bildabgleich zu lesen, hält Scans schnell."
       },
       "serverIndexNotLoaded": {
         "title": "Kartenkatalog noch nicht geladen",
-        "description": "Der Raspberry Pi hat den Kartenkatalog noch nicht in den Speicher geladen, daher wurde der Abgleich nicht gemessen. Scanne eine Karte und führe den Benchmark dann erneut aus."
+        "description": "Der Abgleich wurde nicht gemessen. Scanne eine Karte und führe den Benchmark erneut aus."
       },
       "slowFirstRun": {
         "title": "Der erste Scan ist langsamer",
-        "description": "Beim ersten Durchlauf werden die Modelle geladen und vorbereitet. Das kann einige Sekunden dauern und beim ersten Mal einen Download erfordern. Spätere Scans sind schneller."
+        "description": "Dabei werden die Modelle geladen, was einige Sekunden dauern kann. Spätere Scans sind schneller."
       },
       "serverSkippedWhileScanning": {
         "title": "Server während des Scannens nicht gemessen",
-        "description": "Auf diesem Raspberry Pi läuft ein Scan, daher wurden seine Messungen übersprungen, damit der Scan schnell bleibt. Beende das Scannen und führe den Benchmark dann erneut aus."
+        "description": "Beende das Scannen und führe den Benchmark dann erneut aus."
       }
     }
   },
   "sorterLeds": {
     "heading": "Beleuchtung",
-    "description": "Der LED-Streifen des Sortierers beleuchtet die Karte für die Kamera. Er leuchtet nur, während ein Scan läuft, und geht aus, wenn er pausiert oder beendet wird.",
+    "description": "Der LED-Streifen beleuchtet die Karte für die Kamera, nur während ein Scan läuft.",
     "brightnessLabel": "LED-Helligkeit",
     "percent": "{{value}} %",
-    "previewHint": "Die Beleuchtung bleibt an, solange diese Seite geöffnet ist, damit du das Kamerabild beim Ändern der Helligkeit prüfen kannst.",
-    "offlineHint": "Verbinde den Sortierer, um die Beleuchtung zu testen. Du kannst die Helligkeit trotzdem ändern und speichern.",
+    "previewHint": "Die Beleuchtung bleibt an, solange diese Seite offen ist, damit du das Bild prüfen kannst.",
+    "offlineHint": "Verbinde den Sortierer, um die Beleuchtung zu testen. Die Helligkeit kannst du trotzdem speichern.",
     "previewFailed": "Der Sortierer hat die Beleuchtung nicht bestätigt. Prüfe, ob der LED-Streifen an GPIO 14 angeschlossen ist, und aktualisiere die Firmware des Sortierers.",
     "unsupported": "Dieser Sortierer kann keinen LED-Streifen steuern. Die Beleuchtung braucht Firmware {{version}} oder neuer auf einem Arduino- oder ESP32-Board."
   },

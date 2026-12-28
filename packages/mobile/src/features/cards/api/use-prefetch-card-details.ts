@@ -9,6 +9,7 @@ import {
   type CollectionCardPosition,
 } from "@magic-vault/shared";
 import { cardSearchQueryOptions } from "@/features/cards/api/card-search";
+import { intakeReviewCardContextQueryOptions } from "@/features/cards/api/review-grid";
 import { cachedCollectionCardSearchLanguage } from "@/features/cards/api/use-collection-card-search-language";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { collectionCardQueryOptions, scanImageQueryOptions } from "@/features/collections/api/collection-cards";
@@ -41,11 +42,13 @@ async function loadStep(
   target: CardDetailPrefetchTarget,
   scanId: string,
 ): Promise<CardDetailPrefetchStep | null> {
-  if (target.storageGuid) {
-    const context = await fetchRecentQueryData(
-      queryClient,
-      storageLocationCardContextQueryOptions(target.storageGuid, scanId, true),
-    );
+  if (target.storageGuid || target.intakeGuid) {
+    const context = target.storageGuid
+      ? await fetchRecentQueryData(queryClient, storageLocationCardContextQueryOptions(target.storageGuid, scanId, true))
+      : await fetchRecentQueryData(
+          queryClient,
+          intakeReviewCardContextQueryOptions(target.intakeGuid ?? "", scanId, true),
+        );
     if (!context) return null;
     const collectionGuid = context.card.collectionGuid;
     const position = await fetchRecentQueryData(queryClient, collectionCardQueryOptions(collectionGuid, scanId, false));
@@ -62,7 +65,7 @@ function prefetchCorrectionSearch(queryClient: QueryClient, orgId: string | null
   const name = step.position.entry.card.name.trim();
   if (name.length < CATALOG_SEARCH_MIN_QUERY_LENGTH) return;
   const language = cachedCollectionCardSearchLanguage(queryClient, orgId, step.collectionGuid);
-  void queryClient.prefetchInfiniteQuery(cardSearchQueryOptions(name, step.collectionGuid, language));
+  void queryClient.prefetchInfiniteQuery(cardSearchQueryOptions(name, { collectionGuid: step.collectionGuid }, language));
 }
 
 function prefetchImages(urls: (string | null | undefined)[]) {
@@ -73,12 +76,12 @@ function prefetchImages(urls: (string | null | undefined)[]) {
 export function usePrefetchCardDetails(firstScanId: string | null | undefined, target: CardDetailPrefetchTarget) {
   const queryClient = useQueryClient();
   const orgId = useActiveOrgId();
-  const { collectionGuid, reviewMode, storageGuid } = target;
+  const { collectionGuid, reviewMode, storageGuid, intakeGuid } = target;
 
   useEffect(() => {
     if (!firstScanId) return;
     let cancelled = false;
-    const prefetchTarget = { collectionGuid, reviewMode, storageGuid };
+    const prefetchTarget = { collectionGuid, reviewMode, storageGuid, intakeGuid };
     void walkDetailPrefetchChain({
       firstScanId,
       stepCount: REVIEW_DETAIL_PREFETCH_COUNT,
@@ -99,5 +102,5 @@ export function usePrefetchCardDetails(firstScanId: string | null | undefined, t
     return () => {
       cancelled = true;
     };
-  }, [firstScanId, collectionGuid, reviewMode, storageGuid, queryClient, orgId]);
+  }, [firstScanId, collectionGuid, reviewMode, storageGuid, intakeGuid, queryClient, orgId]);
 }

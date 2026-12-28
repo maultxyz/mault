@@ -19,11 +19,13 @@ import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CollectionChangeTrend } from "@/features/collections/components/collection-change-trend";
 import { widgetSummaryQueryOptions } from "@/features/widgets/api/widget-summary";
-import { isPreviousDayYesterday, valueChangeOf } from "@magic-vault/shared";
+import { isPreviousDayYesterday, matchLanguagesSummary, valueChangeOf } from "@magic-vault/shared";
 import { PillButton } from "@/components/ui/pill-button";
 import { SectionHeader } from "@/components/ui/section-header";
-import { CollectionValueWithChange } from "@/features/collections/components/collection-value-with-change";
+import { CollectionShareLinksSheet } from "@/features/collections/components/collection-share-links-sheet";
+import { collectionShareLinksQueryOptions } from "@/features/share-links/api/share-links";
 import { LibrarySummary } from "@/features/collections/components/library-summary";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
 import { relativeTimeLabel } from "@/lib/relative-time-label";
 import { LIBRARY_CHANGE_PILL_MIN_WIDTH, LIBRARY_CHANGE_SPARKLINE, LIBRARY_COLLECTION_SORTS } from "@/lib/constants/library";
@@ -31,7 +33,7 @@ import { LIBRARY_COLLECTION_SORT_KEY } from "@/lib/constants/storage-keys";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { absoluteUrl } from "@/lib/url";
 import { playSelectionHaptic } from "@/lib/haptics";
-import type { LibraryCollectionSort, LibraryValueMode } from "@/lib/interfaces/library";
+import type { LibraryCollectionSort } from "@/lib/interfaces/library";
 import { useCollectionActions } from "@/features/collections/api/use-collection-actions";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { orgOverviewQueryOptions } from "@/features/home/api/overview";
@@ -41,7 +43,8 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { usePrefetchCollectionFirstPage } from "@/hooks/use-prefetch-collection-first-page";
 import { usePricing } from "@/hooks/use-pricing";
 import { useSession } from "@/lib/auth/session";
-import { COLLECTION_SEARCH_MIN_COUNT } from "@/lib/constants/collections";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
+import { COLLECTION_EMPTY_GUIDS_SEPARATOR, COLLECTION_SEARCH_MIN_COUNT } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
 import type { CollectionActionTarget } from "@/lib/interfaces/collections";
 import type { LibraryViewProps } from "@/lib/interfaces/library";
@@ -51,13 +54,19 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const { t, i18n } = useTranslation();
   const pricing = usePricing();
   const orgId = useActiveOrgId();
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const showsMatchLanguages = billing?.featureFlags?.collectionMatchLanguages === true;
+  const showsShareLinks = billing?.featureFlags?.collectionShareLinksMenu === true;
+  const { data: collectionShareLinks } = useQuery(collectionShareLinksQueryOptions(orgId, showsShareLinks));
+  const shareLinksOf = (guid: string) =>
+    showsShareLinks ? (collectionShareLinks ?? []).filter((link) => link.subjectGuid === guid) : [];
+  const [shareLinksGuid, setShareLinksGuid] = useState<string | null>(null);
   const prefetchCollectionFirstPage = usePrefetchCollectionFirstPage();
   const { user } = useSession();
   const [search, setSearch] = useState("");
   const locks = useScanLocks();
   const { collection: scanTarget, collections: allCollections, collectionsQuery } = useScanTarget();
   const overview = useQuery(orgOverviewQueryOptions(orgId));
-  const [valueMode, setValueMode] = useState<LibraryValueMode>("value");
   const widgetSummary = useQuery({
     ...widgetSummaryQueryOptions(orgId, false),
     refetchInterval: false,
@@ -68,14 +77,13 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const rowChange = (guid: string) => {
     const trend = trendsByGuid.get(guid);
     const change = trend ? valueChangeOf(trend, pricing.format, i18n.language) : null;
-    const compactChange = trend ? valueChangeOf(trend, pricing.formatCompact, i18n.language) : null;
     const values = trend ? [...trend.valueHistory.map((point) => point.totalValue), trend.totalValue] : [];
     const label = change ? `${change.change}, ${change.percent}` : t("library.noChange");
     const addedToday =
       trend && trend.previousCardCount != null && isPreviousDayYesterday(trend.previousDay)
         ? trend.cardCount - trend.previousCardCount
         : 0;
-    return { change, compactChange, values, baseline: trend?.previousValue ?? null, label, addedToday };
+    return { change, values, baseline: trend?.previousValue ?? null, label, addedToday };
   };
   const scanTargetGuid = scanTarget?.guid;
   const [collectionSort, setCollectionSort] = useState<LibraryCollectionSort>(() => {
@@ -118,12 +126,12 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const openNewCollection = () => router.push("/collection-new");
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
   const [isSelecting, setIsSelecting] = useState(false);
   const [listMenuOpen, setListMenuOpen] = useState(false);
   const runListMenuAction = (action: string) => {
     setListMenuOpen(false);
     if (action === "select") setIsSelecting(true);
-    else setValueMode(valueMode === "value" ? "change" : "value");
   };
   const [selectedGuids, setSelectedGuids] = useState<string[]>([]);
   const stopSelecting = () => {
@@ -218,7 +226,14 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   variant="secondary"
                   label={t("collections.empty")}
                   disabled={selectedGuids.length === 0 || bulk.isPending}
-                  onPress={() => confirmBulk("empty")}
+                  onPress={() =>
+                    isCatchUpEnabled
+                      ? router.push({
+                          pathname: "/collection-empty",
+                          params: { guids: selectedGuids.join(COLLECTION_EMPTY_GUIDS_SEPARATOR) },
+                        })
+                      : confirmBulk("empty")
+                  }
                 />
                 <Button
                   size="sm"
@@ -269,7 +284,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
           onOpenReview={() => openOrgReview(summaryData?.review.cards[0])}
         />
       ) : null}
-      {valueMode === "change" && widgetSummary.isError ? (
+      {widgetSummary.isError ? (
         <Callout
           tone="destructive"
           title={t("library.changeLoadFailed")}
@@ -312,6 +327,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
               const value = overviewData?.collectionValues[collection.guid];
               const lock = locks[collection.guid];
               const change = rowChange(collection.guid);
+              const shareLinkCount = shareLinksOf(collection.guid).length;
               const isScanTarget = collection.guid === scanTargetGuid;
               const statusLabel = lock
                 ? lock.userId === user?.id
@@ -325,21 +341,38 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   key={collection.guid}
                   onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
                   name={collection.name}
+                  isPrivate={collection.isPrivate}
+                  sideAction={
+                    shareLinkCount > 0 && !isSelecting ? (
+                      <IconButton
+                        icon="link"
+                        variant="plain"
+                        accessibilityLabel={t("shareLinks.collectionMenuLabel", {
+                          count: shareLinkCount,
+                          name: collection.name,
+                        })}
+                        onPress={() => setShareLinksGuid(collection.guid)}
+                      />
+                    ) : undefined
+                  }
                   previewImageUrls={collection.previewImages.flatMap((image) => absoluteUrl(image) ?? [])}
                   isScanTarget={isScanTarget}
                   isLive={!!lock}
-                  value={valueMode === "value" ? rowValue(value) : null}
-                  exactValue={valueMode === "value" ? rowExactValue(value) : null}
+                  value={rowValue(value)}
+                  exactValue={rowExactValue(value)}
                   caption={
                     lock
                       ? null
                       : t("library.updatedAgo", { time: relativeTimeLabel(collection.updatedAt, t, i18n.language, now) })
                   }
                   trailing={
-                    valueMode === "value" ? (
-                      <CollectionValueWithChange value={rowValue(value)} change={change.compactChange} />
-                    ) : (
-                      widgetSummary.isPending ? (
+                    <View style={{ alignItems: "flex-end", gap: SPACING.xs, flexShrink: 0 }}>
+                      {rowValue(value) ? (
+                        <AppText weight="semibold" numberOfLines={1}>
+                          {rowValue(value)}
+                        </AppText>
+                      ) : null}
+                      {widgetSummary.isPending ? (
                         <Skeleton width={LIBRARY_CHANGE_SPARKLINE.width + LIBRARY_CHANGE_PILL_MIN_WIDTH} height={LIBRARY_CHANGE_SPARKLINE.height} />
                       ) : (
                         <CollectionChangeTrend
@@ -348,21 +381,18 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                           change={change.change}
                           noChangeLabel={t("library.noChange")}
                         />
-                      )
-                    )
+                      )}
+                    </View>
                   }
-                  trailingAccessibilityLabel={
-                    valueMode === "value"
-                      ? [rowExactValue(value), change.change && change.change.direction !== "flat" ? change.label : null]
-                          .filter(Boolean)
-                          .join(", ")
-                      : widgetSummary.isPending
-                        ? undefined
-                        : change.label
-                  }
+                  trailingAccessibilityLabel={[rowExactValue(value), widgetSummary.isPending ? null : change.label]
+                    .filter(Boolean)
+                    .join(", ")}
                   subtitle={[
                     statusLabel,
                     collection.game?.name,
+                    showsMatchLanguages && collection.game
+                      ? matchLanguagesSummary(collection, t("collections.everyLanguage"))
+                      : null,
                     t("collection.cardsCount", { count: collection.cardCount }),
                     change.addedToday > 0 ? t("library.addedToday", { count: change.addedToday }) : null,
                   ]
@@ -384,12 +414,16 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
           </ListGroup>
         </View>
       )}
+      <CollectionShareLinksSheet
+        collectionGuid={shareLinksGuid}
+        links={shareLinksGuid ? shareLinksOf(shareLinksGuid) : []}
+        onClose={() => setShareLinksGuid(null)}
+      />
       <OptionSheet
         visible={listMenuOpen}
         title={title}
         options={[
           { value: "select", label: t("collections.bulk.select") },
-          { value: "valueMode", label: t(valueMode === "value" ? "library.showChange" : "library.showValue") },
         ]}
         selected={[]}
         onSelect={runListMenuAction}

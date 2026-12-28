@@ -24,7 +24,7 @@ export function toStatsBreakdown(
   const colors = [...aggregate.colors]
     .sort((a, b) => b.count - a.count)
     .map(({ key, count }) => {
-      const { label, hex } = cardColorSwatch(key);
+      const { label, hex } = cardColorSwatch(key, gameKey);
       return { key, count, label, color: hex };
     });
 

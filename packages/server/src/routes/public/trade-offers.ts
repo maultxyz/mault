@@ -42,7 +42,12 @@ import {
   searchTradeOfferCards,
 } from "../../lib/trade-offers";
 import { requestGuestUserId } from "./guest-user";
-import { loadPublicLookingForCards } from "../../lib/looking-for-list";
+import {
+  loadPublicLookingForCards,
+  loadPublicLookingForOverview,
+  loadPublicLookingForPage,
+} from "../../lib/looking-for-list";
+import { readLookingForCardsRequest } from "../../lib/looking-for-list-request";
 import { watchCustomerOrgInBackground } from "../../lib/customer-stream";
 import { sendCreatedTradeOfferStatusMessageInBackground } from "../../lib/customer-status-messages";
 import {
@@ -64,6 +69,21 @@ export function createPublicTradeOffersRoute(
       if (!link) return invalidLink(c);
       if (!link.allowsTradeOffers) return notTradeLink(c);
       return c.json({ success: true, data: await loadPublicLookingForCards(link.scope.orgId) });
+    })
+    .get("/trade-offers/looking-for/overview", async (c) => {
+      const link = await resolveLink(c);
+      if (!link) return invalidLink(c);
+      if (!link.allowsTradeOffers) return notTradeLink(c);
+      return c.json({ success: true, data: await loadPublicLookingForOverview(link.scope.orgId) });
+    })
+    .get("/trade-offers/looking-for/cards", async (c) => {
+      const link = await resolveLink(c);
+      if (!link) return invalidLink(c);
+      if (!link.allowsTradeOffers) return notTradeLink(c);
+      return c.json({
+        success: true,
+        data: await loadPublicLookingForPage(link.scope.orgId, readLookingForCardsRequest(c)),
+      });
     })
     .get("/trade-offers/card-search", async (c) => {
       const link = await resolveLink(c);

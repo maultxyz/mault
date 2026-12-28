@@ -1,3 +1,5 @@
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -16,10 +18,13 @@ export function AddCardButtonGroup({
   className,
 }: AddCardButtonGroupProps) {
   const { t } = useTranslation("cards");
+  const isMobile = useIsMobile();
+  const hasMobileQuickAdd = useFeatureFlag("mobileScanTools");
+  const canQuickAdd = !isMobile || hasMobileQuickAdd;
   const quickAddLabel = t("quickAdd.button");
   return (
     <ButtonGroup className={className}>
-      {onQuickAdd && (
+      {onQuickAdd && canQuickAdd && (
         <Tooltip>
           <TooltipTrigger
             render={
@@ -29,7 +34,6 @@ export function AddCardButtonGroup({
                 aria-label={quickAddLabel}
                 disabled={isAddCardDisabled}
                 onClick={onQuickAdd}
-                className="max-md:hidden"
               >
                 <IconBolt />
               </Button>
@@ -42,7 +46,6 @@ export function AddCardButtonGroup({
         variant="outline"
         disabled={isAddCardDisabled}
         onClick={onAddCard}
-        className="max-md:rounded-l-lg!"
       >
         <IconPlus />
         {t("addCard.button")}

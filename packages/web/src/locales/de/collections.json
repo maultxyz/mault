@@ -27,18 +27,20 @@
     "langLabel": "Sprache",
     "langPlaceholder": "Sprache auswählen...",
     "matchAllLanguagesLabel": "Karten in allen Sprachen erkennen",
-    "matchAllLanguagesDescription": "Scans erkennen Drucke in jeder Sprache dieses Spiels statt nur in der oben gewählten. Suche und Korrektur nutzen weiterhin die gewählte Sprache.",
+    "matchAllLanguagesDescription": "Scans erkennen Drucke in jeder Sprache dieses Spiels statt nur in einer.",
+    "matchLanguagesLabel": "Nur nach diesen Sprachen suchen",
+    "matchLanguagesHint": "Ohne Auswahl werden alle Sprachen erkannt.",
     "experimental": "Vorschau",
     "limitReached_one": "Dein Tarif enthält {{count}} Sammlung.",
     "limitReached_other": "Dein Tarif enthält {{count}} Sammlungen.",
     "upgrade": "Upgrade deinen Tarif, um weitere anzulegen.",
     "allGamesOption": "Alle Spiele (nach Spiel sortieren)",
     "allGamesName": "Alle Spiele",
-    "allGamesDescription": "Scans erkennen nur, zu welchem Spiel eine Karte gehört, und sortieren sie ins Fach dieses Spiels. Karten werden nicht identifiziert oder gespeichert."
+    "allGamesDescription": "Sortiert Karten nach Spiel in Fächer. Karten werden nicht identifiziert oder gespeichert."
   },
   "requireDialog": {
     "title": "Erstelle deine erste Sammlung",
-    "description": "Sammlungen organisieren deine gescannten Karten. Du benötigst mindestens eine, bevor du mit dem Scannen beginnen kannst.",
+    "description": "Du benötigst mindestens eine Sammlung, bevor du scannen kannst.",
     "submit": "Sammlung erstellen"
   },
   "view": {
@@ -47,7 +49,7 @@
     "notFoundTitle": "Sammlung nicht gefunden",
     "notFoundDescription": "Sie wurde möglicherweise gelöscht oder gehört zu einer anderen Organisation.",
     "gameSortTitle": "Diese Sammlung sortiert nur nach Spiel",
-    "gameSortDescription": "Hier gescannte Karten kommen ins Fach ihres Spiels und werden nie gespeichert. Scanne jedes Fach in die Sammlung des jeweiligen Spiels, um die Karten hinzuzufügen."
+    "gameSortDescription": "Karten werden hier nie gespeichert. Scanne jedes Fach in die Sammlung seines Spiels, um sie hinzuzufügen."
   },
   "page": {
     "title": "Sammlungen",
@@ -59,6 +61,8 @@
     "cardCount_one": "{{count, compact}} Karte",
     "cardCount_other": "{{count, compact}} Karten",
     "noGame": "Kein Spiel",
+    "everyLanguage": "Alle Sprachen",
+    "scansForLanguages": "Erkannte Sprachen: {{languages}}",
     "setActiveCollection": "Als aktive Sammlung festlegen",
     "viewCards": "Karten ansehen",
     "edit": "Bearbeiten",
@@ -87,7 +91,7 @@
     "description": "Löscht \"{{name}}\" und blendet alle enthaltenen Karten aus. Wende dich an den Support, wenn du sie zurück brauchst."
   },
   "emptyDialog": {
-    "description": "Entfernt dauerhaft alle Karten aus \"{{name}}\", behält aber die Sammlung selbst. Dies kann nicht rückgängig gemacht werden.",
+    "description": "Entfernt dauerhaft alle Karten aus \"{{name}}\", behält aber die Sammlung. Das kann nicht rückgängig gemacht werden.",
     "confirmLabel": "Leeren"
   },
   "errors": {
@@ -105,7 +109,7 @@
   "shareMonitorLink": {
     "trigger": "Teilen",
     "title": "Ansichtslink teilen",
-    "description": "Jeder mit diesem Link kann die Scan-Sitzung dieser Sammlung ohne Anmeldung ansehen. Ändern kann er nichts.",
+    "description": "Jeder mit diesem Link kann ohne Anmeldung beim Scannen zusehen, aber nichts ändern.",
     "revoked": "Alle geteilten Links für diese Sammlung funktionieren nicht mehr."
   },
   "selection": {
@@ -119,10 +123,10 @@
     "delete": "Löschen",
     "emptyTitle_one": "{{count}} Sammlung leeren",
     "emptyTitle_other": "{{count}} Sammlungen leeren",
-    "emptyDescription": "Entfernt dauerhaft alle Karten aus den ausgewählten Sammlungen, behält aber die Sammlungen selbst. Dies kann nicht rückgängig gemacht werden.",
+    "emptyDescription": "Entfernt dauerhaft alle Karten aus den ausgewählten Sammlungen, behält aber die Sammlungen. Das kann nicht rückgängig gemacht werden.",
     "deleteTitle_one": "{{count}} Sammlung löschen",
     "deleteTitle_other": "{{count}} Sammlungen löschen",
-    "deleteDescription": "Löscht die ausgewählten Sammlungen und blendet alle enthaltenen Karten aus. Wende dich an den Support, wenn du sie zurück brauchst.",
+    "deleteDescription": "Löscht die ausgewählten Sammlungen und blendet ihre Karten aus. Zurück bekommst du sie über den Support.",
     "progress": {
       "delete": "{{current}} von {{total}} Sammlungen werden gelöscht",
       "empty": "{{current}} von {{total}} Sammlungen werden geleert",
@@ -151,7 +155,7 @@
   "emptyChoice": {
     "title": "{{name}} leeren",
     "titleBulk": "{{count}} Sammlungen leeren",
-    "description": "Wähle einen Lagerort, in den die Karten verschoben werden. Sie bleiben in der Sammlung und erscheinen an diesem Lagerort. Karten, die schon an einem Lagerort liegen, bleiben, wo sie sind.",
+    "description": "Wähle einen Lagerort für die Karten. Sie bleiben in der Sammlung.",
     "lockedDescription": "Lager ist in deinem Tarif nicht verfügbar, daher werden die Karten beim Leeren gelöscht.",
     "locationLabel": "Karten verschieben nach",
     "placeholder": "Lagerort wählen",
@@ -160,5 +164,9 @@
     "delete": "Karten dauerhaft löschen",
     "confirm": "Karten verschieben",
     "continue": "Weiter"
+  },
+  "privateCollection": {
+    "label": "Private Sammlung",
+    "description": "Hält diese Karten aus An- & Verkauf heraus: Bestellungen, Neubepreisung, Marktplätze, Tausch und Shopkataloge."
   }
 }

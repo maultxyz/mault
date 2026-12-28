@@ -2,16 +2,15 @@ import { DeleteDialog } from "@/components/delete-dialog";
 import { SelectionActionBar } from "@/components/selection-action-bar";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   downloadStorageLocationCsv,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import {
+  useIncludesUnmatchedExportCards,
+  warnAboutUnmatchedExportCards,
+} from "@/features/cards/api/use-unmatched-export-cards-warning";
+import { CardExportMenu } from "@/features/cards/components/card-export-menu";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
-import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { useMarkStorageCardsDownloaded } from "@/features/storage/api/use-mark-storage-cards-downloaded";
@@ -26,13 +25,10 @@ import {
 } from "@/lib/constants/card-grid";
 import type { StorageCardSelectionBarProps } from "@/lib/interfaces/storage";
 import { toast } from "@/lib/toast";
-import { READY_TO_LIST_CARD_TAG } from "@magic-vault/shared";
+import { READY_TO_LIST_CARD_TAG, type MarketplaceKey } from "@magic-vault/shared";
 import { useAvailableCardTags } from "@/features/business/api/use-marketplace-listings-enabled";
 import {
   IconBoxOff,
-  IconChevronDown,
-  IconDownload,
-  IconLoader2,
   IconTransfer,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
@@ -90,14 +86,22 @@ export function StorageCardSelectionBar({
       : [t("foil")]
     : null;
 
-  const exportSelected = async (adapter: ExportAdapter) => {
+  const includesUnmatchedCards = useIncludesUnmatchedExportCards();
+  const exportSelected = async (
+    adapter: ExportAdapter,
+    listedOn?: MarketplaceKey | null,
+    scanIds: string[] = selectedScanIds,
+  ) => {
     setIsExporting(true);
     try {
-      await downloadStorageLocationCsv(location.guid, adapter, location.name, {
+      const unmatchedCards = await downloadStorageLocationCsv(location.guid, adapter, location.name, {
         combineDuplicates: true,
-        scanIds: selectedScanIds,
+        scanIds,
+        listedOn,
+        includesUnmatchedCards,
       });
-      markCardsDownloaded(selectedScanIds);
+      markCardsDownloaded(scanIds);
+      await warnAboutUnmatchedExportCards(adapter, unmatchedCards, location.name);
     } catch (error) {
       console.error("Failed to export selected stored cards:", error);
       toast.error(t("cardGrid.exportSelectedFailed"));
@@ -110,6 +114,7 @@ export function StorageCardSelectionBar({
     const moved = await bulkActions.moveToLocation(
       selectedReferences,
       targetLocationGuid,
+      location.guid,
     );
     if (moved) onClear();
     return moved;
@@ -135,31 +140,20 @@ export function StorageCardSelectionBar({
   return (
     <>
       <SelectionActionBar selectedCount={selectedCount} onClear={onClear}>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                disabled={isExporting || exportAdapters.length === 0}
-                className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-              />
-            }
-          >
-            {isExporting ? (
-              <IconLoader2 className="animate-spin motion-reduce:animate-none" />
-            ) : (
-              <IconDownload />
-            )}
-            {isExporting ? t("cardGrid.exporting") : t("cardGrid.export")}
-            <IconChevronDown />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="center" side="top">
-            <ExportFormatMenuItems
-              adapters={exportAdapters}
-              onSelect={(adapter) => void exportSelected(adapter)}
-            />
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <CardExportMenu
+          adapters={exportAdapters}
+          cardCount={selectedCount}
+          exportName={location.name}
+          sourceCollectionGuids={selectedCollectionGuids}
+          loadScanIds={async () => selectedScanIds}
+          isExporting={isExporting}
+          label={t("cardGrid.export")}
+          exportingLabel={t("cardGrid.exporting")}
+          buttonVariant="ghost"
+          buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+          side="top"
+          onExportCsv={exportSelected}
+        />
         <CardBulkEditMenu
           foilOptions={foilOptions ?? null}
           tags={availableCardTags}
@@ -215,6 +209,7 @@ export function StorageCardSelectionBar({
       <MoveToLocationDialog
         open={moveOpen}
         count={selectedCount}
+        scanIds={selectedScanIds}
         excludedLocationGuid={location.guid}
         isMoving={bulkActions.isUpdating}
         showLocations={!storageLocked}
@@ -222,6 +217,7 @@ export function StorageCardSelectionBar({
         onOpenChange={setMoveOpen}
         onMove={moveSelected}
         onMoveToCollection={moveSelectedToCollection}
+        onMovedByRules={onClear}
       />
 
       <DeleteDialog

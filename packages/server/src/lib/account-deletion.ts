@@ -4,6 +4,7 @@ import { authProvider } from "../auth";
 import { authQuery, db } from "../db";
 import {
   autoRepriceAlertViews,
+  bulkJobNotices,
   cardReservations,
   customerStatusMessages,
   discordUserLinks,
@@ -22,6 +23,7 @@ import { invalidateOrgReadCaches } from "./org-read-cache";
 import { deleteUserPushDevices } from "./push-notifications/devices";
 import { deleteScanImagePrefix, orgScanImagePrefix } from "./scan-images";
 import { detachOrgScanStats } from "./scan-stats";
+import { removeOrgScanPhotoZips } from "./scan-photo-zip-files";
 
 export async function loadAccountDeletionPlan(
   userId: string,
@@ -64,6 +66,7 @@ export async function purgeOrganizationOwnedOnlyByUser(
   await purgeOrgServerData(orgId);
   await detachOrgScanStats(orgId);
   deleteScanImagePrefix(orgScanImagePrefix(orgId));
+  removeOrgScanPhotoZips(orgId);
   invalidateOrgReadCaches(orgId);
 }
 
@@ -78,6 +81,7 @@ export async function deleteUserAccount(userId: string): Promise<void> {
   await db
     .delete(autoRepriceAlertViews)
     .where(eq(autoRepriceAlertViews.userId, userId));
+  await db.delete(bulkJobNotices).where(eq(bulkJobNotices.userId, userId));
   await deleteUserPushDevices(userId);
   await db
     .update(tradeOffers)

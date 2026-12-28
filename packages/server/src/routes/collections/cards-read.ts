@@ -41,6 +41,7 @@ import {
 } from "../../lib/saved-cards";
 import {
   cardFilterSql,
+  cardQueryFiltersByFields,
   cardQueryUsesCatalog,
   collectionCardFilterSql,
   findCardsCollection,
@@ -243,8 +244,9 @@ export async function readCardsSummary(
       return loadCardStats(
         tx,
         collection,
-        cardFilterSql(query, undefined, pricing, collection.gameKey),
+        cardFilterSql(query, undefined, pricing, collection.gameKey, collection.fieldDefinitions),
         pricing,
+        cardQueryFiltersByFields(query),
       );
     }),
   );

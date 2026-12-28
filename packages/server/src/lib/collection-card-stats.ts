@@ -1,3 +1,4 @@
+import { CARD_PRICE_RULES_VERSION } from "./constants/card-prices";
 import type { CardStatsAggregate, OrgPricing } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import { db, singleStatementDb, storedSnapshotDb } from "../db";
@@ -69,7 +70,7 @@ export function readStoredCardStats(
   collection: CatalogJoinScope & { id: number },
   pricing: OrgPricing,
 ): Promise<StoredSnapshotRead<CardStatsAggregate>> {
-  const pricingKey = JSON.stringify(pricing);
+  const pricingKey = `${CARD_PRICE_RULES_VERSION}:${JSON.stringify(pricing)}`;
   return readStoredSnapshot<CardStatsAggregate>({
     stateKey: `collection:${collection.id}`,
     pricingKey,

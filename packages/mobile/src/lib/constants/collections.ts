@@ -6,6 +6,9 @@ export const UNFILTERED_CARDS_QUERY: CollectionCardsQuery = {
   filters: EMPTY_CARD_FILTERS,
   grouped: true,
 };
+export const COLLECTION_EMPTY_GUIDS_SEPARATOR = ",";
+export const COLLECTION_EMPTY_MODES = ["move", "delete"] as const;
+export const COLLECTION_EMPTY_BULK_KEYWORD = "delete";
 export const SEARCH_DEBOUNCE_MS = 300;
 export const LIST_END_THRESHOLD = 1.5;
 export const CARD_GRID_LIST_WINDOW_SIZE = 11;

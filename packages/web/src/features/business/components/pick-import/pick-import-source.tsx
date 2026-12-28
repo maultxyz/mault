@@ -5,12 +5,13 @@ import type { PickImportSourceProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
 import { IconFileUpload } from "@tabler/icons-react";
 import { useRef, useState } from "react";
-import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 export function PickImportSource({
-  control,
+  text,
+  onTextChange,
   onFileRead,
+  placeholder,
   summary,
 }: PickImportSourceProps) {
   const { t } = useTranslation("csvImport");
@@ -27,7 +28,7 @@ export function PickImportSource({
       <button
         type="button"
         className={cn(
-          "flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border px-4 text-center text-sm text-foreground/70 transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground motion-reduce:transition-none",
+          "flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-card border border-dashed border-input px-4 text-center text-sm text-foreground/70 transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground motion-reduce:transition-none",
           isDraggingOver && "border-primary/50 bg-primary/5 text-foreground",
         )}
         onClick={() => fileInputRef.current?.click()}
@@ -61,24 +62,19 @@ export function PickImportSource({
           void readFile(file);
         }}
       />
-      <Controller
-        name="text"
-        control={control}
-        render={({ field }) => (
-          <Field>
-            <FieldLabel htmlFor="pick-import-text">
-              {t("pickImport.source.pasteLabel")}
-            </FieldLabel>
-            <Textarea
-              {...field}
-              id="pick-import-text"
-              rows={8}
-              className="max-h-[40svh] overflow-y-auto font-mono"
-              placeholder={t("pickImport.source.pastePlaceholder")}
-            />
-          </Field>
-        )}
-      />
+      <Field>
+        <FieldLabel htmlFor="pick-import-text">
+          {t("pickImport.source.pasteLabel")}
+        </FieldLabel>
+        <Textarea
+          value={text}
+          onChange={(event) => onTextChange(event.target.value)}
+          id="pick-import-text"
+          rows={8}
+          className="max-h-[40svh] overflow-y-auto font-mono"
+          placeholder={placeholder}
+        />
+      </Field>
       <div role="status">{summary}</div>
     </div>
   );

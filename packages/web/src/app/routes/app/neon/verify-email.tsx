@@ -15,10 +15,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { neon } from "@/lib/auth/client";
-import {
-  verifyEmailSchema,
-  type VerifyEmailFormValues,
-} from "@/schemas/verify-email.schema";
+import { verifyEmailFormSchema, type VerifyEmailFormValues } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2, IconMailCheck } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
@@ -36,7 +33,7 @@ export default function VerifyEmailPage() {
   const [isResending, setIsResending] = useState(false);
 
   const form = useForm<VerifyEmailFormValues>({
-    resolver: zodResolver(verifyEmailSchema),
+    resolver: zodResolver(verifyEmailFormSchema),
     defaultValues: { otp: "" },
   });
 

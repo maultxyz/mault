@@ -18,6 +18,7 @@ import type {
   EmptyBinOptions,
   FieldMeta,
   FieldOption,
+  Game,
   PickList,
   PickListInput,
   PlayingCard,
@@ -28,6 +29,7 @@ import type {
   RepackConfigPatch,
   ScanOnlyConfig,
   StorageLocation,
+  StoragePlanBinAssignments,
   StoragePlanBinClaim,
   StoragePlanRow,
 } from "@magic-vault/shared";
@@ -48,6 +50,7 @@ export interface BinConfigSaveInput {
   isDisabled?: boolean;
   pickList?: PickListInput | null;
   repackPriority?: number | null;
+  emptyIntoCollectionGuid?: string | null;
 }
 
 export interface OrderSortPassState {
@@ -95,11 +98,13 @@ export interface BinModeDraft {
   isResortMode: boolean;
   matchGameKeys: string[];
   fillStorageLocationGuids: string[];
+  fillStorageLocationBins: StoragePlanBinAssignments;
 }
 
 export interface EmptyBinResultExtras {
   assignedCount?: number;
   storedLocationGuid?: string | null;
+  movedToCollectionCount?: number;
 }
 
 export interface ChaosConfig {
@@ -373,6 +378,7 @@ export interface PresetActionDialogsProps {
 }
 
 export interface RuleLogicBuilderProps {
+  emptyMessage?: string;
   group: BinRuleGroup;
   onChange: (group: BinRuleGroup) => void;
   openConditionId: string | null;
@@ -425,6 +431,11 @@ export interface SortingRulesIntroProps {
   className?: string;
 }
 
+export interface BinEmptyIntoCollectionRowProps {
+  control: Control<BinConfigFormValues>;
+  gameGuid: string | undefined;
+}
+
 export interface BinSettingRowProps {
   id?: string;
   label: string;
@@ -449,7 +460,7 @@ export interface SortingModeToggleRowProps {
   dataTour?: string;
 }
 
-export type MobileBinsScreen = "overview" | "bin" | "mode" | "repack";
+export type MobileBinsScreen = "overview" | "bin" | "mode" | "repack" | "order";
 
 export interface BinListProps {
   onOpenBin?: (binNumber: number) => void;
@@ -547,6 +558,16 @@ export interface StoragePlanStatusBadgeProps {
   row: StoragePlanRow;
 }
 
+export interface StoragePlanBinSelectProps {
+  id?: string;
+  label?: string;
+  assignedBinNumbers: number[];
+  binNumbers: number[];
+  disabled?: boolean;
+  className?: string;
+  onChange: (binNumbers: number[]) => void;
+}
+
 export interface StoragePlanFillProps {
   row: StoragePlanRow;
   className?: string;
@@ -578,7 +599,8 @@ export interface AddStorageLocationsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   locations: StorageLocation[];
-  onAdd: (locationGuids: string[]) => void;
+  binNumbers: number[] | null;
+  onAdd: (locationGuids: string[], assignedBinNumbers: number[]) => void;
 }
 
 export type BinDrafts = Record<number, BinConfigFormValues>;
@@ -601,6 +623,17 @@ export interface MultiValueComboboxProps {
   options: FieldOption[];
   value: string[];
   onChange: (value: string[]) => void;
+}
+
+export interface RuleFieldScope {
+  fieldDefinitions: FieldMeta[];
+  cardLanguage: string | undefined;
+}
+
+export interface GameRuleFieldOptions {
+  game: Game | null | undefined;
+  matchedGameOptions?: FieldOption[];
+  languageUnavailableReason?: string;
 }
 
 export interface RulePreviewCard {

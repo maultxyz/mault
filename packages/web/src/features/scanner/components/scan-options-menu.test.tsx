@@ -21,6 +21,9 @@ vi.mock("@/features/scanner/api/use-scanned-cards", () => ({
 vi.mock("@/features/scanner/components/forced-set-submenu", () => ({
   ForcedSetSubmenu: () => null,
 }));
+vi.mock("@/features/scanner/components/scan-language-submenu", () => ({
+  ScanLanguageSubmenu: () => null,
+}));
 vi.mock("@/components/hotkey-hint", () => ({ HotkeyHint: () => null }));
 vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: () => false }));
 

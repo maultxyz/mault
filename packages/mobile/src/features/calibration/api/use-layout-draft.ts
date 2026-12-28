@@ -15,15 +15,16 @@ import {
   saveBinRoute,
   saveDevice,
 } from "@/features/calibration/api/calibration-configs";
+import { useCalibrationTarget } from "@/features/calibration/api/use-calibration-target";
+import { useDiscardOnTargetChange } from "@/features/calibration/api/use-discard-on-target-change";
 import { binRoutesQueryOptions } from "@/features/devices/api/devices";
-import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useSorterMaxModules } from "@/hooks/use-sorter-max-modules";
 import type { LayoutDraft } from "@/lib/interfaces/calibration";
 
 export function useLayoutDraft(): LayoutDraft {
-  const sorter = useSorter();
+  const target = useCalibrationTarget();
   const queryClient = useQueryClient();
-  const device = sorter.device;
+  const device = target.device;
   const sorterMaxModules = useSorterMaxModules();
   const deviceGuid = device?.guid ?? null;
   const savedModuleCount = device?.moduleCount ?? DEFAULT_MODULE_COUNT;
@@ -98,6 +99,8 @@ export function useLayoutDraft(): LayoutDraft {
     setSaveError(false);
   }, []);
 
+  useDiscardOnTargetChange(deviceGuid, discard);
+
   const save = useCallback(async () => {
     if (!device || !deviceGuid) return;
     setIsSaving(true);
@@ -105,7 +108,7 @@ export function useLayoutDraft(): LayoutDraft {
     try {
       if (isCountDirty && pendingCount != null) {
         const saved = await saveDevice(deviceGuid, { moduleCount: pendingCount });
-        sorter.updateDevice(saved);
+        target.updateDevice(saved);
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ["modules"] }),
           queryClient.invalidateQueries({ queryKey: ["bin-routes"] }),
@@ -130,7 +133,7 @@ export function useLayoutDraft(): LayoutDraft {
     } finally {
       setIsSaving(false);
     }
-  }, [device, deviceGuid, isCountDirty, pendingCount, pendingRoutes, pendingHeights, queryClient, sorter]);
+  }, [device, deviceGuid, isCountDirty, pendingCount, pendingRoutes, pendingHeights, queryClient, target]);
 
   return {
     moduleCount,

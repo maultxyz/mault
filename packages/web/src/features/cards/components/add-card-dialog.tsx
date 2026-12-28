@@ -14,6 +14,8 @@ import type { AddCardDialogProps } from "@/lib/interfaces/cards";
 import type { PlayingCard } from "@magic-vault/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function AddCardDialog({
   open,
@@ -69,12 +71,18 @@ export function AddCardDialog({
               onValueChange={(value) => setPickedGuid(value as string)}
             >
               <SelectTrigger id={collectionSelectId} className="w-full">
-                <SelectValue>{collectionName(targetGuid)}</SelectValue>
+                <SelectValue>
+                  <PrivateName
+                    name={collectionName(targetGuid)}
+                    isPrivate={collections.find((c) => c.guid === targetGuid)?.isPrivate}
+                  />
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {collections.map((collection) => (
                   <SelectItem key={collection.guid} value={collection.guid}>
                     {collection.name}
+                    <PrivateLockIcon isPrivate={collection.isPrivate} />
                   </SelectItem>
                 ))}
               </SelectContent>

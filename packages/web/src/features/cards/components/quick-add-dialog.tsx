@@ -9,6 +9,7 @@ export function QuickAddDialog({
   onOpenChange,
   collectionGuid,
   locationGuid,
+  addsToIntakeLot = false,
 }: QuickAddDialogProps) {
   const { t } = useTranslation("cards");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -18,13 +19,14 @@ export function QuickAddDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t("quickAdd.title")}
-      description={t("quickAdd.description")}
+      description={t(addsToIntakeLot ? "quickAdd.intakeDescription" : "quickAdd.description")}
       initialFocusRef={searchInputRef}
       className="sm:max-w-5xl"
     >
       <QuickAddPanel
         initialCollectionGuid={collectionGuid}
         initialLocationGuid={locationGuid}
+        addsToIntakeLot={addsToIntakeLot}
         searchInputRef={searchInputRef}
       />
     </DynamicDialog>

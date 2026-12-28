@@ -1,5 +1,6 @@
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
-import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
+import { useScannedCardEdits } from "@/features/scanner/api/use-scanned-cards";
+import { confirmMoveToCollectionLeavingBusiness } from "@/features/storage/lib/private-moves";
 import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -8,7 +9,7 @@ import { useTranslation } from "react-i18next";
 export function useMoveCardsToCollection(sourceCollectionGuid: string | undefined) {
   const { t } = useTranslation("storage");
   const queryClient = useQueryClient();
-  const { moveCardsToCollection } = useScannedCards();
+  const { moveCardsToCollection } = useScannedCardEdits();
   const [isMovingToCollection, setIsMovingToCollection] = useState(false);
 
   const moveToCollection = async (
@@ -16,6 +17,11 @@ export function useMoveCardsToCollection(sourceCollectionGuid: string | undefine
     targetCollectionGuid: string,
   ): Promise<boolean> => {
     if (!sourceCollectionGuid) return false;
+    const confirmed = await confirmMoveToCollectionLeavingBusiness(queryClient, {
+      targetCollectionGuid,
+      sourceCollectionGuids: [sourceCollectionGuid],
+    });
+    if (!confirmed) return false;
     const targetName =
       queryClient
         .getQueryData(collectionsQueryOptions.queryKey)

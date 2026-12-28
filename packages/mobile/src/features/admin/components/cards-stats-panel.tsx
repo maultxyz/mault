@@ -1,12 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
+import { ListGroup } from "@/components/ui/list-group";
+import { ListRow } from "@/components/ui/list-row";
 import { StatGroup } from "@/components/ui/stat-group";
 import { StatTile } from "@/components/ui/stat-tile";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { activeScanningQueryOptions, scanMetricsQueryOptions, scanVectorizeStatsQueryOptions } from "@/features/admin/api/cards-stats";
+import { useMobileStaffToolsEnabled } from "@/features/admin/api/use-mobile-staff-tools-enabled";
+import { ADMIN_SCAN_SESSIONS_PATHNAME } from "@/lib/constants/admin-staff";
 import { ADMIN_DEFAULT_ACTIVE_SCANNING_WINDOW_MINUTES } from "@/lib/constants/admin-cards";
 import { SPACING } from "@/lib/constants/theme";
 
@@ -18,6 +23,7 @@ export function CardsStatsPanel() {
   const minutes = activeScanning.data?.windowMinutes ?? ADMIN_DEFAULT_ACTIVE_SCANNING_WINDOW_MINUTES;
   const placeholder = t("admin.cards.stats.unknownValue");
   const compactCount = useCompactCount();
+  const hasStaffTools = useMobileStaffToolsEnabled();
   const formatCount = (value: number | null | undefined) =>
     value != null ? compactCount(value) : { value: placeholder, exactValue: placeholder };
   const formatPercent = (value: number | null | undefined) => {
@@ -69,6 +75,16 @@ export function CardsStatsPanel() {
           <StatTile key={tile.key} label={tile.label} value={tile.value} exactValue={tile.exactValue} />
         ))}
       </StatGroup>
+      {hasStaffTools ? (
+        <ListGroup>
+          <ListRow
+            icon="scan"
+            title={t("admin.scanSessions.title")}
+            subtitle={t("admin.scanSessions.entrySubtitle")}
+            onPress={() => router.push(ADMIN_SCAN_SESSIONS_PATHNAME)}
+          />
+        </ListGroup>
+      ) : null}
       <StatGroup heading={t("admin.cards.stats.allTime.heading")}>
         {allTimeTiles.map((tile) => (
           <StatTile

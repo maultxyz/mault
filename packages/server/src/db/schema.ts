@@ -1,17 +1,24 @@
 import { CARD_SEARCH_FIELDS } from "../lib/constants/collections";
 import type { CardPriceDetails } from "../lib/interfaces/card-prices";
-import type { BulkJobPlan } from "../lib/interfaces/bulk-jobs";
+import type { BulkJobPlan, BulkJobTotals } from "../lib/interfaces/bulk-jobs";
 import type { AuditActor } from "../lib/interfaces/audit";
 import {
   REPACK_UNIQUE_BY_PRINTING,
   type AdminFeatureHighlightSlideInput,
+  type BulkJob,
   type CardMarketplaceListings,
   type MarketplaceActivities,
+  type MarketplaceKey,
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
   type FoilLightingExposureProfile,
   type OrderSortList,
+  EMPTY_ORG_EVENT_DETAILS,
+  type OrgEventDetails,
+  type OrgEventKind,
+  type OrgEventRepeats,
+  type OrgProfileContact,
   type OrgProfileLink,
   type OrgCustomDomainDnsRecord,
   type OrgCustomDomainStatus,
@@ -360,6 +367,83 @@ export const autoRepriceAlertViews = pgTable(
   ],
 ).enableRLS();
 
+export const cardPriceWatches = pgTable(
+  "card_price_watches",
+  {
+    collectionCardId: integer("collection_card_id")
+      .primaryKey()
+      .references(() => collectionCards.id, { onDelete: "cascade" }),
+    orgId: text("org_id").notNull(),
+    pricedAs: text("priced_as").notNull(),
+    currency: text("currency").notNull(),
+    reviewedPrice: doublePrecision("reviewed_price"),
+    currentPrice: doublePrecision("current_price"),
+    reviewedSellPrice: doublePrecision("reviewed_sell_price"),
+    currentSellPrice: doublePrecision("current_sell_price"),
+    warnedAt: timestamp("warned_at"),
+  },
+  (table) => [
+    index("card_price_watches_org_warned_idx").on(table.orgId, table.warnedAt),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const heldCardPrices = pgTable(
+  "held_card_prices",
+  {
+    collectionCardId: integer("collection_card_id")
+      .primaryKey()
+      .references(() => collectionCards.id, { onDelete: "cascade" }),
+    orgId: text("org_id").notNull(),
+    currency: text("currency").notNull(),
+    previousPrice: doublePrecision("previous_price").notNull(),
+    nextPrice: doublePrecision("next_price").notNull(),
+    ruleId: text("rule_id").notNull(),
+    ruleLimit: text("rule_limit"),
+    heldAt: timestamp("held_at").notNull(),
+  },
+  (table) => [
+    index("held_card_prices_org_idx").on(table.orgId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const lookingForCards = pgTable(
+  "looking_for_cards",
+  {
+    id: serial().primaryKey(),
+    orgId: text("org_id").notNull(),
+    gameKey: text("game_key").notNull(),
+    lang: text("lang").notNull(),
+    cardId: text("card_id").notNull(),
+    position: integer("position").notNull(),
+    mostWantedRank: smallint("most_wanted_rank"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("looking_for_cards_org_card_idx").on(
+      table.orgId,
+      table.gameKey,
+      table.lang,
+      table.cardId,
+    ),
+    index("looking_for_cards_org_added_idx").on(table.orgId, table.createdAt),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const pushDevices = pgTable(
   "push_devices",
   {
@@ -435,6 +519,10 @@ export const binSets = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::integer[]`),
+    fillStorageLocationBins: jsonb("fill_storage_location_bins")
+      .$type<Record<string, number | number[]>>()
+      .notNull()
+      .default({}),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
@@ -528,6 +616,7 @@ export const devices = pgTable(
     channelLayout: text("channel_layout"),
     setupCompletedAt: timestamp("setup_completed_at"),
     pipelinedFeed: boolean("pipelined_feed").notNull().default(true),
+    overlappingRoutes: boolean("overlapping_routes").notNull().default(false),
     autoConnect: boolean("auto_connect").notNull().default(false),
     testOnConnect: boolean("test_on_connect").notNull().default(true),
     ledBrightness: integer("led_brightness"),
@@ -681,6 +770,10 @@ export const bins = pgTable(
       (): AnyPgColumn => storageLocations.id,
       { onDelete: "set null" },
     ),
+    emptyIntoCollectionId: integer("empty_into_collection_id").references(
+      (): AnyPgColumn => collections.id,
+      { onDelete: "set null" },
+    ),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
@@ -832,7 +925,9 @@ export const collections = pgTable(
     gameId: integer("game_id").references(() => games.id),
     lang: text("lang").notNull().default("en"),
     matchAllLanguages: boolean("match_all_languages").notNull().default(false),
+    matchLanguages: text("match_languages").array().notNull().default(sql`'{}'::text[]`),
     sortsByGame: boolean("sorts_by_game").notNull().default(false),
+    isPrivate: boolean("is_private").notNull().default(false),
     orgId: text("org_id").notNull(),
     discordScanChannelId: text("discord_scan_channel_id"),
     discordScanThreadId: text("discord_scan_thread_id"),
@@ -853,6 +948,7 @@ export const collections = pgTable(
       modify: orgRls(table.orgId),
     }),
     apiServiceOrgRead(table.orgId),
+    apiServiceOrgInsert(table.orgId),
   ],
 ).enableRLS();
 
@@ -867,6 +963,7 @@ export const storageLocations = pgTable(
     labelShortCode: text("label_short_code"),
     capacity: integer("capacity"),
     batchSize: integer("batch_size"),
+    isPrivate: boolean("is_private").notNull().default(false),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
     lastUsedAt: timestamp("last_used_at"),
@@ -950,6 +1047,8 @@ export const bulkJobs = pgTable(
     actor: jsonb("actor").$type<AuditActor>().notNull(),
     processedCount: integer("processed_count").notNull().default(0),
     totalCount: integer("total_count").notNull(),
+    totals: jsonb("totals").$type<BulkJobTotals>(),
+    serverUrl: text("server_url"),
     status: text("status").notNull().default("running"),
     failedAt: timestamp("failed_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -963,6 +1062,25 @@ export const bulkJobs = pgTable(
       role: authenticatedRole,
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const bulkJobNotices = pgTable(
+  "bulk_job_notices",
+  {
+    jobGuid: uuid("job_guid").primaryKey(),
+    orgId: text("org_id").notNull(),
+    userId: text("user_id").notNull(),
+    job: jsonb("job").$type<BulkJob>().notNull(),
+    finishedAt: timestamp("finished_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("bulk_job_notices_user_org_idx").on(table.userId, table.orgId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: sql`${table.userId} = ${claimedUserIdSql}`,
+      modify: sql`${table.userId} = ${claimedUserIdSql}`,
     }),
   ],
 ).enableRLS();
@@ -1081,6 +1199,7 @@ export const collectionCards = pgTable(
     ruleSellPrice: doublePrecision("rule_sell_price"),
     ruleSellCurrency: text("rule_sell_currency"),
     ruleSellRuleId: text("rule_sell_rule_id"),
+    ruleSellLimit: text("rule_sell_limit"),
     rulePricedAt: timestamp("rule_priced_at"),
     readyToListAt: timestamp("ready_to_list_at"),
     marketplaceListings: jsonb("marketplace_listings")
@@ -1138,6 +1257,7 @@ export const collectionCards = pgTable(
       table.foilType,
       table.stamp,
       table.condition,
+      table.language,
       table.cardSavedPrice,
       table.cardSavedPriceFoil,
       table.cardSavedPriceEur,
@@ -1446,6 +1566,7 @@ export const shareLinks = pgTable(
     purpose: text("purpose").notNull(),
     showsPrices: boolean("shows_prices").notNull(),
     showsScans: boolean("shows_scans").notNull().default(true),
+    showsStats: boolean("shows_stats").notNull().default(true),
     requiresGuestContact: boolean("requires_guest_contact").notNull().default(true),
     requiresGuestAccount: boolean("requires_guest_account").notNull().default(false),
     isPublic: boolean("is_public").notNull().default(false),
@@ -1454,6 +1575,7 @@ export const shareLinks = pgTable(
     createdByUserId: text("created_by_user_id").notNull(),
     revokedAt: timestamp("revoked_at"),
     shortCode: text("short_code").notNull(),
+    shortDomain: text("short_domain"),
     label: text("label"),
   },
   (table) => [
@@ -1489,8 +1611,10 @@ export const shopCatalogs = pgTable(
     acceptsTradeOffers: boolean("accepts_trade_offers").notNull().default(false),
     isKiosk: boolean("is_kiosk").notNull().default(false),
     reservationHoldDays: integer("reservation_hold_days").notNull().default(3),
+    reservationPolicy: text("reservation_policy").notNull().default(""),
     shareLinkVersion: integer("share_link_version").notNull().default(0),
     shortCode: text("short_code").notNull(),
+    shortDomain: text("short_domain"),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -1517,6 +1641,10 @@ export const orgProfiles = pgTable(
     subdomain: text("subdomain"),
     displayName: text("display_name").notNull(),
     bio: text("bio").notNull().default(""),
+    contact: jsonb("contact")
+      .$type<OrgProfileContact>()
+      .notNull()
+      .default(sql`'{"email":"","phone":"","address":""}'::jsonb`),
     links: jsonb("links").$type<OrgProfileLink[]>().notNull().default(sql`'[]'::jsonb`),
     showcaseCollectionCardIds: integer("showcase_collection_card_ids")
       .array()
@@ -1987,6 +2115,7 @@ export const csvExportTemplates = pgTable(
     gameId: integer("game_id")
       .notNull()
       .references(() => games.id, { onDelete: "cascade" }),
+    marketplace: text("marketplace").$type<MarketplaceKey>(),
     columns: jsonb("columns").notNull().default([]),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
@@ -1997,6 +2126,41 @@ export const csvExportTemplates = pgTable(
   (table) => [
     unique("csv_export_templates_guid_idx").on(table.guid),
     index("csv_export_templates_org_idx").on(table.orgId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const orgEvents = pgTable(
+  "org_events",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").notNull().defaultRandom(),
+    kind: text("kind").$type<OrgEventKind>().notNull().default("other"),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    location: text("location").notNull().default(""),
+    url: text("url"),
+    startsOn: date("starts_on", { mode: "string" }).notNull(),
+    endsOn: date("ends_on", { mode: "string" }),
+    startTime: text("start_time"),
+    endTime: text("end_time"),
+    timeZone: text("time_zone").notNull(),
+    repeats: text("repeats").$type<OrgEventRepeats>().notNull().default("none"),
+    repeatsUntil: date("repeats_until", { mode: "string" }),
+    details: jsonb("details").$type<OrgEventDetails>().notNull().default(EMPTY_ORG_EVENT_DETAILS),
+    orgId: text("org_id").notNull(),
+    isDeleted: boolean("is_deleted").notNull().default(false),
+    deletedAt: timestamp("deleted_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("org_events_guid_idx").on(table.guid),
+    index("org_events_org_idx").on(table.orgId),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -2077,6 +2241,10 @@ export const orgSettings = pgTable(
     primaryColor: text("primary_color"),
     shopPhotoKey: text("shop_photo_key"),
     shopPhotoDataUrl: text("shop_photo_data_url"),
+    shopLogoLightKey: text("shop_logo_light_key"),
+    shopLogoLightDataUrl: text("shop_logo_light_data_url"),
+    shopLogoDarkKey: text("shop_logo_dark_key"),
+    shopLogoDarkDataUrl: text("shop_logo_dark_data_url"),
     scannerLayout: text("scanner_layout"),
     discordNotifyOnScan: boolean("discord_notify_on_scan")
       .notNull()
@@ -2123,6 +2291,7 @@ export const orgSettings = pgTable(
     buylistConfig: jsonb("buylist_config"),
     sellConfig: jsonb("sell_config"),
     businessPermissions: jsonb("business_permissions"),
+    employeeTitles: jsonb("employee_titles"),
     lookingForCards: jsonb("looking_for_cards"),
     subdomain: text("subdomain"),
     domainShopCatalogId: integer("domain_shop_catalog_id"),
@@ -2490,6 +2659,20 @@ export const statsSyncConnections = pgTable(
   ],
 ).enableRLS();
 
+export const priceSyncFollowUps = pgTable("price_sync_follow_ups", {
+  orgId: text("org_id").primaryKey(),
+  pricesSyncedAt: timestamp("prices_synced_at").notNull(),
+  attempts: integer("attempts").default(0).notNull(),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  serverUrl: text("server_url").default("").notNull(),
+  failedAt: timestamp("failed_at"),
+  repricedAt: timestamp("repriced_at"),
+  repricedCardCount: integer("repriced_card_count").default(0).notNull(),
+  repricedValueChange: doublePrecision("repriced_value_change").default(0).notNull(),
+  queuedAt: timestamp("queued_at").defaultNow().notNull(),
+}).enableRLS();
+
 export const manapoolConnections = pgTable(
   "manapool_connections",
   {
@@ -2590,6 +2773,9 @@ export const platformShareLinkSettings = pgTable("platform_share_link_settings",
   tradeLinkHourOptions: integer("trade_link_hour_options").array(),
   restrictedShareLinkHourOptions: integer("restricted_share_link_hour_options").array(),
   monitorLinkExpiryDays: integer("monitor_link_expiry_days").array().notNull(),
+  shareShortDomain: text("share_short_domain"),
+  catalogShortDomain: text("catalog_short_domain"),
+  tradeShortDomain: text("trade_short_domain"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -2800,6 +2986,7 @@ export const cardKingdomPrices = pgTable(
     retail: doublePrecision("retail"),
     retailQty: integer("retail_qty"),
     buylist: doublePrecision("buylist"),
+    buylistQty: integer("buylist_qty"),
     url: text("url"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
@@ -2822,6 +3009,7 @@ export const cardPrices = pgTable(
     priceCardKingdom: doublePrecision("price_card_kingdom"),
     priceCardKingdomFoil: doublePrecision("price_card_kingdom_foil"),
     details: jsonb("details").$type<CardPriceDetails>(),
+    rulesVersion: integer("rules_version"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [
@@ -2848,6 +3036,7 @@ export const cardPriceHistory = pgTable(
     priceEurFoilCents: integer("price_eur_foil_cents"),
     priceCardKingdomCents: integer("price_card_kingdom_cents"),
     priceCardKingdomFoilCents: integer("price_card_kingdom_foil_cents"),
+    startsNewPriceBasis: boolean("starts_new_price_basis").default(false).notNull(),
   },
   (table) => [
     primaryKey({
@@ -2877,6 +3066,10 @@ export const binRelations = relations(bins, ({ one }) => ({
   claimedStorageLocation: one(storageLocations, {
     fields: [bins.claimedStorageLocationId],
     references: [storageLocations.id],
+  }),
+  emptyIntoCollection: one(collections, {
+    fields: [bins.emptyIntoCollectionId],
+    references: [collections.id],
   }),
 }));
 

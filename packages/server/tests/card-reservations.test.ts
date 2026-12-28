@@ -4,7 +4,12 @@ import {
   CARD_RESERVATION_CARDS_PER_REQUEST_MAX,
   CARD_RESERVATION_HOLD_LAPSE_REFETCH_DELAY_MS,
   msUntilCardReservationHoldsLapse,
+  cardReservationBulkTargets,
   cardReservationFormSchema,
+  cardReservationGroupSections,
+  closedReservationCountOf,
+  matchesCardReservationListFilter,
+  mergeCardReservationLists,
   cardReservationGroupStage,
   cardReservationStage,
   cardReservationRequestSchema,
@@ -12,10 +17,12 @@ import {
   cardReservationHoldExpiry,
   cardReservationQueuePositions,
   settleCardReservationQueue,
+  SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
   shopCatalogFormSchema,
   shopCatalogRequestSchema,
   toCardReservationHoldDays,
   type CardReservation,
+  type CardReservationListFilter,
   type CardReservationQueueEntry,
 } from "@magic-vault/shared";
 import {
@@ -167,6 +174,8 @@ test("catalog saves from app versions without reservation settings still parse",
       acceptsTradeOffers: false,
       isKiosk: false,
       reservationHoldDays: 7,
+      reservationPolicy: "",
+      shortDomain: null,
     }).success,
     true,
   );
@@ -178,6 +187,28 @@ test("catalog saves from app versions without reservation settings still parse",
       reservationHoldDays: 7,
     }).success,
     true,
+  );
+});
+
+test("a catalog reservation policy is trimmed, keeps line breaks and has a maximum length", () => {
+  const request = {
+    name: "Showcase",
+    showsPrices: true,
+    isPublic: false,
+    collectionGuids: ["collection-guid"],
+    storageLocationGuids: [],
+  };
+  assert.equal(shopCatalogRequestSchema.parse(request).reservationPolicy, undefined);
+  assert.equal(
+    shopCatalogRequestSchema.parse({ ...request, reservationPolicy: "  Pay at pickup.\nBring ID.  " }).reservationPolicy,
+    "Pay at pickup.\nBring ID.",
+  );
+  assert.equal(
+    shopCatalogRequestSchema.safeParse({
+      ...request,
+      reservationPolicy: "a".repeat(SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH + 1),
+    }).success,
+    false,
   );
 });
 
@@ -292,6 +323,48 @@ test("a request takes the stage that needs attention first and lists its open pi
   assert.equal(cardReservationGroupStage(waitingGroup), "waiting");
   assert.equal(cardReservationGroupStage(collectedGroup), "collected");
   assert.equal(cardReservationGroupStage(mixedGroup), null);
+});
+
+test("open and closed reservations of one request become one request, listed by what is still open", () => {
+  const pickedUp = { ...ownerReservation("a", "partly", "collected", 1), canReopen: true };
+  const groups = groupCardReservationsByRequest(
+    mergeCardReservationLists(
+      [ownerReservation("b", "partly", "waiting", 1), ownerReservation("c", "to-pull", "ready", 1)],
+      [
+        pickedUp,
+        { ...ownerReservation("d", "done", "released", 1), canReopen: true },
+        ownerReservation("e", "gone", "unavailable", 1),
+        ownerReservation("b", "partly", "released", 1),
+      ],
+    ),
+  );
+  const guidsOf = (listed: typeof groups) => listed.map((group) => group.requestGuid);
+  assert.deepEqual(groups[0].reservations.map((reservation) => reservation.guid), ["b", "a"]);
+  assert.equal(closedReservationCountOf(groups[0]), 1);
+  const matching = (filter: CardReservationListFilter | null) =>
+    guidsOf(groups.filter((group) => matchesCardReservationListFilter(group, filter)));
+  assert.deepEqual(matching(null), ["partly", "to-pull", "done", "gone"]);
+  assert.deepEqual(matching("open"), ["partly", "to-pull"]);
+  assert.deepEqual(matching("waiting"), ["partly"]);
+  assert.deepEqual(matching("closed"), ["done", "gone"]);
+  const sections = cardReservationGroupSections(groups);
+  assert.deepEqual(guidsOf(sections.closed), ["done", "gone"]);
+  assert.deepEqual(guidsOf(sections.pull), ["to-pull"]);
+  const targets = cardReservationBulkTargets(groups);
+  assert.deepEqual(guidsOf(targets.reopen), ["done"]);
+  assert.deepEqual(guidsOf(targets.release), ["partly", "to-pull"]);
+  assert.deepEqual(guidsOf(targets.pull), ["to-pull"]);
+  assert.deepEqual(targets.collect, []);
+});
+
+test("bulk pickup only takes requests whose held cards are all pulled", () => {
+  const ready = { ...ownerReservation("a", "ready", "ready", 1), isReadyForPickup: true };
+  const groups = groupCardReservationsByRequest([
+    ready,
+    { ...ready, guid: "b", requestGuid: "partly" },
+    ownerReservation("c", "partly", "ready", 1),
+  ]);
+  assert.deepEqual(cardReservationBulkTargets(groups).collect.map((group) => group.requestGuid), ["ready"]);
 });
 
 test("list search escapes LIKE wildcards so they match literally", () => {

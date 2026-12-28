@@ -23,6 +23,7 @@ import { useCallback, useState, type ReactNode } from "react";
 interface DynamicDialogProps {
   trigger?: React.ReactElement;
   title: ReactNode;
+  headerLeading?: ReactNode;
   description?: ReactNode;
   footer?: ReactNode;
   footerClassName?: string;
@@ -38,6 +39,7 @@ interface DynamicDialogProps {
 export function DynamicDialog({
   trigger,
   title,
+  headerLeading,
   description,
   footer,
   footerClassName,
@@ -84,7 +86,14 @@ export function DynamicDialog({
           }
         >
           <DrawerHeader className="py-0">
-            <DrawerTitle className="text-start">{title}</DrawerTitle>
+            {headerLeading ? (
+              <div className="-ml-2 flex items-center gap-1">
+                {headerLeading}
+                <DrawerTitle className="min-w-0 truncate text-start">{title}</DrawerTitle>
+              </div>
+            ) : (
+              <DrawerTitle className="text-start">{title}</DrawerTitle>
+            )}
             {description && (
               <DrawerDescription className="text-start">
                 {description}
@@ -114,7 +123,14 @@ export function DynamicDialog({
         initialFocus={initialFocusRef}
       >
         <DialogHeader className="flex-none">
-          <DialogTitle>{title}</DialogTitle>
+          {headerLeading ? (
+            <div className="-mt-1.5 -ml-1.5 flex items-center gap-1 pr-8">
+              {headerLeading}
+              <DialogTitle className="min-w-0 truncate">{title}</DialogTitle>
+            </div>
+          ) : (
+            <DialogTitle>{title}</DialogTitle>
+          )}
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         <div className="flex flex-col gap-2 flex-1 overflow-hidden">

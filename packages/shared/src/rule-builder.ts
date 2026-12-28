@@ -4,7 +4,7 @@ import {
   RULE_SHADOW_SUBSET_OPERATORS,
   RULE_VALUELESS_OPERATORS,
 } from "./constants/rule-builder.constant";
-import { SCAN_RULE_PRICE_CURRENCY_BY_FIELD } from "./constants/scan-rule-fields.constant";
+import { SCAN_RULE_MARKET_VALUE_FIELDS, SCAN_RULE_PRICE_CURRENCY_BY_FIELD } from "./constants/scan-rule-fields.constant";
 import { offeredRuleFields } from "./game-field-definitions";
 import { isBinCopyRuleField } from "./bin-copy-rules";
 import { COUNT_OPERATORS, MULTI_VALUE_OPERATORS } from "./constants/sort-bins.constant";
@@ -126,7 +126,7 @@ export function emptyRuleValue(fieldMeta: FieldMeta, operator: ConditionOperator
 }
 
 function isSuggestedRuleField(fieldMeta: FieldMeta): boolean {
-  if (SCAN_RULE_PRICE_CURRENCY_BY_FIELD[fieldMeta.field]) return true;
+  if (SCAN_RULE_MARKET_VALUE_FIELDS.includes(fieldMeta.field)) return true;
   if (fieldMeta.type !== "enum" && fieldMeta.type !== "set") return false;
   const optionCount = fieldMeta.options?.length ?? 0;
   return optionCount > 0 && optionCount <= RULE_BUILDER_SUGGESTED_FIELD_MAX_OPTIONS;
@@ -277,7 +277,7 @@ export function binCheckOrder(configs: BinConfig[]): BinCheckStep[] {
   return steps;
 }
 
-function checkedFirstBins(configs: BinConfig[]): BinConfig[] {
+export function checkedFirstBins(configs: BinConfig[]): BinConfig[] {
   return sortOverrideBins(configs).filter(
     (config) =>
       (config.isCatchAll || !config.isDisabled) &&
@@ -298,6 +298,27 @@ export function moveCheckedFirstBin(
   if (index === -1 || targetIndex < 0 || targetIndex >= order.length) return null;
   [order[index], order[targetIndex]] = [order[targetIndex], order[index]];
   return new Map(order.map((orderedBinNumber, position) => [orderedBinNumber, position + 1]));
+}
+
+export function binsWithCheckedFirstMove(
+  configs: BinConfig[],
+  binNumber: number,
+  direction: CheckFirstMoveDirection,
+): BinConfig[] {
+  const priorities = moveCheckedFirstBin(configs, binNumber, direction);
+  if (!priorities) return configs;
+  return configs.map((config) =>
+    priorities.has(config.binNumber)
+      ? { ...config, overridePriority: priorities.get(config.binNumber) ?? null }
+      : config,
+  );
+}
+
+export function binsWithChangedPriority(saved: BinConfig[], draft: BinConfig[]): BinConfig[] {
+  return draft.filter((bin) => {
+    const savedBin = saved.find((candidate) => candidate.binNumber === bin.binNumber);
+    return !!savedBin && (savedBin.overridePriority ?? null) !== (bin.overridePriority ?? null);
+  });
 }
 
 export function previewBinDestinations(

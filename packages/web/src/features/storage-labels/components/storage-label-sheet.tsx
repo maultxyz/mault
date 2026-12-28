@@ -1,20 +1,16 @@
 import { LabelBrand } from "@/components/label-brand";
 import { LabelSheet } from "@/components/label-sheet";
 import { qrCodeModules } from "@/features/storage-labels/lib/storage-label-sheet";
-import {
-  STORAGE_LABEL_DETAIL_FONT_RATIO,
-  STORAGE_LABEL_NAME_LINE_HEIGHT,
-  STORAGE_LABEL_NAME_MAX_FONT_SIZE,
-  STORAGE_LABEL_NAME_MAX_LINES,
-  STORAGE_LABEL_QR_HEIGHT_PER_NAME_FONT_SIZE,
-  STORAGE_LABEL_QR_QUIET_ZONE_MODULES,
-  STORAGE_LABEL_TEXT_GAP,
-} from "@/lib/constants/storage-labels";
 import type {
   StorageLabelProps,
   StorageLabelSheetProps,
 } from "@/lib/interfaces/storage-labels";
-import { buildStorageLabelQrUrl, fittedLabelFontSize } from "@magic-vault/shared";
+import {
+  buildStorageLabelQrUrl,
+  STORAGE_LABEL_NAME_LINE_HEIGHT,
+  STORAGE_LABEL_QR_QUIET_ZONE_MODULES,
+  storageLabelLayout,
+} from "@magic-vault/shared";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -30,20 +26,17 @@ function StorageLabel({ template, location, orgId }: StorageLabelProps) {
       ),
     [location.guid, location.labelShortUrl, orgId],
   );
-  const padding = template.contentPadding;
-  const qrSize = Math.min(template.labelHeight - padding * 2, template.labelWidth / 2);
-  const qrTop = (template.labelHeight - qrSize) / 2;
-  const qrModuleSpan = qrCode.moduleCount + STORAGE_LABEL_QR_QUIET_ZONE_MODULES * 2;
-  const qrQuietZoneSize = (qrSize / qrModuleSpan) * STORAGE_LABEL_QR_QUIET_ZONE_MODULES;
-  const textLeft = padding + qrSize + STORAGE_LABEL_TEXT_GAP;
-  const textWidth = template.labelWidth - textLeft - padding;
-  const nameFontSize = fittedLabelFontSize(
-    location.name,
+  const {
+    padding,
+    qrSize,
+    qrTop,
+    qrModuleSpan,
+    qrQuietZoneSize,
+    textLeft,
     textWidth,
-    Math.min(STORAGE_LABEL_NAME_MAX_FONT_SIZE, qrSize / STORAGE_LABEL_QR_HEIGHT_PER_NAME_FONT_SIZE),
-    STORAGE_LABEL_NAME_MAX_LINES,
-  );
-  const detailFontSize = nameFontSize * STORAGE_LABEL_DETAIL_FONT_RATIO;
+    nameFontSize,
+    detailFontSize,
+  } = storageLabelLayout(template, location.name, qrCode.moduleCount);
   return (
     <>
       <g

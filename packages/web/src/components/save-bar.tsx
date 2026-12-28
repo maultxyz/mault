@@ -5,7 +5,8 @@ import { MOBILE_SAVE_BAR_CLASS } from "@/lib/constants/nav";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useSaveBarClearance } from "@/hooks/use-save-bar-clearance";
 import { cn } from "@/lib/utils";
-import { IconLoader2 } from "@tabler/icons-react";
+import { IconCheck, IconLoader2 } from "@tabler/icons-react";
+import { useSaveBarExitPhase } from "@/hooks/use-save-bar-exit-phase";
 import { useContext, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -68,7 +69,31 @@ export function SaveBarView({
         : undefined,
   });
 
-  if (!show) return null;
+  const { exitPhase, markDiscarding } = useSaveBarExitPhase(show, isSaving);
+
+  if (!show && !exitPhase) return null;
+
+  if (!show) {
+    return createPortal(
+      <div
+        role="status"
+        className={cn(
+          "pointer-events-none fixed inset-x-0 z-50 mx-auto flex h-9 w-fit items-center gap-1.5 rounded-lg bg-popover px-3 py-1 text-xs shadow-popover ring-1 ring-border max-md:h-12",
+          exitPhase === "leaving" &&
+            "animate-out fade-out-0 slide-out-to-bottom-2 fill-mode-forwards duration-150 ease-in-soft",
+          isMobile ? MOBILE_SAVE_BAR_CLASS : "bottom-8",
+          className,
+        )}
+      >
+        <IconCheck
+          aria-hidden
+          className="size-3.5 text-success-foreground animate-in zoom-in-50 fade-in-0 duration-200 ease-out-soft motion-reduce:animate-none"
+        />
+        <span>{t("unsavedChanges.saved")}</span>
+      </div>,
+      document.body,
+    );
+  }
 
   return createPortal(
     <div
@@ -77,7 +102,7 @@ export function SaveBarView({
       aria-label={t("unsavedChanges.message")}
       data-vaul-no-drag
       className={cn(
-        "pointer-events-auto fixed inset-x-0 z-50 mx-auto flex w-fit items-center gap-3 rounded-lg bg-popover px-1 pl-2 py-1 text-xs shadow-popover ring-1 ring-border animate-in fade-in-0 slide-in-from-bottom-4 duration-150 motion-reduce:animate-none",
+        "pointer-events-auto fixed inset-x-0 z-50 mx-auto flex w-fit items-center gap-3 rounded-lg bg-popover px-1 pl-2 py-1 text-xs shadow-popover ring-1 ring-border animate-in fade-in-0 slide-in-from-bottom-4 duration-200 ease-out-soft motion-reduce:animate-none",
         isMobile ? MOBILE_SAVE_BAR_CLASS : "bottom-8",
         className,
       )}
@@ -92,7 +117,10 @@ export function SaveBarView({
         <Button
           type="button"
           variant="ghost"
-          onClick={onDiscard}
+          onClick={() => {
+            markDiscarding();
+            onDiscard?.();
+          }}
           disabled={isSaving}
         >
           {t("unsavedChanges.discard")}

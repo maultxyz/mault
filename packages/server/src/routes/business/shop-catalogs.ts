@@ -1,5 +1,7 @@
 import {
   DEFAULT_SHARE_LINK_SHOWS_SCANS,
+  SHOP_LOGO_THEMES,
+  SHOP_LOGO_UPLOAD_FIELD,
   SHOP_PHOTO_MAX_UPLOAD_BYTES,
   SHOP_PHOTO_MIME_TYPES,
   SHOP_PHOTO_UPLOAD_FIELD,
@@ -7,6 +9,8 @@ import {
   shopCatalogRequestSchema,
   type ShopCatalog,
   type ShopCatalogInput,
+  type ShopLogos,
+  type ShopLogoTheme,
   type ShopPhoto,
 } from "@magic-vault/shared";
 import { and, asc, eq, sql } from "drizzle-orm";
@@ -25,6 +29,7 @@ import {
   SHOP_CATALOG_INVALID_MESSAGE,
   SHOP_CATALOG_NOT_FOUND_MESSAGE,
   SHOP_CATALOG_SOURCES_INVALID_MESSAGE,
+  SHOP_LOGO_NOT_FOUND_MESSAGE,
   SHOP_PHOTO_MISSING_MESSAGE,
   SHOP_PHOTO_TOO_LARGE_MESSAGE,
   SHOP_PHOTO_TYPE_MESSAGE,
@@ -35,6 +40,13 @@ import {
   shopCatalogCreationLimitMessage,
   shopCatalogLinkResetLimitMessage,
 } from "../../lib/shop-catalog-limits";
+import {
+  loadStoredShopLogos,
+  normalizeShopLogo,
+  resolveShopLogos,
+  saveShopLogo,
+  storeShopLogo,
+} from "../../lib/shop-logos";
 import {
   loadShopPhotoRow,
   normalizeShopPhoto,
@@ -58,6 +70,10 @@ import {
 import { deleteShortLinks, registerShortLinks } from "../../lib/shortener-client";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { afterTransactionCommit } from "../../db/after-commit";
+import type { AuditRecorder } from "../../lib/interfaces/audit";
+import type { StoredShopLogo } from "../../lib/interfaces/shop-catalogs";
+import { canChooseShortLinkDomain, configuredShortLinkBaseUrl } from "../../lib/short-link-domains";
 import {
   isPlatformStaff,
   rejectAccountChangesWhileImpersonating,
@@ -89,13 +105,21 @@ async function catalogFeatureSwitches(c: Context<AppEnv>): Promise<ShopCatalogFe
     kioskCatalogsEnabled(c),
     catalogTradeOffersEnabled(c),
   ]);
-  return { includesKiosk, includesTradeOffers };
+  const includesShortDomain = canChooseShortLinkDomain({
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+  const includesReservationPolicy = isFeatureEnabled("catalogReservationPolicy", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+  return { includesKiosk, includesTradeOffers, includesShortDomain, includesReservationPolicy };
 }
 
 async function toShopCatalog(
   tx: Transaction,
   row: ShopCatalogRow,
-  { includesKiosk, includesTradeOffers }: ShopCatalogFeatureSwitches,
+  { includesKiosk, includesTradeOffers, includesShortDomain, includesReservationPolicy }: ShopCatalogFeatureSwitches,
 ): Promise<ShopCatalog> {
   const sources = await loadShopCatalogSources(
     tx,
@@ -115,6 +139,7 @@ async function toShopCatalog(
     ...(includesTradeOffers ? { acceptsTradeOffers: row.acceptsTradeOffers } : {}),
     ...(includesKiosk ? { isKiosk: row.isKiosk } : {}),
     reservationHoldDays: row.reservationHoldDays,
+    ...(includesReservationPolicy ? { reservationPolicy: row.reservationPolicy } : {}),
     collections: toShopCatalogSources(sources.collections),
     storageLocations: toShopCatalogSources(sources.storageLocations),
     linkToken,
@@ -124,7 +149,9 @@ async function toShopCatalog(
       row.id,
       row.shortCode,
       shopCatalogPath(row.guid, row.isPublic ? null : linkToken),
+      row.shortDomain,
     ),
+    ...(includesShortDomain ? { shortDomain: configuredShortLinkBaseUrl(row.shortDomain) } : {}),
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -197,7 +224,88 @@ async function saveShopPhotoRow(
   return previous?.shopPhotoKey ?? null;
 }
 
+async function usesShopLogos(c: Context<AppEnv>): Promise<boolean> {
+  return isFeatureEnabled("shopLogos", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+}
+
+async function replaceShopLogo(
+  tx: Transaction,
+  audit: AuditRecorder,
+  theme: ShopLogoTheme,
+  logo: StoredShopLogo,
+): Promise<ShopLogos> {
+  const { orgId } = audit.actor;
+  const previous = await loadStoredShopLogos(tx, orgId);
+  await saveShopLogo(tx, orgId, theme, logo);
+  await logActivity(audit, {
+    action: "shopLogo.updated",
+    details: { theme, isRemoved: !logo.key && !logo.dataUrl },
+  });
+  const previousKey = previous[theme].key;
+  if (previousKey) afterTransactionCommit(tx, () => deleteObjects([previousKey]));
+  return resolveShopLogos({ ...previous, [theme]: logo });
+}
+
 export const shopCatalogsRoute = new Hono<AppEnv>()
+  .get("/shop-logos", requireAuth, requireOrg, async (c) => {
+    if (!(await usesShopLogos(c))) {
+      return c.json({ success: false, message: SHOP_LOGO_NOT_FOUND_MESSAGE }, 404);
+    }
+    return businessQuery(c, async (tx) => ({
+      success: true,
+      data: await resolveShopLogos(await loadStoredShopLogos(tx, c.get("orgId"))),
+    }));
+  })
+  .post("/shop-logos/:theme", requireAuth, requireOrg, async (c) => {
+    const theme = SHOP_LOGO_THEMES.find((option) => option === c.req.param("theme"));
+    if (!theme || !(await usesShopLogos(c))) {
+      return c.json({ success: false, message: SHOP_LOGO_NOT_FOUND_MESSAGE }, 404);
+    }
+    const file = (await c.req.parseBody())[SHOP_LOGO_UPLOAD_FIELD];
+    if (!(file instanceof File)) {
+      return c.json({ success: false, message: SHOP_PHOTO_MISSING_MESSAGE });
+    }
+    if (!SHOP_PHOTO_MIME_TYPES.includes(file.type)) {
+      return c.json({ success: false, message: SHOP_PHOTO_TYPE_MESSAGE });
+    }
+    if (file.size > SHOP_PHOTO_MAX_UPLOAD_BYTES) {
+      return c.json({ success: false, message: SHOP_PHOTO_TOO_LARGE_MESSAGE });
+    }
+    let logo: Buffer;
+    try {
+      logo = await normalizeShopLogo(Buffer.from(await file.arrayBuffer()));
+    } catch {
+      return c.json({ success: false, message: SHOP_PHOTO_UNREADABLE_MESSAGE });
+    }
+    const orgId = c.get("orgId");
+    const result = await businessQuery(c, async (tx, access, audit) => {
+      if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
+      const stored = await storeShopLogo(orgId, theme, logo);
+      return { success: true, data: await replaceShopLogo(tx, audit, theme, stored) };
+    });
+    forgetShopCatalogReadsForOrg(orgId);
+    return result;
+  })
+  .delete("/shop-logos/:theme", requireAuth, requireOrg, async (c) => {
+    const theme = SHOP_LOGO_THEMES.find((option) => option === c.req.param("theme"));
+    if (!theme || !(await usesShopLogos(c))) {
+      return c.json({ success: false, message: SHOP_LOGO_NOT_FOUND_MESSAGE }, 404);
+    }
+    const orgId = c.get("orgId");
+    const result = await businessQuery(c, async (tx, access, audit) => {
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
+      return {
+        success: true,
+        data: await replaceShopLogo(tx, audit, theme, { key: null, dataUrl: null }),
+      };
+    });
+    forgetShopCatalogReadsForOrg(orgId);
+    return result;
+  })
   .get("/shop-photo", requireAuth, requireOrg, (c) =>
     businessQuery(c, async (tx, access, audit) => {
       const data: ShopPhoto = {
@@ -228,7 +336,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     let storedKey: string | null = null;
     const result = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const stored = await storeShopPhoto(orgId, photo);
       storedKey = stored.shopPhotoKey;
       const previousKey = await saveShopPhotoRow(tx, orgId, stored);
@@ -243,7 +351,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
   .delete("/shop-photo", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     const result = await businessQuery(c, async (tx, access, audit) => {
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const previousKey = await saveShopPhotoRow(tx, orgId, {
         shopPhotoKey: null,
         shopPhotoDataUrl: null,
@@ -258,7 +366,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
   .get("/shop-catalogs", requireAuth, requireOrg, async (c) => {
     const switches = await catalogFeatureSwitches(c);
     return businessQuery(c, async (tx, access, audit) => {
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const rows = await tx
         .select()
         .from(shopCatalogs)
@@ -282,7 +390,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     const switches = await catalogFeatureSwitches(c);
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const creationLimitMessage = await shopCatalogCreationLimitMessage(tx, orgId);
       if (creationLimitMessage) return { success: false, message: creationLimitMessage };
@@ -303,8 +411,12 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
           acceptsTradeOffers: switches.includesTradeOffers && (input.data.acceptsTradeOffers ?? false),
           isKiosk: switches.includesKiosk && (input.data.isKiosk ?? false),
           reservationHoldDays: input.data.reservationHoldDays,
+          reservationPolicy: switches.includesReservationPolicy ? input.data.reservationPolicy : undefined,
           ...sourceIds,
           shortCode: generateShortLinkCode(),
+          shortDomain: switches.includesShortDomain
+            ? configuredShortLinkBaseUrl(input.data.shortDomain)
+            : null,
         })
         .returning();
       await registerShortLinks([
@@ -327,7 +439,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     const switches = await catalogFeatureSwitches(c);
     const result = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const existing = await findShopCatalog(tx, orgId, guid);
       if (!existing) return notFound(SHOP_CATALOG_NOT_FOUND_MESSAGE);
@@ -350,6 +462,13 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
             : existing.acceptsTradeOffers,
           isKiosk: switches.includesKiosk ? (input.data.isKiosk ?? existing.isKiosk) : existing.isKiosk,
           reservationHoldDays: input.data.reservationHoldDays ?? existing.reservationHoldDays,
+          reservationPolicy: switches.includesReservationPolicy
+            ? (input.data.reservationPolicy ?? existing.reservationPolicy)
+            : existing.reservationPolicy,
+          shortDomain:
+            switches.includesShortDomain && input.data.shortDomain !== undefined
+              ? configuredShortLinkBaseUrl(input.data.shortDomain)
+              : existing.shortDomain,
           ...sourceIds,
           updatedAt: new Date(),
         })
@@ -374,7 +493,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     const guid = c.req.param("guid");
     const switches = await catalogFeatureSwitches(c);
     const result = await businessQuery(c, async (tx, access, audit) => {
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const existing = await findShopCatalog(tx, orgId, guid);
       if (!existing) return notFound(SHOP_CATALOG_NOT_FOUND_MESSAGE);
@@ -406,7 +525,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
   .delete("/shop-catalogs/:guid", requireAuth, requireOrg, async (c) => {
     const guid = c.req.param("guid");
     const result = await businessQuery(c, async (tx, access, audit) => {
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const existing = await findShopCatalog(tx, orgId, guid);
       if (!existing) return notFound(SHOP_CATALOG_NOT_FOUND_MESSAGE);

@@ -22,7 +22,7 @@ import {
   useStorageLocations,
 } from "@/features/storage/api/use-storage-locations";
 import { StorageUpgradeNote } from "@/features/storage/components/storage-upgrade-note";
-import { lastUsedLocationGuid } from "@/features/storage/lib/last-used-location";
+import { lastUsedLocationGuid } from "@magic-vault/shared";
 import { EMPTY_COLLECTION_DELETE } from "@/lib/constants/collections";
 import { EMPTY_BIN_NEW_LOCATION } from "@/lib/constants/storage";
 import type { EmptyCollectionDialogProps } from "@/lib/interfaces/collections";
@@ -35,6 +35,8 @@ import { IconLoader2 } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { PrivateName } from "@/components/private-name";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function EmptyCollectionDialog({
   targets,
@@ -94,7 +96,8 @@ export function EmptyCollectionDialog({
   const optionLabel = (value: string) => {
     if (value === EMPTY_BIN_NEW_LOCATION) return t("emptyChoice.newBox");
     if (value === EMPTY_COLLECTION_DELETE) return t("emptyChoice.delete");
-    return locations.find((l) => l.guid === value)?.name ?? "";
+    const location = locations.find((l) => l.guid === value);
+    return <PrivateName name={location?.name ?? ""} isPrivate={location?.isPrivate} />;
   };
 
   return (
@@ -144,6 +147,7 @@ export function EmptyCollectionDialog({
                       locations.map((location) => (
                         <SelectItem key={location.guid} value={location.guid}>
                           {location.name}
+                          <PrivateLockIcon isPrivate={location.isPrivate} />
                         </SelectItem>
                       ))}
                     {!isLocked && (

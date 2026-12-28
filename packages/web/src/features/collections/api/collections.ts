@@ -205,13 +205,11 @@ export async function updateCollectionCard(
   guid: string,
   scanId: string,
   card: ScannedCard["card"],
-  binNumber?: number,
 ): Promise<Result<ScannedCard>> {
   return apiPut<Result<ScannedCard>>(
     `/api/collections/${guid}/cards/${scanId}`,
     {
       card,
-      binNumber,
     },
   );
 }
@@ -559,12 +557,14 @@ export function previewCollectionCsvImport(
   );
 }
 
-export function importCollectionCsv(
+export async function importCollectionCsv(
   guid: string,
   request: CollectionCsvImportRequest,
 ): Promise<Result<CollectionCsvImportResult>> {
-  return apiPost<Result<CollectionCsvImportResult>>(
-    `/api/collections/${guid}/cards/csv-import`,
-    request,
+  return announceQueuedBulkJob(
+    await apiPost<Result<CollectionCsvImportResult>>(
+      `/api/collections/${guid}/cards/csv-import`,
+      { ...request, canRunInBackground: true },
+    ),
   );
 }

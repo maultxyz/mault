@@ -1,4 +1,4 @@
-import type { LabelSheetPageRange } from "@/lib/interfaces/label-sheets";
+import type { LabelSheetPageRange, LabelSheetPreview } from "@/lib/interfaces/label-sheets";
 import type {
   LabelSheetTemplate,
   PosExportRequest,
@@ -37,6 +37,11 @@ export interface PriceLabelSheetProps {
   showsPrices: boolean;
   showsBarcodes: boolean;
   visiblePages?: LabelSheetPageRange;
+}
+
+export interface PriceLabelPreviewProps {
+  sheet: Omit<PriceLabelSheetProps, "visiblePages">;
+  preview: LabelSheetPreview;
 }
 
 export interface PriceLabelProps {

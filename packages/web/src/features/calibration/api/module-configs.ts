@@ -1,5 +1,5 @@
 import { apiGet, apiPost, apiPut } from "@/lib/api/client";
-import type { ModuleConfigAuditEntry } from "@/lib/interfaces/audit";
+import type { ModuleConfigAuditEntry } from "@magic-vault/shared";
 import type {
   ModuleConfig,
   Result,

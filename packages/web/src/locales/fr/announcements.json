@@ -1,6 +1,6 @@
 {
   "heading": "Annonces",
-  "description": "Diffuse un message à tous les utilisateurs de l'application - il s'affiche en bannière et reste dans le tiroir de notifications de chacun jusqu'à ce que tu le désactives.",
+  "description": "Affiche un message à tous les utilisateurs de l'application jusqu'à ce que tu le désactives.",
   "addAnnouncement": "Ajouter une annonce",
   "loading": "Chargement...",
   "active": "Active",

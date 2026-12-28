@@ -1,5 +1,6 @@
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
+import { CardImagePreview } from "@/components/card-image-preview";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -20,6 +21,7 @@ import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon
 import { StorageLocationBadge } from "@/features/cards/components/storage-location-badge";
 import { MarketplaceListedBadges } from "@/features/cards/components/marketplace-listed-badge";
 import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
+import { useOffersPhonePricing } from "@/features/business/api/use-offers-phone-pricing";
 import { ListSellPrice } from "@/features/business/components/list-sell-price";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useShiftClick } from "@/hooks/use-shift-click";
@@ -52,8 +54,9 @@ export function ScannedCardTable({
   const allSelected = rows.length > 0 && selectedCount === rows.length;
   const someSelected = selectedCount > 0 && !allSelected;
   const isMobile = useIsMobile();
+  const offersSellPrices = useOffersPhonePricing({ onDesktop: true });
   const { showsSellPrices, sellPriceOf } = useListSellPrices(
-    isMobile ? [] : rows.map((row) => row.scanId),
+    offersSellPrices ? rows.map((row) => row.scanId) : [],
   );
 
   return (
@@ -108,7 +111,7 @@ export function ScannedCardTable({
             card.distance != null ? getMatchPercent(card) : 0;
           const displayPrice = priceOf(
             card,
-            { isFoil: row.isFoil, foilType: row.foilType },
+            { isFoil: row.isFoil, foilType: row.foilType, stamp: row.stamp },
             row.condition,
           );
           const rarityText = rarityLabel(card.rarity);
@@ -141,12 +144,11 @@ export function ScannedCardTable({
                 </TableCell>
               )}
               <TableCell>
-                <div className="relative h-10 aspect-[2.5/3.5] overflow-hidden rounded-sm">
-                  <CardImage
-                    src={card.image?.small || card.image?.normal}
-                    alt=""
-                  />
-                </div>
+                <CardImagePreview image={card.image} name={card.name} className="w-fit">
+                  <span className="relative block h-10 aspect-[2.5/3.5] overflow-hidden rounded-sm">
+                    <CardImage src={card.image?.small || card.image?.normal} alt="" />
+                  </span>
+                </CardImagePreview>
               </TableCell>
               <TableCell className="max-w-64">
                 <div className="flex min-w-0 items-center gap-1.5">
@@ -194,7 +196,7 @@ export function ScannedCardTable({
                 className="hidden sm:table-cell text-xs text-foreground/70"
                 title={card.setName}
               >
-                <span className="uppercase">{card.set}</span> #
+                {card.set.toUpperCase()} #
                 {card.collectorNumber}
               </TableCell>
               <TableCell className="hidden md:table-cell text-xs">
@@ -254,6 +256,11 @@ export function ScannedCardTable({
               </TableCell>
               <TableCell className="text-right text-xs font-medium tabular-nums">
                 {displayPrice != null ? format(displayPrice) : "-"}
+                {isMobile && offersSellPrices && showsSellPrices && (
+                  <span className="block font-normal text-foreground/70">
+                    {t("scannedCardTable.sellPrice")} <ListSellPrice sellPrice={sellPriceOf(row.scanId)} />
+                  </span>
+                )}
               </TableCell>
               {showsSellPrices && (
                 <TableCell className="hidden text-right text-xs font-medium tabular-nums md:table-cell">

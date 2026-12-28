@@ -94,6 +94,7 @@ export interface SearchInputProps {
   onClear?: () => void;
   clearAccessibilityLabel?: string;
   onSubmit?: () => void;
+  keepsKeyboardOpenOnSubmit?: boolean;
 }
 
 export interface SurfaceProps {
@@ -132,8 +133,15 @@ export interface SkeletonProps {
   style?: StyleProp<ViewStyle>;
 }
 
+export interface TitleIcon {
+  name: IconName;
+  accessibilityLabel: string;
+}
+
 export interface ListRowProps {
   title: string;
+  titleNumberOfLines?: number;
+  titleIcon?: TitleIcon;
   subtitle?: string;
   icon?: IconName;
   leading?: ReactNode;
@@ -273,6 +281,7 @@ export interface CardRowProps {
   isScanPhoto?: boolean;
   quantity?: number;
   price?: string | null;
+  sellPrice?: string | null;
   foilPrice?: string | null;
   binNumber?: number;
   lowConfidence?: boolean;
@@ -319,6 +328,7 @@ export interface TabStripProps<T extends string> {
 
 export interface HomeCollectionRowProps {
   name: string;
+  isPrivate?: boolean;
   subtitle: string;
   value?: string | null;
   exactValue?: string | null;
@@ -334,6 +344,7 @@ export interface HomeCollectionRowProps {
   onLongPress?: () => void;
   longPressLabel?: string;
   swipeDestructiveAction?: SwipeRowAction;
+  sideAction?: ReactNode;
 }
 
 export interface CardDetailsListProps {
@@ -382,6 +393,7 @@ export interface ShutterButtonProps {
 export interface OptionItem {
   value: string;
   label: string;
+  titleIcon?: TitleIcon;
   description?: string;
   badge?: string;
 }
@@ -398,6 +410,20 @@ export interface OptionSheetProps {
   emptyMessage?: string;
   description?: string;
   footer?: ReactNode;
+}
+
+export interface DayFieldProps {
+  label: string;
+  day: string;
+  onChange: (day: string) => void;
+  minimumDay?: string;
+  maximumDay?: string;
+}
+
+export interface TimeFieldProps {
+  label: string;
+  time: string;
+  onChange: (time: string) => void;
 }
 
 export interface SelectFieldProps {
@@ -607,6 +633,7 @@ export interface SheetContentProps {
 
 export interface SheetContentLayoutProps {
   topPadding: number;
+  dragHandleHeight?: number;
   contentWidth?: number;
 }
 
@@ -635,6 +662,8 @@ export interface ToastOptions {
   action?: ToastAction;
   durationMs?: number;
   onExpire?: () => void;
+  toastKey?: string;
+  skipsWhileAnotherToastIsShown?: boolean;
 }
 
 export interface ToastContextValue {

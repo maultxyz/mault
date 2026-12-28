@@ -21,6 +21,7 @@ export interface StatTileContentProps {
 
 export interface StatGroupProps {
   heading: string;
+  isHeadingHidden?: boolean;
   description?: string;
   tiles: StatGroupTile[];
   live?: boolean;

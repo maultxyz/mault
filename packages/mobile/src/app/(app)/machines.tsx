@@ -23,9 +23,10 @@ import { MachinePageDots } from "@/features/machines/components/machine-page-dot
 import { MachinePanel } from "@/features/machines/components/machine-panel";
 import { useMachinesPageEntries } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
 import { LinkedPiMachinePanel } from "@/features/raspberry-pis/components/linked-pi-machine-panel";
+import { useMobileSorterToolsEnabled } from "@/features/sorter/api/use-mobile-sorter-tools-enabled";
 import { useTheme } from "@/hooks/use-theme";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/config";
-import { MACHINES_TABLET_MIN_WIDTH } from "@/lib/constants/machines";
+import { MACHINES_OVERVIEW_ROUTE, MACHINES_TABLET_MIN_WIDTH } from "@/lib/constants/machines";
 import { RASPBERRY_PIS_SETTINGS_ROUTE } from "@/lib/constants/raspberry-pis";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { MachinesPageEntry } from "@magic-vault/shared";
@@ -164,6 +165,7 @@ export default function MachinesScreen() {
   const { width } = useWindowDimensions();
   const isTablet = width >= MACHINES_TABLET_MIN_WIDTH;
   const showsRaspberryPis = IS_HOSTED_INSTANCE;
+  const hasSorterTools = useMobileSorterToolsEnabled();
 
   return (
     <Screen
@@ -174,13 +176,22 @@ export default function MachinesScreen() {
           title={t("machines.title")}
           onBack={() => router.back()}
           actions={
-            entries.length > 0 && showsRaspberryPis ? (
-              <IconButton
-                icon="sorter"
-                accessibilityLabel={t("machines.raspberryPis")}
-                onPress={() => router.push(RASPBERRY_PIS_SETTINGS_ROUTE)}
-              />
-            ) : undefined
+            <>
+              {hasSorterTools ? (
+                <IconButton
+                  icon="rules"
+                  accessibilityLabel={t("machines.overview.title")}
+                  onPress={() => router.push(MACHINES_OVERVIEW_ROUTE)}
+                />
+              ) : null}
+              {entries.length > 0 && showsRaspberryPis ? (
+                <IconButton
+                  icon="sorter"
+                  accessibilityLabel={t("machines.raspberryPis")}
+                  onPress={() => router.push(RASPBERRY_PIS_SETTINGS_ROUTE)}
+                />
+              ) : null}
+            </>
           }
         />
       }

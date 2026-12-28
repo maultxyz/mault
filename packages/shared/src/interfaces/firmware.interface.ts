@@ -13,7 +13,8 @@ export type FirmwareFeature =
   | "ledEffects"
   | "sensorCheckedCommands"
   | "sorterName"
-  | "moduleOneClearEvent";
+  | "moduleOneClearEvent"
+  | "overlappingRoutes";
 
 export type RetractCardOutcome = "retracted" | "rollback_off" | "failed";
 

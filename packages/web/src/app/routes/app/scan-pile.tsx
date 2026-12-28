@@ -80,7 +80,7 @@ export default function ScanPilePage() {
   const finishLabel = (card: ScanPileCard) => card.foilType ?? t("scanPile.nonFoil");
   const cards = scanPile.cards;
   const pileValue = cards.reduce<number | null>((sum, card) => {
-    const price = priceOf(card.card, { isFoil: card.isFoil, foilType: card.foilType }, card.condition);
+    const price = priceOf(card.card, { isFoil: card.isFoil, foilType: card.foilType, stamp: card.stamp }, card.condition);
     return price == null ? sum : (sum ?? 0) + price;
   }, null);
   const summary =

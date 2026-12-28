@@ -31,7 +31,7 @@
     </script>
     <link rel="icon" type="image/png" href="/icon/Icon.png" />
     <link rel="apple-touch-icon" href="/icon/apple-touch-icon.png" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#6366f1" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Mault: Automated Trading Card Sorter and Scanner</title>
     <meta
@@ -105,7 +105,7 @@
     <script>
       // Runs before first paint so the boot shell below already matches the
       // theme next-themes will apply (its own script only runs once React
-      // mounts) and, on /app, the React loading screen it hands off to.
+      // mounts) and the React loading screen it hands off to.
       (function () {
         var theme;
         try {
@@ -118,7 +118,6 @@
         var root = document.documentElement;
         root.classList.add(theme);
         root.style.colorScheme = theme;
-        if (/^\/app(\/|$)/.test(location.pathname)) root.dataset.boot = "app";
         root.style.setProperty(
           "--loading-logo-offset",
           -Math.round(performance.now() % 1800) + "ms"
@@ -126,57 +125,31 @@
       })();
     </script>
     <style>
-      /* Boot shell: system-font content that paints immediately, for the
-         iOS Safari first-paint rule above. A sibling of #root rather than its
-         child, since React's first commit (the root Suspense fallback) would
-         clear it before the page has any content; it hides itself once #root
-         does. On /app it mirrors AppLoadingScreen's layout and colors so the
-         handoff to it doesn't flash. */
+      /* Boot shell: paints immediately, before the app bundle has loaded. A
+         sibling of #root rather than its child, since React's first commit
+         (the root Suspense fallback) would clear it before the page has any
+         content; it hides itself once #root does. It mirrors
+         AppLoadingScreen's layout and colors (--muted and --loading-logo) so
+         the handoff to it doesn't flash. */
       .boot-shell {
         position: fixed;
         inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
+        display: grid;
+        place-items: center;
         z-index: 2147483646;
-        background: #fff;
-        color: #52525b;
-        font: 500 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI",
-          Roboto, "Helvetica Neue", sans-serif;
+        background: #f3f4f6;
+        color: #d3d7de;
       }
       #root:not(:empty) ~ .boot-shell {
         display: none;
       }
-      .boot-shell-icon {
-        display: grid;
-        place-items: center;
-        color: #292d34;
-      }
-      .boot-shell-icon svg {
-        width: 56px;
-        height: 56px;
-      }
-      .dark .boot-shell {
-        background: #1e1f21;
-        color: #a1a1aa;
-      }
-      .dark .boot-shell-icon {
-        color: oklch(0.985 0 0);
-      }
-      [data-boot="app"] .boot-shell {
-        background: #f7f8f9;
-      }
-      [data-boot="app"].dark .boot-shell {
-        background: #000;
-      }
-      [data-boot="app"] .boot-shell-icon svg {
+      .boot-shell svg {
         width: 48px;
         height: 48px;
       }
-      [data-boot="app"] .boot-shell-tagline {
-        display: none;
+      .dark .boot-shell {
+        background: #1a1b1e;
+        color: #36393f;
       }
       .loading-logo path {
         transform-box: fill-box;
@@ -305,14 +278,11 @@
   <body>
     <div id="root"></div>
     <div class="boot-shell" aria-hidden="true">
-      <span class="boot-shell-icon">
-        <svg class="loading-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 235 217" fill="none" overflow="visible">
+      <svg class="loading-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 235 217" fill="none" overflow="visible">
           <path fill="currentColor" d="M78.567 70.705c9.79-16.958 31.474-22.768 48.431-12.978a3.545 3.545 0 0 1 1.298 4.844l-48 83.138c-9.79 16.958-31.474 22.768-48.432 12.977a3.545 3.545 0 0 1-1.297-4.843z" />
           <path fill="currentColor" d="M131.841 70.705c9.791-16.958 31.475-22.768 48.432-12.978a3.545 3.545 0 0 1 1.298 4.844l-48 83.138c-9.79 16.958-31.474 22.768-48.432 12.977a3.545 3.545 0 0 1-1.297-4.843z" />
           <path fill="currentColor" d="M162.526 109.705c9.791-16.958 31.474-22.768 48.432-12.978a3.545 3.545 0 0 1 1.298 4.843l-25.41 44.011c-9.79 16.958-31.474 22.768-48.432 12.978a3.546 3.546 0 0 1-1.298-4.844z" />
-        </svg>
-      </span>
-      <span class="boot-shell-tagline">Mault · Automated trading card sorting</span>
+      </svg>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

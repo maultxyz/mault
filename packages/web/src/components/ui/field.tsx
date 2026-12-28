@@ -235,7 +235,10 @@ function FieldError({
       role="alert"
       id={fieldControl?.errorId}
       data-slot="field-error"
-      className={cn("text-xs/relaxed font-normal text-destructive", className)}
+      className={cn(
+        "text-xs/relaxed font-normal text-destructive animate-in fade-in-0 slide-in-from-top-1 duration-200 ease-out-soft motion-reduce:animate-none",
+        className
+      )}
       {...props}
     >
       {content}

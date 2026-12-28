@@ -13,6 +13,7 @@ import type { OrgProfileShowcaseCardsById } from "@/lib/interfaces/org-profile";
 import { toast } from "@/lib/toast";
 import {
   orgProfileFormSchema,
+  withFormattedContactPhone,
   type OrgProfileFormValues,
   type OrgProfileInput,
   type OrgProfileSettings,
@@ -53,7 +54,7 @@ export function useOrgProfileDraft() {
 
   const save = async (input: OrgProfileInput) => {
     try {
-      const result = await saveOrgProfile(input);
+      const result = await saveOrgProfile(withFormattedContactPhone(input));
       if (!result.success || !result.data) {
         if (result.errorCode === "handleTaken") {
           form.setError("handle", { message: t("errors.handleTaken") }, { shouldFocus: true });

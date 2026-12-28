@@ -4,7 +4,6 @@
     "description": "Verbinde einen Raspberry-Pi-Sortierer mit deinem Mault-Konto oder betreibe Mault selbst mit Docker Compose, Coolify oder einem Pi/Linux-Host. Schritt für Schritt."
   },
   "hero": {
-    "eyebrow": "Anleitung zum Selbsthosten",
     "title": "Mault auf deinem eigenen Server",
     "description": "Am einfachsten ist ein Raspberry Pi, der mit deinem Mault-Konto verbunden ist: Das Board steuert Kamera und Sortierer, und mault.xyz speichert deine Karten. Wenn du alles selbst betreiben möchtest, wähle ein anderes Setup. Die Anleitung zeigt nur die nötigen Schritte, und dein Fortschritt wird in diesem Browser gespeichert."
   },

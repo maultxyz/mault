@@ -2,12 +2,15 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import {
+  FULFILMENT_ORDER_LIST_FILTERS,
   FULFILMENT_ORDER_STATUSES,
   ORDER_PICK_LINK_MAX_ORDERS,
   isOrderClaimableForBatch,
-  type FulfilmentOrderStatus,
+  pickAssignmentState,
+  type FulfilmentOrder,
+  type FulfilmentOrderListFilter,
 } from "@magic-vault/shared";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -22,9 +25,13 @@ import { useSession } from "@/lib/auth/session";
 import { BusinessListSearch } from "@/features/business/components/business-list-search";
 import { BusinessStatusFilter } from "@/features/business/components/business-status-filter";
 import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
+import { ResumePickBatch } from "@/features/business/components/resume-pick-batch";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { OrderRow } from "@/features/business/components/order-row";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { orderQueryOptions, ordersQueryOptions } from "@/features/business/api/business";
+import { cancelOrder, orderQueryOptions, ordersQueryOptions } from "@/features/business/api/business";
+import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { useActiveOrgId } from "@/hooks/use-org";
 import {
   BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
@@ -32,9 +39,9 @@ import {
   PICK_WALK_ORDERS_SEPARATOR,
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
-import type { BusinessListViewProps } from "@/lib/interfaces/business";
+import type { OrdersViewProps } from "@/lib/interfaces/business";
 
-export function OrdersView({ canAct }: BusinessListViewProps) {
+export function OrdersView({ canAct, initialFilter = null, selection }: OrdersViewProps) {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const queryClient = useQueryClient();
@@ -50,18 +57,20 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   ) : null;
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
-  const [statusFilter, setStatusFilter] = useState<FulfilmentOrderStatus | null>(null);
+  const [statusFilter, setStatusFilter] = useState<FulfilmentOrderListFilter | null>(initialFilter);
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
   const [onlyAssignedToMe, setOnlyAssignedToMe] = useState(false);
   const { user } = useSession();
   const billing = useQuery(billingQueryOptions(orgId));
+  const access = useQuery(businessAccessQueryOptions(orgId));
   const tracksPickAssignment = billing.data?.featureFlags?.pickAssignment === true;
   const showsOnlyMine = tracksPickAssignment && onlyAssignedToMe;
   const orders = useInfiniteQuery(ordersQueryOptions(orgId, true, debouncedSearch, statusFilter, showsOnlyMine));
   const searchInput = (
     <View style={{ gap: SPACING.sm }}>
       <BusinessListSearch value={search} onChange={setSearch} placeholder={t("business.search.picksPlaceholder")} />
-      <BusinessStatusFilter<FulfilmentOrderStatus>
-        statuses={FULFILMENT_ORDER_STATUSES}
+      <BusinessStatusFilter<FulfilmentOrderListFilter>
+        statuses={isCatchUpEnabled ? FULFILMENT_ORDER_LIST_FILTERS : FULFILMENT_ORDER_STATUSES}
         value={statusFilter}
         onChange={setStatusFilter}
         labelOf={(status) => t(`business.status.${status}`)}
@@ -83,6 +92,28 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   const openOrders = items.filter((order) => order.status === "open");
   const closedOrders = items.filter((order) => order.status !== "open");
   const openOrderPage = (guid: string) => router.push({ pathname: "/business/order/[guid]", params: { guid } });
+  const isSelecting = selection?.isSelecting === true;
+  const selectedGuids = new Set(selection?.orders.map((order) => order.guid));
+  const rowPropsFor = (order: FulfilmentOrder) => ({
+    order,
+    onPress: () => (isSelecting ? selection.toggle(order) : openOrderPage(order.guid)),
+    onPressIn: () => prefetchOrder(order.guid),
+    onStartSelecting: selection && !isSelecting ? () => selection.start(order) : undefined,
+    isSelected: isSelecting ? selectedGuids.has(order.guid) : undefined,
+  });
+  const { run: runAction } = useBusinessAction();
+  const isManager = access.data?.canAssignPicks ?? false;
+  const canCancel = (order: FulfilmentOrder) =>
+    !!access.data?.canCancelPicks && order.status === "open" && (isManager || pickAssignmentState(order, user?.id ?? null) !== "someoneElse");
+  const confirmCancel = (order: FulfilmentOrder) =>
+    Alert.alert(t("business.order.cancelTitle"), t("business.order.cancelDescription"), [
+      { text: t("business.back"), style: "cancel" },
+      {
+        text: t("business.order.cancelConfirm"),
+        style: "destructive",
+        onPress: () => void runAction(() => cancelOrder(order.guid), t("business.order.cancelled")),
+      },
+    ]);
   const pickableOrderGuids = openOrders
     .filter((order) => order.allocated > 0 && isOrderClaimableForBatch(order, user?.id ?? null))
     .slice(0, ORDER_PICK_LINK_MAX_ORDERS)
@@ -139,7 +170,7 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
           <EmptyState
           icon="checkAll"
           title={t("business.picks.emptyTitle")}
-          description={t("business.picks.emptyDescription")}
+          description={t(selection ? "business.picks.emptyDescriptionWithImport" : "business.picks.emptyDescription")}
           action={
             canAct ? <Button icon="plus" label={t("business.picks.new")} onPress={() => router.push("/business/pick-new")} /> : undefined
           }
@@ -150,8 +181,9 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   return (
     <View style={{ gap: SPACING.lg }}>
       {searchInput}
-      {manapoolImportButton}
-      {canAct && pickableOrderGuids.length > 1 ? (
+      {canAct && isCatchUpEnabled && !isSelecting ? <ResumePickBatch /> : null}
+      {isSelecting ? null : manapoolImportButton}
+      {canAct && !isSelecting && pickableOrderGuids.length > 1 ? (
         <Button
           icon="checkAll"
           label={t("business.picks.pickAllOpen", { count: pickableOrderGuids.length })}
@@ -167,9 +199,8 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
             {openOrders.map((order) => (
               <OrderRow
                 key={order.guid}
-                order={order}
-                onPress={() => openOrderPage(order.guid)}
-                onPressIn={() => prefetchOrder(order.guid)}
+                {...rowPropsFor(order)}
+                onCancel={!isSelecting && canCancel(order) ? () => confirmCancel(order) : undefined}
               />
             ))}
           </ListGroup>
@@ -180,12 +211,7 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
           <SectionHeader title={t("business.picks.closedSection")} />
           <ListGroup>
             {closedOrders.map((order) => (
-              <OrderRow
-                key={order.guid}
-                order={order}
-                onPress={() => openOrderPage(order.guid)}
-                onPressIn={() => prefetchOrder(order.guid)}
-              />
+              <OrderRow key={order.guid} {...rowPropsFor(order)} />
             ))}
           </ListGroup>
         </View>

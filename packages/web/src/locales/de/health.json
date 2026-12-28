@@ -12,7 +12,7 @@
   "pausedDuringSync": "Pausiert, während eine Datenbanksynchronisierung läuft",
   "ocrRegions": {
     "heading": "OCR-Bereiche",
-    "description": "Wo auf den Karten jedes Spiels Text gelesen wird, wenn OCR aktiv ist, gezeigt auf einer Beispielkarte aus der Datenbank. Durchgezogene Rahmen werden zuerst gelesen, gestrichelte Ausweichbereiche nur, wenn der erste Durchgang die Karte nicht findet. Druckmerkmale werden mit dem Katalogbild jedes Drucks verglichen, um Drucke derselben Karte zu unterscheiden.",
+    "description": "Wo auf den Karten jedes Spiels Text gelesen wird. Gestrichelte Rahmen dienen nur als Ausweichbereiche.",
     "fallback": "Ausweichbereich",
     "multiline": "mehrzeilig",
     "printingMark": "Druckmerkmal",
@@ -22,7 +22,7 @@
   },
   "cardLookup": {
     "heading": "Kartensuche",
-    "description": "Prüfe, ob eine Karte in der Kartendatenbank ist. Suche nach Name, Set-Code oder Sammlernummer (z. B. MH3 123).",
+    "description": "Prüfe die Kartendatenbank nach Name, Set-Code oder Sammlernummer (z. B. MH3 123).",
     "game": "Spiel",
     "language": "Sprache",
     "noGames": "Keine synchronisierten Spiele",

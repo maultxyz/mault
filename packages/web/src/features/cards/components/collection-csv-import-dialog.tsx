@@ -16,6 +16,7 @@ import {
   parseCollectionCsv,
   type DeckLinkImport,
   type PlayingCard,
+  fixCollectionCsvRow,
 } from "@magic-vault/shared";
 import { CardSearchPicker } from "@/features/cards/components/card-search-picker";
 import { IconAlertTriangle, IconFileSpreadsheet } from "@tabler/icons-react";
@@ -82,18 +83,7 @@ export function CollectionCsvImportDialog({
 
   const pickCardForRow = (lineNumber: number, card: PlayingCard) => {
     if (!file) return;
-    const fixedRows = file.parsed.rows.map((row) =>
-      row.lineNumber === lineNumber
-        ? {
-            ...row,
-            name: card.name,
-            catalogId: card.id,
-            setCode: card.set ?? null,
-            setName: card.setName ?? null,
-            collectorNumber: card.collectorNumber ?? null,
-          }
-        : row,
-    );
+    const fixedRows = fixCollectionCsvRow(file.parsed.rows, lineNumber, card);
     setFile({ ...file, parsed: { ...file.parsed, rows: fixedRows } });
     setFixingLineNumber(null);
     preview.mutate({

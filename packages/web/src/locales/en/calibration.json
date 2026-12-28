@@ -3,7 +3,7 @@
     "start": "Clean rollers",
     "stop": "Stop rollers",
     "activeTitle": "Rollers are spinning",
-    "activeDescription": "Hold a damp, lint-free cloth against the rollers. Press Stop rollers when they are clean."
+    "activeDescription": "Hold a damp, lint-free cloth against them. Press Stop rollers when clean."
   },
   "page": {
     "title": "Sorter setup",
@@ -24,10 +24,10 @@
     "label": "Sorting modules",
     "value": "{{count}} module",
     "value_other": "{{count}} modules",
-    "description": "How many physical sorting modules are wired up. Changes the number of bins available and the sections below.",
+    "description": "How many sorting modules are wired up. Sets the number of bins.",
     "reduceConfirm": {
       "title": "Reduce module count?",
-      "description": "Dropping to {{count}} modules will remove the sorting rules and calibration data for modules and bins beyond that count, across every bin preset.",
+      "description": "Removes sorting rules and calibration for modules and bins beyond {{count}} modules, in every preset.",
       "confirm": "Change Module Count"
     },
     "detect": {
@@ -42,7 +42,7 @@
     "banner": "This sorter uses the deprecated legacy channel layout, capped at 3 modules. Rewire module 1 to start at channel 0, then update to the standard layout to support up to 5 modules.",
     "bannerAction": "Update to Standard",
     "confirmTitle": "Switch to the standard layout?",
-    "confirmDescription": "Only do this after rewiring module 1 to start at PCA9685 channel 0 (module 2 at 3, module 3 at 6, feeder right after the last module). Until then, the servos will move on the wrong channels. The legacy layout can't be selected again afterwards.",
+    "confirmDescription": "Rewire first: module 1 at PCA9685 channel 0, module 2 at 3, module 3 at 6, feeder next. Otherwise the wrong servos move. You can't switch back.",
     "confirm": "I've rewired it, switch",
     "cancel": "Cancel",
     "done": "Switched to the standard channel layout.",
@@ -52,7 +52,12 @@
     "title": "Preview features",
     "badge": "Preview",
     "pipelinedFeedLabel": "Scan the next card while sorting",
-    "pipelinedFeedDescription": "Feeds and scans the next card as soon as the previous one has left module 1, instead of waiting for it to reach its bin. Needs firmware 2.1.0 or newer and auto-feed turned on. Turn this off if cards jam or scans start picking up the moving card."
+    "pipelinedFeedDescription": "Speeds up sorting. Needs firmware 2.1.0 or newer and auto-feed. Turn off if cards jam.",
+    "overlappingRoutesLabel": "Ludicrous speed",
+    "overlappingRoutesConfirmTitle": "Turn on Ludicrous speed?",
+    "overlappingRoutesConfirmDescription": "Cards can collide, jam, get damaged or land in the wrong bin. Test with cards you don't mind damaging and stay near the sorter.",
+    "overlappingRoutesConfirm": "Turn on",
+    "overlappingRoutesDescription": "Sorts cards in parallel. Needs “Scan the next card while sorting”. Turn off if cards jam."
   },
   "sections": {
     "scanRegion": "Camera",
@@ -101,29 +106,29 @@
     "hideAdvanced": "Hide raw values",
     "speedLabel": "Feed Speed",
     "stopPulseLabel": "Stop Point",
-    "stopPulseDescription": "The pulse where this feeder motor stands still. It differs a little from servo to servo. Adjust it until the feeder stops moving during the short preview; the speed percentages are then measured from here.",
+    "stopPulseDescription": "The pulse where the feeder motor stands still. Adjust until it stops moving in the preview.",
     "stopPulseDefault": "Default ({{pulse}})",
     "resetStopPulse": "Reset stop point",
-    "speedTooltip": "How fast and which way the feeder motor spins. 0% is stopped; drag either way to speed up in that direction.",
+    "speedTooltip": "How fast and which way the feeder motor spins. 0% is stopped.",
     "forward": "Forward",
     "reverse": "Reverse",
     "timeoutLabel": "Timeout (ms)",
     "feedRetryCountLabel": "Feed Retries",
-    "feedRetryCountDescription": "When a feed times out without delivering a card, send the feed command again up to this many times before pausing. 0 turns retries off.",
+    "feedRetryCountDescription": "How often to retry when no card arrives, before pausing. 0 turns retries off.",
     "pulseDurationLabel": "Pulse Duration (ms)",
     "continuousFeedButton": "Continuous Feed",
     "pauseDurationLabel": "Pause Duration (ms)",
     "settleDurationLabel": "Final Card Detection Delay (ms)",
-    "settleDurationDescription": "Extra time to keep feeding once the module 1 sensor sees the last card in the hopper, so it travels all the way into the mechanism before the motor stops.",
+    "settleDurationDescription": "Extra feeding time so the last card travels all the way in.",
     "reverseDurationLabel": "Roll Back After Feed (ms)",
-    "reverseDurationDescription": "Once a card reaches module 1, spin the roller backward this long so the next card in the hopper is pulled back instead of creeping forward into a double feed. 0 turns it off.",
+    "reverseDurationDescription": "Spins the roller backward after each card to prevent double feeds. 0 turns it off.",
     "reverseSpeedLabel": "Roll Back Speed",
     "off": "Off",
     "stopPulseDefaultNote": "Default"
   },
   "feederTest": {
     "heading": "Feeder test",
-    "description": "Feed cards straight to the bottom bin without scanning. Leave it running and adjust the feeder on the Servos & feeder page: changes apply from the next card and stay unsaved until you save.",
+    "description": "Feeds cards to the bottom bin without scanning, so you can adjust the feeder live.",
     "runUntilStoppedLabel": "Feed until stopped",
     "cardsToSendLabel": "Cards to send",
     "start": "Start feeding",
@@ -156,7 +161,7 @@
     "positionLabel": "Position",
     "editingPosition": "Editing: {{position}}",
     "noPositionSelected": "Select a position above to edit it",
-    "percentSliderTooltip": "How far this servo is pushed, as a percent of its full range of motion. Select a position above, then drag this slider to change it - it's saved along with everything else when you hit Save.",
+    "percentSliderTooltip": "How far this servo is pushed. Select a position above, then drag to change it.",
     "rawPulseTooltip": "Raw servo pulse position (120-490), the exact value sent to the device.",
     "rawPulseToggleLabel": "Raw pulse values",
     "testServoTooltipGate": "Test: briefly opens the gate, then returns it to closed, so you can watch it move.",
@@ -170,17 +175,17 @@
     },
     "pusherOffsetWarning": "More than {{percent}}% away from neutral. The arm shouldn't touch the inner wall, and the further out you push it, the higher the risk of skipping gears or the horn shifting on the shaft.",
     "paddleOpenDelayLabel": "Paddle Open Delay (ms)",
-    "paddleOpenDelayDescription": "How long the paddle gets to lower before the pusher fires. Longer if the pusher hits the card before the paddle is fully down; shorter to sort faster.",
+    "paddleOpenDelayDescription": "Time for the paddle to lower before the pusher fires. Raise if cards are hit early.",
     "pusherHoldDurationLabel": "Pusher Hold Time (ms)",
-    "pusherHoldDurationDescription": "How long the pusher stays extended before returning to neutral. Longer if cards aren't pushed fully out before it retracts; keep it short, since holding against the end stop strains the servo horn.",
+    "pusherHoldDurationDescription": "How long the pusher stays extended. Keep it short, since holding strains the servo horn.",
     "paddleCloseDelayLabel": "Paddle Close Delay (ms)",
-    "paddleCloseDelayDescription": "How long after the pusher fires before this module's paddle closes again, independent of the pusher's own return timing. Longer if cards aren't fully clear before the gate shuts.",
+    "paddleCloseDelayDescription": "Wait after the pusher fires before the paddle closes. Raise it if cards aren't clear.",
     "pushTestLabel": "Test Push Timing",
-    "pushTestTooltip": "Runs this module's push exactly as a route would, using the hold time and paddle close delay above (even before you save them). No card is fed; drop one onto the module first to see it pushed out."
+    "pushTestTooltip": "Runs this module's push with the timings above. Drop a card in first to test it."
   },
   "scanRegionCalibrationPanel": {
     "instructions": "Drag the box to move it, or drag the handle to resize. Line it up with a card sitting at module 1.",
-    "liveDetectionHint": "The dashed box is the fallback crop used when live detection can't find the card - it's what you're editing. The solid outline is a live preview of what detection sees.",
+    "liveDetectionHint": "You're editing the dashed fallback crop. The solid outline shows what live detection sees.",
     "connecting": "Connecting…",
     "reconnectWebcam": "Reconnect Webcam",
     "connectWebcam": "Connect Webcam",
@@ -188,20 +193,20 @@
     "resetToDefault": "Reset to default",
     "currentSummary": "{{coverage}}% coverage, {{offsetX}}% / {{offsetY}}% offset",
     "captureSettleLabel": "Capture Settle Delay (ms)",
-    "captureSettleDescription": "How long to wait after the feeder confirms a card has arrived before capturing a frame, so the card is fully still and in focus.",
+    "captureSettleDescription": "How long to wait after a card arrives, so it is still and in focus.",
     "stillCardTimeoutLabel": "Still Card Timeout (ms)",
-    "stillCardTimeoutDescription": "After the settle delay, how long to keep waiting for the card to hold still before capturing anyway. The scan is taken as soon as the card is still. Set the settle delay to 0 to capture the moment the card stops moving.",
+    "stillCardTimeoutDescription": "How long to wait for a still card after the settle delay before capturing anyway.",
     "matchesNeededLabel": "Matches Needed",
-    "matchesNeededDescription": "How many consecutive frames must agree on the same card before a scan is accepted. 1 is fastest; higher values are more reliable but slower.",
+    "matchesNeededDescription": "Consecutive frames that must agree on a card. Higher is more reliable but slower.",
     "flipCameraLabel": "Flip Camera 180°",
-    "flipCameraDescription": "Turn the camera picture upside down, for a camera mounted the other way round. Applies to scans and every preview of this sorter's connected camera, not to phone photos.",
+    "flipCameraDescription": "For a camera mounted upside down. Doesn't affect phone photos.",
     "checkBothOrientationsLabel": "Check Both Directions",
-    "checkBothOrientationsDescription": "Also match the card rotated 180°, so cards fed upside down are still identified. Turn off if all your cards are fed the same way up to make each scan faster.",
+    "checkBothOrientationsDescription": "Also identifies upside-down cards. Turn off for faster scans if all face the same way.",
     "executionProviderLabel": "AI Detection Backend",
-    "executionProviderDescription": "Which backend runs the card-matching model in your browser (card detection always runs on WASM, where it is faster). WASM is the default and works everywhere, but runs one sorter at a time. WebGPU can be faster on some GPUs, runs several sorters at once, and falls back to WASM if it fails to start.",
+    "executionProviderDescription": "WASM works everywhere but runs one sorter at a time. WebGPU runs several.",
     "executionProviderWebGpu": "WebGPU",
     "regionLabel": "Scan region",
-    "regionKeyboardHint": "Drag the dashed box, or focus it and use the arrow keys to move it and the plus and minus keys to resize it. Hold Shift for bigger steps.",
+    "regionKeyboardHint": "Drag the box, or use arrow keys to move and plus or minus to resize.",
     "executionProviderWasm": "WASM (default)",
     "executionProviderNative": "Mault desktop runs card detection and matching natively on this computer, which is faster than either browser backend, so this setting does not apply here.",
     "usePhoneAsCamera": "Use Phone as Camera",
@@ -223,14 +228,14 @@
     "backToCameraSettings": "Back to camera settings",
     "setup": {
       "heading": "Camera and scan area",
-      "description": "Choose the camera and adjust its picture, then line up the scan area with a card sitting at module 1.",
+      "description": "Adjust the camera, then line up the scan area with a card at module 1.",
       "sourceHeading": "Camera source",
       "scanAreaHeading": "Scan area",
       "pictureHeading": "Picture"
     },
     "timing": {
       "heading": "Capture timing",
-      "description": "When the photo is taken after a card arrives, and how many frames must agree on it."
+      "description": "When the photo is taken, and how many frames must agree."
     },
     "recognition": {
       "heading": "Recognition",
@@ -241,30 +246,30 @@
       "description": "Tools that open full screen to check scans or tune detection for this sorter.",
       "printingCheck": {
         "title": "Scan check",
-        "description": "Put a known card at module 1 and see how a scan would identify it."
+        "description": "Put a known card at module 1 to see how a scan identifies it."
       },
       "foilCalibration": {
         "title": "Foil detection calibration",
-        "description": "Run a foil stack and a non-foil stack to tune the LED color shift check for this sorter."
+        "description": "Run a foil and a non-foil stack to tune foil detection for this sorter."
       }
     }
   },
   "foilLightingCalibration": {
     "heading": "Foil detection calibration",
-    "description": "Runs a stack of foil cards and then a stack of non-foil cards through the sorter, photographs each one under every LED of the strip at the camera exposures you choose, and finds the exposure, LEDs and color shift threshold that tell the two stacks apart best. Measured cards are kept for this sorter, so you can add misread cards later. Applied settings are saved when you press Save.",
+    "description": "Measures a foil and a non-foil stack to find this sorter's best settings.",
     "exposureNotLocked": "Lock the camera exposure first. The foil check only runs with a locked exposure, so the calibration needs it too.",
     "measuredCount_one": "{{count}} card measured",
     "measuredCount_other": "{{count}} cards measured",
     "stacks": {
       "foil": {
         "heading": "1. Foil cards",
-        "help": "Load only foil cards into the hopper. Every card is measured, then dropped into the bottom bin, until the hopper is empty.",
+        "help": "Load only foil cards. Each is measured, then dropped into the bottom bin.",
         "run": "Run foil stack",
         "runMore": "Run more foil cards"
       },
       "nonFoil": {
         "heading": "2. Non-foil cards",
-        "help": "Load only non-foil cards. Glossy and pale cards help the most, since they are the ones that can look like foil.",
+        "help": "Load only non-foil cards. Glossy and pale ones help the most.",
         "run": "Run non-foil stack",
         "runMore": "Run more non-foil cards"
       }
@@ -309,7 +314,7 @@
     "unsavedNotice": "Foil detection settings changed. Press Save on the Camera page to use them for scanning.",
     "log": {
       "heading": "Measured cards",
-      "help": "Newest first. Remove a card that was in the wrong stack, and the results are worked out again without it. Keep real foils the check missed, or the results will look better than they are.",
+      "help": "Remove only cards from the wrong stack. Keep missed foils, or results look too good.",
       "removedCount_one": "{{count}} card removed",
       "removedCount_other": "{{count}} cards removed",
       "photo": "Photo of card {{number}}",
@@ -348,12 +353,12 @@
       "noLeds": "LEDs off"
     },
     "exposuresHeading": "Camera exposures to measure",
-    "exposuresHelp": "Fewer exposures make every card faster. Only exposures that every kept card was measured at can be recommended.",
+    "exposuresHelp": "Fewer is faster. Only exposures measured for every kept card can be recommended.",
     "noExposureChosen": "Choose at least one camera exposure.",
     "noSharedExposure": "The kept cards have no camera exposure in common, so they can't be compared. Remove the ones measured at other exposures, or start over.",
     "keptNotice": "Kept from earlier runs too. Start over if the light around the camera changed, for example after adding or removing a shroud.",
     "startOverTitle": "Start over?",
-    "startOverDescription": "This deletes every measured card kept for this sorter. The foil detection settings in use stay as they are.",
+    "startOverDescription": "Deletes every measured card for this sorter. Current foil detection settings stay.",
     "startOverConfirm": "Delete measured cards",
     "cancel": "Cancel",
     "loading": "Loading the kept cards",
@@ -363,7 +368,7 @@
     "download": "Download measurements",
     "strictness": {
       "label": "Strictness",
-      "help": "Stricter needs more color change between LEDs before a card counts as foil: fewer non-foil cards are marked foil, but more foil cards are missed.",
+      "help": "Stricter marks fewer non-foil cards as foil, but misses more foil cards.",
       "value": "Color shift {{threshold}}",
       "counts": "On the kept cards: {{missed}} of {{foilTotal}} foil cards missed, {{falseFoils}} of {{nonFoilTotal}} non-foil cards marked foil.",
       "notMeasured": "Measure cards at the camera exposure in use to see how many this strictness gets wrong."
@@ -388,7 +393,7 @@
       "showDetails": "Show all settings",
       "showWizard": "Step-by-step guide",
       "prepare": {
-        "intro": "The sorter lights each card with its LEDs one at a time and measures how much the colors change. Foil changes color between LEDs, plain cards barely do. These steps find the settings that tell them apart on this sorter.",
+        "intro": "Foil changes color between LEDs, plain cards barely do. These steps tune this sorter to that.",
         "met": "ready",
         "notMet": "not ready",
         "checks": {
@@ -477,7 +482,7 @@
     "noCards": "No matching cards.",
     "rate": "Score",
     "rating": "Scoring…",
-    "description": "Choose the set, then the card on the scanner, and score one frame from the camera. Zoom until the card fills the scan box, set the focus so the text is sharp, then score again. The match score runs from 0 to 100: higher is closer to the stored picture of that printing, and 0 means the frame is at or past the {{threshold}} distance limit. A scan accepts the card only when it is the closest match and clearly closer than any other card. The score is not a condition grade and can change between presses. Scoring does not save anything.",
+    "description": "Score a camera frame of the chosen card. 0 means the {{threshold}} distance limit is reached.",
     "fieldsRequired": "Choose a set and a card.",
     "noCollection": "Choose a collection before scoring. The score uses that collection's game.",
     "noCamera": "Connect a camera, or take a phone photo, before scoring.",
@@ -485,7 +490,7 @@
     "distanceLabel": "Distance",
     "matchScoreLabel": "Match score",
     "matchScoreValue": "{{score}} / 100",
-    "matchScoreHelp": "Most good camera scans score 50 or higher. Lower scores still match, with less room to spare under different light. Below 20, check zoom, focus and glare.",
+    "matchScoreHelp": "Most good scans score 50 or higher. Below 20, check zoom, focus and glare.",
     "nearestDifferent": "The closest card in the catalog is {{name}} ({{set}} {{number}}) at {{distance}}.",
     "cardLine": "{{name}}, {{set}} {{number}}",
     "failed": "Could not score that frame.",
@@ -550,13 +555,13 @@
   "storedCalibration": {
     "dialog": {
       "title": "Calibration differs from the sorter",
-      "description": "{{name}} has calibration saved on it that doesn't match the calibration saved in the app. Choose which one to keep.",
+      "description": "The calibration on {{name}} doesn't match the app's. Choose which one to keep.",
       "setting": "Setting",
       "app": "App",
       "sorter": "Sorter",
       "module": "Module {{module}}",
       "feeder": "Feeder",
-      "hint": "Using the app's calibration overwrites the sorter's. Using the sorter's saves its values to the app, where you can still undo them from the calibration history.",
+      "hint": "The app's overwrites the sorter's. The sorter's can be undone from the calibration history.",
       "useSorter": "Use sorter's",
       "useApp": "Use app's"
     },
@@ -603,15 +608,15 @@
     }
   },
   "offlineCalibration": {
-    "wizardBody": "Nothing moves while you adjust, so you can't check these positions. The sensor check and self-test are skipped, and the saved values are sent to the sorter the next time it connects.",
+    "wizardBody": "Nothing moves, so positions and sensors aren't checked. Values are sent when the sorter next connects.",
     "notConnectedTitle": "No sorter connected",
     "notConnectedBody": "Connect a sorter to calibrate it live, or edit its saved calibration without one.",
     "start": "Calibrate without a sorter",
     "activeTitle": "Calibrating without a sorter",
-    "activeBody": "Nothing moves while you adjust, so you can't check these positions. Saved values are sent to the sorter the next time it connects.",
+    "activeBody": "Nothing moves, so positions can't be checked. Saved values are sent when the sorter next connects.",
     "stop": "Stop",
     "warningTitle": "Calibrate without a sorter?",
-    "warningDescription": "You can change and save this sorter's calibration without it connected, but read this first.",
+    "warningDescription": "You can calibrate this sorter without it connected, but read this first.",
     "warningNoPreview": "The servos don't move while you adjust, so you can't see whether a position is right.",
     "warningDamage": "A wrong position can drive a servo into its end stop the next time the sorter runs, which strains or strips the servo and can jam cards.",
     "warningSync": "Saved values are sent to the sorter the next time it connects. If they differ from what the sorter has stored, you'll be asked which to keep.",
@@ -688,23 +693,23 @@
     "nudgeUp": "Nudge up",
     "intro": {
       "heading": "Let's calibrate this sorter",
-      "body": "Every servo stops in a slightly different place, so each position needs setting once before this sorter can run. This walks through them one at a time. Every slider moves the real servo as you drag it, so watch the sorter while you adjust.",
+      "body": "Set each servo position once before sorting. Sliders move the real servos, so watch the sorter.",
       "parts": {
         "feeder": {
           "name": "Feeder",
-          "desc": "The roller under the hopper that pulls one card at a time into module 1."
+          "desc": "The roller that pulls one card at a time into module 1."
         },
         "module": {
           "name": "Modules",
-          "desc": "The stacked sorting stages. Each one catches the card, then pushes it into one of its two bins or drops it to the module below."
+          "desc": "Each stage pushes the card into one of two bins or drops it below."
         },
         "bottom": {
           "name": "Bottom paddle",
-          "desc": "The floor of each module. Closed holds the card, open drops it to the next module."
+          "desc": "Each module's floor. Closed holds the card, open drops it."
         },
         "paddle": {
           "name": "Paddles",
-          "desc": "The side gates. They hold the card in place and open to let it be pushed out."
+          "desc": "Side gates that hold the card and open to let it be pushed out."
         },
         "pusher": {
           "name": "Pusher",
@@ -715,7 +720,7 @@
     },
     "moduleCount": {
       "heading": "How many modules does this sorter have?",
-      "body": "Count the sorting modules stacked on this sorter, not including the feeder. Each module adds two bins."
+      "body": "Count the stacked sorting modules, not the feeder. Each adds two bins."
     },
     "servos": {
       "bottom": "The bottom paddle is the module's floor. It holds the card while the module decides where it goes.",
@@ -725,15 +730,15 @@
     "positions": {
       "bottomClosed": {
         "title": "Bottom paddle: closed",
-        "body": "Drag until the bottom paddle closes off the bottom of the module, so a card resting on it can't fall through. It doesn't have to be perfectly level. Stop as soon as it's closed; pushing further strains the servo."
+        "body": "Drag until the paddle closes off the bottom, then stop. Pushing further strains the servo."
       },
       "bottomOpen": {
         "title": "Bottom paddle: open",
-        "body": "Drag until the bottom paddle swings fully open and a card would drop cleanly to the module below. Stop where it stops moving."
+        "body": "Drag until the paddle is fully open. Stop where it stops moving."
       },
       "paddleClosed": {
         "title": "Paddles: closed",
-        "body": "Drag until the paddles close in and hold a card in place without pinching it."
+        "body": "Drag until the paddles hold a card without pinching it."
       },
       "paddleOpen": {
         "title": "Paddles: open",
@@ -741,20 +746,20 @@
       },
       "pusherNeutral": {
         "title": "Pusher: neutral",
-        "body": "Drag until the arm sits centered and clear of the card path, so cards drop straight past it."
+        "body": "Drag until the arm is centered and clear of the card path."
       },
       "pusherLeft": {
         "title": "Pusher: left",
-        "body": "Drag until the arm swings toward the inner wall of the module, pushing a card out on the right side as you face the sorter. Stop before the arm touches the wall, about {{min}}-{{max}}% away from neutral. The pusher doesn't need to hit the wall to fling the card, and pressing against it strains the servo."
+        "body": "Drag until the arm pushes a card out on the right, facing the sorter. Stop {{min}}-{{max}}% from neutral: pressing the wall strains the servo."
       },
       "pusherRight": {
         "title": "Pusher: right",
-        "body": "Now the other way: drag until the arm swings toward the inner wall on the other side, pushing a card out on the left side as you face the sorter. Again, stop before it touches the wall, about {{min}}-{{max}}% away from neutral."
+        "body": "Drag until the arm pushes a card out on the left as you face the sorter. Stop before the wall, about {{min}}-{{max}}% from neutral."
       }
     },
     "irSensors": {
       "heading": "Check the sensors",
-      "body": "Each module has an infrared sensor at its gate that sees when a card arrives, and one more in the hopper that sees when cards are waiting. Hold a card in front of each sensor, one at a time, and watch its row light up. Each sensor gets a check once it has seen a card.",
+      "body": "Hold a card in front of each sensor in turn until its row is checked.",
       "moduleSensor": "Module {{module}} gate",
       "moduleHint": "Hold a card where the card rests in this module.",
       "hopperSensor": "Hopper",
@@ -763,11 +768,11 @@
       "clear": "Clear",
       "verified": "Sensor verified",
       "waiting": "Waiting for the first reading from the sorter…",
-      "footnote": "A sensor that never lights up is usually unplugged, wired to the wrong pin, or pointed away from the card path. You can continue and fix it later. If a sensor lights up with nothing in front of it, or only sees a card pressed right against it, turn the screw on its blue box (the potentiometer) until it detects a card 1 inch (2.5 cm) away."
+      "footnote": "Never lights up: check plug, pin and aim. Otherwise turn the blue box's screw until it detects a card 1 inch (2.5 cm) away."
     },
     "feederStop": {
       "heading": "Feeder stop point",
-      "body": "Every feeder motor has a slightly different point where it stands still. Each change runs the roller at 0% speed for a moment, so at the right stop point it doesn't move at all.",
+      "body": "Adjust until the roller doesn't move at all. Each change runs it briefly at 0% speed.",
       "pulseLabel": "Stop pulse",
       "hint": "Use the buttons to step one pulse at a time.",
       "saveFailed": "Couldn't save the feeder stop point.",
@@ -780,18 +785,18 @@
     },
     "feeder": {
       "heading": "Feeder speed",
-      "body": "The feeder roller pulls the bottom card out of the hopper and into module 1. Drag until it spins in the direction that pulls cards in, at a steady speed.",
+      "body": "Drag until the roller pulls cards in at a steady speed.",
       "speedLabel": "Speed",
-      "hint": "0% is stopped. Drag either way to spin it in that direction. It stops on its own a few seconds after you let go."
+      "hint": "0% is stopped. It stops on its own a few seconds after you let go."
     },
     "test": {
       "heading": "Run the self-test",
-      "body": "The sorter opens every bottom paddle and side paddle, sweeps every pusher both ways, then briefly spins the feeder. Make sure no cards are in the modules, then run it.",
+      "body": "Moves every paddle and pusher, then spins the feeder. Remove all cards from the modules first.",
       "run": "Run test",
       "running": "Testing…",
       "passed": "Test passed. This sorter is ready to use.",
       "failed": "Test failed",
-      "failedHint": "Go back and adjust any position that didn't move cleanly, then run the test again."
+      "failedHint": "Adjust any position that didn't move cleanly, then run the test again."
     },
     "sections": {
       "intro": "Getting started",
@@ -809,34 +814,34 @@
     "howToSet": "How to set it",
     "moduleDelays": {
       "heading": "Timing",
-      "body": "These delays control how a card is pushed off this module. The defaults suit most sorters, so only change them if cards are pushed before the paddle is down or the pusher pulls back too early. Hover the info icons for what each one does.",
-      "testHint": "Use the push test to watch a full push with these values. It runs on an empty module.",
+      "body": "Only change these if cards are pushed too soon or the pusher pulls back too early.",
+      "testHint": "Watch a full push with these values. Runs on an empty module.",
       "offlineHint": "Push tests need a connected sorter. You can tune these later from Sorter setup."
     },
     "finished": {
       "title": "Sorter set up",
-      "description": "Next, line up the camera on the card, then decide which cards go in which bin.",
+      "description": "Next, line up the camera, then choose which cards go in which bin.",
       "cameraSettings": "Camera settings",
       "sortingRules": "Sorting rules"
     },
     "sorter": {
       "heading": "Name this sorter",
-      "body": "Give it a name you'll recognize in the sorter list, then choose whether it reconnects by itself.",
+      "body": "Give it a name you'll recognize and choose whether it reconnects by itself.",
       "name": "Sorter name",
       "autoConnect": "Reconnect automatically",
-      "autoConnectDescription": "Connects this sorter when the app opens or the sorter is plugged in or turned on. You can change this in the sorter menu.",
+      "autoConnectDescription": "Connects when the app opens or the sorter is plugged in or turned on.",
       "firmwareCurrent": "Firmware v{{version}}, up to date.",
       "firmwareOutdatedTitle": "Firmware v{{version}} is older than v{{latest}}",
-      "firmwareOutdatedBody": "You can keep going. Update it later from the banner at the top of the page.",
+      "firmwareOutdatedBody": "You can update it later from the banner at the top.",
       "saveFailed": "Couldn't save the sorter name"
     }
   },
   "connectionSettings": {
     "title": "Connection",
     "autoConnectLabel": "Auto-connect when plugged in",
-    "autoConnectDescription": "When this sorter is plugged in over USB while the app is open (or is already plugged in when the app loads), it connects on its own and runs its self-test so it's ready to scan. Over Bluetooth, if it drops or is power-cycled, the app keeps trying to reconnect until the tab is closed. Connect it by hand once in this browser first, so the browser allows it.",
+    "autoConnectDescription": "Also reconnects over Bluetooth. Connect it by hand once in this browser first.",
     "testOnConnectLabel": "Run self-test on connect",
-    "testOnConnectDescription": "When on, the sorter cycles every servo and checks its sensors each time it connects. When off, it only loads its saved calibration and is ready right away. You can still run the test from Sorter setup."
+    "testOnConnectDescription": "Moves every servo and checks the sensors each time the sorter connects."
   },
   "firmware": {
     "title": "Firmware",
@@ -849,24 +854,24 @@
     "flashConnected": "Flash firmware",
     "flashBoard": "Flash a board",
     "getRelease": "Download firmware",
-    "bluetoothNote": "Flashing doesn't work over Bluetooth. Connect the sorter with a USB cable to flash it.",
-    "unoNote": "Arduino Uno R4 boards can't be flashed from the browser. Download the firmware and upload it with the Arduino IDE.",
-    "notConnectedHint": "Connect a sorter to see its version, or flash an ESP32-S3 over USB without connecting it first.",
+    "bluetoothNote": "Flashing doesn't work over Bluetooth. Connect the sorter with a USB cable.",
+    "unoNote": "Arduino Uno R4 can't be flashed in the browser. Upload the firmware with the Arduino IDE.",
+    "notConnectedHint": "Connect a sorter to see its version, or flash an ESP32-S3 directly over USB.",
     "unsupported": "This browser can't flash boards. Use Chrome or Edge on a computer.",
-    "cloudNote": "Flashing doesn't work over Wi-Fi. Connect the sorter with a USB cable to flash it.",
+    "cloudNote": "Flashing doesn't work over Wi-Fi. Connect the sorter with a USB cable.",
     "bundled": "Bundled with Mault",
     "piDescription": "The built-in GPIO controller is updated with Mault on this Pi."
   },
   "sectionIntros": {
-    "connection": "Connect the sorter over USB or Bluetooth, keep its firmware up to date and choose what happens when it connects.",
-    "layout": "Tell the app how many modules are installed, which slot each bin is in and how big each bin is.",
+    "connection": "Connect the sorter, update its firmware and choose what happens when it connects.",
+    "layout": "Set how many modules are installed and where each bin sits and its size.",
     "calibration": "Fine-tune the feeder and each module's servos until cards move cleanly, then save.",
-    "scanRegion": "Frame the part of the camera image that holds the card, and choose how carefully each scan is matched.",
-    "test": "Check that the sensors see cards and that every bin receives them before you start sorting."
+    "scanRegion": "Frame where the card sits and choose how carefully scans are matched.",
+    "test": "Check that the sensors see cards and every bin receives them."
   },
   "sorterModel": {
     "heading": "3D calibration",
-    "description": "Click a marker to calibrate that part. The part you're adjusting glows and the view zooms in on its module. Your saved positions are shown as the positions the parts are designed to reach.",
+    "description": "Click a marker to calibrate that part.",
     "label": "3D model of the card sorter",
     "hint": "Drag to rotate, scroll to zoom, right-drag to pan.",
     "resetView": "Reset view",
@@ -883,7 +888,7 @@
       "feeder": "Feeder",
       "frame": "Frame and bins"
     },
-    "betaDescription": "Turn on to calibrate from a 3D model of the sorter: click a marker on a part to adjust it and watch it move.",
+    "betaDescription": "Calibrate by clicking parts on a 3D model of the sorter.",
     "betaToggle": "Use 3D calibration",
     "hotspotLabel": "Module {{module}}: {{part}}",
     "closeDrawer": "Close",
@@ -898,7 +903,7 @@
   },
   "systemBenchmark": {
     "heading": "System benchmark",
-    "description": "Time how fast this device and the server handle each step of a scan to see what makes scanning slow or fast. It takes under a minute and pauses the live card detection above while it runs.",
+    "description": "Find out what slows scanning down. Takes under a minute and pauses live detection.",
     "run": "Run benchmark",
     "runAgain": "Run again",
     "running": "Running benchmark…",
@@ -976,73 +981,73 @@
     "findings": {
       "allFast": {
         "title": "This system is fast enough for scanning",
-        "description": "Detection and recognition finish quickly, so the camera and sorter set the pace, not this system."
+        "description": "The camera and sorter set the pace, not this system."
       },
       "webGpuActive": {
         "title": "Using the graphics card",
-        "description": "Card recognition runs on the graphics card through WebGPU, which is usually the fastest option."
+        "description": "Card recognition uses WebGPU, usually the fastest option."
       },
       "webGpuAvailable": {
         "title": "The graphics card could help",
-        "description": "This browser can use the graphics card. Set AI Detection Backend above to WebGPU, then run the benchmark again to compare."
+        "description": "Set AI Detection Backend above to WebGPU, then run the benchmark again."
       },
       "singleThreadedWasm": {
         "title": "Running on a single processor thread",
-        "description": "The page isn't cross-origin isolated, so the browser can only use one thread for card recognition. Open Mault directly in an up-to-date Chrome, Edge, Firefox or Safari, not inside another site or app."
+        "description": "Open Mault directly in an up-to-date Chrome, Edge, Firefox or Safari, not inside another site."
       },
       "fewCores": {
         "title": "Few processor cores",
-        "description": "This device has fewer than 4 processor cores, so card recognition competes with the camera and the rest of the page. Close other tabs and apps while scanning."
+        "description": "This device has fewer than 4 cores. Close other tabs and apps while scanning."
       },
       "lowMemory": {
         "title": "Low memory",
-        "description": "This device reports less than 4 GB of memory. The browser may slow down or reload the page during long scanning sessions."
+        "description": "With under 4 GB, long scanning sessions may slow down or reload the page."
       },
       "slowDetector": {
         "title": "Card detection is slow",
-        "description": "Finding the card in each camera frame takes a while here, so each card waits longer before it's captured."
+        "description": "Each card waits longer before it's captured."
       },
       "slowEmbedding": {
         "title": "Card recognition is slow",
-        "description": "Creating the image fingerprint used to match each card is slow on this device and adds time to every scan."
+        "description": "Matching images is slow on this device and adds time to every scan."
       },
       "slowNetwork": {
         "title": "Slow connection to the server",
-        "description": "Each scan talks to the server several times, so a slow or distant connection adds time to every card. A wired or closer network connection helps."
+        "description": "This adds time to every card. A wired or closer connection helps."
       },
       "slowServerEmbedding": {
         "title": "Server card recognition is slow",
-        "description": "The Raspberry Pi takes a while to create image fingerprints. A Raspberry Pi 5, active cooling and a good power supply help most."
+        "description": "A Raspberry Pi 5, active cooling and a good power supply help most."
       },
       "slowServerMatch": {
         "title": "Server matching is slow",
-        "description": "Searching the card catalog takes a while on this Raspberry Pi. Fewer games or languages in the catalog, or more free memory, help."
+        "description": "Fewer games or languages in the catalog, or more free memory, help."
       },
       "slowServerOcr": {
         "title": "Server text reading is slow",
-        "description": "Reading card text takes a while on this Raspberry Pi. Reading text only when the image match is unsure keeps scans fast."
+        "description": "Reading text only when the image match is unsure keeps scans fast."
       },
       "serverIndexNotLoaded": {
         "title": "Card catalog not loaded yet",
-        "description": "The Raspberry Pi hasn't loaded the card catalog into memory, so matching wasn't timed. Scan a card, then run the benchmark again."
+        "description": "Matching wasn't timed. Scan a card, then run the benchmark again."
       },
       "slowFirstRun": {
         "title": "The first scan is slower",
-        "description": "The first run loads and prepares the models, which can take several seconds and needs a download the first time. Later scans are faster."
+        "description": "It loads the models, which can take several seconds. Later scans are faster."
       },
       "serverSkippedWhileScanning": {
         "title": "Server not timed while scanning",
-        "description": "A scan is running on this Raspberry Pi, so its timings were skipped to keep the scan fast. Stop scanning, then run the benchmark again."
+        "description": "Stop scanning, then run the benchmark again."
       }
     }
   },
   "sorterLeds": {
     "heading": "Lights",
-    "description": "The sorter's LED strip lights the card for the camera. It turns on only while a scan is running and switch off when it's paused or stopped.",
+    "description": "The LED strip lights the card for the camera, only while a scan is running.",
     "brightnessLabel": "LED brightness",
     "percent": "{{value}}%",
-    "previewHint": "The lights stay on while this page is open, so you can check the camera picture as you change the brightness.",
-    "offlineHint": "Connect the sorter to preview the lights. You can still change and save the brightness.",
+    "previewHint": "The lights stay on while this page is open so you can check the picture.",
+    "offlineHint": "Connect the sorter to preview the lights. You can still save the brightness.",
     "previewFailed": "The sorter didn't confirm the lights. Check that the LED strip is connected to GPIO 14 and update the sorter's firmware.",
     "unsupported": "This sorter can't control an LED strip. Lights need firmware {{version}} or newer on an Arduino or ESP32 board."
   },

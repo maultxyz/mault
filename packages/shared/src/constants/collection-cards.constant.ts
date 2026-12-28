@@ -10,6 +10,19 @@ export const DEFAULT_CARD_SORT = "scan-desc";
 
 export const CARD_DUPLICATES_SORT_FIELD = "$duplicates";
 
+export const CARD_SORT_KEY_SEPARATOR = ",";
+
+export const CARD_SORT_KEYS_MAX = 2;
+
+export const CARD_COLOR_MATCHES = ["any", "all", "exactly", "atMost"] as const;
+
+export const DEFAULT_CARD_COLOR_MATCH = "any";
+
+export const CARD_COLORLESS_FILTER_KEY = "C";
+
+export const CARD_FIELD_CONDITIONS_MAX = 12;
+export const CARD_FIELD_FACET_HIDDEN_FIELDS: readonly string[] = ["name", "rarity", "color", "colors", "set"];
+
 export const EMPTY_CARD_FILTERS: CardFilters = {
   colors: [],
   rarities: [],

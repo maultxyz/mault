@@ -5,11 +5,30 @@ import {
   SERIAL_DEFAULT_RESPONSE_TIMEOUT_MS,
 } from "./constants/serial-timing.constant";
 import type { BinRoute } from "./interfaces/bin-routes.interface";
+import { isFirmwareFeatureSupported } from "./constants/firmware.constant";
 import { routeAllowsPipelinedFeed } from "./module-one-clearance";
 import type {
   RouteOptions,
   SorterRouteRequest,
 } from "./interfaces/serial-session.interface";
+
+export function routeOptionsForFirmware(
+  options: RouteOptions,
+  firmwareVersion: string | null | undefined,
+): RouteOptions {
+  const overlap =
+    !!options.overlap &&
+    isFirmwareFeatureSupported(firmwareVersion, "overlappingRoutes");
+  return {
+    ...options,
+    firmwareChecksLoadedCard: isFirmwareFeatureSupported(
+      firmwareVersion,
+      "sensorCheckedCommands",
+    ),
+    overlap,
+    acceptsNextRouteAfterFeed: overlap && !firmwareVersion?.startsWith("pi-"),
+  };
+}
 
 export function routeResponseTimeoutMs(
   route: BinRoute,
@@ -56,6 +75,9 @@ export async function requestSorterRoute(
           ? { announceClear: true }
           : {}),
         ...(firmwareChecksLoadedCard ? { requireLoaded: true } : {}),
+        ...(options.overlap && !options.announceModuleOneClear
+          ? { overlap: true }
+          : {}),
       },
     },
     timeoutMs,

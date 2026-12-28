@@ -25,6 +25,8 @@ import { IconLoader2 } from "@tabler/icons-react";
 import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function RaspberryPiRunDialog({ host, open, onOpenChange }: RaspberryPiRunDialogProps) {
   const { t } = useTranslation("machines");
@@ -82,14 +84,20 @@ export function RaspberryPiRunDialog({ host, open, onOpenChange }: RaspberryPiRu
               <Select value={field.value} onValueChange={(collectionGuid) => field.onChange(collectionGuid)}>
                 <SelectTrigger id="raspberry-pi-run-collection" className="w-full">
                   <SelectValue>
-                    {collections.find((collection) => collection.guid === field.value)?.name ??
-                      t("hub.run.collectionPlaceholder")}
+                    <PrivateName
+                      name={
+                        collections.find((collection) => collection.guid === field.value)?.name ??
+                        t("hub.run.collectionPlaceholder")
+                      }
+                      isPrivate={collections.find((collection) => collection.guid === field.value)?.isPrivate}
+                    />
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {collections.map((collection) => (
                     <SelectItem key={collection.guid} value={collection.guid}>
                       {collection.name}
+                      <PrivateLockIcon isPrivate={collection.isPrivate} />
                     </SelectItem>
                   ))}
                 </SelectContent>

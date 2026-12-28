@@ -1,4 +1,11 @@
-import { IconCircleCheck, IconClock, IconLock, type Icon } from "@tabler/icons-react";
+import {
+  type Icon,
+  IconBookmark,
+  IconCircleCheck,
+  IconClock,
+  IconLock,
+  IconTruckDelivery,
+} from "@tabler/icons-react";
 import type { CardReservationStage, CardReservationStatus } from "@magic-vault/shared";
 
 export const PUBLIC_CARD_RESERVATIONS_QUERY_KEY = "public-card-reservations";
@@ -17,6 +24,8 @@ export const CARD_RESERVATION_STATUS_BADGE_VARIANTS: Record<
   unavailable: "destructive",
 };
 export const CARD_RESERVATION_LIST_SKELETON_COUNT = 4;
+export const RESERVATION_POLICY_COLLAPSED_MAX_LENGTH = 280;
+export const RESERVATION_POLICY_COLLAPSED_MAX_LINES = 6;
 export const PUBLIC_RESERVATION_COMPOSER_PARAM = "reserve";
 export const PUBLIC_RESERVATION_COMPOSER_PARAM_VALUE = "1";
 export const RESERVATION_CART_STORAGE_KEY_PREFIX = "mault:reservation-cart:";
@@ -44,5 +53,14 @@ export const CARD_RESERVATION_REQUEST_SKELETON_CARD_COUNT = 2;
 export const MY_CARD_RESERVATION_STAGE_ICONS: Record<"readyForPickup" | "held" | "waiting", Icon> = {
   readyForPickup: IconCircleCheck,
   held: IconLock,
+  waiting: IconClock,
+};
+export const CARD_RESERVATION_NEXT_STEP_ICONS: Record<
+  "readyForPickup" | "beingPicked" | "toPull" | "waiting",
+  Icon
+> = {
+  readyForPickup: IconBookmark,
+  beingPicked: IconTruckDelivery,
+  toPull: IconTruckDelivery,
   waiting: IconClock,
 };

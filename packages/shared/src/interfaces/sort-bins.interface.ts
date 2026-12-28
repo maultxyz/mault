@@ -91,7 +91,10 @@ export interface BinConfig {
   repackPriority?: number | null;
   lastEmptiedAt?: number | null;
   claimedStorageLocation?: ClaimedStorageLocation | null;
+  emptyIntoCollectionGuid?: string | null;
 }
+
+export type StoragePlanBinAssignments = Record<string, number[]>;
 
 export interface ClaimedStorageLocation {
   guid: string;
@@ -166,6 +169,13 @@ export interface PresetWorkflow {
 
 export type PresetPassSource = (typeof PRESET_PASS_SOURCES)[number];
 
+export interface PresetPassInput {
+  presetGuid: string;
+  source: PresetPassSource;
+  name: string;
+  existingPresetGuid?: string;
+}
+
 export interface PresetWorkflowsAndPresets {
   workflows: PresetWorkflow[];
   presets: BinSet[];
@@ -204,6 +214,7 @@ export interface BinSet {
   isResortMode: boolean;
   matchGameKeys: string[];
   fillStorageLocationGuids: string[];
+  fillStorageLocationBins?: StoragePlanBinAssignments;
   createdAt: Date;
   updatedAt: Date;
 }

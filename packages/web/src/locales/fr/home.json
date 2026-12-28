@@ -65,14 +65,10 @@
     "collections": "Collections",
     "storage": "Rangement",
     "trades": "Échanges",
+    "lookingFor": "Recherché",
     "searchPlaceholder": "Rechercher des collections",
     "noSearchResultsTitle": "Aucune collection trouvée",
     "noSearchResultsDescription": "Essaie un autre nom.",
-    "valueModeLabel": "Valeurs des collections",
-    "valueModes": {
-      "value": "Valeur",
-      "change": "Variation"
-    },
     "noChange": "Pas encore d'historique",
     "collectionsCount_one": "{{count, compact}} collection",
     "collectionsCount_other": "{{count, compact}} collections",
@@ -101,6 +97,10 @@
       "weeks_one": "il y a {{count}} semaine",
       "weeks_other": "il y a {{count}} semaines",
       "date": "le {{date}}"
+    },
+    "valueCard": {
+      "title": "Valeur de la collection",
+      "loadFailed": "Impossible de charger l’historique de valeur."
     }
   },
   "setupChecklist": {
@@ -117,7 +117,7 @@
       },
       "firstScan": {
         "title": "Scanner votre première carte",
-        "description": "Choisissez une caméra dans le menu caméra du scanner, puis tenez une carte dessous ou laissez le trieur en charger une.",
+        "description": "Choisissez une caméra dans le scanner, puis tenez une carte dessous ou laissez le trieur en charger une.",
         "action": "Commencer à scanner"
       },
       "sorter": {
@@ -135,7 +135,7 @@
   "priceUpdates": {
     "title_one": "{{count}} carte en vente a besoin d'un nouveau prix",
     "title_other": "{{count}} cartes en vente ont besoin d'un nouveau prix",
-    "description": "Leur prix de vente a changé depuis l'envoi à une marketplace. Envoie les nouveaux prix pour garder tes annonces à jour."
+    "description": "Leur prix de vente a changé. Envoie les nouveaux prix pour garder tes annonces à jour."
   },
   "raspberryPi": {
     "attention": "{{name}} a besoin de vous",

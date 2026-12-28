@@ -27,18 +27,20 @@
     "langLabel": "Langue",
     "langPlaceholder": "Sélectionner une langue...",
     "matchAllLanguagesLabel": "Reconnaître les cartes dans toutes les langues",
-    "matchAllLanguagesDescription": "Les scans reconnaissent les impressions dans toutes les langues de ce jeu, pas seulement celle choisie ci-dessus. La recherche et la correction utilisent toujours la langue choisie.",
+    "matchAllLanguagesDescription": "Les scans reconnaissent les impressions dans toutes les langues de ce jeu, pas seulement dans une.",
+    "matchLanguagesLabel": "Chercher seulement ces langues",
+    "matchLanguagesHint": "Sans sélection, toutes les langues sont reconnues.",
     "experimental": "Aperçu",
     "limitReached_one": "Ton offre inclut {{count}} collection.",
     "limitReached_other": "Ton offre inclut {{count}} collections.",
     "upgrade": "Passe à une offre supérieure pour en ajouter d'autres.",
     "allGamesOption": "Tous les jeux (tri par jeu)",
     "allGamesName": "Tous les jeux",
-    "allGamesDescription": "Les scans indiquent seulement à quel jeu appartient chaque carte et la trient dans le bac de ce jeu. Les cartes ne sont ni identifiées ni enregistrées."
+    "allGamesDescription": "Trie les cartes dans un bac par jeu. Elles ne sont ni identifiées ni enregistrées."
   },
   "requireDialog": {
     "title": "Crée ta première collection",
-    "description": "Les collections organisent tes cartes scannées. Tu dois en avoir au moins une avant de pouvoir commencer à scanner.",
+    "description": "Il te faut au moins une collection avant de pouvoir scanner.",
     "submit": "Créer une collection"
   },
   "view": {
@@ -47,7 +49,7 @@
     "notFoundTitle": "Collection introuvable",
     "notFoundDescription": "Elle a peut-être été supprimée, ou elle appartient à une autre organisation.",
     "gameSortTitle": "Cette collection trie seulement par jeu",
-    "gameSortDescription": "Les cartes scannées ici vont dans le bac de leur jeu et ne sont jamais enregistrées. Scanne chaque bac dans la collection de son jeu pour ajouter les cartes."
+    "gameSortDescription": "Les cartes ne sont jamais enregistrées ici. Scanne chaque bac dans la collection de son jeu pour les ajouter."
   },
   "page": {
     "title": "Collections",
@@ -59,6 +61,8 @@
     "cardCount_one": "{{count, compact}} carte",
     "cardCount_other": "{{count, compact}} cartes",
     "noGame": "Aucun jeu",
+    "everyLanguage": "Toutes les langues",
+    "scansForLanguages": "Langues reconnues : {{languages}}",
     "setActiveCollection": "Définir comme collection active",
     "viewCards": "Voir les cartes",
     "edit": "Modifier",
@@ -87,7 +91,7 @@
     "description": "Supprime « {{name}} » et masque toutes ses cartes. Contacte le support si tu as besoin de la récupérer."
   },
   "emptyDialog": {
-    "description": "Retire définitivement toutes les cartes de « {{name}} », mais conserve la collection elle-même. Cette action est irréversible.",
+    "description": "Retire définitivement toutes les cartes de « {{name}} », mais conserve la collection. Cette action est irréversible.",
     "confirmLabel": "Vider"
   },
   "errors": {
@@ -105,7 +109,7 @@
   "shareMonitorLink": {
     "trigger": "Partager",
     "title": "Partager un lien de consultation",
-    "description": "Toute personne disposant de ce lien peut suivre la session de scan de cette collection sans se connecter. Elle ne peut rien modifier.",
+    "description": "Toute personne ayant ce lien peut suivre le scan sans se connecter, mais ne peut rien modifier.",
     "revoked": "Tous les liens partagés de cette collection ne fonctionnent plus."
   },
   "selection": {
@@ -119,10 +123,10 @@
     "delete": "Supprimer",
     "emptyTitle_one": "Vider {{count}} collection",
     "emptyTitle_other": "Vider {{count}} collections",
-    "emptyDescription": "Retire définitivement toutes les cartes des collections sélectionnées, mais conserve les collections elles-mêmes. Cette action est irréversible.",
+    "emptyDescription": "Retire définitivement toutes les cartes des collections sélectionnées, mais conserve les collections. Cette action est irréversible.",
     "deleteTitle_one": "Supprimer {{count}} collection",
     "deleteTitle_other": "Supprimer {{count}} collections",
-    "deleteDescription": "Supprime les collections sélectionnées et masque toutes leurs cartes. Contacte le support si tu as besoin de les récupérer.",
+    "deleteDescription": "Supprime les collections sélectionnées et masque leurs cartes. Contacte le support pour les récupérer.",
     "progress": {
       "delete": "Suppression de {{current}} sur {{total}} collections",
       "empty": "Vidage de {{current}} sur {{total}} collections",
@@ -151,7 +155,7 @@
   "emptyChoice": {
     "title": "Vider {{name}}",
     "titleBulk": "Vider {{count}} collections",
-    "description": "Choisis un emplacement de rangement où déplacer les cartes. Elles restent dans la collection et apparaissent à cet emplacement. Les cartes déjà rangées à un emplacement y restent.",
+    "description": "Choisis un emplacement de rangement pour les cartes. Elles restent dans la collection.",
     "lockedDescription": "Le rangement n'est pas disponible avec ton abonnement, donc vider supprime les cartes.",
     "locationLabel": "Déplacer les cartes vers",
     "placeholder": "Choisis un emplacement de rangement",
@@ -160,5 +164,9 @@
     "delete": "Supprimer définitivement les cartes",
     "confirm": "Déplacer les cartes",
     "continue": "Continuer"
+  },
+  "privateCollection": {
+    "label": "Collection privée",
+    "description": "Garde ces cartes en dehors d'Achat & vente : commandes, recalcul des prix, marketplaces, échanges et catalogues."
   }
 }

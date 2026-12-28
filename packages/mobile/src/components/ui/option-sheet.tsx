@@ -72,6 +72,7 @@ export function OptionSheet({
             <ListRow
               key={option.value}
               title={option.label}
+              titleIcon={option.titleIcon}
               subtitle={option.description}
               subtitleNumberOfLines={0}
               right={option.badge ? <Pill label={option.badge} /> : undefined}

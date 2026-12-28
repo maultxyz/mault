@@ -6,7 +6,7 @@
   "subtitleWithLightsNoGame": "Event light rules apply to every game. Pick a collection with a game to add sound and card rules.",
   "library": {
     "heading": "Sound clips",
-    "description": "Upload short clips (MP3, WAV, OGG, WebM, M4A or AAC, up to 1 MB) to use in your rules.",
+    "description": "Upload clips for your rules: MP3, WAV, OGG, WebM, M4A or AAC, up to 1 MB.",
     "upload": "Upload clip",
     "uploading": "Uploading...",
     "uploaded": "Sound clip uploaded.",
@@ -21,7 +21,7 @@
     "play": "Play {{name}}",
     "delete": "Delete {{name}}",
     "deleteConfirmTitle": "Delete this sound clip?",
-    "deleteConfirmDescription": "\"{{name}}\" will be deleted and any sound rules that play it will stop playing a sound.",
+    "deleteConfirmDescription": "\"{{name}}\" will be deleted, and sound rules that play it go silent.",
     "rename": "Rename {{name}}",
     "nameLabel": "Clip name",
     "saveName": "Save name",
@@ -33,7 +33,7 @@
   },
   "rules": {
     "heading": "Sound rules",
-    "description": "Rules are checked top to bottom for every card that gets sorted, and the first match plays its sound.",
+    "description": "The first rule that matches a sorted card plays its sound.",
     "add": "Add rule",
     "needsClip": "Upload a sound clip first, then add a rule that plays it.",
     "empty": "No sound rules yet.",

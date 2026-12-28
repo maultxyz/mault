@@ -8,6 +8,7 @@ import type {
   EditCollectionFormValues,
   Result,
 } from "@magic-vault/shared";
+import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { apiDelete, apiGet, apiPost, apiPut, unwrap } from "@/lib/api/client";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
 import { ApiResultError } from "@/lib/api/api-result-error";
@@ -61,4 +62,11 @@ export const previewCollectionCsvImport = (guid: string, request: CollectionCsvI
   unwrap(apiPost<Result<CollectionCsvImportResult>>(`/api/collections/${guid}/cards/csv-import/preview`, request));
 
 export const importCollectionCsv = (guid: string, request: CollectionCsvImportRequest) =>
-  unwrap(apiPost<Result<CollectionCsvImportResult>>(`/api/collections/${guid}/cards/csv-import`, request));
+  unwrap(
+    withQueuedBulkJob(
+      apiPost<Result<CollectionCsvImportResult>>(`/api/collections/${guid}/cards/csv-import`, {
+        ...request,
+        canRunInBackground: true,
+      }),
+    ),
+  );

@@ -28,7 +28,8 @@ import { StatsSyncConnectionSection } from "@/features/integrations/components/s
 import { StatsSyncKeySection } from "@/features/integrations/components/stats-sync-key-section";
 import { WebhooksSection } from "@/features/integrations/components/webhooks-section";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
-import { API_REFERENCE_URL, PUBLIC_API_DOCS_URL } from "@/lib/constants/links";
+import { API_REFERENCE_URL } from "@/lib/constants/links";
+import { PUBLIC_API_DOCS_URL } from "@magic-vault/shared";
 import {
   type OrgApiKey,
   orgApiKeyFormSchema,
@@ -56,6 +57,7 @@ export function ApiKeysIntegration() {
     useOrgApiKeys();
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const isManapoolReleased = useFeatureFlag("manapoolSync");
+  const canCreateCollections = useFeatureFlag("apiCollectionCreation");
   const [showCreate, setShowCreate] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<OrgApiKey | null>(null);
   const [newRawKey, setNewRawKey] = useState<string | null>(null);
@@ -278,7 +280,11 @@ export function ApiKeysIntegration() {
                 {t("apiKeys.writeLabel")}
               </FieldLabel>
               <FieldDescription>
-                {t("apiKeys.writeDescription")}
+                {t(
+                  canCreateCollections
+                    ? "apiKeys.writeDescriptionWithCollections"
+                    : "apiKeys.writeDescription",
+                )}
               </FieldDescription>
             </FieldContent>
             <Controller

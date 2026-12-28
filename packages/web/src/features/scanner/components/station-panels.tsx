@@ -30,7 +30,7 @@ export function StationPanels({ layout, size, overlay }: StationPanelsProps) {
             data-active-station={isActive || undefined}
             aria-hidden={!isActive}
             className={cn(
-              "absolute inset-0 isolate p-2 gap-2 bg-sidebar/70",
+              "absolute inset-0 isolate p-2 gap-2 bg-muted/50",
               layout === "horizontal"
                 ? "flex flex-col overflow-y-auto overflow-x-hidden"
                 : "flex items-stretch overflow-hidden",

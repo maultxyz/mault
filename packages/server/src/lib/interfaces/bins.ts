@@ -14,4 +14,5 @@ export interface BinRow {
   pickList: unknown;
   repackPriority: number | null;
   claimedStorageLocationId: number | null;
+  emptyIntoCollection?: { guid: string | null; isDeleted: boolean } | null;
 }

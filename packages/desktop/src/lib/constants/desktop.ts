@@ -11,13 +11,13 @@ export const DESKTOP_CHANNEL_SETTINGS: Record<DesktopChannel, DesktopChannelSett
     iconBaseName: "app-icon",
   },
   development: {
-    appUrl: "https://dev.mault.xyz",
+    appUrl: "https://mault.dev",
     iconBaseName: "app-icon-development",
   },
 };
 export const DEVELOPMENT_APP_URL = "http://localhost:5173";
 export const DEVELOPMENT_CONSOLE_LOG_FILE_NAME = "mault-desktop-console.log";
-export const APP_URL_ENV = "MAULT_URL";
+export const DEVELOPMENT_APP_URL_ENV = "MAULT_URL";
 export const ROOT_ENV_FILE_RELATIVE_PATH = "../../.env";
 export const START_PATH = "/app";
 
@@ -103,6 +103,7 @@ export const DOCUMENT_SCAN_IMAGE_MIME_TYPES: Record<string, string> = {
 };
 
 export const NOTIFICATION_CHANNEL = "desktop:notify";
+export const APP_INFO_CHANNEL = "desktop:app-info";
 
 export const TRAY_CHANNELS = {
   closeToTray: "tray:close-to-tray",

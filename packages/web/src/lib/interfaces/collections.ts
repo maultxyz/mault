@@ -1,5 +1,5 @@
 import type { CardFilters, ScanLockInfo } from "@magic-vault/shared";
-import type { CollectionChangeSummary, LibraryValueMode } from "@/lib/interfaces/library";
+import type { CollectionChangeSummary } from "@/lib/interfaces/library";
 import type {
   CreateCollectionFormValues,
   EditCollectionFormValues,
@@ -44,7 +44,7 @@ export interface CollectionsContextValue {
   refetch: () => void;
   isActivating: boolean;
   isMutating: boolean;
-  createCollection: (values: CreateCollectionRequest) => Promise<boolean>;
+  createCollection: (values: CreateCollectionRequest) => Promise<Collection | null>;
   updateCollection: (
     guid: string,
     values: EditCollectionFormValues,
@@ -56,19 +56,29 @@ export interface CollectionsContextValue {
 
 export type CreateCollectionRequest =
   | CreateCollectionFormValues
-  | { name: string; sortsByGame: true };
+  | { name: string; sortsByGame: true; isPrivate: boolean };
 
 export interface CreateCollectionDialogProps {
   trigger?: (ctx: { disabled: boolean; noGames: boolean }) => ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   prefill?: CreateCollectionPrefill | null;
+  locksPrefilledGame?: boolean;
+  offersAllGames?: boolean;
+  activatesCreated?: boolean;
+  onCreated?: (collection: Collection) => void;
 }
 
 export interface CreateCollectionPrefill {
   gameKey: string;
   lang: string;
   name: string;
+}
+
+export interface MatchLanguagesFieldProps {
+  languages: readonly string[];
+  value: string[];
+  onChange: (languages: string[]) => void;
 }
 
 export interface EditCollectionDialogProps {
@@ -139,8 +149,13 @@ export interface CollectionTileProps {
   onEdit: () => void;
   onEmpty: () => void;
   onDelete: () => void;
-  valueMode: LibraryValueMode;
   change: CollectionChangeSummary | null;
+}
+
+export interface CollectionShareLinksMenuProps {
+  collectionGuid: string;
+  collectionName: string;
+  onManage: () => void;
 }
 
 export interface ScanningPillProps {
@@ -152,7 +167,12 @@ export interface ReleaseSessionButtonProps {
 }
 
 export interface CollectionGameBadgeProps {
-  collection: Pick<Collection, "game" | "lang">;
+  collection: Pick<Collection, "game" | "lang" | "matchAllLanguages" | "matchLanguages">;
+}
+
+export interface CollectionLanguagesProps {
+  collection: Pick<Collection, "game" | "lang" | "matchAllLanguages" | "matchLanguages">;
+  className?: string;
 }
 
 export interface CollectionCardsSummaryOptions {

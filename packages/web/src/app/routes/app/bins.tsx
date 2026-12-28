@@ -117,7 +117,7 @@ export default function BinsPage() {
       <FlowEditorProvider>
       <div className="grid grid-cols-12 flex-1 min-h-0 overflow-hidden">
         <h1 className="sr-only">{t("nav.sortingRules")}</h1>
-        <section className="col-span-4 lg:col-span-3 overflow-hidden flex flex-col h-full border-r p-2 gap-2 bg-sidebar/70">
+        <section className="col-span-4 lg:col-span-3 overflow-hidden flex flex-col h-full border-r p-2 gap-2 bg-muted/50">
           <PresetActionsBar />
           <RulesSidebarModePanel onOpenStoragePlan={() => setView("storage")} />
           <BinList />

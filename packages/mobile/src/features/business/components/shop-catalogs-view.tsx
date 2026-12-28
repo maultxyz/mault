@@ -27,7 +27,7 @@ export function ShopCatalogsView() {
   const org = useActiveOrg();
   const orgId = org?.id ?? null;
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const canManage = !!access.data?.canManageSettings;
+  const canManage = !!access.data?.canManageCatalogs;
   const locked = !!access.data?.isLocked;
   const list = useQuery(shopCatalogsQueryOptions(orgId, canManage));
   const [actionsFor, setActionsFor] = useState<ShopCatalog | null>(null);
@@ -131,6 +131,16 @@ export function ShopCatalogsView() {
             {!locked ? <ListRow icon="plus" title={t("settings.shopCatalogs.add")} onPress={() => openEditor()} /> : null}
           </ListGroup>
         ) : null}
+      </SettingsSection>
+
+      <SettingsSection title={t("settings.shopCatalogs.profilePageQuestion")}>
+        <ListGroup>
+          <ListRow
+            icon="share"
+            title={t("settings.shopCatalogs.editProfilePage")}
+            onPress={() => router.push("/settings/profile-page")}
+          />
+        </ListGroup>
       </SettingsSection>
 
       <OptionSheet

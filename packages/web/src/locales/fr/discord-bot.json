@@ -4,18 +4,17 @@
     "description": "Ajoute le bot Mault à ton serveur Discord pour publier chaque carte triée, recevoir des alertes en cas de problème et consulter tes statistiques avec /stats."
   },
   "hero": {
-    "eyebrow": "Intégration Discord",
     "title": "Amène ton trieur de cartes dans Discord",
-    "description": "Le bot Discord de Mault publie un message pour chaque carte triée, alerte ton serveur en cas de problème et répond à /stats à la demande - plus besoin de garder la page de suivi ouverte pour savoir ce qui se passe.",
+    "description": "Publie chaque carte triée, alerte ton serveur en cas de problème et répond à /stats.",
     "addToDiscord": "Ajouter à Discord",
     "getStarted": "Commencer",
     "openSettings": "Ouvrir les paramètres",
     "seeSetup": "Voir les étapes de configuration",
-    "selfHostedNote": "Le bot tourne comme son propre processus (packages/bot) à côté du reste de Mault - consulte le README pour les variables d'environnement nécessaires si tu t'auto-héberges."
+    "selfHostedNote": "Auto-hébergement ? Le bot tourne dans son propre processus (packages/bot). Ses variables d'environnement sont dans le README."
   },
   "setup": {
     "title": "Relie un serveur en moins d'une minute",
-    "description": "Connecter Discord ne touche ni à ton matériel ni à ta configuration de scan - juste quelques étapes dans l'app et dans Discord.",
+    "description": "Quelques étapes dans l'app et dans Discord. Ton matériel et ta configuration de scan ne changent pas.",
     "installLink": "Ajouter à Discord →",
     "steps": [
       {
@@ -24,22 +23,21 @@
       },
       {
         "title": "Générer un code",
-        "description": "Dans Mault, ouvre Paramètres > Discord et génère un code de liaison. Il n'est valable que quelques minutes."
+        "description": "Génère un code de liaison dans Paramètres > Discord. Il est valable quelques minutes."
       },
       {
         "title": "Exécuter /link",
-        "description": "Sur ton serveur Discord, lance /link <code> avec le code de Paramètres > Discord. Nécessite la permission Gérer le serveur."
+        "description": "Sur ton serveur Discord, lance /link <code>. Nécessite la permission Gérer le serveur."
       },
       {
         "title": "Choisir tes salons",
-        "description": "De retour dans Paramètres > Discord, choisis où publier les scans et les alertes, par collection si tu veux, et ajoute des règles pour décider quelles cartes vont où."
+        "description": "Dans Paramètres > Discord, choisis où vont les scans et les alertes, et ajoute des règles pour les cartes."
       }
-    ],
-    "eyebrow": "Configuration"
+    ]
   },
   "commands": {
     "title": "Commandes",
-    "description": "Lie un serveur et ton propre compte, puis consulte les statistiques ou montre ta collection. Tout le reste se règle dans l'application.",
+    "description": "Lie un serveur et ton compte, consulte les statistiques ou montre ta collection.",
     "items": {
       "link": {
         "usage": "/link <code>",
@@ -51,7 +49,7 @@
       },
       "linkAccount": {
         "usage": "/link-account <code>",
-        "description": "Lie ton compte Discord à ton compte Mault, avec le code de Compte > Compte Discord."
+        "description": "Lie tes comptes Discord et Mault avec le code de Compte > Compte Discord."
       },
       "showoff": {
         "usage": "/showoff",
@@ -59,52 +57,54 @@
       },
       "myReservations": {
         "usage": "/my-reservations",
-        "description": "Affiche vos réservations de cartes, ce qui vous est réservé et jusqu’à quand. Vous seul voyez la réponse. Nécessite un compte lié."
+        "description": "Affiche vos réservations de cartes. Vous seul voyez la réponse. Nécessite un compte lié."
       },
       "myTrades": {
         "usage": "/my-trades",
-        "description": "Affiche les offres d’échange que vous avez envoyées et où en est chacune. Vous seul voyez la réponse. Nécessite un compte lié."
+        "description": "Affiche les offres d'échange que vous avez envoyées. Vous seul voyez la réponse. Nécessite un compte lié."
       },
       "showcase": {
         "usage": "/showcase collection|storage <name>",
-        "description": "Publie une collection ou un emplacement de stockage avec son nombre de cartes, sa valeur totale et ses cinq cartes les plus chères. Nécessite un compte lié."
+        "description": "Publie une collection ou un emplacement de stockage avec sa valeur et ses meilleures cartes. Nécessite un compte lié."
       },
       "shareCalibration": {
         "usage": "/share-calibration",
-        "description": "Choisis un de tes trieurs dans une liste et publie ses valeurs de calibrage des modules et du chargeur. Nécessite un compte lié."
+        "description": "Publie les valeurs de calibrage d'un de tes trieurs. Nécessite un compte lié."
       },
       "sharePreset": {
         "usage": "/share-preset",
-        "description": "Choisis un de tes préréglages de règles dans une liste et publie ses bacs et ses règles. Nécessite un compte lié."
+        "description": "Publie un de tes préréglages avec ses bacs et ses règles. Nécessite un compte lié."
       },
       "leaderboard": {
         "usage": "/leaderboard [ranking] [period]",
-        "description": "Affiche les organisations qui ont scanné le plus de cartes avec Mault, la même liste que le classement dans Statistiques. Choisissez le classement cartes par heure pour voir quelle machine scanne le plus vite, d'après ses 5 meilleures minutes."
+        "description": "Affiche qui a scanné le plus de cartes, ou quelle machine en scanne le plus par heure."
       }
-    },
-    "eyebrow": "Commandes"
+    }
   },
   "features": {
     "title": "Ce qui est publié",
-    "description": "Une fois un serveur relié, le bot le tient à jour automatiquement - pas de polling, pas de tableau de bord à rafraîchir.",
+    "description": "Une fois un serveur relié, le bot le tient à jour automatiquement.",
     "items": [
       {
         "title": "Notifications de scan",
-        "description": "Chaque carte triée publie un embed avec son nom, son prix (et son prix foil), sa collection, son jeu, la photo du scan capturée, et un lien direct vers le suivi en direct."
+        "description": "Chaque carte triée est publiée avec son nom, son prix, la photo du scan et un lien vers le suivi."
       },
       {
         "title": "Alertes d'erreur et de statut",
-        "description": "Les bourrages du trieur, les problèmes d'alimentation et autres erreurs sont publiés séparément pour ne pas se perdre dans le flux de scans."
+        "description": "Les bourrages, problèmes d'alimentation et autres erreurs sont publiés à part du flux de scans."
       },
       {
         "title": "Statistiques à la demande",
-        "description": "/stats répond avec le nombre de cartes et la valeur estimée pour toute l'organisation ou une seule collection, directement dans Discord."
+        "description": "/stats affiche le nombre de cartes et la valeur estimée de l'organisation ou d'une collection."
       },
       {
         "title": "Présence en direct",
-        "description": "Le statut du bot défile parmi les jeux pris en charge par ton instance Mault, pour montrer clairement qu'il est en ligne et connecté."
+        "description": "Le statut du bot fait défiler les jeux pris en charge, pour montrer qu'il est en ligne."
       }
-    ],
-    "eyebrow": "Fonctionnalités"
+    ]
+  },
+  "closing": {
+    "heading": "Donne à ton serveur de quoi parler",
+    "subtitle": "Relie le bot avec un code, et ta prochaine belle trouvaille se publie toute seule."
   }
 }

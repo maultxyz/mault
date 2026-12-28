@@ -24,7 +24,7 @@ export function useCardActions(entry: GroupedScannedCard) {
     setCardsFoilType,
     setCardsCondition,
     setCardsTags,
-    removeCardsWithUndo,
+    deleteCards,
   } = useViewedCollectionBulkEdits();
   const gameFoilOptions = useFoilOptions();
   const { collection: viewedCollection } = useViewedCollection();
@@ -63,7 +63,7 @@ export function useCardActions(entry: GroupedScannedCard) {
         t("cardContextMenu.copyFailed"),
       );
     },
-    remove: () => removeCardsWithUndo(entry.scanIds),
+    remove: () => deleteCards(entry.scanIds),
     canMoveToLocation: !storageLocked,
     canMove: !storageLocked || targetCollections.length > 0,
     sourceCollectionGuid,

@@ -26,6 +26,7 @@ import { GLOBAL_SEARCH_TAB_VIEW_KEY } from "@/lib/constants/search";
 import { SPACING } from "@/lib/constants/theme";
 import type { CatalogCardRouteParams } from "@/lib/interfaces/search";
 import { savedCardFinish, type PlayingCard } from "@magic-vault/shared";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function CatalogCardScreen() {
   const { t } = useTranslation();
@@ -181,7 +182,7 @@ export default function CatalogCardScreen() {
       <OptionSheet
         visible={pickerOpen}
         title={t("catalogCard.chooseCollection")}
-        options={targets.map((collection) => ({ value: collection.guid, label: collection.name }))}
+        options={targets.map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) }))}
         selected={defaultTarget ? [defaultTarget.guid] : []}
         onSelect={(collectionGuid) => {
           setPickerOpen(false);

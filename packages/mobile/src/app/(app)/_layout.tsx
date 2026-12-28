@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTopBar } from "@/components/app-top-bar";
 import { GradientBurst } from "@/components/ui/gradient-burst";
+import { CalibrationTargetProvider } from "@/features/calibration/api/use-calibration-target";
 import { OrgAccessLocked } from "@/features/org/components/org-access-locked";
 import { PushNotificationSync } from "@/features/push-notifications/components/push-notification-sync";
 import { ScanGiftRevealAnnouncer } from "@/features/scanner/components/scan-gift-reveal-announcer";
@@ -49,6 +50,7 @@ export default function AppLayout() {
         </View>
       ) : null}
       <View style={{ flex: 1, display: accessLock ? "none" : "flex" }}>
+        <CalibrationTargetProvider>
         <Stack
           screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
           screenLayout={({ route, children }) =>
@@ -66,6 +68,8 @@ export default function AppLayout() {
           <Stack.Screen name="collection/[guid]" />
           <Stack.Screen name="card/[scanId]" options={sheetOptions} />
           <Stack.Screen name="review-grid" />
+          <Stack.Screen name="bulk-move" />
+          <Stack.Screen name="bulk-export" />
           <Stack.Screen name="unmatched/[guid]" />
           <Stack.Screen name="unmatched-card" options={sheetOptions} />
           <Stack.Screen name="rules/index" />
@@ -76,13 +80,19 @@ export default function AppLayout() {
           <Stack.Screen name="rules/stages" />
           <Stack.Screen name="rules/history" />
           <Stack.Screen name="rules/fill" />
+          <Stack.Screen name="rules/test" />
+          <Stack.Screen name="rules/check-order" />
+          <Stack.Screen name="rules/add-pass" />
           <Stack.Screen name="stats" />
           <Stack.Screen name="machines" />
+          <Stack.Screen name="machines-overview" />
           <Stack.Screen name="raspberry-pi-run" options={sheetOptions} />
           <Stack.Screen name="whats-new" />
+          <Stack.Screen name="background-tasks" />
           <Stack.Screen name="validate-matches" />
           <Stack.Screen name="collection-new" options={sheetOptions} />
           <Stack.Screen name="collection-edit" options={sheetOptions} />
+          <Stack.Screen name="collection-empty" options={sheetOptions} />
           <Stack.Screen name="collection-csv-import" options={sheetOptions} />
           <Stack.Screen name="storage-name" options={sheetOptions} />
           <Stack.Screen name="storage-series" options={sheetOptions} />
@@ -98,9 +108,11 @@ export default function AppLayout() {
           <Stack.Screen name="settings/invite-member" options={sheetOptions} />
           <Stack.Screen name="settings/webhook-edit" options={sheetOptions} />
           <Stack.Screen name="settings/api-key-new" options={sheetOptions} />
+          <Stack.Screen name="settings/personal-api-key-new" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-link" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-setup" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-rename" options={sheetOptions} />
+          <Stack.Screen name="settings/employee-title" options={sheetOptions} />
           <Stack.Screen name="settings/stats-sync-key-new" options={sheetOptions} />
           <Stack.Screen name="settings/stats-sync-connect" options={sheetOptions} />
           <Stack.Screen name="settings/sound-clip-name" options={sheetOptions} />
@@ -113,14 +125,23 @@ export default function AppLayout() {
           <Stack.Screen name="sent-trade-offer/[guid]" options={sheetOptions} />
           <Stack.Screen name="settings/delete-account" />
           <Stack.Screen name="organization-new" />
+          <Stack.Screen name="verify-email" />
           <Stack.Screen name="setup-guide" options={{ gestureEnabled: false }} />
           <Stack.Screen name="storage-pick-list" />
           <Stack.Screen name="business/index" />
           <Stack.Screen name="business/shop-catalog-edit" />
           <Stack.Screen name="business/shop-catalog-link" options={sheetOptions} />
           <Stack.Screen name="business/reprice" options={sheetOptions} />
+          <Stack.Screen name="business/set-prices" options={sheetOptions} />
+          <Stack.Screen name="business/pricing-rule" />
+          <Stack.Screen name="business/price-review" />
+          <Stack.Screen name="business/listed-cards" />
           <Stack.Screen name="business/intake/[guid]" />
           <Stack.Screen name="business/order/[guid]" />
+          <Stack.Screen name="business/order-edit" />
+          <Stack.Screen name="business/pick-import" />
+          <Stack.Screen name="business/staff" />
+          <Stack.Screen name="business/intake-receipt" options={sheetOptions} />
           <Stack.Screen name="business/price-labels" />
           <Stack.Screen name="business/packing-slip" options={sheetOptions} />
           <Stack.Screen name="business/pick" />
@@ -138,8 +159,14 @@ export default function AppLayout() {
           />
           <Stack.Screen name="shared-link" />
           <Stack.Screen name="add-card" />
+          <Stack.Screen name="quick-add" />
+          <Stack.Screen name="storage-labels" />
+          <Stack.Screen name="control-cards" />
+          <Stack.Screen name="printing-check" />
           <Stack.Screen name="in-person-trade" />
           <Stack.Screen name="trade-offer-counter/[guid]" />
+          <Stack.Screen name="looking-for-add" />
+          <Stack.Screen name="looking-for-import" />
           <Stack.Screen name="trade/index" />
           <Stack.Screen name="trade/browse" />
           <Stack.Screen name="trade/collection" />
@@ -152,6 +179,7 @@ export default function AppLayout() {
             options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.background } }}
           />
         </Stack>
+        </CalibrationTargetProvider>
       </View>
       <ScanGiftRevealAnnouncer />
       <StoredCalibrationPrompt />

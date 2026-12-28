@@ -19,7 +19,6 @@ import type { AuditRecorder } from "./interfaces/audit";
 import { collections } from "../db/schema";
 import { findCardsCollection, loadAllCards } from "../routes/collections/cards-query";
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
-import { loadCardSellPrices } from "./card-pricing";
 import { notHeldByCardReservationsSql } from "./card-reservation-sql";
 import type {
   ListableCardState,
@@ -28,7 +27,7 @@ import type {
   TcgplayerListingDraft,
   TcgplayerPricesSentResult,
 } from "./interfaces/tcgplayer-listings";
-import { inventoryCardSql } from "./inventory-sql";
+import { businessCardSql, inventoryCardSql } from "./inventory-sql";
 import { TCGPLAYER_MARKETPLACE_KEY } from "./constants/api-keys";
 import {
   isListedOnMarketplaceSql,
@@ -38,6 +37,7 @@ import {
   marketplaceSentPriceSql,
   recordMarketplaceSentPrices,
 } from "./marketplace-listings";
+import { loadMarketplaceSellPrices } from "./marketplace-pricing";
 import { notHeldForPickingSql } from "./order-reservations";
 import { resolveTcgplayerSkus } from "./tcgplayer-skus";
 
@@ -59,6 +59,7 @@ async function loadListableCardStates(
         OR ${isListedOnMarketplaceSql(sql`cc.marketplace_listings`, TCGPLAYER_MARKETPLACE_KEY)}
       )
       AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
       AND ${notHeldByCardReservationsSql(orgId, sql`cc.id`)}
       AND ${notHeldForPickingSql(orgId, sql`cc.guid`)}
   `);
@@ -173,9 +174,10 @@ export async function loadTcgplayerListings(
     const listable = await loadListableCardStates(tx, orgId, collection.id);
     if (listable.size === 0) continue;
     const cards = await loadAllCards(tx, collection, [...listable.keys()], { includesAlternativeMatches: false });
-    const sellPrices = await loadCardSellPrices(
+    const sellPrices = await loadMarketplaceSellPrices(
       tx,
       orgId,
+      TCGPLAYER_MARKETPLACE_KEY,
       cards.map((card) => card.scanId),
       pricing,
     );

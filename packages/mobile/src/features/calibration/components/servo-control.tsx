@@ -29,6 +29,7 @@ export function ServoControl({
   activePosition,
   calibration,
   canCalibrate,
+  canTest,
   isTesting,
   showRaw,
   onControl,
@@ -37,7 +38,7 @@ export function ServoControl({
 }: ServoControlProps) {
   const { t } = useTranslation();
   const colors = useTheme();
-  const positionLabel = (position: string) => t(`calibration.positions.${position}`).toUpperCase();
+  const positionLabel = (position: string) => t(`calibration.positions.${position}`);
   const sliderDisabled = !canCalibrate || !activePosition;
   const showPusherWarning =
     servo.name === "pusher" &&
@@ -53,8 +54,8 @@ export function ServoControl({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t(servo.name === "pusher" ? "calibration.testServoPusher" : "calibration.testServoGate")}
-          accessibilityState={{ disabled: !canCalibrate || !calibration, busy: isTesting }}
-          disabled={!canCalibrate || !calibration}
+          accessibilityState={{ disabled: !canTest || !calibration, busy: isTesting }}
+          disabled={!canTest || !calibration}
           onPress={() => onTest(module, servo.name)}
           hitSlop={SPACING.sm}
           style={({ pressed }) => ({
@@ -64,7 +65,7 @@ export function ServoControl({
             alignItems: "center",
             justifyContent: "center",
             backgroundColor: pressed ? colors.muted : "transparent",
-            opacity: !canCalibrate || !calibration ? DISABLED_OPACITY : 1,
+            opacity: !canTest || !calibration ? DISABLED_OPACITY : 1,
           })}
         >
           <Icon name="play" size={14} color={isTesting ? colors.primaryText : colors.foregroundSecondary} />

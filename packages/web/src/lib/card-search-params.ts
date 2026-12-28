@@ -1,6 +1,8 @@
 import {
   CARD_FILTER_BINS_PARAM,
+  CARD_FILTER_COLOR_MATCH_PARAM,
   CARD_FILTER_ENABLED_PARAM_VALUE,
+  CARD_FILTER_FIELD_CONDITIONS_PARAM,
   CARD_FILTER_FINISH_PARAM,
   CARD_FILTER_HIDE_DOWNLOADED_PARAM,
   CARD_FILTER_MAX_PRICE_PARAM,
@@ -17,17 +19,20 @@ import {
   CARD_REVIEW_SEARCH_PARAM,
 } from "@/lib/constants/cards";
 import {
-  ALL_PUBLIC_CARD_GAMES,
   PUBLIC_CARD_FILTER_LIST_SEARCH_PARAMS,
   PUBLIC_CARD_FINISH_PARAM,
-  PUBLIC_CARD_GAME_PARAM,
   PUBLIC_CARD_MAX_PRICE_PARAM,
   PUBLIC_CARD_MIN_PRICE_PARAM,
   PUBLIC_CARD_SORT_PARAM,
 } from "@/lib/constants/public-cards";
 import {
+  binConditionSchema,
+  CARD_COLOR_MATCHES,
+  completeCardFieldConditions,
+  DEFAULT_CARD_COLOR_MATCH,
   DEFAULT_PUBLIC_CARD_SORT,
   EMPTY_CARD_FILTERS,
+  type BinCondition,
   EMPTY_PUBLIC_CARD_FILTERS,
   PUBLIC_CARD_FINISHES,
   PUBLIC_CARD_SORTS,
@@ -49,6 +54,39 @@ function readMarketplaceListingSearchParam(
   const marketplace = MARKETPLACE_KEYS.find((key) => key === marketplaceKey);
   const state = MARKETPLACE_LISTING_STATES.find((option) => option === stateValue);
   return marketplace && state ? { marketplace, state } : null;
+}
+
+function readFieldConditionsSearchParam(
+  searchParams: URLSearchParams,
+): BinCondition[] {
+  const value = searchParams.get(CARD_FILTER_FIELD_CONDITIONS_PARAM);
+  if (!value) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return completeCardFieldConditions(
+      parsed.flatMap((condition, index) => {
+        const result = binConditionSchema.safeParse({ ...condition, id: `url-${index}` });
+        return result.success ? [result.data] : [];
+      }),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function writeFieldConditionsSearchParam(
+  searchParams: URLSearchParams,
+  conditions: BinCondition[] | undefined,
+) {
+  const complete = completeCardFieldConditions(conditions);
+  writeTextSearchParam(
+    searchParams,
+    CARD_FILTER_FIELD_CONDITIONS_PARAM,
+    complete.length > 0
+      ? JSON.stringify(complete.map(({ field, operator, value }) => ({ field, operator, value })))
+      : "",
+  );
 }
 
 function writeListSearchParam(
@@ -117,7 +155,13 @@ export function readCardFiltersFromSearchParams(
   const listingReadiness = LISTING_READINESS_FILTERS.find(
     (option) => option === searchParams.get(CARD_FILTER_LISTING_READINESS_PARAM),
   );
+  const colorMatch = CARD_COLOR_MATCHES.find(
+    (option) => option === searchParams.get(CARD_FILTER_COLOR_MATCH_PARAM),
+  );
+  const fieldConditions = readFieldConditionsSearchParam(searchParams);
   return {
+    ...(colorMatch && colorMatch !== DEFAULT_CARD_COLOR_MATCH ? { colorMatch } : {}),
+    ...(fieldConditions.length > 0 ? { fieldConditions } : {}),
     ...(intakeLotGuid ? { intakeLotGuid } : {}),
     ...(marketplaceListing ? { marketplaceListing } : {}),
     ...(listingReadiness ? { listingReadiness } : {}),
@@ -160,6 +204,13 @@ export function writeCardFiltersToSearchParams(
     CARD_FILTER_LIST_SEARCH_PARAMS.colors,
     filters.colors,
   );
+  writeTextSearchParam(
+    searchParams,
+    CARD_FILTER_COLOR_MATCH_PARAM,
+    filters.colorMatch ?? DEFAULT_CARD_COLOR_MATCH,
+    DEFAULT_CARD_COLOR_MATCH,
+  );
+  writeFieldConditionsSearchParam(searchParams, filters.fieldConditions);
   writeListSearchParam(
     searchParams,
     CARD_FILTER_LIST_SEARCH_PARAMS.rarities,
@@ -273,12 +324,6 @@ export function readPublicCardSortFromSearchParams(
     PUBLIC_CARD_SORTS.find((option) => option === sort) ??
     DEFAULT_PUBLIC_CARD_SORT
   );
-}
-
-export function readPublicCardGameKeyFromSearchParams(
-  searchParams: URLSearchParams,
-): string {
-  return searchParams.get(PUBLIC_CARD_GAME_PARAM) ?? ALL_PUBLIC_CARD_GAMES;
 }
 
 export function readPublicCardFiltersFromSearchParams(

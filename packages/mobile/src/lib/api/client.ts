@@ -15,6 +15,7 @@ import {
 import { API_BASE } from "@/lib/constants/config";
 import type { ApiRequestOptions, RequestAuth } from "@/lib/interfaces/api";
 import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
+import { privateInventoryError } from "@/lib/private-inventory-errors";
 
 export async function getRequestAuth(): Promise<RequestAuth> {
   return { token: await getAccessToken(), orgId: getActiveOrgId() };
@@ -90,14 +91,22 @@ export async function apiRequest<T>(
   }
 }
 
-export async function apiPostText(path: string, body: unknown): Promise<string> {
+export function apiPostText(path: string, body: unknown): Promise<string> {
+  return apiRequestText("POST", path, body);
+}
+
+export function apiGetText(path: string): Promise<string> {
+  return apiRequestText("GET", path);
+}
+
+async function apiRequestText(method: "GET" | "POST", path: string, body?: unknown): Promise<string> {
   const orgId = resolveRequestOrgId();
   const headers = await getAuthHeaders();
-  headers["Content-Type"] = "application/json";
+  if (body !== undefined) headers["Content-Type"] = "application/json";
   const res = await fetch(`${API_BASE}${path}`, {
-    method: "POST",
+    method,
     headers,
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   handleForbidden(res);
   await trackOrgAccessLock(res, orgId);
@@ -126,23 +135,25 @@ export function apiPostForm<T>(path: string, form: FormData, timeoutMs?: number)
 }
 
 export async function unwrap<T>(
-  request: Promise<{ success: boolean; data?: T; message?: string; upgradeRequired?: boolean }>,
+  request: Promise<{ success: boolean; data?: T; message?: string; upgradeRequired?: boolean; errorCode?: string }>,
 ): Promise<T> {
   const result = await request;
   if (!result.success && result.upgradeRequired) {
     throw new UpgradeRequiredError(result.message ?? "Upgrade required.");
   }
   if (!result.success || result.data === undefined) {
-    throw new ApiResultError(result.message ?? "Request failed.");
+    throw privateInventoryError(result) ?? new ApiResultError(result.message ?? "Request failed.");
   }
   return result.data;
 }
 
 export async function unwrapOr<T>(
-  request: Promise<{ success: boolean; data?: T | null; message?: string }>,
+  request: Promise<{ success: boolean; data?: T | null; message?: string; errorCode?: string }>,
   fallbackWhenEmpty: T,
 ): Promise<T> {
   const result = await request;
-  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
+  if (!result.success) {
+    throw privateInventoryError(result) ?? new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
+  }
   return result.data ?? fallbackWhenEmpty;
 }

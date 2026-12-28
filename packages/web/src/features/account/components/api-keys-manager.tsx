@@ -8,10 +8,7 @@ import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import { apiGet } from "@/lib/api/client";
 import { localDelete, localPost } from "@/lib/auth/local-api";
 import type { ApiKey } from "@/lib/interfaces/account";
-import {
-  createApiKeySchema,
-  type CreateApiKeyFormValues,
-} from "@/schemas/api-keys.schema";
+import { personalApiKeyFormSchema, type PersonalApiKeyFormValues } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   IconCopy,
@@ -35,8 +32,8 @@ export function ApiKeysManager() {
   const [revokingPrefix, setRevokingPrefix] = useState<string | null>(null);
   const [newRawKey, setNewRawKey] = useState<string | null>(null);
 
-  const form = useForm<CreateApiKeyFormValues>({
-    resolver: zodResolver(createApiKeySchema),
+  const form = useForm<PersonalApiKeyFormValues>({
+    resolver: zodResolver(personalApiKeyFormSchema),
     defaultValues: { name: "" },
   });
 
@@ -58,7 +55,7 @@ export function ApiKeysManager() {
     load();
   }, [load]);
 
-  async function handleCreate({ name }: CreateApiKeyFormValues) {
+  async function handleCreate({ name }: PersonalApiKeyFormValues) {
     try {
       const res = await localPost<{
         success: boolean;

@@ -1,5 +1,9 @@
 import {
   DEFAULT_SCAN_RULE_FIELD_LABELS,
+  SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELD,
+  SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELDS,
+  SCAN_RULE_CARD_KINGDOM_BUYLIST_PRICE_FIELD,
+  SCAN_RULE_CARD_KINGDOM_GAME_KEYS,
   SCAN_RULE_COLLECTION_COPY_FIELDS,
   SCAN_RULE_COLLECTION_NAME_COPIES_FIELD,
   SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD,
@@ -41,7 +45,8 @@ import type {
 } from "./interfaces/sort-bins.interface";
 import { isRuleGroup } from "./interfaces/sort-bins.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
-import { cardPriceFor } from "./price-source";
+import { buildFieldDefinition } from "./game-field-definitions";
+import { cardKingdomPriceRecordFor, cardPriceFor } from "./price-source";
 import { isBinCopyRuleField } from "./bin-copy-rules";
 import {
   CARD_LANGUAGES,
@@ -116,6 +121,23 @@ export function scanRuleFieldDefinitions(
       operators: SCAN_RULE_NUMERIC_OPERATORS,
     },
   ];
+  if (gameKey && SCAN_RULE_CARD_KINGDOM_GAME_KEYS.includes(gameKey)) {
+    fields.push(
+      buildFieldDefinition({
+        field: SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELD,
+        label: labels.cardKingdomBuylist ?? DEFAULT_SCAN_RULE_FIELD_LABELS.cardKingdomBuylist,
+        type: "boolean",
+        path: `${SCAN_RULE_ROOT}.cardKingdomBuylist`,
+      }),
+      {
+        field: SCAN_RULE_CARD_KINGDOM_BUYLIST_PRICE_FIELD,
+        label: labels.cardKingdomBuylistPrice ?? DEFAULT_SCAN_RULE_FIELD_LABELS.cardKingdomBuylistPrice,
+        type: "numeric",
+        path: `${SCAN_RULE_ROOT}.cardKingdomBuylistPrice`,
+        operators: SCAN_RULE_NUMERIC_OPERATORS,
+      },
+    );
+  }
   if (foilTypes.length > 0) {
     fields.push({
       field: SCAN_RULE_FOIL_TYPE_FIELD,
@@ -198,6 +220,15 @@ export function withCollectorNumberRuleFieldWhenReleased(
   return fieldDefinitions.filter(
     (field) => field.field !== SCAN_RULE_COLLECTOR_NUMBER_FIELD,
   );
+}
+
+export function withCardKingdomBuylistRuleFieldsWhenReleased(
+  fieldDefinitions: FieldMeta[],
+  isReleased: boolean,
+): FieldMeta[] {
+  return isReleased
+    ? fieldDefinitions
+    : fieldDefinitions.filter((field) => !SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELDS.includes(field.field));
 }
 
 export function collectionCopyRuleFieldDefinitions(
@@ -300,6 +331,17 @@ export function withCollectionCopies<T extends object>(
   };
 }
 
+function cardKingdomBuylistValues(
+  card: PlayingCard,
+  scan: ScanRuleState,
+): { cardKingdomBuylist: boolean | null; cardKingdomBuylistPrice: number | null } {
+  const record = cardKingdomPriceRecordFor(card, scan);
+  return {
+    cardKingdomBuylist: record ? (record.isBuying ?? null) : false,
+    cardKingdomBuylistPrice: record?.isBuying ? record.buylist : null,
+  };
+}
+
 export function toRuleCard<T extends object>(card: T, scan: ScanRuleState): T {
   return {
     ...card,
@@ -318,6 +360,7 @@ export function toRuleCard<T extends object>(card: T, scan: ScanRuleState): T {
         { isFoil: scan.isFoil, foilType: scan.foilType, stamp: scan.stamp },
         "cardmarket",
       ),
+      ...cardKingdomBuylistValues(card as PlayingCard, scan),
       collectorNumber: cardCollectorNumber(card),
       game: (card as { gameKey?: unknown }).gameKey ?? "",
       language: (card as { lang?: unknown }).lang ?? "",

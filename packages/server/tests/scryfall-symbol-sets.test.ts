@@ -37,6 +37,9 @@ function mockScryfall(context: TestContext, setsStatus = 200) {
         ? Response.json({ data: sets })
         : new Response("unavailable", { status: setsStatus });
     }
+    if (path.includes("/productList/")) {
+      return Response.json({ products: [] });
+    }
     throw new Error(`Unexpected network request: ${path}`);
   });
 }

@@ -1,4 +1,4 @@
-import type { BinConfig, BinSet } from "./interfaces/sort-bins.interface";
+import type { BinConfig, BinSet, StoragePlanBinAssignments } from "./interfaces/sort-bins.interface";
 import type { StorageLocation } from "./interfaces/storage-locations.interface";
 import type {
   StorageLocationPresetUse,
@@ -8,17 +8,23 @@ import type {
 } from "./interfaces/storage-plan.interface";
 import { storageLocationRemainingSlots } from "./storage-slot";
 
+function binNumbersFillingLocation(
+  bins: Pick<BinConfig, "binNumber" | "claimedStorageLocation">[],
+  locationGuid: string,
+): number[] {
+  return bins
+    .filter((bin) => bin.claimedStorageLocation?.guid === locationGuid)
+    .map((bin) => bin.binNumber)
+    .sort((left, right) => left - right);
+}
+
 export function buildStoragePlanRows(
   locationGuids: string[],
   locations: StorageLocation[],
   bins: Pick<BinConfig, "binNumber" | "claimedStorageLocation">[],
+  binAssignments: StoragePlanBinAssignments = {},
 ): StoragePlanRow[] {
   const locationByGuid = new Map(locations.map((location) => [location.guid, location]));
-  const binByLocationGuid = new Map(
-    bins.flatMap((bin) =>
-      bin.claimedStorageLocation ? [[bin.claimedStorageLocation.guid, bin.binNumber] as const] : [],
-    ),
-  );
   const listed = locationGuids.flatMap((guid) => {
     const location = locationByGuid.get(guid);
     return location ? [location] : [];
@@ -28,7 +34,7 @@ export function buildStoragePlanRows(
     const usedSlots = location.usedSlots ?? 0;
     const capacity = location.capacity ?? null;
     const remainingSlots = storageLocationRemainingSlots({ capacity, usedSlots });
-    const fillingBinNumber = binByLocationGuid.get(guid) ?? null;
+    const fillingBinNumbers = binNumbersFillingLocation(bins, guid);
     return {
       location,
       order: index + 1,
@@ -37,11 +43,50 @@ export function buildStoragePlanRows(
       remainingSlots,
       fillPercent:
         capacity == null ? null : Math.min(100, Math.round((usedSlots / capacity) * 100)),
-      fillingBinNumber,
+      fillingBinNumbers,
+      assignedBinNumbers: binAssignments[guid] ?? [],
       status:
-        remainingSlots === 0 ? "full" : fillingBinNumber != null ? "filling" : "waiting",
+        remainingSlots === 0 ? "full" : fillingBinNumbers.length > 0 ? "filling" : "waiting",
     };
   });
+}
+
+export function storagePlanBinAssignmentsFor(
+  locationGuids: string[],
+  binAssignments: StoragePlanBinAssignments,
+): StoragePlanBinAssignments {
+  return Object.fromEntries(
+    locationGuids.flatMap((guid) => (!binAssignments[guid]?.length ? [] : [[guid, binAssignments[guid]]])),
+  );
+}
+
+export function assignStoragePlanLocations(
+  binAssignments: StoragePlanBinAssignments,
+  locationGuids: string[],
+  binNumbers: number[],
+): StoragePlanBinAssignments {
+  const next = { ...binAssignments };
+  for (const guid of locationGuids) {
+    if (binNumbers.length === 0) delete next[guid];
+    else next[guid] = [...new Set(binNumbers)].sort((left, right) => left - right);
+  }
+  return next;
+}
+
+export function toggleStoragePlanBin(binNumbers: number[], binNumber: number | null): number[] {
+  if (binNumber == null) return [];
+  return binNumbers.includes(binNumber)
+    ? binNumbers.filter((candidate) => candidate !== binNumber)
+    : [...binNumbers, binNumber].sort((left, right) => left - right);
+}
+
+export function isSameStoragePlan(
+  left: Pick<BinSet, "fillStorageLocationGuids" | "fillStorageLocationBins">,
+  right: Pick<BinSet, "fillStorageLocationGuids" | "fillStorageLocationBins">,
+): boolean {
+  const entries = (plan: typeof left) =>
+    plan.fillStorageLocationGuids.map((guid) => `${guid}:${plan.fillStorageLocationBins?.[guid]?.join("+") ?? ""}`).join();
+  return entries(left) === entries(right);
 }
 
 export function canBinClaimFillLocation(
@@ -96,9 +141,6 @@ export function presetsUsingStorageLocation(
     .flatMap((preset) => {
       const planIndex = (preset.fillStorageLocationGuids ?? []).indexOf(locationGuid);
       if (planIndex === -1) return [];
-      const fillingBin = preset.bins.find(
-        (bin) => bin.claimedStorageLocation?.guid === locationGuid,
-      );
       return [
         {
           presetGuid: preset.guid,
@@ -107,7 +149,7 @@ export function presetsUsingStorageLocation(
           isActive: preset.isActive,
           planPosition: planIndex + 1,
           planLength: preset.fillStorageLocationGuids.length,
-          fillingBinNumber: fillingBin?.binNumber ?? null,
+          fillingBinNumbers: binNumbersFillingLocation(preset.bins, locationGuid),
         },
       ];
     })

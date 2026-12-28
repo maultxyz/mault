@@ -1,9 +1,6 @@
-import { measureScanTiming, type ScanTiming } from "@magic-vault/shared";
+import { measureScanTiming, type ScanTiming, MARKABLE_SCAN_SAVE_STATES } from "@magic-vault/shared";
 import { refreshBillingAfterScan } from "@/features/billing/lib/billing-scan-refresh";
-import {
-  MARKABLE_SCAN_SAVE_STATES,
-  SCAN_RATE_WINDOW_MS,
-} from "@/lib/constants/scanner";
+import { SCAN_RATE_WINDOW_MS } from "@/lib/constants/scanner";
 import {
   type BinConfig,
   type BinContentCard,
@@ -26,6 +23,7 @@ import {
   type ScanRoutingContext,
   type CorrectedScanBinTarget,
   resolveCorrectedScanBin,
+  canCorrectionChangeBin,
   correctedScanFoilType,
   releasedPickListNameAfterCorrection,
   applyAutoAssignTarget,
@@ -104,6 +102,7 @@ import { useCollections } from "@/features/collections/api/use-collections";
 import {
   addScannedCardToCollectionCardCaches,
   findInCardPages,
+  findSingleCardInCache,
   invalidateBinCounts,
   invalidateCollectionCards,
   invalidateUnmatchedCards,
@@ -138,7 +137,7 @@ import { useSoundRulePlayer } from "@/features/sounds/api/use-sound-rule-player"
 import { useLedRulePlayer } from "@/features/led-rules/api/use-led-rule-player";
 import type {
   BinCorrection,
-  CardRemovalUndoOptions,
+  CardDeletionOptions,
   EarlyRoutedScan,
   LastRoutedBin,
   MatchedScanPlanSource,
@@ -149,18 +148,19 @@ import type {
   SessionStorageBatchStart,
   ScanPlacement,
   ScanCardMark,
+  ScannedCardEdits,
   SessionScanEntryPatch,
 } from "@/lib/interfaces/scanner";
 import type { StationAttention } from "@/lib/interfaces/stations";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { generateScanId } from "@/lib/utils";
-import { CARD_REMOVAL_UNDO_MS } from "@/lib/constants/toast";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -177,6 +177,7 @@ import { COLLECTION_COPY_RULES_FLAG } from "@/lib/constants/bins";
 const ScannedCardsContext = createContext<ScannedCardsContextValue | null>(
   null,
 );
+const ScannedCardEditsContext = createContext<ScannedCardEdits | null>(null);
 
 export function ScannedCardsProvider({
   children,
@@ -222,10 +223,16 @@ export function ScannedCardsProvider({
   feedRetryCountRef.current = feederConfig.feedRetryCount;
   const pipelinedFeedRef = useRef(device?.pipelinedFeed ?? true);
   pipelinedFeedRef.current = device?.pipelinedFeed ?? true;
+  const overlappingRoutesRef = useRef(false);
+  overlappingRoutesRef.current = device?.overlappingRoutes === true;
   const hasCustomFeedSourceRef = useRef<() => boolean>(() => false);
   const isPipelinedFeedEnabled = useCallback(
     () => pipelinedFeedRef.current && !hasCustomFeedSourceRef.current(),
     [],
+  );
+  const isOverlappingRoutesEnabled = useCallback(
+    () => overlappingRoutesRef.current && isPipelinedFeedEnabled(),
+    [isPipelinedFeedEnabled],
   );
   const {
     sendRoute,
@@ -320,13 +327,19 @@ export function ScannedCardsProvider({
     }
     return count;
   }, []);
-  const isBinFullLocally = useCallback(
+  const binCapacityLocally = useCallback(
     (binNumber: number) => {
       const level = binFillLevelsRef.current.find(
         (l) => l.binNumber === binNumber,
       );
-      if (!level?.capacity) return false;
-      return level.count + countPendingCards(binNumber) >= level.capacity;
+      const capacity = level?.capacity ?? null;
+      const shared = level?.sharedStorage;
+      if (capacity == null || shared?.room == null) return capacity;
+      const pendingInOtherBins = shared.binNumbers.reduce(
+        (sum, other) => sum + countPendingCards(other),
+        0,
+      );
+      return Math.min(capacity, shared.room - pendingInOtherBins);
     },
     [countPendingCards],
   );
@@ -341,13 +354,16 @@ export function ScannedCardsProvider({
   );
   const binRoomLocally = useCallback(
     (binNumber: number) => {
-      const level = binFillLevelsRef.current.find(
-        (l) => l.binNumber === binNumber,
-      );
-      if (!level?.capacity) return Number.POSITIVE_INFINITY;
-      return level.capacity - countCardsLocally(binNumber);
+      const capacity = binCapacityLocally(binNumber);
+      return capacity == null
+        ? Number.POSITIVE_INFINITY
+        : capacity - countCardsLocally(binNumber);
     },
-    [countCardsLocally],
+    [binCapacityLocally, countCardsLocally],
+  );
+  const isBinFullLocally = useCallback(
+    (binNumber: number) => binRoomLocally(binNumber) <= 0,
+    [binRoomLocally],
   );
   const trackPendingBinCard = useCallback(
     (scanId: string, binNumber: number, scannedAt: number, unsaved = false) => {
@@ -926,6 +942,7 @@ export function ScannedCardsProvider({
         deviceGuid: deviceGuidRef.current,
         isAutoFeedEnabled,
         isPipelinedFeedEnabled,
+        isOverlappingRoutesEnabled,
         pause: pauseForRoutingFailure,
         triggerAutoFeedAfterRoutedCard,
         deferNextFeed: (feedNextCard) => {
@@ -957,6 +974,7 @@ export function ScannedCardsProvider({
       resolveRoute,
       isAutoFeedEnabled,
       isPipelinedFeedEnabled,
+      isOverlappingRoutesEnabled,
       pauseForRoutingFailure,
       triggerAutoFeedAfterRoutedCard,
       showJamToast,
@@ -1086,6 +1104,7 @@ export function ScannedCardsProvider({
                   condition: record.condition,
                   isFoil: record.isFoil,
                   foilType: record.foilType,
+                  stamp: record.stamp,
                 });
                 applyScanCardMarkRef.current(collection.guid, record.scanId, mark);
               }
@@ -1246,6 +1265,7 @@ export function ScannedCardsProvider({
               condition: record.condition,
               isFoil: record.isFoil,
               foilType: record.foilType,
+              stamp: record.stamp,
               alternatives: scanPanelAlternatives(
                 record.card,
                 record.alternativeMatches,
@@ -1367,6 +1387,7 @@ export function ScannedCardsProvider({
             deviceGuid: deviceGuidRef.current,
             isAutoFeedEnabled,
             isPipelinedFeedEnabled,
+            isOverlappingRoutesEnabled,
             pause: pauseForRoutingFailure,
             triggerAutoFeedAfterRoutedCard,
             deferNextFeed: (feedNextCard) => {
@@ -1404,6 +1425,7 @@ export function ScannedCardsProvider({
       tracksBinContents,
       isAutoFeedEnabled,
       isPipelinedFeedEnabled,
+      isOverlappingRoutesEnabled,
       pauseForRoutingFailure,
       pauseForSorterNotReady,
       pauseForAttention,
@@ -1511,6 +1533,7 @@ export function ScannedCardsProvider({
         deviceGuid: deviceGuidRef.current,
         isAutoFeedEnabled,
         isPipelinedFeedEnabled,
+        isOverlappingRoutesEnabled,
         pause: pauseForRoutingFailure,
         triggerAutoFeedAfterRoutedCard,
         deferNextFeed,
@@ -1526,6 +1549,7 @@ export function ScannedCardsProvider({
       resolveRoute,
       isAutoFeedEnabled,
       isPipelinedFeedEnabled,
+      isOverlappingRoutesEnabled,
       pauseForRoutingFailure,
       pauseForSorterNotReady,
       triggerAutoFeedAfterRoutedCard,
@@ -1796,7 +1820,7 @@ export function ScannedCardsProvider({
         collectionCopiesRef.current?.track(scanId, added.card);
         dropUnmatched(scanId);
         syncUnmatched(collection.guid);
-        if (added.binNumber != null) {
+        if (added.binNumber != null && !added.isBinEmptied) {
           binContentsRef.current = [
             ...binContentsRef.current,
             {
@@ -1806,15 +1830,20 @@ export function ScannedCardsProvider({
               card: added.card,
               isFoil: added.isFoil,
               foilType: added.foilType,
+              stamp: added.stamp,
             },
           ];
         }
         void invalidateCollectionCards(queryClient, collection.guid);
-        if (!correctionBinPromptRef.current) return true;
+        if (
+          !correctionBinPromptRef.current ||
+          !canCorrectionChangeBin(added, selectedSetRef.current)
+        )
+          return true;
         const target = resolveCorrectedBin(
           toRuleCard(
             { ...card, distance: 0, confidence: 1 },
-            { isFoil: added.isFoil, foilType: added.foilType },
+            { isFoil: added.isFoil, foilType: added.foilType, stamp: added.stamp },
           ),
           added.binNumber,
         );
@@ -1843,6 +1872,7 @@ export function ScannedCardsProvider({
         toRuleCard(added.card, {
           isFoil: added.isFoil,
           foilType: added.foilType,
+          stamp: added.stamp,
         }),
         undefined,
       );
@@ -1942,13 +1972,11 @@ export function ScannedCardsProvider({
     [sessionScans],
   );
 
-  const pendingRemovalsRef = useRef(new Map<string, () => void>());
-
-  const removeCardsWithUndo = useCallback(
+  const deleteCards = useCallback(
     (
       scanIds: string[],
       collectionGuid?: string,
-      options?: CardRemovalUndoOptions,
+      options?: CardDeletionOptions,
     ) => {
       const activeCollection = activeCollectionRef.current;
       const collection = collectionGuid
@@ -1968,70 +1996,37 @@ export function ScannedCardsProvider({
           (c) => !idSet.has(c.scanId),
         );
       }
-      removeFromCardPages(queryClient, collection.guid, idSet);
+      removeFromCardPages(queryClient, collection.guid, idSet, { refillsFromNextPage: true });
       patchSessionScans(scanIds, { saveState: "removed" });
       options?.onHidden?.();
-      const removalId = generateScanId();
-      const send = () => {
-        if (!pendingRemovalsRef.current.delete(removalId)) return;
-        const request =
-          scanIds.length === 1
-            ? removeCollectionCard(collection.guid, scanIds[0])
-            : removeCollectionCards(collection.guid, scanIds);
-        request
-          .then((result) => {
-            if (!result.success) notifyEditFailed();
-          })
-          .catch((err) => {
-            console.error("Failed to remove cards:", err);
-            notifyEditFailed();
-          })
-          .finally(
-            () => void invalidateCollectionCards(queryClient, collection.guid),
-          );
-      };
-      pendingRemovalsRef.current.set(removalId, send);
-      toast(options?.message ?? t("scannedCards.removed.title", { count: scanIds.length }), {
-        id: removalId,
-        duration: CARD_REMOVAL_UNDO_MS,
-        onAutoClose: send,
-        onDismiss: send,
-        action: {
-          label: t("scannedCards.removed.undo"),
-          onClick: () => {
-            if (!pendingRemovalsRef.current.delete(removalId)) return;
-            binContentsRef.current = [
-              ...binContentsRef.current,
-              ...removedEntries,
-            ];
+      const count = scanIds.length;
+      const deletion = (
+        count === 1
+          ? removeCollectionCard(collection.guid, scanIds[0])
+          : removeCollectionCards(collection.guid, scanIds)
+      ).then((result) => {
+        if (!result.success) throw new Error("Failed to delete cards");
+      });
+      toast.promise(deletion, {
+        loading: t("scannedCards.removed.removing", { count }),
+        success: options?.message ?? t("scannedCards.removed.title", { count }),
+        error: t("scannedCards.editFailed.title"),
+      });
+      deletion
+        .catch((err) => {
+          console.error("Failed to delete cards:", err);
+          if (isActiveCollection) {
+            binContentsRef.current = [...binContentsRef.current, ...removedEntries];
             for (const [untrackedScanId, untrackedCard] of untrackedCopies)
               collectionCopiesRef.current?.track(untrackedScanId, untrackedCard);
-            patchSessionScans(scanIds, { saveState: "saved" });
-            options?.onRestored?.();
-            void invalidateCollectionCards(queryClient, collection.guid);
-          },
-        },
-      });
+          }
+          patchSessionScans(scanIds, { saveState: "saved" });
+          options?.onRestored?.();
+        })
+        .finally(() => void invalidateCollectionCards(queryClient, collection.guid));
     },
-    [queryClient, t, toast, notifyEditFailed, patchSessionScans],
+    [queryClient, t, toast, patchSessionScans],
   );
-
-  useEffect(() => {
-    const pending = pendingRemovalsRef.current;
-    const flush = () => {
-      for (const send of [...pending.values()]) send();
-    };
-    const flushWhenHidden = () => {
-      if (document.visibilityState === "hidden") flush();
-    };
-    window.addEventListener("pagehide", flush);
-    document.addEventListener("visibilitychange", flushWhenHidden);
-    return () => {
-      window.removeEventListener("pagehide", flush);
-      document.removeEventListener("visibilitychange", flushWhenHidden);
-      flush();
-    };
-  }, []);
 
   const correctCard = useCallback(
     (scanId: string, card: PlayingCard) => {
@@ -2041,12 +2036,30 @@ export function ScannedCardsProvider({
         distance: 0,
         confidence: 1,
       };
+      const cachedScan = collection
+        ? findSingleCardInCache(queryClient, collection.guid, scanId)
+        : undefined;
+      const sessionScan = sessionScans
+        .getSnapshot()
+        .find((entry) => entry.scanId === scanId);
+      const sessionScanBin = rawBinConfigsRef.current.find(
+        (bin) => bin.binNumber === sessionScan?.binNumber,
+      );
+      const placement =
+        cachedScan ??
+        binContentsRef.current.find((entry) => entry.scanId === scanId) ??
+        (sessionScan && {
+          binNumber: sessionScan.binNumber,
+          isBinEmptied:
+            (sessionScanBin?.lastEmptiedAt ?? 0) >= sessionScan.scannedAt,
+        });
       const scan =
         binContentsRef.current.find((entry) => entry.scanId === scanId) ??
+        cachedScan ??
         (collection
           ? findInCardPages(queryClient, collection.guid, scanId)
           : undefined);
-      const currentBin = scan?.binNumber;
+      const currentBin = placement?.binNumber;
       const correctedFoilType = correctedScanFoilType(
         corrected,
         { isFoil: scan?.isFoil, foilType: scan?.foilType },
@@ -2067,7 +2080,12 @@ export function ScannedCardsProvider({
             ? { ...entry, ...correctedFinish, card: ruleCard }
             : entry,
         );
-        if (!correctionBinPromptRef.current) return;
+        if (
+          !correctionBinPromptRef.current ||
+          !placement ||
+          !canCorrectionChangeBin(placement, selectedSetRef.current)
+        )
+          return;
         const target = resolveCorrectedBin(ruleCard, currentBin);
         setBinCorrection({
           id: generateScanId(),
@@ -2114,9 +2132,6 @@ export function ScannedCardsProvider({
           lowConfidenceMatch: false,
         }),
       );
-      const sessionScan = sessionScans
-        .getSnapshot()
-        .find((entry) => entry.scanId === scanId);
       if (sessionScan?.card) {
         sessionScans.update(scanId, {
           ...correctedFinish,
@@ -2128,7 +2143,7 @@ export function ScannedCardsProvider({
           ]),
         });
       }
-      updateCollectionCard(collection.guid, scanId, corrected, currentBin)
+      updateCollectionCard(collection.guid, scanId, corrected)
         .catch((err) => {
           console.error("Failed to update card:", err);
           notifyEditFailed();
@@ -2166,6 +2181,7 @@ export function ScannedCardsProvider({
               card: addedCard.card,
               isFoil: addedCard.isFoil,
               foilType: addedCard.foilType,
+              stamp: addedCard.stamp,
             },
           ]
         : binContentsRef.current.map((entry) =>
@@ -2197,12 +2213,17 @@ export function ScannedCardsProvider({
       if (!collection || !correctionBinPromptRef.current) return;
       const findScan = () => {
         const pageEntry = findInCardPages(queryClient, collection.guid, scanId);
-        if (pageEntry) return pageEntry;
+        if (pageEntry?.scanId === scanId) return pageEntry;
         const binEntry = binContentsRef.current.find((entry) => entry.scanId === scanId);
         return binEntry;
       };
       const scan = findScan();
-      if (!scan || scan.binNumber == null || ("storageLocation" in scan && scan.storageLocation)) return;
+      if (
+        !scan ||
+        scan.binNumber == null ||
+        !canCorrectionChangeBin(scan, selectedSetRef.current)
+      )
+        return;
       void withRawCardDataForRules(scan.card, (cardWithoutRawData) =>
         getCardById(
           cardWithoutRawData.id,
@@ -2428,11 +2449,15 @@ export function ScannedCardsProvider({
         [scanId],
         (entry) => ({ ...entry, stamp: stamp ?? undefined }),
         (collectionGuid) => setCollectionCardStamp(collectionGuid, scanId, stamp),
-        { logMessage: "Failed to update stamp:", notifiesUser: true },
+        {
+          logMessage: "Failed to update stamp:",
+          notifiesUser: true,
+          restoreSessionScans: patchSessionScans([scanId], { stamp: stamp ?? undefined }),
+        },
       );
       promptBinAfterScanStateEdit(scanId);
     },
-    [editCards, promptBinAfterScanStateEdit],
+    [editCards, patchSessionScans, promptBinAfterScanStateEdit],
   );
 
   const setCardLanguage = useCallback(
@@ -2562,7 +2587,7 @@ export function ScannedCardsProvider({
         countCardsInBin: countCardsLocally,
         removeCard,
         removeCards,
-        removeCardsWithUndo,
+        deleteCards,
         moveCardsToCollection,
         correctCard,
         confirmCard,
@@ -2639,7 +2664,7 @@ export function ScannedCardsProvider({
       countCardsLocally,
       removeCard,
       removeCards,
-      removeCardsWithUndo,
+      deleteCards,
       moveCardsToCollection,
       correctCard,
       confirmCard,
@@ -2656,16 +2681,55 @@ export function ScannedCardsProvider({
     ],
   );
 
+  const latestCardEditsRef = useRef<ScannedCardEdits>({
+    confirmCard,
+    setCardsFoilType,
+    setCardsCondition,
+    setCardsTags,
+    deleteCards,
+    moveCardsToCollection,
+  });
+  useLayoutEffect(() => {
+    latestCardEditsRef.current = {
+      confirmCard,
+      setCardsFoilType,
+      setCardsCondition,
+      setCardsTags,
+      deleteCards,
+      moveCardsToCollection,
+    };
+  });
+  const [stableCardEdits] = useState<ScannedCardEdits>(() => ({
+    confirmCard: (...args) => latestCardEditsRef.current.confirmCard(...args),
+    setCardsFoilType: (...args) => latestCardEditsRef.current.setCardsFoilType(...args),
+    setCardsCondition: (...args) => latestCardEditsRef.current.setCardsCondition(...args),
+    setCardsTags: (...args) => latestCardEditsRef.current.setCardsTags(...args),
+    deleteCards: (...args) => latestCardEditsRef.current.deleteCards(...args),
+    moveCardsToCollection: (...args) => latestCardEditsRef.current.moveCardsToCollection(...args),
+  }));
+
   return (
     <ScannedCardsContext value={contextValue}>
-      {children}
-      <BinCorrectionDialog
-        correction={binCorrection}
-        onMoved={moveCorrectedCard}
-        onClose={dismissBinCorrection}
-      />
+      <ScannedCardEditsContext value={stableCardEdits}>
+        {children}
+        <BinCorrectionDialog
+          correction={binCorrection}
+          onMoved={moveCorrectedCard}
+          onClose={dismissBinCorrection}
+        />
+      </ScannedCardEditsContext>
     </ScannedCardsContext>
   );
+}
+
+export function useScannedCardEdits(): ScannedCardEdits {
+  const context = useContext(ScannedCardEditsContext);
+  if (!context) {
+    throw new Error(
+      "useScannedCardEdits must be used within a ScannedCardsProvider",
+    );
+  }
+  return context;
 }
 
 export function useScanElapsedMs(isLive = true): number {

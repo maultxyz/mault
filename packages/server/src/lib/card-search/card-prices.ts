@@ -6,6 +6,8 @@ import {
 import { and, eq, inArray, or } from "drizzle-orm";
 import { db, type Transaction } from "../../db";
 import { cardPrices } from "../../db/schema";
+import { SAVED_CARD_PRICE_KEYS } from "../constants/card-prices";
+import { allLanguagesPricesOf } from "./all-languages-prices";
 import type {
   CardPriceScope,
   StoredCardPrices,
@@ -59,37 +61,22 @@ export async function loadStoredCardPrices(
   return new Map(rows.map(({ cardId, ...prices }) => [cardId, prices]));
 }
 
+function stampsWithPrices(
+  stamps: string[] | undefined,
+  stampPrices: PlayingCard["stampPrices"],
+): string[] | undefined {
+  return stampPrices ? [...new Set([...(stamps ?? []), ...Object.keys(stampPrices)])] : stamps;
+}
+
 function withStoredPrices<T extends PlayingCard>(
   card: T,
-  stored: StoredCardPrices,
+  { details, ...prices }: StoredCardPrices,
 ): T {
-  const details = stored.details ?? {};
   return {
-    ...card,
-    price: stored.price ?? card.price,
-    priceFoil: stored.priceFoil ?? card.priceFoil,
-    priceEur: stored.priceEur ?? card.priceEur,
-    priceEurFoil: stored.priceEurFoil ?? card.priceEurFoil,
-    priceCardKingdom: stored.priceCardKingdom ?? card.priceCardKingdom,
-    priceCardKingdomFoil:
-      stored.priceCardKingdomFoil ?? card.priceCardKingdomFoil,
-    priceRange: details.priceRange ?? card.priceRange,
-    priceRangeFoil: details.priceRangeFoil ?? card.priceRangeFoil,
-    cardmarketPrice: details.cardmarketPrice ?? card.cardmarketPrice,
-    cardmarketPriceFoil:
-      details.cardmarketPriceFoil ?? card.cardmarketPriceFoil,
-    cardKingdomPrice: details.cardKingdomPrice ?? card.cardKingdomPrice,
-    cardKingdomPriceFoil:
-      details.cardKingdomPriceFoil ?? card.cardKingdomPriceFoil,
-    finishPrices: details.finishPrices ?? card.finishPrices,
-    priceByCondition: details.priceByCondition ?? card.priceByCondition,
-    priceFoilByCondition:
-      details.priceFoilByCondition ?? card.priceFoilByCondition,
-    listingCountByCondition:
-      details.listingCountByCondition ?? card.listingCountByCondition,
-    listingCountFoilByCondition:
-      details.listingCountFoilByCondition ?? card.listingCountFoilByCondition,
-    foilOnlyFoilType: card.foilOnlyFoilType ?? details.foilOnlyFoilType,
+    ...withoutSavedPrices(card),
+    ...prices,
+    ...details,
+    foilOnlyFoilType: card.foilOnlyFoilType ?? details?.foilOnlyFoilType,
   };
 }
 
@@ -128,6 +115,7 @@ export async function applyLoadedCardPrices<T extends PlayingCard>(
         : card;
     return {
       ...pricedCard,
+      stamps: stampsWithPrices(pricedCard.stamps, pricedCard.stampPrices),
       foilOnlyFoilType: adapter.sourceListsNonFoilPrinting?.(pricedCard)
         ? undefined
         : pricedCard.foilOnlyFoilType,
@@ -136,6 +124,12 @@ export async function applyLoadedCardPrices<T extends PlayingCard>(
       purchaseLinks: purchaseLinksFor(adapter, pricedCard),
     };
   });
+}
+
+export function withoutSavedPrices<T extends PlayingCard>(card: T): T {
+  const unpriced = { ...card };
+  for (const key of SAVED_CARD_PRICE_KEYS) delete unpriced[key];
+  return { ...unpriced, price: null, priceFoil: null };
 }
 
 function storedScanPriceKey(lang: string, cardId: string): string {
@@ -200,26 +194,49 @@ export async function loadStoredScanPrices(
   );
 }
 
-export async function applyStoredPricesToScans<T extends ScannedCard>(
+function isInPricedLanguage(
+  { card, language }: Pick<ScannedCard, "card" | "language">,
+  collectionLang: string,
+): boolean {
+  return !language || language.toLowerCase() === scanPriceLang(card, collectionLang).toLowerCase();
+}
+
+function withAllLanguagesPricesOnly<T extends PlayingCard>(card: T): T {
+  return {
+    ...withoutSavedPrices(card),
+    ...allLanguagesPricesOf(card),
+    pricesAtScan: card.pricesAtScan && {
+      priceEur: card.pricesAtScan.priceEur,
+      priceEurFoil: card.pricesAtScan.priceEurFoil,
+    },
+  };
+}
+
+export async function applyStoredPricesToScans<T extends Pick<ScannedCard, "card" | "language">>(
   { gameKey, lang }: { gameKey: string | null | undefined; lang: string },
   scans: T[],
   stored: Map<string, StoredCardPrices> | null,
 ): Promise<T[]> {
   const adapter = gameKey ? ADAPTERS_BY_GAME_KEY[gameKey] : undefined;
-  if (!adapter || !stored) return scans;
+  if (!adapter || !stored) {
+    return scans.map((scan) => ({ ...scan, card: withoutSavedPrices(scan.card) }));
+  }
   const cards = await applyLoadedCardPrices(
     adapter,
     scans.map((scan) => ({
-      ...scan.card,
+      ...withoutSavedPrices(scan.card),
       pricesAtScan: cardPricesAtScan(scan.card),
     })),
     stored,
     (card) => storedScanPriceKey(scanPriceLang(card, lang), card.id),
   );
-  return scans.map((scan, i) => ({ ...scan, card: cards[i] }));
+  return scans.map((scan, i) => ({
+    ...scan,
+    card: isInPricedLanguage(scan, lang) ? cards[i] : withAllLanguagesPricesOnly(cards[i]),
+  }));
 }
 
-export async function applyCardPricesToScans<T extends ScannedCard>(
+export async function applyCardPricesToScans<T extends Pick<ScannedCard, "card" | "language">>(
   gameKey: string | null | undefined,
   lang: string,
   scans: T[],

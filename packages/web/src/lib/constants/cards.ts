@@ -1,53 +1,17 @@
-import type { CardReviewStatus } from "@magic-vault/shared";
+import {
+  CARD_DUPLICATES_SORT_FIELD,
+  CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
+  CARD_PRICE_CHANGE_SORT_FIELD,
+  type CardReviewStatus,
+} from "@magic-vault/shared";
 import { IconAppWindow, IconArrowsMaximize, IconLayoutSidebarRight } from "@tabler/icons-react";
 import type {
   CardDetailViewMode,
+  CardFilterPanelGroup,
   ExternalCardSourceHost,
-  WrappedStorySlide,
 } from "@/lib/interfaces/cards";
 
-export const WRAPPED_SLIDE_DURATION_MS = 5000;
-
 export const WRAPPED_BLOB_POSITIONS = ["15% 15%", "85% 10%", "10% 95%", "90% 85%"];
-
-export const WRAPPED_SLIDE_MESH: Record<WrappedStorySlide["type"], { base: string; colors: string[] }> = {
-  intro: {
-    base: "#2e1065",
-    colors: ["#f0abfc", "#a855f7", "#4f46e5", "#e879f9"],
-  },
-  total: {
-    base: "#172554",
-    colors: ["#38bdf8", "#2563eb", "#4338ca", "#22d3ee"],
-  },
-  unique: {
-    base: "#022c22",
-    colors: ["#34d399", "#0d9488", "#0e7490", "#4ade80"],
-  },
-  set: {
-    base: "#431407",
-    colors: ["#fbbf24", "#ea580c", "#dc2626", "#fb923c"],
-  },
-  rarity: {
-    base: "#4a0519",
-    colors: ["#fb7185", "#db2777", "#a21caf", "#f9a8d4"],
-  },
-  color: {
-    base: "#2e1065",
-    colors: ["#c4b5fd", "#9333ea", "#a21caf", "#818cf8"],
-  },
-  mvp: {
-    base: "#451a03",
-    colors: ["#fde047", "#f59e0b", "#ea580c", "#fbbf24"],
-  },
-  value: {
-    base: "#022c22",
-    colors: ["#86efac", "#059669", "#0f766e", "#a3e635"],
-  },
-  speed: {
-    base: "#450a0a",
-    colors: ["#fca5a5", "#e11d48", "#ea580c", "#fbbf24"],
-  },
-};
 
 export const WRAPPED_GRAIN_OVERLAY =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
@@ -79,8 +43,25 @@ export const CARD_FILTER_LISTING_READINESS_PARAM = "ready";
 export const CARD_FILTER_MARKETPLACE_LISTING_PARAM = "listing";
 export const CARD_FILTER_MARKETPLACE_LISTING_SEPARATOR = ":";
 export const CARD_FILTER_ENABLED_PARAM_VALUE = "1";
+export const FLAGGED_CARD_SORT_FIELDS: readonly string[] = [
+  CARD_PRICE_CHANGE_SORT_FIELD,
+  CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
+  CARD_DUPLICATES_SORT_FIELD,
+];
+export const CARD_FILTER_COLOR_MATCH_PARAM = "colorMatch";
+export const CARD_FILTER_FIELD_CONDITIONS_PARAM = "props";
+export const CARD_FILTER_TEXT_INPUT_DEBOUNCE_MS = 400;
+export const CARD_FILTER_PANEL_OPEN_BY_DEFAULT: readonly string[] = ["color", "rarity"];
+export const CARD_FILTER_PANEL_SUMMARY_MAX_VALUES = 2;
+export const CARD_FILTER_PANEL_GROUPS: readonly CardFilterPanelGroup[] = ["card", "copies", "selling"];
+export const CARD_THEN_SORT_NONE_VALUE = "none";
+
+export const CARD_FILTER_SIDEBAR_HIDDEN_STORAGE_KEY = "mault:card-filter-sidebar-hidden";
+
 export const CARD_FILTER_SEARCH_PARAM_NAMES: readonly string[] = [
   ...Object.values(CARD_FILTER_LIST_SEARCH_PARAMS),
+  CARD_FILTER_COLOR_MATCH_PARAM,
+  CARD_FILTER_FIELD_CONDITIONS_PARAM,
   CARD_FILTER_BINS_PARAM,
   CARD_FILTER_NEEDS_ATTENTION_PARAM,
   CARD_FILTER_HIDE_DOWNLOADED_PARAM,
@@ -163,13 +144,6 @@ export const EXTERNAL_CARD_NAME_MAX_LENGTH = 200;
 
 export const QUICK_ADD_NO_LOCATION = "none";
 
-export const QUICK_ADD_QUANTITY_PATTERN = /^(\d{1,3})\s*x?\s+/i;
-
-export const QUICK_ADD_FOIL_MARKER_PATTERN = /\s*\*f(?:oil)?\*\s*/gi;
-
-export const QUICK_ADD_PRINTING_PATTERN =
-  /\s*[([]([a-z0-9]{2,8})[)\]](?:\s+([a-z0-9★-]+))?\s*$/i;
-
 export const CARD_DETAIL_VIEW_MODES = ["page", "drawer", "modal"] as const;
 
 export const DEFAULT_CARD_DETAIL_VIEW_MODE: CardDetailViewMode = "page";
@@ -188,9 +162,7 @@ export const CARD_DETAIL_OVERLAY_CLASSES = {
 } as const;
 
 export const REMEMBERED_CARD_VIEW_STORAGE_KEY_PREFIX = "mault:card-view:";
-export const LIBRARY_VALUE_MODE_STORAGE_KEY = "mault:library-value-mode";
 export const CARD_PRINTINGS_INITIAL_ROWS = 8;
 export const CARD_PRINTINGS_MORE_ROWS = 24;
 export const CARD_PRINTINGS_SKELETON_ROWS = 4;
 export const CARD_PRINTINGS_ALL_SETS = "all";
-export const CARD_PRINTING_PREVIEW_DELAY_MS = 150;

@@ -59,8 +59,8 @@ export function OrgProfileShowcaseSection({
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-xs font-semibold">{name}</span>
                       {card?.setCode && (
-                        <span className="truncate text-2xs uppercase text-foreground/70">
-                          {card.setCode}
+                        <span className="truncate text-2xs text-foreground/70">
+                          {card.setCode.toUpperCase()}
                         </span>
                       )}
                     </span>

@@ -14,8 +14,8 @@ COPY packages/shared/ packages/shared/
 COPY packages/api-docs/ packages/api-docs/
 
 # Baked into the bundle at build time, like Dockerfile.web. Leave it empty when
-# this site is served behind the same nginx config as the web app, so /api is
-# proxied to the server; set it to the API's public origin otherwise.
+# the API runs next to this site as "server", so docker/api-docs-nginx.conf has /api
+# proxied to it; set it to the API's public origin otherwise.
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
 
@@ -23,8 +23,5 @@ RUN pnpm --filter @magic-vault/api-docs build
 
 FROM nginx:alpine
 COPY --from=builder /app/packages/api-docs/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-RUN printf 'set $share_preview_upstream "http://server:3001/public/share-preview";\n' > /etc/nginx/share-preview.conf \
-    && printf 'set $neon_auth_url "";\n' > /etc/nginx/neon-auth.conf \
-    && printf 'map $host $org_storefront_host {\n    default "";\n}\n' > /etc/nginx/org-domains.conf
+COPY docker/api-docs-nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80

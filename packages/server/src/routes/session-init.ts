@@ -34,6 +34,7 @@ async function querySessionInit(
       gameId: true,
       lang: true,
       matchAllLanguages: true,
+      matchLanguages: true,
       sortsByGame: true,
       createdAt: true,
       updatedAt: true,
@@ -126,6 +127,7 @@ async function querySessionInit(
       previewImages: [],
       lang: collection.lang,
       matchAllLanguages: collection.matchAllLanguages,
+      matchLanguages: collection.matchLanguages,
       sortsByGame: collection.sortsByGame,
       game: game
         ? {

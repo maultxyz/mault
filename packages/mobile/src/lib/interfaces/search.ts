@@ -17,6 +17,11 @@ export interface GlobalSearchViewProps {
   onBack?: () => void;
 }
 
+export interface RecentSearch {
+  query: string;
+  gameKey?: string | null;
+}
+
 export interface GlobalSearchLocalResults {
   collections: Collection[];
   locations: StorageLocation[];

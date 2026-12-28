@@ -54,6 +54,7 @@ import {
   dewarpRgba,
   getDefaultCardDewarpContour,
   rotateRgba180,
+  claimedLocationBesideOtherBins,
   scanBinCapacity,
   binStorageBatchStarts,
   claimStorageBatchStart,
@@ -940,20 +941,29 @@ function routingContext(
   context: PiScanRunContext,
   storageBatchStartBins: ReadonlySet<number> = new Set(),
 ): ScanRoutingContext {
-  const capacity = (binNumber: number) =>
-    scanBinCapacity(
+  const stackOf = (binNumber: number) => {
+    const cardCount = context.counts.get(binNumber) ?? 0;
+    return {
+      cardCount,
+      storageBatchStarts: binStorageBatchStarts(
+        context.storageBatchStarts.get(binNumber),
+        cardCount,
+        storageBatchStartBins.has(binNumber),
+      ),
+    };
+  };
+  const capacity = (binNumber: number) => {
+    const bin = context.configs.find((config) => config.binNumber === binNumber);
+    return scanBinCapacity(
       context.heights.get(binNumber),
       context.cardThickness,
       context.set,
-      context.configs.find((bin) => bin.binNumber === binNumber) ?? {
-        isCatchAll: false,
-      },
-      binStorageBatchStarts(
-        context.storageBatchStarts.get(binNumber),
-        context.counts.get(binNumber) ?? 0,
-        storageBatchStartBins.has(binNumber),
-      ),
+      bin
+        ? { ...bin, claimedStorageLocation: claimedLocationBesideOtherBins(bin, context.configs, stackOf) }
+        : { isCatchAll: false },
+      stackOf(binNumber).storageBatchStarts,
     );
+  };
   return {
     binSet: context.set,
     configs: context.pickConfigs,
@@ -1584,6 +1594,7 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
       !context.set.isRepackMode &&
       !context.set.isOrderSortMode &&
       !session.removalEnabled,
+    overlapsRoutes: () => context.overlappingRoutes === true,
     onFed: (reply: Record<string, unknown>) => {
       if (prefetch.hasPending) return;
       const timing = createPiScanTiming(session.orgId, String(session.startedAt), "pipelined-feed-confirmed");

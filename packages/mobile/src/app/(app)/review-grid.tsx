@@ -31,12 +31,15 @@ import { TabStrip } from "@/components/ui/tab-strip";
 import {
   acceptReviewCards,
   collectionReviewGridQueryOptions,
+  intakeReviewGridQueryOptions,
   loadCollectionReviewCardPage,
+  loadIntakeReviewCardPage,
   loadStorageReviewCardPage,
   storageReviewGridQueryOptions,
 } from "@/features/cards/api/review-grid";
 import { useReviewAutoCheck } from "@/features/cards/api/use-review-auto-check";
 import { loadCardLanguagePrintingAvailability } from "@/features/collections/api/collection-cards";
+import { ReviewAutoCheckGlow } from "@/features/cards/components/review-auto-check-glow";
 import { ReviewGridTile } from "@/features/cards/components/review-grid-tile";
 import { ReviewGridTileSkeleton } from "@/features/cards/components/review-grid-tile-skeleton";
 import { billingQueryOptions } from "@/features/org/api/billing";
@@ -49,7 +52,11 @@ import type { ReviewGridAttributePicker, ReviewLayout } from "@/lib/interfaces/c
 import { saveReviewLayout } from "@/lib/review-layout";
 
 export default function ReviewGridScreen() {
-  const { guid, storage: storageGuid } = useLocalSearchParams<{ guid?: string; storage?: string }>();
+  const {
+    guid,
+    storage: storageGuid,
+    intake: intakeGuid,
+  } = useLocalSearchParams<{ guid?: string; storage?: string; intake?: string }>();
   const { t } = useTranslation();
   const colors = useTheme();
   const queryClient = useQueryClient();
@@ -58,9 +65,13 @@ export default function ReviewGridScreen() {
   const areYugiohEditionsEnabled = billing.data?.featureFlags?.yugiohEditions === true;
   const width = usePanelWidth();
   const columns = width >= REVIEW_GRID_WIDE_MIN_WIDTH ? 2 : 1;
-  const collectionReview = useQuery({ ...collectionReviewGridQueryOptions(guid ?? ""), enabled: !storageGuid });
+  const collectionReview = useQuery({
+    ...collectionReviewGridQueryOptions(guid ?? ""),
+    enabled: !storageGuid && !intakeGuid,
+  });
+  const intakeReview = useQuery({ ...intakeReviewGridQueryOptions(intakeGuid ?? ""), enabled: !!intakeGuid });
   const storageReview = useQuery({ ...storageReviewGridQueryOptions(storageGuid ?? ""), enabled: !!storageGuid });
-  const review = storageGuid ? storageReview : collectionReview;
+  const review = intakeGuid ? intakeReview : storageGuid ? storageReview : collectionReview;
   const [hiddenScanIds, setHiddenScanIds] = useState<Set<string>>(new Set());
   const [acceptFailedCount, setAcceptFailedCount] = useState(0);
   const [acceptedCount, setAcceptedCount] = useState(0);
@@ -80,11 +91,13 @@ export default function ReviewGridScreen() {
       return next;
     });
 
-  const loadReviewCardPage = storageGuid
-    ? (page: number) => loadStorageReviewCardPage(storageGuid, page)
-    : guid
-      ? (page: number) => loadCollectionReviewCardPage(guid, page)
-      : undefined;
+  const loadReviewCardPage = intakeGuid
+    ? (page: number) => loadIntakeReviewCardPage(intakeGuid, page)
+    : storageGuid
+      ? (page: number) => loadStorageReviewCardPage(storageGuid, page)
+      : guid
+        ? (page: number) => loadCollectionReviewCardPage(guid, page)
+        : undefined;
   const autoCheck = useReviewAutoCheck({
     cards: review.data?.cards ?? [],
     hiddenScanIds,
@@ -183,9 +196,12 @@ export default function ReviewGridScreen() {
     saveReviewLayout("single");
     router.replace({
       pathname: "/card/[scanId]",
-      params: storageGuid
-        ? { scanId: first.scanId, guid: first.collectionGuid, review: "1", storage: storageGuid }
-        : { scanId: first.scanId, guid: first.collectionGuid, review: "1" },
+      params: {
+        scanId: first.scanId,
+        guid: first.collectionGuid,
+        review: "1",
+        ...(intakeGuid ? { intake: intakeGuid } : storageGuid ? { storage: storageGuid } : {}),
+      },
     });
   };
 
@@ -291,111 +307,114 @@ export default function ReviewGridScreen() {
           />
         }
       />
-      <FlatList
-        ref={listRef}
-        key={columns}
-        onScrollToIndexFailed={({ averageItemLength, index }) =>
-          listRef.current?.scrollToOffset({ offset: averageItemLength * index, animated: !reduceMotion })
-        }
-        data={visibleCards}
-        keyExtractor={(card) => card.scanId}
-        numColumns={columns}
-        columnWrapperStyle={columns > 1 ? { gap: SPACING.md } : undefined}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xxl, gap: SPACING.lg + SPACING.xs }}
-        refreshControl={
-          <PullToRefreshControl
-            onRefresh={() => review.refetch()}
-          />
-        }
-        ListHeaderComponent={
-          <View style={{ gap: SPACING.md }}>
-            {autoCheck.isAvailable && (autoCheck.status === "running" || autoCheck.status === "pausing") ? (
-              <Button
-                variant="secondary"
-                icon="pause"
-                label={t("reviewGrid.autoCheckPause")}
-                loading={autoCheck.status === "pausing"}
-                disabled={autoCheck.status === "pausing"}
-                onPress={autoCheck.pause}
-              />
-            ) : autoCheck.isAvailable && visibleCards.length > 0 ? (
-              <Button
-                variant="secondary"
-                icon={autoCheck.status === "paused" ? "play" : "sparkles"}
-                label={autoCheck.status === "paused" ? t("reviewGrid.autoCheckResume") : t("reviewGrid.autoCheck")}
-                accessibilityHint={t("reviewGrid.autoCheckHint")}
-                disabled={!autoCheck.canRun}
-                onPress={() => void autoCheck.run()}
-              />
-            ) : null}
-            {visibleCards.length > 0 ? (
-              <Button
-                icon="checkAll"
-                label={t("reviewGrid.acceptAll", { count: visibleCards.length })}
-                onPress={confirmAcceptAll}
-              />
-            ) : null}
-            {canAcceptEverything ? (
-              <Button
-                variant="secondary"
-                label={t("reviewGrid.acceptEverything", { count: remaining })}
-                loading={isAcceptingEverything}
-                disabled={isAcceptingEverything}
-                onPress={confirmAcceptEverything}
-              />
-            ) : null}
-            {review.isError ? (
-              <Callout
-                tone="destructive"
-                title={t("reviewGrid.loadFailed")}
-                action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void review.refetch()} />}
-              />
-            ) : null}
-            {acceptFailedCount > 0 ? (
-              <Callout tone="destructive" title={t("reviewGrid.acceptFailed", { count: acceptFailedCount })} />
-            ) : null}
-          </View>
-        }
-        ListEmptyComponent={
-          review.isPending || isWaitingForMore ? (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.md }}>
-              {Array.from({ length: columns > 1 ? columns : REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT }).map((_, index) => (
-                <View key={index} style={{ width: tileWidth }}>
-                  <ReviewGridTileSkeleton />
-                </View>
-              ))}
+      <View style={{ flex: 1 }}>
+        <FlatList
+          ref={listRef}
+          key={columns}
+          onScrollToIndexFailed={({ averageItemLength, index }) =>
+            listRef.current?.scrollToOffset({ offset: averageItemLength * index, animated: !reduceMotion })
+          }
+          data={visibleCards}
+          keyExtractor={(card) => card.scanId}
+          numColumns={columns}
+          columnWrapperStyle={columns > 1 ? { gap: SPACING.md } : undefined}
+          contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xxl, gap: SPACING.lg + SPACING.xs }}
+          refreshControl={
+            <PullToRefreshControl
+              onRefresh={() => review.refetch()}
+            />
+          }
+          ListHeaderComponent={
+            <View style={{ gap: SPACING.md }}>
+              {autoCheck.isAvailable && (autoCheck.status === "running" || autoCheck.status === "pausing") ? (
+                <Button
+                  variant="secondary"
+                  icon="pause"
+                  label={t("reviewGrid.autoCheckPause")}
+                  loading={autoCheck.status === "pausing"}
+                  disabled={autoCheck.status === "pausing"}
+                  onPress={autoCheck.pause}
+                />
+              ) : autoCheck.isAvailable && visibleCards.length > 0 ? (
+                <Button
+                  variant="secondary"
+                  icon={autoCheck.status === "paused" ? "play" : "sparkles"}
+                  label={autoCheck.status === "paused" ? t("reviewGrid.autoCheckResume") : t("reviewGrid.autoCheck")}
+                  accessibilityHint={t("reviewGrid.autoCheckHint")}
+                  disabled={!autoCheck.canRun}
+                  onPress={() => void autoCheck.run()}
+                />
+              ) : null}
+              {visibleCards.length > 0 ? (
+                <Button
+                  icon="checkAll"
+                  label={t("reviewGrid.acceptAll", { count: visibleCards.length })}
+                  onPress={confirmAcceptAll}
+                />
+              ) : null}
+              {canAcceptEverything ? (
+                <Button
+                  variant="secondary"
+                  label={t("reviewGrid.acceptEverything", { count: remaining })}
+                  loading={isAcceptingEverything}
+                  disabled={isAcceptingEverything}
+                  onPress={confirmAcceptEverything}
+                />
+              ) : null}
+              {review.isError ? (
+                <Callout
+                  tone="destructive"
+                  title={t("reviewGrid.loadFailed")}
+                  action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void review.refetch()} />}
+                />
+              ) : null}
+              {acceptFailedCount > 0 ? (
+                <Callout tone="destructive" title={t("reviewGrid.acceptFailed", { count: acceptFailedCount })} />
+              ) : null}
             </View>
-          ) : review.isError ? undefined : (
-            <EmptyState
-              icon="success"
-              title={t("reviewGrid.doneTitle")}
-              description={
-                acceptedCount > 0
-                  ? t("reviewGrid.doneAccepted", { count: acceptedCount })
-                  : t("reviewGrid.doneDescription")
-              }
-              action={<Button label={t("reviewGrid.done")} onPress={() => router.back()} />}
-            />
-          )
-        }
-        renderItem={({ item }) => (
-          <View style={{ width: tileWidth }}>
-            <ReviewGridTile
-              card={item}
-              attributes={attributesOf(item)}
-              onPickAttribute={(field) => setAttributePicker({ card: item, field })}
-              languageError={languageErrorOf(item)}
-              onAccept={() => void accept([item])}
-              onCorrect={() =>
-                router.push({ pathname: "/card/[scanId]", params: { scanId: item.scanId, guid: item.collectionGuid } })
-              }
-              autoCheckOutcome={autoCheck.outcomes.get(item.scanId)}
-              isAutoChecking={autoCheck.checkingScanIds.has(item.scanId)}
-              areEditionsEnabled={areYugiohEditionsEnabled}
-            />
-          </View>
-        )}
-      />
+          }
+          ListEmptyComponent={
+            review.isPending || isWaitingForMore ? (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.md }}>
+                {Array.from({ length: columns > 1 ? columns : REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT }).map((_, index) => (
+                  <View key={index} style={{ width: tileWidth }}>
+                    <ReviewGridTileSkeleton />
+                  </View>
+                ))}
+              </View>
+            ) : review.isError ? undefined : (
+              <EmptyState
+                icon="success"
+                title={t("reviewGrid.doneTitle")}
+                description={
+                  acceptedCount > 0
+                    ? t("reviewGrid.doneAccepted", { count: acceptedCount })
+                    : t("reviewGrid.doneDescription")
+                }
+                action={<Button label={t("reviewGrid.done")} onPress={() => router.back()} />}
+              />
+            )
+          }
+          renderItem={({ item }) => (
+            <View style={{ width: tileWidth }}>
+              <ReviewGridTile
+                card={item}
+                attributes={attributesOf(item)}
+                onPickAttribute={(field) => setAttributePicker({ card: item, field })}
+                languageError={languageErrorOf(item)}
+                onAccept={() => void accept([item])}
+                onCorrect={() =>
+                  router.push({ pathname: "/card/[scanId]", params: { scanId: item.scanId, guid: item.collectionGuid } })
+                }
+                autoCheckOutcome={autoCheck.outcomes.get(item.scanId)}
+                isAutoChecking={autoCheck.checkingScanIds.has(item.scanId)}
+                areEditionsEnabled={areYugiohEditionsEnabled}
+              />
+            </View>
+          )}
+        />
+        <ReviewAutoCheckGlow isActive={autoCheck.status === "running" || autoCheck.status === "pausing"} />
+      </View>
       <OptionSheet
         visible={!!attributePicker}
         title={attributePicker ? pickerTitles[attributePicker.field] : ""}

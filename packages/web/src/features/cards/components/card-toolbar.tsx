@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { WatcherStack } from "@/components/ui/watcher-stack";
 import { CardViewOptionsDrawer } from "@/features/cards/components/card-view-options-drawer";
+import { CardFilterSidebarToggle } from "@/features/cards/components/card-filter-sidebar-toggle";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { CardSearchInput } from "@/features/cards/components/card-search-input";
 import { ClearCardQueryButton } from "@/features/cards/components/clear-card-query-button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -35,6 +37,8 @@ export function CardToolbar({
   sortKey,
   onSortChange,
   sortableFields,
+  filterableFields,
+  showsAdvancedFilters,
   onExport,
   onStartReview,
   needsReviewCount,
@@ -69,8 +73,11 @@ export function CardToolbar({
   onQuickAdd,
   onImportScans,
   onImportCsv,
+  isFilterSidebarOpen,
+  onFilterSidebarOpenChange,
 }: CardToolbarProps) {
   const { t } = useTranslation("cards");
+  const isMobile = useIsMobile();
   const [clearAllDialogOpen, setClearAllDialogOpen] = useState(false);
   const hasMoreActions =
     !!onShareLink ||
@@ -93,11 +100,21 @@ export function CardToolbar({
           onChange={onSearchChange}
           isLoading={isLoadingCards}
         />
+        {showsAdvancedFilters && !isMobile && onFilterSidebarOpenChange && (
+          <CardFilterSidebarToggle
+            isOpen={!!isFilterSidebarOpen}
+            onOpenChange={onFilterSidebarOpenChange}
+            activeFilterCount={activeFilterCount}
+          />
+        )}
         <ButtonGroup className="shrink-0">
           <CardViewOptionsDrawer
+            leavesQueryToSidebar={showsAdvancedFilters && !!onFilterSidebarOpenChange}
             sortKey={sortKey}
             onSortChange={onSortChange}
             sortableFields={sortableFields}
+            filterableFields={filterableFields}
+            showsAdvancedFilters={showsAdvancedFilters}
             activeFilters={activeFilters}
             onFiltersChange={onFiltersChange}
             activeFilterCount={activeFilterCount}

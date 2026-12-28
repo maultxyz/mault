@@ -1,4 +1,5 @@
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
+import { businessKeys } from "@/features/business/api/business";
 import { collectionCardsKeys } from "@/features/collections/api/collection-cards";
 import {
   orgSettingsQueryOptions,
@@ -15,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import {
   type OrgSettings,
   DEFAULT_ORG_SETTINGS,
+  firstFormErrorPath,
   orgSettingsDraftFormSchema,
   type OrgSettingsDraftFormValues,
 } from "@magic-vault/shared";
@@ -85,6 +87,7 @@ export function useOrgSettingsDraft() {
         void queryClient.invalidateQueries({
           queryKey: collectionCardsKeys.root(),
         });
+        void queryClient.invalidateQueries({ queryKey: businessKeys.root() });
       }
       if ("leaderboardOptIn" in patch) {
         void queryClient.invalidateQueries({
@@ -104,7 +107,15 @@ export function useOrgSettingsDraft() {
     canManageOrgSettings: data?.canManageOrgSettings !== false,
     isDirty: form.formState.isDirty,
     isSaving: form.formState.isSubmitting,
-    save: () => void form.handleSubmit(save)(),
+    save: () =>
+      void form.handleSubmit(save, () => toast.error(t("common:validation.fixHighlighted")))(),
+    findInvalidField: () =>
+      new Promise<string | null>((resolve) => {
+        void form.handleSubmit(
+          () => resolve(null),
+          (errors) => resolve(firstFormErrorPath(errors)),
+        )();
+      }),
     discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }

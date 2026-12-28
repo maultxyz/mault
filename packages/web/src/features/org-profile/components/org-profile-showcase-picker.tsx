@@ -45,6 +45,8 @@ import { IconCards, IconCheck } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 function OrgProfileShowcasePickerBody({
   selectedScanIds,
@@ -107,13 +109,17 @@ function OrgProfileShowcasePickerBody({
         >
           <SelectTrigger aria-labelledby={collectionLabelId} className="w-full md:w-56">
             <SelectValue>
-              {selectedCollection?.name ?? t("picker.chooseCollection")}
+              <PrivateName
+                name={selectedCollection?.name ?? t("picker.chooseCollection")}
+                isPrivate={selectedCollection?.isPrivate}
+              />
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {collectionList.map((collection) => (
               <SelectItem key={collection.guid} value={collection.guid}>
                 {collection.name}
+                <PrivateLockIcon isPrivate={collection.isPrivate} />
               </SelectItem>
             ))}
           </SelectContent>
@@ -187,8 +193,8 @@ function OrgProfileShowcasePickerBody({
                       )}
                     </span>
                     <span className="truncate text-2xs font-medium">{entry.card.name}</span>
-                    <span className="truncate text-2xs uppercase text-foreground/70">
-                      {entry.card.set}
+                    <span className="truncate text-2xs text-foreground/70">
+                      {entry.card.set.toUpperCase()}
                     </span>
                   </button>
                 </li>

@@ -39,7 +39,7 @@ export function useShopPhoto() {
   return {
     photoUrl: photo.data?.url ?? null,
     isLoading: photo.isLoading || !access,
-    canManage: !!access?.canManageSettings,
+    canManage: !!access?.canManageCatalogs,
     isLocked: !!access?.isLocked,
     uploadPhoto,
     removePhoto,

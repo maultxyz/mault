@@ -1,4 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
+import { rememberListedCards } from "@/features/cards/lib/card-neighbours-store";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,11 +11,12 @@ import {
   DEFAULT_CARD_SORT,
   EMPTY_CARD_FILTERS,
   exportFilename,
+  countActiveCardFilters,
   type CardFilters,
-  type ExportAdapter,
   formatStorageSlot,
   priceChangeSinceScan,
 } from "@magic-vault/shared";
+import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
 import { CardRow } from "@/components/cards/card-row";
 import { CardTile } from "@/components/cards/card-tile";
 import { Button } from "@/components/ui/button";
@@ -49,12 +52,13 @@ import { CardQuickFilters } from "@/features/collections/components/card-quick-f
 import { CardToolbar } from "@/features/collections/components/card-toolbar";
 import { CollectionGridSkeleton } from "@/features/collections/components/collection-grid-skeleton";
 import { CardViewOptionsSheet } from "@/features/collections/components/card-view-options-sheet";
-import { cardSortOptions, countActiveCardFilters } from "@/features/collections/lib/card-query";
+import { cardSortOptions, cardThenSortOptions } from "@/features/collections/lib/card-query";
 import { toStatsBreakdown } from "@/features/stats/lib/stats-breakdown";
 import { StorageLocationVerify } from "@/features/storage/components/storage-location-verify";
 import { StorageLocationPlanUses } from "@/features/storage/components/storage-location-plan-uses";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { shareCsv } from "@/features/cards/lib/share-csv";
+import { warnAboutUnmatchedExportCards } from "@/features/cards/lib/warn-about-unmatched-export-cards";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePanelWidth } from "@/hooks/use-panel-width";
@@ -69,9 +73,11 @@ import {
   SEARCH_DEBOUNCE_MS,
   STORAGE_CARD_VIEW_MODE_KEY,
 } from "@/lib/constants/collections";
+import { BUSINESS_QUERY_KEY } from "@/lib/constants/business";
+import type { CardExportRun, CardSelectionReference } from "@/lib/interfaces/cards";
 import type { CardViewMode } from "@/lib/interfaces/collections";
 import { readKv, writeKv } from "@/lib/storage/kv";
-import { STORAGE_LOCATION_TABS } from "@/lib/constants/storage";
+import { STORAGE_LOCATION_DEFAULT_CARDS_QUERY, STORAGE_LOCATION_TABS } from "@/lib/constants/storage";
 import type { StorageLocationTab } from "@/lib/interfaces/storage";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { readReviewLayout } from "@/lib/review-layout";
@@ -81,6 +87,7 @@ import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listing
 import { absoluteUrl } from "@/lib/url";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export default function StorageLocationScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -130,9 +137,18 @@ export default function StorageLocationScreen() {
     [summary.data],
   );
   const sortOptions = cardSortOptions(summary.data?.sortableFields ?? [], t("storage.positionOrder"), sort, pricing.source, t, showsPriceChangeSinceScan);
+  const showsAdvancedFilters = billing?.featureFlags?.advancedCardFilters === true;
+  const thenSortOptions = showsAdvancedFilters
+    ? cardThenSortOptions(summary.data?.sortableFields ?? [], sort, pricing.source, t, showsPriceChangeSinceScan)
+    : [];
   const activeSortAndFilterCount = countActiveCardFilters(filters) + (sort ? 1 : 0);
   const isQueryActive = !!debouncedSearch || activeSortAndFilterCount > 0 || filters.needsAttention;
   const items = useMemo(() => cards.data?.pages.flatMap((page) => page.cards) ?? [], [cards.data]);
+  const scanIdPages = useMemo(
+    () => cards.data?.pages.map((page) => page.cards.map((entry) => entry.scanId)) ?? [],
+    [cards.data],
+  );
+  const { sellPriceOf } = useListSellPrices(scanIdPages, !isGrid);
   const { showToast } = useToast();
   const selection = useCardSelection();
   const [bulkActionsOpen, setBulkActionsOpen] = useState(false);
@@ -151,18 +167,41 @@ export default function StorageLocationScreen() {
   const exportGameKeys = useMemo(() => exportSummary.data?.gameKeys ?? [], [exportSummary.data?.gameKeys]);
   const adapters = useExportAdapters(exportGameKeys);
 
+  const hasScanTools = useMobileScanToolsEnabled();
+  const [exportedReferences, setExportedReferences] = useState<CardSelectionReference[]>([]);
+  const offerExportFollowUp = async (scanIds: string[]) => {
+    const exportedScanIds = new Set(scanIds);
+    const references = await loadStorageLocationCardReferences(guid, STORAGE_LOCATION_DEFAULT_CARDS_QUERY).catch(() => []);
+    setExportedReferences(
+      references
+        .filter(({ scanId }) => exportedScanIds.has(scanId))
+        .map(({ scanId, collectionGuid }) => ({ scanId, collectionGuid })),
+    );
+  };
   const runExport = useMutation({
-    mutationFn: async (adapter: ExportAdapter) => {
+    mutationFn: async ({ adapter, listedOn }: CardExportRun) => {
       const scanIds = exportSummary.data?.scanIds ?? [];
       if (scanIds.length === 0) return;
-      const csv = await downloadStorageLocationCsv(guid, { format: adapter.key, combineDuplicates });
+      const { csv, unmatchedCards } = await downloadStorageLocationCsv(guid, {
+        format: adapter.key,
+        combineDuplicates,
+        listedOn,
+        includesUnmatchedCards: billing?.featureFlags?.unmatchedExportCardsWarning === true,
+      });
       const slug = (location?.name ?? "storage").replace(/\s+/g, "-").toLowerCase();
       await shareCsv(csv, exportFilename(adapter, slug));
       markStorageLocationCardsDownloaded(guid, scanIds)
         .catch((err) => console.error("Failed to mark cards downloaded:", err))
         .finally(() => void queryClient.invalidateQueries({ queryKey: ["collection-cards"] }));
+      await warnAboutUnmatchedExportCards(adapter, unmatchedCards, slug, t);
     },
-    onSuccess: () => setExportOpen(false),
+    onSuccess: (_result, { listedOn }) => {
+      setExportOpen(false);
+      if (hasScanTools) void offerExportFollowUp(exportSummary.data?.scanIds ?? []);
+      if (!listedOn) return;
+      void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
+      void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
+    },
   });
 
   const startReview = async () => {
@@ -228,6 +267,7 @@ export default function StorageLocationScreen() {
       header={
         <PageHeader
           title={location?.name ?? t("storage.title")}
+          titleAccessory={location?.isPrivate ? <PrivateLockIcon accessibilityLabel={t("storage.private")} /> : undefined}
           subtitle={
             location
               ? [
@@ -336,6 +376,7 @@ export default function StorageLocationScreen() {
                 <Callout
                   tone="destructive"
                   title={t("recovery.cardsLoadFailed")}
+                  error={cards.error}
                   action={
                     <Button
                       size="sm"
@@ -343,7 +384,6 @@ export default function StorageLocationScreen() {
                       label={t("recovery.retry")}
                       loading={cards.isRefetching}
                       onPress={() => void cards.refetch()}
-                  error={cards.error}
                     />
                   }
                 />
@@ -380,18 +420,27 @@ export default function StorageLocationScreen() {
           renderItem={({ item: entry, index }) => {
             const value = pricing.priceOf(
               entry.card,
-              { isFoil: entry.isFoil, foilType: entry.foilType },
+              { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp },
               entry.condition,
             );
             const valueAtScan = showsPriceChangeSinceScan
-              ? pricing.priceAtScanOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType }, entry.condition)
+              ? pricing.priceAtScanOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp }, entry.condition)
               : null;
             const changeSinceScan = priceChangeSinceScan(valueAtScan, value);
             const isEntrySelected = selection.isSelected([entry.scanId]);
-            const openEntry = () =>
-              selection.isSelecting
-                ? selection.toggle([{ scanId: entry.scanId, collectionGuid: entry.collectionGuid }])
-                : router.push({ pathname: "/card/[scanId]", params: { scanId: entry.scanId, guid: entry.collectionGuid } });
+            const openEntry = () => {
+              if (selection.isSelecting) {
+                selection.toggle([{ scanId: entry.scanId, collectionGuid: entry.collectionGuid }]);
+                return;
+              }
+              if (hasScanTools) {
+                rememberListedCards(items.map(({ scanId, collectionGuid }) => ({ scanId, collectionGuid })));
+              }
+              router.push({
+                pathname: "/card/[scanId]",
+                params: { scanId: entry.scanId, guid: entry.collectionGuid, ...(hasScanTools ? { list: "1" } : {}) },
+              });
+            };
             const prefetchEntry = () => {
               if (!selection.isSelecting) prefetchCollectionCard(entry.collectionGuid, entry.scanId);
             };
@@ -431,6 +480,7 @@ export default function StorageLocationScreen() {
                 </View>
               );
             }
+            const sellPrice = sellPriceOf(entry.scanId);
             return (
               <View style={{ paddingHorizontal: SPACING.sm }}>
                 <ListGroupItem index={index} count={items.length}>
@@ -439,6 +489,7 @@ export default function StorageLocationScreen() {
                     subtitle={`${t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) })} · ${entry.collectionName}`}
                     imageUrl={absoluteUrl(entry.card.image?.small)}
                     price={value != null ? pricing.format(value) : null}
+                    sellPrice={sellPrice != null ? pricing.format(sellPrice) : null}
                     lowConfidence={entry.lowConfidenceMatch && !entry.reviewed}
                     checked={selection.isSelecting ? isEntrySelected : undefined}
                     onPress={openEntry}
@@ -459,6 +510,15 @@ export default function StorageLocationScreen() {
         onClose={() => setBulkActionsOpen(false)}
         onFinished={selection.stopSelecting}
       />
+      <CardBulkActionsSheet
+        isExportFollowUp
+        visible={exportedReferences.length > 0}
+        references={exportedReferences}
+        storageLocationGuid={guid}
+        exportName={location?.name ?? "storage"}
+        onClose={() => setExportedReferences([])}
+        onFinished={() => setExportedReferences([])}
+      />
       <ExportSheet
         visible={exportOpen}
         title={t("export.title", { name: location?.name ?? "" })}
@@ -468,7 +528,8 @@ export default function StorageLocationScreen() {
         failed={runExport.isError || exportSummary.isError}
         combineDuplicates={combineDuplicates}
         onCombineDuplicatesChange={setCombineDuplicates}
-        onExport={(adapter) => runExport.mutate(adapter)}
+        cardCount={exportSummary.data?.scanIds.length ?? 0}
+        onExport={(run) => runExport.mutate(run)}
         onClose={() => setExportOpen(false)}
       />
       <CardViewOptionsSheet
@@ -476,8 +537,11 @@ export default function StorageLocationScreen() {
         viewMode={viewMode}
         onViewModeChange={changeViewMode}
         sortOptions={sortOptions}
+        thenSortOptions={thenSortOptions}
         onSortChange={(value) => setSort(value === DEFAULT_CARD_SORT ? null : value)}
         filters={filters}
+        filterableFields={showsAdvancedFilters ? (summary.data?.filterableFields ?? []) : []}
+        showsAdvancedFilters={showsAdvancedFilters}
         breakdown={breakdown}
         onChange={setFilters}
         onClose={() => setViewOptionsOpen(false)}

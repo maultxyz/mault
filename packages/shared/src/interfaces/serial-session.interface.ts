@@ -34,6 +34,8 @@ export interface RouteOptions {
   requireLoadedCard?: boolean;
   firmwareChecksLoadedCard?: boolean;
   announceModuleOneClear?: boolean;
+  overlap?: boolean;
+  acceptsNextRouteAfterFeed?: boolean;
 }
 
 export interface SkippedRouteResponse {
@@ -46,7 +48,9 @@ export interface NoLoadedCardRouteResponse {
 
 export interface SerialRouteQueue {
   tail: Promise<unknown>;
+  settled: Promise<unknown>;
   pending: number;
+  hasFailedRoute: boolean;
 }
 
 export type SerialReply = Record<string, unknown>;

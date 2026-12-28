@@ -2,6 +2,7 @@ import { storageLocationFillFraction } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
+import { Icon } from "@/components/ui/icon";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
@@ -36,7 +37,9 @@ export function StorageLocationRow({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[location.name, subtitle, lastUsed, exactValue].filter(Boolean).join(", ")}
+        accessibilityLabel={[location.name, location.isPrivate ? t("storage.private") : null, subtitle, lastUsed, exactValue]
+          .filter(Boolean)
+          .join(", ")}
         onPress={onPress}
         onPressIn={onPressIn}
         {...longPressProps(onLongPress, longPressLabel)}
@@ -52,9 +55,12 @@ export function StorageLocationRow({
       >
         <IconBadge name="storage" size={LIST_ROW_ICON_SIZE} />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <AppText weight="medium" numberOfLines={1}>
-            {location.name}
-          </AppText>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+            <AppText weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {location.name}
+            </AppText>
+            {location.isPrivate ? <Icon name="lock" size={14} color={colors.foregroundSecondary} /> : null}
+          </View>
           <AppText size="xs" tone="secondary" numberOfLines={1}>
             {subtitle}
           </AppText>

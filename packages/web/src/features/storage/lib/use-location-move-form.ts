@@ -1,9 +1,9 @@
 import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
-import { lastUsedLocationGuid } from "@/features/storage/lib/last-used-location";
+import { lastUsedLocationGuid } from "@magic-vault/shared";
 import {
   collectionGuidFromMoveTarget,
   collectionMoveTarget,
-} from "@/features/storage/lib/move-target";
+} from "@magic-vault/shared";
 import { EMPTY_BIN_NEW_LOCATION } from "@/lib/constants/storage";
 import type { LocationMoveFormOptions } from "@/lib/interfaces/storage";
 import {

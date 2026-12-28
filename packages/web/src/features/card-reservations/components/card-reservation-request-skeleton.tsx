@@ -14,7 +14,7 @@ export function CardReservationRequestSkeleton({
     <SkeletonStatus className="flex flex-col gap-2 md:gap-1.5">
       <Skeleton className="h-3.5 w-28" />
       {Array.from({ length: requests }).map((_, requestIndex) => (
-        <div key={requestIndex} className="flex flex-col gap-2 rounded-card bg-card p-3 md:p-2.5">
+        <div key={requestIndex} className="flex flex-col gap-2 rounded-card border bg-card p-3 md:p-2.5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-1.5">
               <div className="flex items-center gap-1.5">

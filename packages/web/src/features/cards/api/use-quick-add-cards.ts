@@ -2,9 +2,11 @@ import {
   addManualCollectionCard,
   removeCollectionCards,
 } from "@/features/collections/api/collections";
+import { businessKeys } from "@/features/business/api/business";
 import { invalidateCollectionCards } from "@/features/collections/lib/card-page-cache";
 import { storageLocationKeys } from "@/features/storage/api/storage-locations";
 import type {
+  QuickAddCardsOptions,
   QuickAddLogEntry,
   QuickAddLogEntryStatus,
   QuickAddRequest,
@@ -15,7 +17,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export function useQuickAddCards() {
+export function useQuickAddCards({ addsToIntakeLot }: QuickAddCardsOptions) {
   const { t } = useTranslation("cards");
   const queryClient = useQueryClient();
   const [entries, setEntries] = useState<QuickAddLogEntry[]>([]);
@@ -44,8 +46,11 @@ export function useQuickAddCards() {
           queryKey: storageLocationKeys.root(),
         });
       }
+      if (addsToIntakeLot) {
+        void queryClient.invalidateQueries({ queryKey: businessKeys.intakeRoot() });
+      }
     },
-    [queryClient],
+    [addsToIntakeLot, queryClient],
   );
 
   const addCards = useCallback(

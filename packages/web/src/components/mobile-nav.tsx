@@ -14,6 +14,7 @@ import {
   ORDERS_PATH,
 } from "@/lib/constants/business";
 import { STORAGE_PATH } from "@/lib/constants/storage";
+import { LOOKING_FOR_PATH } from "@/lib/constants/looking-for-list";
 import { TRADES_PATH } from "@/lib/constants/trade-offers";
 import type {
   MobileNavTabIconProps,
@@ -101,7 +102,7 @@ export function MobileNav() {
     <nav
       aria-label={t("a11y.mainNavigation")}
       className={cn(
-        "absolute inset-x-0 bottom-0 z-40 grid bg-sidebar pb-[env(safe-area-inset-bottom)]",
+        "absolute inset-x-0 bottom-0 z-40 grid border-t bg-sidebar pb-[env(safe-area-inset-bottom)]",
         hasBusinessTools ? "grid-cols-5" : "grid-cols-4",
       )}
     >
@@ -132,6 +133,7 @@ export function MobileNav() {
           pathname.startsWith(LIBRARY_PATH) ||
           pathname.startsWith(STORAGE_PATH) ||
           pathname.startsWith(TRADES_PATH) ||
+          pathname.startsWith(LOOKING_FOR_PATH) ||
           pathname.startsWith(`${COLLECTIONS_PATH}/`)
         }
       />

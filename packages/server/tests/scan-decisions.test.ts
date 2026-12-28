@@ -7,6 +7,8 @@ import {
   resolveScanBin,
   parseScanRouteReason,
   resolveCorrectedScanBin,
+  binNumberWhileInBin,
+  canCorrectionChangeBin,
   releasedPickListNameAfterCorrection,
   needsTextSearch,
   type BinConfig,
@@ -187,11 +189,22 @@ test("a corrected card goes to its pick list bin and releases the old entry", ()
   assert.equal(releasedPickListNameAfterCorrection("Bolt", 2, stays, bins), undefined);
 });
 
-test("a corrected card stays in its chaos bin unless that bin is the catch-all", () => {
-  const bins = [bin(1), bin(2), bin(3, { isCatchAll: true })];
-  const ctx = context(bins, { isChaosMode: true });
-  assert.equal(resolveCorrectedScanBin({ name: "Card" }, 2, ctx).bin?.binNumber, 2);
-  assert.equal(resolveCorrectedScanBin({ name: "Card" }, 3, ctx).bin?.binNumber, 1);
+test("correcting a chaos-sorted card never changes its bin", () => {
+  const chaosPreset = preset([], { isChaosMode: true });
+  const rulesPreset = preset([]);
+  assert.equal(canCorrectionChangeBin({ binNumber: 2 }, chaosPreset), false);
+  assert.equal(canCorrectionChangeBin({}, chaosPreset), false);
+  assert.equal(canCorrectionChangeBin({ binNumber: 2, routeReason: { kind: "chaos" } }, rulesPreset), false);
+  assert.equal(canCorrectionChangeBin({ binNumber: 2, routeReason: { kind: "rule" } }, rulesPreset), true);
+});
+
+test("a card taken out of its bin has no bin and no bin correction", () => {
+  const storageLocation = { guid: "box", name: "Box", position: 1 };
+  assert.equal(binNumberWhileInBin({ binNumber: 2 }), 2);
+  for (const placement of [{ binNumber: 2, isBinEmptied: true }, { binNumber: 2, storageLocation }]) {
+    assert.equal(binNumberWhileInBin(placement), undefined);
+    assert.equal(canCorrectionChangeBin(placement, preset([])), false);
+  }
 });
 
 test("a corrected card with a new auto-assign value claims the next open bin", () => {

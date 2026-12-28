@@ -32,7 +32,7 @@ export function GuestCardReservationList({ onOpenCard }: GuestCardReservationLis
         return (
           <article
             key={group.requestGuid}
-            className="flex flex-col gap-2 rounded-card bg-card p-4 md:p-2.5"
+            className="flex flex-col gap-2 rounded-card border bg-card p-4 md:p-2.5"
           >
             <GuestReservationRequestHeader
               reservations={group.reservations}

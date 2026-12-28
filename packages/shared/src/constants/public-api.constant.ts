@@ -1,6 +1,8 @@
 import type { PublicApiEndpoint } from "../interfaces/public-api.interface";
 import {
   apiCollectionListSchema,
+  apiCollectionSchema,
+  apiCreateCollectionBodySchema,
   apiIdParamsSchema,
   apiListCardsQuerySchema,
   apiLocationCardsQuerySchema,
@@ -34,6 +36,19 @@ export const PUBLIC_API_ENDPOINTS = [
     summary: "List collections",
     description: "Every collection in the organization, in one page.",
     response: apiCollectionListSchema,
+  },
+  {
+    operationId: "createCollection",
+    scope: "read_write",
+    method: "post",
+    path: "/v1/collections",
+    tag: "Collections",
+    summary: "Create a collection",
+    description:
+      "Creates an empty collection, ready to scan into. The collection that's selected for scanning stays selected. Needs a read and write key, and counts toward the plan's collection limit (403 once it's reached).",
+    body: apiCreateCollectionBodySchema,
+    response: apiCollectionSchema,
+    conflict: "A collection with that name already exists.",
   },
   {
     operationId: "listLocations",

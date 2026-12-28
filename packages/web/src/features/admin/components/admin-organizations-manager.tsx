@@ -48,33 +48,30 @@ export function AdminOrganizationsManager() {
       heading={t("organizations.heading")}
       description={t("organizations.description")}
       action={
-        <>
-          <Input
-            placeholder={t("organizations.searchPlaceholder")}
-            aria-label={t("organizations.searchPlaceholder")}
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            className="max-w-56"
-            data-hotkey-search
-          />
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  aria-label={t("impersonationUsersManager.viewAuditLog")}
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setAuditOpen(true)}
-                >
-                  <IconClockHour3 />
-                </Button>
-              }
-            ></TooltipTrigger>
-            <TooltipContent>{t("impersonationUsersManager.viewAuditLog")}</TooltipContent>
-          </Tooltip>
-        </>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                aria-label={t("impersonationUsersManager.viewAuditLog")}
+                variant="outline"
+                size="icon"
+                onClick={() => setAuditOpen(true)}
+              >
+                <IconClockHour3 />
+              </Button>
+            }
+          ></TooltipTrigger>
+          <TooltipContent>{t("impersonationUsersManager.viewAuditLog")}</TooltipContent>
+        </Tooltip>
       }
     >
+      <Input
+        placeholder={t("organizations.searchPlaceholder")}
+        aria-label={t("organizations.searchPlaceholder")}
+        value={searchInput}
+        onChange={(event) => setSearchInput(event.target.value)}
+        data-hotkey-search
+      />
       {organizationsQuery.isLoading ? (
         <DividedRowsSkeleton rows={6} leading="none" rowClassName="px-4 py-2.5" />
       ) : organizationsQuery.isError && !organizationsQuery.data ? (

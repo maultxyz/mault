@@ -2,9 +2,13 @@ import {
   cardSortableFields,
   cardSortDirectionForField,
   DEFAULT_CARD_SORT,
-  EMPTY_CARD_FILTERS,
   nextCardSortKeyForField,
-  type CardFilters,
+  nextThenCardSortKeyForField,
+  offersThenCardSort,
+  primaryCardSortKey,
+  thenCardSortDirectionForField,
+  cardSortKeyField,
+  type CardSortDirection,
   type CollectionCardsQuery,
   type FieldMeta,
   isScanTimelineGrouping,
@@ -31,24 +35,26 @@ export function buildCollectionCardsQuery({
   return { search, sort: isTimeline ? null : sort, filters, grouped: isTimeline ? false : grouped };
 }
 
-export function countActiveCardFilters(filters: CardFilters): number {
-  return (
-    filters.colors.length +
-    filters.rarities.length +
-    filters.foilTypes.length +
-    filters.bins.length +
-    filters.sets.length +
-    filters.conditions.length +
-    filters.languages.length +
-    (filters.finish === EMPTY_CARD_FILTERS.finish ? 0 : 1) +
-    (filters.minPrice === null ? 0 : 1) +
-    (filters.maxPrice === null ? 0 : 1) +
-    (filters.hideDownloaded ? 1 : 0) +
-    (filters.minMatchPercent > 0 ? 1 : 0) +
-    (filters.intakeLotGuid ? 1 : 0) +
-    (filters.marketplaceListing ? 1 : 0) +
-    (filters.listingReadiness ? 1 : 0)
-  );
+function sortFieldLabel(field: FieldMeta, direction: CardSortDirection | null, t: TFunction): string {
+  if (direction === "asc") return t("collection.sort.ascending", { field: field.label });
+  if (direction === "desc") return t("collection.sort.descending", { field: field.label });
+  return field.label;
+}
+
+function collectionSortableFields(
+  fieldDefinitions: FieldMeta[],
+  priceSource: PriceSource,
+  t: TFunction,
+  includesPriceChangeSort: boolean,
+  includesDuplicatesSort: boolean,
+): FieldMeta[] {
+  return cardSortableFields(fieldDefinitions, priceSource, {
+    USD: t("collection.sort.priceUsd"),
+    EUR: t("collection.sort.priceEur"),
+    priceChange: includesPriceChangeSort ? t("collection.sort.priceChange") : undefined,
+    priceChangeAmount: includesPriceChangeSort ? t("collection.sort.priceChangeAmount") : undefined,
+    duplicates: includesDuplicatesSort ? t("collection.sort.duplicates") : undefined,
+  });
 }
 
 export function cardSortOptions(
@@ -64,28 +70,41 @@ export function cardSortOptions(
     {
       key: DEFAULT_CARD_SORT,
       label: defaultSortLabel,
-      selected: !selectedSort || selectedSort === DEFAULT_CARD_SORT,
+      selected: primaryCardSortKey(selectedSort) === null,
       sortKeyOnPress: DEFAULT_CARD_SORT,
     },
-    ...cardSortableFields(fieldDefinitions, priceSource, {
-      USD: t("collection.sort.priceUsd"),
-      EUR: t("collection.sort.priceEur"),
-      priceChange: includesPriceChangeSort ? t("collection.sort.priceChange") : undefined,
-      priceChangeAmount: includesPriceChangeSort ? t("collection.sort.priceChangeAmount") : undefined,
-      duplicates: includesDuplicatesSort ? t("collection.sort.duplicates") : undefined,
-    }).map((field) => {
+    ...collectionSortableFields(fieldDefinitions, priceSource, t, includesPriceChangeSort, includesDuplicatesSort).map(
+      (field) => {
         const direction = cardSortDirectionForField(selectedSort, field.field);
         return {
           key: field.field,
-          label:
-            direction === "asc"
-              ? t("collection.sort.ascending", { field: field.label })
-              : direction === "desc"
-                ? t("collection.sort.descending", { field: field.label })
-                : field.label,
+          label: sortFieldLabel(field, direction, t),
           selected: direction !== null,
           sortKeyOnPress: nextCardSortKeyForField(selectedSort, field.field),
         };
-      }),
+      },
+    ),
   ];
+}
+
+export function cardThenSortOptions(
+  fieldDefinitions: FieldMeta[],
+  selectedSort: string | null,
+  priceSource: PriceSource,
+  t: TFunction,
+  includesPriceChangeSort = false,
+): CardSortOption[] {
+  const primary = primaryCardSortKey(selectedSort);
+  if (!primary || !offersThenCardSort(selectedSort)) return [];
+  return collectionSortableFields(fieldDefinitions, priceSource, t, includesPriceChangeSort, false)
+    .filter((field) => field.field !== cardSortKeyField(primary))
+    .map((field) => {
+      const direction = thenCardSortDirectionForField(selectedSort, field.field);
+      return {
+        key: field.field,
+        label: sortFieldLabel(field, direction, t),
+        selected: direction !== null,
+        sortKeyOnPress: nextThenCardSortKeyForField(selectedSort, field.field),
+      };
+    });
 }

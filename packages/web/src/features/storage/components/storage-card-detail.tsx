@@ -121,6 +121,7 @@ export function StorageCardDetail({
       guid: locationGuid,
       scanIds: [scanId],
       collectionGuid: stored.collectionGuid,
+      sourceLocationGuid: location.guid,
     });
     if (moved) leaveCard();
     return moved;
@@ -151,6 +152,7 @@ export function StorageCardDetail({
         condition={stored.condition}
         language={stored.language ?? undefined}
         binNumber={scanned.binNumber}
+        isBinEmptied
         onClose={onClose}
         onPrev={() => prevScanId && onNavigate(prevScanId)}
         onNext={() => nextScanId && onNavigate(nextScanId)}

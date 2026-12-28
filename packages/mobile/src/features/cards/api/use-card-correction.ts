@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import * as Crypto from "expo-crypto";
 import {
+  canCorrectionChangeBin,
   CollectionCopyCounter,
   correctedScanFoilType,
   releasedPickListNameAfterCorrection,
@@ -47,7 +48,6 @@ export function useCardCorrection(guid: string): CardCorrection {
     mutationFn: ({ entry, card }: { entry: ScannedCard; card: PlayingCard }) =>
       updateCollectionCard(guid, entry.scanId, {
         card: { ...card, distance: 0, confidence: 1 },
-        binNumber: entry.binNumber,
       }),
     onSettled: () => invalidateCollectionCards(queryClient, guid),
   });
@@ -68,8 +68,15 @@ export function useCardCorrection(guid: string): CardCorrection {
       .catch((error: unknown) => console.warn("Updating the pick list failed", error));
   };
 
+  const wasBinEmptiedSinceScan = (entry: ScannedCard) =>
+    (rules.bins.find((bin) => bin.binNumber === entry.binNumber)?.lastEmptiedAt ?? 0) >= entry.scannedAt;
+
   const shouldPromptMove = (entry: ScannedCard) =>
-    promptEnabled && entry.binNumber != null && rules.collection?.guid === guid;
+    promptEnabled &&
+    entry.binNumber != null &&
+    rules.collection?.guid === guid &&
+    !wasBinEmptiedSinceScan(entry) &&
+    canCorrectionChangeBin(entry, rules.activeSet);
 
   const isCollectionCopyRulesEnabled = useCollectionCopyRulesEnabled();
   const loadCollectionCopies = (): Promise<CollectionCopyCounter | null> =>
@@ -171,7 +178,7 @@ export function useCardCorrection(guid: string): CardCorrection {
       );
     },
     promptAfterScanStateEdit: async (editedEntry) => {
-      if (!shouldPromptMove(editedEntry) || editedEntry.storageLocation) return;
+      if (!shouldPromptMove(editedEntry)) return;
       const ruleSourceCard = await ruleSourceCardOf(editedEntry.card, "Loading the edited card's game fields failed");
       const collectionCopies = await loadCollectionCopies();
       promptMove(

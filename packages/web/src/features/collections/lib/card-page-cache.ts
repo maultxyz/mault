@@ -1,5 +1,6 @@
 import {
   collectionCardsKeys,
+  collectionCardsPageQueryOptions,
   unmatchedCardsKeys,
 } from "@/features/collections/api/collection-cards";
 import {
@@ -8,6 +9,7 @@ import {
   cardsSummaryWithScannedCards,
   COLLECTION_CARDS_INCLUDE_UNMATCHED_PARAM,
   SCAN_SAVE_CARD_LISTS_REFRESH_MS,
+  type CollectionCardPosition,
   type CollectionCardsPage,
   type CollectionCardsQuery,
   type CollectionCardsSummary,
@@ -62,18 +64,58 @@ export function patchCardPages(
   );
 }
 
+function withoutScanIds(
+  items: GroupedScannedCard[],
+  scanIds: ReadonlySet<string>,
+): GroupedScannedCard[] {
+  return items.flatMap((item) => {
+    const remaining = item.scanIds.filter((id) => !scanIds.has(id));
+    if (remaining.length === 0) return [];
+    if (remaining.length === item.scanIds.length) return [item];
+    return [{ ...item, scanIds: remaining, quantity: remaining.length }];
+  });
+}
+
 export function removeFromCardPages(
   queryClient: QueryClient,
   guid: string,
   scanIds: Set<string>,
+  { refillsFromNextPage = false }: { refillsFromNextPage?: boolean } = {},
 ) {
-  patchCardPages(queryClient, guid, (items) =>
-    items.flatMap((item) => {
-      const remaining = item.scanIds.filter((id) => !scanIds.has(id));
-      if (remaining.length === 0) return [];
-      return [{ ...item, scanIds: remaining, quantity: remaining.length }];
-    }),
-  );
+  patchCardPages(queryClient, guid, (items) => withoutScanIds(items, scanIds));
+  if (refillsFromNextPage) refillShortCardPages(queryClient, guid, scanIds);
+}
+
+function refillShortCardPages(
+  queryClient: QueryClient,
+  guid: string,
+  hiddenScanIds: ReadonlySet<string>,
+) {
+  const pageKey = [...collectionCardsKeys.all(guid), "page"];
+  for (const query of queryClient.getQueryCache().findAll({ queryKey: pageKey, type: "active" })) {
+    const cardsQuery = query.queryKey[pageKey.length] as CollectionCardsQuery;
+    const shortPage = query.state.data as CollectionCardsPage | undefined;
+    if (!shortPage) continue;
+    const missingCount = shortPage.pageSize - shortPage.items.length;
+    const hasLaterEntries = (shortPage.page + 1) * shortPage.pageSize < shortPage.totalEntries;
+    if (missingCount <= 0 || !hasLaterEntries) continue;
+    void queryClient
+      .fetchQuery({
+        ...collectionCardsPageQueryOptions(guid, cardsQuery, shortPage.page + 1, shortPage.pageSize),
+        staleTime: 0,
+      })
+      .then((nextPage) => {
+        queryClient.setQueryData<CollectionCardsPage>(query.queryKey, (current) => {
+          if (current !== shortPage) return current;
+          const shownScanIds = new Set(current.items.flatMap((item) => item.scanIds));
+          const refill = withoutScanIds(nextPage.items, hiddenScanIds)
+            .filter((item) => !item.scanIds.some((id) => shownScanIds.has(id)))
+            .slice(0, missingCount);
+          return { ...current, items: [...current.items, ...refill] };
+        });
+      })
+      .catch(() => undefined);
+  }
 }
 
 export function updateInCardPages(
@@ -107,6 +149,21 @@ export function findInCardPages(
       const item = page.items.find((i) => i.scanIds.includes(scanId));
       if (item) return item;
     }
+  }
+  return undefined;
+}
+
+export function findSingleCardInCache(
+  queryClient: QueryClient,
+  guid: string,
+  scanId: string,
+): ScannedCard | undefined {
+  const listed = findInCardPages(queryClient, guid, scanId);
+  if (listed?.scanId === scanId) return listed;
+  for (const [, position] of queryClient.getQueriesData<CollectionCardPosition | null>({
+    queryKey: [...collectionCardsKeys.all(guid), "position", scanId],
+  })) {
+    if (position?.entry.scanId === scanId) return position.entry;
   }
   return undefined;
 }

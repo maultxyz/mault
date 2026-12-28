@@ -5,5 +5,29 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "packages/web/src/components/view-tabs.tsx"
+        ],
+        "createdAt": "2026-12-22T18:18:12.734Z",
+        "reason": "Claude triage: tab underline (border-b-2) on a tab whose rounded-t-sm only shapes the focus ring; not a card, predates this session"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "packages/web/src/lib/constants/nav.ts"
+        ],
+        "createdAt": "2026-12-27T03:49:57.387Z",
+        "reason": "agent decided: TAB_CLASS is a tab underline (border-b-2) with only rounded-t-sm for its focus ring, so the border never meets a rounded corner"
+      }
+    ]
   }
 }

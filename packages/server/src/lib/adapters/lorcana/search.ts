@@ -51,9 +51,8 @@ export function normalizeLorcanaCard(raw: LorcastCard): PlayingCard {
     toughness: raw.willpower != null ? String(raw.willpower) : undefined,
     colorIdentity: raw.ink ? [raw.ink] : [],
     artist: raw.illustrators?.length ? raw.illustrators.join(", ") : undefined,
-    price: raw.prices?.usd != null ? Number(raw.prices.usd) : null,
-    priceFoil:
-      raw.prices?.usd_foil != null ? Number(raw.prices.usd_foil) : null,
+    price: null,
+    priceFoil: null,
     tcgplayerId:
       raw.tcgplayer_id != null ? String(raw.tcgplayer_id) : undefined,
     cmc: raw.cost,
@@ -124,6 +123,5 @@ export const lorcanaAdapter: CardSearchAdapter = {
     productIdFromRaw: (card) =>
       (card.raw as LorcanaDeCard).externalLinks?.cardmarketId,
     productIdSql: sql`(data->'externalLinks'->>'cardmarketId')`,
-    productNames: (card) => [card.name],
   },
 };

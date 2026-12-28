@@ -8,13 +8,20 @@ import {
   SCRYFALL_FOIL_TYPES_BY_FINISH,
   SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE,
   SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT,
+  MTG_CARDMARKET_GAME_ID,
   SCRYFALL_KEYS_UNUSED_BY_PRICING,
   SCRYFALL_LIST_COLLECTOR_NUMBER_PATTERN,
   SCRYFALL_LIST_SET_CODES,
+  SCRYFALL_TCGPLAYER_FOIL_SUBTYPES,
 } from "../../constants/card-search";
 import { sql, type SQL } from "drizzle-orm";
 import { SCRYFALL_DEFAULT_URL } from "../../constants/urls";
 import { scryfallFoilPrintingVariants } from "./foil-printings";
+import {
+  scryfallFinishProducts,
+  scryfallMainFoilTypes,
+  scryfallMainProductHasFoilType,
+} from "./tcgplayer-products";
 import { scryfallPrintingMarkGroups } from "../../printing-marks/groups";
 import type {
   ScryfallApiCard,
@@ -43,10 +50,6 @@ function withPrintedFields(raw: ScryfallApiCard): ScryfallApiCard {
       raw.oracle_text ??
       face?.oracle_text,
   };
-}
-
-function parsePrice(value: string | null | undefined): number | null {
-  return value != null ? Number.parseFloat(value) : null;
 }
 
 function foilOnlyFoilTypeOf(raw: ScryfallApiCard): string | undefined {
@@ -96,8 +99,8 @@ function normalizeScryfallCard(rawInput: ScryfallApiCard): PlayingCard {
     toughness: raw.toughness ?? face?.toughness,
     colorIdentity: raw.color_identity,
     artist: raw.artist ?? face?.artist,
-    price: parsePrice(raw.prices.usd),
-    priceFoil: parsePrice(raw.prices.usd_foil ?? raw.prices.usd_etched),
+    price: null,
+    priceFoil: null,
     sourceUrl: raw.scryfall_uri,
     tcgplayerId:
       raw.tcgplayer_id != null ? String(raw.tcgplayer_id) : undefined,
@@ -136,12 +139,15 @@ export const scryfallAdapter: CardSearchAdapter = {
     categoryId: 1,
     foilTypeOfVariant: (variant) =>
       SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT[variant] ?? variant,
-    subTypes: () => ({ price: ["Normal"], priceFoil: ["Foil"] }),
+    subTypes: () => ({ price: ["Normal"], priceFoil: SCRYFALL_TCGPLAYER_FOIL_SUBTYPES }),
+    finishProducts: scryfallFinishProducts,
+    mainFoilTypes: scryfallMainFoilTypes,
+    mainProductHasFoilType: scryfallMainProductHasFoilType,
     productIdFromRaw: (card) => (card.raw as ScryfallApiCard).tcgplayer_id,
     productIdSql: sql`(data->>'tcgplayer_id')`,
   },
   cardmarket: {
-    gameId: 1,
+    gameId: MTG_CARDMARKET_GAME_ID,
     siteGamePath: "Magic",
     productIdFromRaw: (card) => {
       const raw = card.raw as ScryfallApiCard;

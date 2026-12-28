@@ -4,7 +4,6 @@
     "description": "Guide étape par étape pour construire la trieuse de cartes Mault : liste des composants, schémas de câblage, pièces imprimées en 3D, firmware et montage."
   },
   "hero": {
-    "eyebrow": "Guide de montage du matériel",
     "title": "Construire la trieuse de cartes",
     "modulesIntro": "Chaque module possède un capteur IR et trois servos : une trappe <0>inférieure</0> qui sert de fond, une <1>palette</1> de porte latérale et un <2>poussoir</2> gauche/droite. Une carte tombe à travers chaque trappe ouverte jusqu'à se poser sur une trappe fermée, puis le poussoir de ce module l'envoie dans le bac de gauche ou de droite. Si toutes les trappes sont ouvertes, elle tombe dans le bac fourre-tout.",
     "moduleLabel": "Module {{n}}",

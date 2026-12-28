@@ -5,8 +5,9 @@ import {
   type CardSearchScope,
   type CardSetOption,
   type Result,
+  type SetPrintingOption,
 } from "@magic-vault/shared";
-import { apiGet, unwrapOr } from "@/lib/api/client";
+import { apiGet, unwrap, unwrapOr } from "@/lib/api/client";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
 
 export const cardSetsQueryOptions = (collectionGuid: string | null) =>
@@ -30,5 +31,18 @@ export const cardSearchSetsQueryOptions = (scope: CardSearchScope, query: string
         [],
       ),
     enabled: query.trim().length >= CATALOG_SEARCH_MIN_QUERY_LENGTH,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export const setPrintingsQueryOptions = (collectionGuid: string | null, setCode: string) =>
+  queryOptions({
+    queryKey: ["set-printings", collectionGuid, setCode] as const,
+    queryFn: () =>
+      unwrap(
+        apiGet<Result<SetPrintingOption[]>>(
+          `/api/cards/set-printings?${new URLSearchParams({ collectionGuid: collectionGuid ?? "", set: setCode })}`,
+        ),
+      ),
+    enabled: !!collectionGuid && !!setCode,
     staleTime: QUERY_STALE_MS,
   });

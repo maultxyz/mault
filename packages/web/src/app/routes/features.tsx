@@ -1,4 +1,3 @@
-import { GuideFooter } from "@/components/guide-footer";
 import { GuideHero } from "@/components/guide/guide-hero";
 import { GuidePage } from "@/components/guide/guide-page";
 import { FeatureGuideMobileNav } from "@/features/feature-guides/components/feature-guide-mobile-nav";
@@ -8,20 +7,20 @@ import {
   FEATURE_GUIDE_GROUPS,
   FEATURE_GUIDE_KEYS,
 } from "@/features/feature-guides/lib/feature-guides";
-import { usePublicPricing } from "@/features/landing/api/use-public-pricing";
+import { usePublicPricing } from "@/features/pricing/api/use-public-pricing";
 import { useActiveSectionId } from "@/hooks/use-active-section-id";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { FEATURE_GUIDES_ACTIVE_SECTION_OFFSET_PX } from "@/lib/constants/feature-guides";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import type { FeatureGuidePlanAvailability } from "@/lib/interfaces/feature-guides";
-import { GUIDE_PAGE_GUTTER_CLASS } from "@/lib/constants/guide";
+import { GUIDE_PAGE_GUTTER_CLASS, GUIDE_SECTION_TITLE_CLASS } from "@/lib/constants/guide";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
 export default function FeatureGuidesPage() {
   const { t } = useTranslation("features");
-  const pricingState = usePublicPricing();
+  const { pricingState } = usePublicPricing();
   const activeGuideKey = useActiveSectionId(
     FEATURE_GUIDE_KEYS,
     FEATURE_GUIDES_ACTIVE_SECTION_OFFSET_PX,
@@ -43,14 +42,12 @@ export default function FeatureGuidesPage() {
 
   return (
     <GuidePage
-      footer={<GuideFooter showOpenSourceLink showSignInLink />}
       sidebar={
         <FeatureGuideNav activeGuideKey={activeGuideKey} availability={availability} />
       }
       sidebarLabel={t("sidebar.label")}
     >
       <GuideHero
-        eyebrow={t("hero.eyebrow")}
         title={t("hero.title")}
         description={t("hero.description")}
       />
@@ -61,13 +58,12 @@ export default function FeatureGuidesPage() {
             <section
               key={group.key}
               aria-labelledby={`group-${group.key}`}
-              className="pt-10 first:pt-6 lg:first:pt-0"
+              className="pt-12 first:pt-8 md:pt-16 lg:first:pt-6"
             >
-              <div className="flex items-center gap-3 pb-2">
-                <group.icon aria-hidden className="size-5 text-primary" />
+              <div className="pb-6 md:pb-8">
                 <h2
                   id={`group-${group.key}`}
-                  className="font-heading text-sm font-medium text-primary"
+                  className={GUIDE_SECTION_TITLE_CLASS}
                 >
                   {t(`groups.${group.key}`)}
                 </h2>

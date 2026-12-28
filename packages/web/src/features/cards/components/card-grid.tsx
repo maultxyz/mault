@@ -9,11 +9,6 @@ import { LoadErrorCallout } from "@/components/load-error-callout";
 import { BulkJobCallouts } from "@/features/bulk-jobs/components/bulk-job-callout";
 import { ListPagination } from "@/components/list-pagination";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useModuleCount } from "@/features/calibration/api/use-module-count";
@@ -65,8 +60,12 @@ import {
   downloadCollectionCsv,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import {
+  useIncludesUnmatchedExportCards,
+  warnAboutUnmatchedExportCards,
+} from "@/features/cards/api/use-unmatched-export-cards-warning";
+import { CardExportMenu } from "@/features/cards/components/card-export-menu";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
-import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import {
   collectionCardGridPageQueryOptions,
   collectionCardPositionQueryOptions,
@@ -99,6 +98,9 @@ import { useViewedCollectionBulkEdits } from "@/features/collections/api/use-vie
 import { useCollectionCardActions } from "@/features/collections/api/use-collection-card-actions";
 import { useMarkCardsDownloaded } from "@/features/collections/api/use-mark-cards-downloaded";
 import { useViewedCollection } from "@/features/collections/api/use-viewed-collection";
+import { CardFilterSidebar } from "@/features/cards/components/card-filter-sidebar";
+import { CardResultsHeader } from "@/features/cards/components/card-results-header";
+import { useCardFilterSidebarOpen } from "@/features/cards/api/use-card-filter-sidebar-open";
 import { ShareMonitorLinkDialog } from "@/features/collections/components/share-monitor-link-dialog";
 import { CardDetailScopeContext } from "@/features/cards/api/use-card-detail-scope";
 import {
@@ -108,6 +110,7 @@ import {
 import { collectionViewPath } from "@/lib/constants/collections";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { cn } from "@/lib/utils";
+import { useSkeletonReveal } from "@/hooks/use-skeleton-reveal";
 import { useElementHeight } from "@/hooks/use-element-height";
 import {
   CARD_GRID_DENSITY_CLASS,
@@ -127,10 +130,8 @@ import {
 import {
   IconAlbum,
   IconBox,
-  IconChevronDown,
   IconDownload,
   IconFileImport,
-  IconLoader2,
   IconPhotoUp,
   IconTextScan2,
 } from "@tabler/icons-react";
@@ -146,6 +147,7 @@ import {
   groupCardsByScanTime,
   toReviewGridCard,
   type GroupedScannedCard,
+  type MarketplaceKey,
   type ScanTimelineBlock,
   hasAlternativeMatches,
 } from "@magic-vault/shared";
@@ -183,7 +185,7 @@ import {
 } from "@/lib/constants/cards";
 import { useCollectionLocks, useSessionViewersByGuid } from "@/lib/app-stream";
 
-export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
+export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGridProps = {}) {
   const { t } = useTranslation("cards");
   const {
     collection: viewedCollection,
@@ -194,7 +196,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   } = useViewedCollection();
   const viewedCardActions = useCollectionCardActions(viewedCollection?.guid);
   const {
-    removeCardsWithUndo,
+    deleteCards,
     setCardsCondition,
     setCardsTags,
     setCardsFoilType,
@@ -258,6 +260,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     sortKey,
     setSortKey,
     sortableFields,
+    filterableFields,
+    showsAdvancedFilters,
     activeFilterCount,
   } = useCardQueryState(
     fieldDefinitions,
@@ -290,6 +294,10 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const isGridReviewing =
     !openScanId && reviewParam === CARD_REVIEW_GRID_PARAM_VALUE;
   const isMobile = useIsMobile();
+  const hasMobileQuickAdd = useFeatureFlag("mobileScanTools");
+  const canQuickAdd = !isMobile || hasMobileQuickAdd;
+  const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useCardFilterSidebarOpen();
+  const hasFilterSidebar = offersFilterSidebar && showsAdvancedFilters && !isMobile;
   const { isDraggingCard } = useExternalCardDrop({
     collectionGuid: viewedCollection?.guid,
     isEnabled: !!viewedCollection && !isMobile && !isGridReviewing,
@@ -651,12 +659,18 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     }
   };
   const latestSelectGridTileRef = useRef(selectGridTile);
+  const latestOpenScanIdRef = useRef(setOpenScanId);
   useLayoutEffect(() => {
     latestSelectGridTileRef.current = selectGridTile;
+    latestOpenScanIdRef.current = setOpenScanId;
   });
   const selectCardGridTile = useCallback(
     (key: string, options: SelectToggleOptions) =>
       latestSelectGridTileRef.current(key, options),
+    [],
+  );
+  const openCardGridTile = useCallback(
+    (scanId: string) => latestOpenScanIdRef.current(scanId),
     [],
   );
   const scanTimelineBlocks = useMemo(
@@ -881,19 +895,22 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     confirmDeleteExported || (storageLocked && !!exportedScanIds),
   );
 
+  const includesUnmatchedCards = useIncludesUnmatchedExportCards();
   const handleExportSelected = useCallback(
-    async (adapter: ExportAdapter) => {
+    async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null, scanIds?: string[]) => {
       if (!collectionGuid) return;
       setExportingSelected(true);
       try {
-        const exportedIds = [...selectedIds];
-        await downloadCollectionCsv(
+        const exportedIds = scanIds ?? [...selectedIds];
+        const exportName = viewedCollection?.name ?? "collection";
+        const unmatchedCards = await downloadCollectionCsv(
           collectionGuid,
           adapter,
-          viewedCollection?.name ?? "collection",
-          { scanIds: exportedIds, combineDuplicates: true },
+          exportName,
+          { scanIds: exportedIds, combineDuplicates: true, listedOn, includesUnmatchedCards },
         );
         markCardsDownloaded(exportedIds);
+        await warnAboutUnmatchedExportCards(adapter, unmatchedCards, exportName);
         if (!readOnly) setExportedScanIds(exportedIds);
       } catch (err) {
         console.error("Failed to export selected cards:", err);
@@ -908,9 +925,12 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
       viewedCollection?.name,
       readOnly,
       markCardsDownloaded,
+      includesUnmatchedCards,
       t,
     ],
   );
+
+  const exportSourceCollectionGuids = useMemo(() => (collectionGuid ? [collectionGuid] : []), [collectionGuid]);
 
   const handleMoveExported = useCallback(
     (locationGuid: string) =>
@@ -923,6 +943,10 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   );
 
   const [moveSelectedOpen, setMoveSelectedOpen] = useState(false);
+  const selectedScanIdsToMove = useMemo(
+    () => Array.from(selectedIds),
+    [selectedIds],
+  );
   const handleMoveSelected = useCallback(
     (locationGuid: string) =>
       moveCards({
@@ -946,27 +970,31 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
 
   const handleDeleteExported = useCallback(() => {
     if (!exportedScanIds) return;
-    removeCardsWithUndo(exportedScanIds);
+    deleteCards(exportedScanIds);
     setSelectedIds((prev) => {
       const next = new Set(prev);
       for (const id of exportedScanIds) next.delete(id);
       return next;
     });
-  }, [exportedScanIds, removeCardsWithUndo, setSelectedIds]);
+  }, [exportedScanIds, deleteCards, setSelectedIds]);
 
   const handleBulkDelete = useCallback(() => {
-    removeCardsWithUndo(Array.from(selectedIds));
+    deleteCards(Array.from(selectedIds));
     setSelectedIds(new Set());
-  }, [removeCardsWithUndo, selectedIds, setSelectedIds]);
+  }, [deleteCards, selectedIds, setSelectedIds]);
 
   const handleClearSession = useCallback(async () => {
     clearCards();
   }, [clearCards]);
 
+  const skeletonRevealClass = useSkeletonReveal(
+    !!viewedCollection && pagePending && !isCardListHidden,
+  );
+
   if (viewedCollection && pagePending && !isCardListHidden) {
     return (
       <>
-        <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-2xl p-2 border-b">
+        <div className="sticky top-0 z-50 bg-background/95 p-2 border-b">
           <div className="flex min-w-0 flex-row items-center gap-1.5">
             {toolbarLeading}
             <Skeleton className="h-7 min-w-0 flex-1 rounded-lg max-md:h-11" />
@@ -978,7 +1006,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         </div>
         <div className="p-2 flex-1">
           {viewMode === "list" ? (
-            <div className="overflow-hidden rounded-card bg-card px-2 py-1">
+            <div className="overflow-hidden rounded-card border bg-card px-2 py-1">
               <ListSkeleton rows={10} leading="thumbnail" hasSubtitle hasTrailing />
             </div>
           ) : (
@@ -1050,7 +1078,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         collectionGuid={viewedCollection.guid}
         initialQuery={addCardInitialQuery}
       />
-      {!isMobile && (
+      {canQuickAdd && (
         <QuickAddDialog
           open={quickAddOpen}
           onOpenChange={setQuickAddOpen}
@@ -1184,13 +1212,14 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         condition={openEntry.condition}
         language={openEntry.language}
         binNumber={openEntry.binNumber}
+        isBinEmptied={openEntry.isBinEmptied}
         routeReason={openEntry.routeReason}
         onClose={() => setOpenScanId(null)}
         onRemove={
           readOnly
             ? undefined
             : () => {
-                removeCardsWithUndo([openEntry.scanId]);
+                deleteCards([openEntry.scanId]);
                 if (isReviewing) {
                   reviewSession.forget(openEntry.scanId);
                   reviewQueueStore.markRemoved(openEntry.scanId);
@@ -1248,6 +1277,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     quantity: entry.quantity,
     isFoil: entry.isFoil,
     foilType: entry.foilType,
+    stamp: entry.stamp,
     condition: entry.condition,
     isDownloaded: entry.isDownloaded,
     marketplaceListings: canListOnMarketplaces ? entry.marketplaceListings : undefined,
@@ -1267,7 +1297,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
       isSelected={isItemSelected(entry)}
       canListOnMarketplaces={canListOnMarketplaces}
       showsRouteReasons={showsRouteReasons}
-      onOpenScan={setOpenScanId}
+      onOpenScan={openCardGridTile}
       onSelectScan={selectCardGridTile}
     />
   );
@@ -1328,7 +1358,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     entries: GroupedScannedCard[],
     stickyHeaderTop?: string,
   ) => (
-    <div className="rounded-card bg-card">
+    <div className="rounded-card border bg-card">
       <ScannedCardTable
         rows={entries.map(toCardTableRow)}
         stickyHeaderTop={stickyHeaderTop}
@@ -1350,7 +1380,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
       <BulkJobCallouts subjectGuid={collectionGuid} className="px-2 pt-2" />
       <div
         ref={setToolbarElement}
-        className="sticky top-0 z-50 bg-background/80 backdrop-blur-2xl p-2 border-b"
+        className="sticky top-0 z-50 bg-background/95 p-2 border-b"
       >
         <CardToolbar
           leading={toolbarLeading}
@@ -1360,6 +1390,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           sortKey={sortKey}
           onSortChange={setSortKey}
           sortableFields={sortableFields}
+          filterableFields={filterableFields}
+          showsAdvancedFilters={showsAdvancedFilters}
           onExport={() => setSummaryOpen(true)}
           onStartReview={startReview}
           needsReviewCount={reviewCount?.totalCount ?? 0}
@@ -1396,6 +1428,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           onGroupDuplicatesChange={handleGroupDuplicatesChange}
           scanTimeline={scanTimeline}
           onScanTimelineChange={handleScanTimelineChange}
+          isFilterSidebarOpen={isFilterSidebarOpen}
+          onFilterSidebarOpenChange={hasFilterSidebar ? setIsFilterSidebarOpen : undefined}
         />
         {collectionGuid && !readOnly && (
           <ShareMonitorLinkDialog
@@ -1405,6 +1439,43 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           />
         )}
       </div>
+      <div className="flex min-w-0 flex-1">
+      {hasFilterSidebar && isFilterSidebarOpen && (
+        <CardFilterSidebar
+          stickyTop={`${toolbarHeight}px`}
+          filterableFields={filterableFields}
+          activeFilters={filters}
+          onFiltersChange={setFilters}
+          availableRarities={stats?.rarities ?? []}
+          availableColors={stats?.colors ?? []}
+          availableFoilTypes={stats?.foilTypes ?? []}
+          filterFacets={stats ?? undefined}
+          binCount={computeBinCount(moduleCount)}
+          openBuyGuid={openBuyGuid}
+          unmatchedCount={unmatchedCount}
+          onShowUnmatched={() => inlineUnmatched.open(null)}
+        />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+      {hasFilterSidebar && (
+        <div className="px-2 pt-2">
+          <CardResultsHeader
+            sortKey={sortKey}
+            onSortChange={setSortKey}
+            sortableFields={sortableFields}
+            scanTimeline={scanTimeline}
+            filterableFields={filterableFields}
+            activeFilters={filters}
+            onFiltersChange={setFilters}
+            availableRarities={stats?.rarities ?? []}
+            availableColors={stats?.colors ?? []}
+            availableFoilTypes={stats?.foilTypes ?? []}
+            filterFacets={stats ?? undefined}
+            binCount={computeBinCount(moduleCount)}
+            openBuyGuid={openBuyGuid}
+          />
+        </div>
+      )}
       {totalCards === 0 &&
         visiblePendingScanCards.length === 0 &&
         gridTiles.length === 0 && (
@@ -1486,7 +1557,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
             {viewMode === "list" ? (
               renderCardList(pagedCards, `${toolbarHeight}px`)
             ) : (
-              <div className={CARD_GRID_DENSITY_CLASS[density]}>
+              <div className={cn(CARD_GRID_DENSITY_CLASS[density], skeletonRevealClass)}>
                 {visiblePendingScanCards.map((pendingScanCard) => (
                   <PendingScanCardItem
                     key={`pending-${pendingScanCard.scanId}`}
@@ -1513,6 +1584,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
             />
           </>
         )}
+      </div>
+      </div>
       </div>
 
       {totalSelectedCount > 0 && (
@@ -1546,28 +1619,20 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           )}
           {selectedIds.size > 0 && (
             <>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    disabled={exportingSelected || exportAdapters.length === 0}
-                    className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                  />
-                }
-              >
-                {exportingSelected ? (
-                  <IconLoader2 className="animate-spin motion-reduce:animate-none" />
-                ) : (
-                  <IconDownload />
-                )}
-                {exportingSelected ? t("cardGrid.exporting") : t("cardGrid.export")}
-                <IconChevronDown />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="center" side="top">
-                <ExportFormatMenuItems adapters={exportAdapters} onSelect={handleExportSelected} />
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <CardExportMenu
+              adapters={exportAdapters}
+              cardCount={selectedIds.size}
+              exportName={viewedCollection?.name ?? ""}
+              sourceCollectionGuids={exportSourceCollectionGuids}
+              loadScanIds={async () => [...selectedIds]}
+              isExporting={exportingSelected}
+              label={t("cardGrid.export")}
+              exportingLabel={t("cardGrid.exporting")}
+              buttonVariant="ghost"
+              buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+              side="top"
+              onExportCsv={handleExportSelected}
+            />
                 <CardBulkEditMenu
                   foilOptions={foilOptions}
                   tags={availableCardTags}
@@ -1682,13 +1747,16 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
       <MoveToLocationDialog
         open={moveSelectedOpen}
         count={selectedIds.size}
+        scanIds={selectedScanIdsToMove}
         isMoving={isMoving || isMovingToCollection}
         showLocations={!storageLocked}
         sourceCollectionGuid={collectionGuid}
         onOpenChange={setMoveSelectedOpen}
         onMove={handleMoveSelected}
         onMoveToCollection={handleMoveSelectedToCollection}
+        onMovedByRules={() => setSelectedIds(new Set())}
       />
+
 
       <ExportedCardsDialog
         open={exportedScanIds != null && !storageLocked && !confirmDeleteExported}

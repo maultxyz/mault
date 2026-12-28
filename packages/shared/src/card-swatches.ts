@@ -1,8 +1,11 @@
 import {
   CARD_COLOR_NAME_HEX,
   CARD_COLOR_SYMBOL_SWATCHES,
+  COLORLESS_LABEL_GAME_KEYS,
+  NO_COLOR_LABEL,
   SWATCH_FALLBACK_PALETTE,
 } from "./constants/card-colors.constant";
+import { CARD_COLORLESS_FILTER_KEY } from "./constants/collection-cards.constant";
 import {
   GAME_RARITY_HEX_COLORS,
   RARITY_ABBREVIATION_MAX_LENGTH,
@@ -94,10 +97,12 @@ export function sortRarities<T extends { key: string; count: number }>(
   });
 }
 
-export function cardColorSwatch(key: string): CardColorSwatch {
+export function cardColorSwatch(key: string, gameKey?: string | null): CardColorSwatch {
   const symbol = CARD_COLOR_SYMBOL_SWATCHES[key];
+  const hasNoColorName =
+    key === CARD_COLORLESS_FILTER_KEY && !(gameKey && COLORLESS_LABEL_GAME_KEYS.includes(gameKey));
   return {
-    label: symbol?.label ?? key,
+    label: hasNoColorName ? NO_COLOR_LABEL : (symbol?.label ?? key),
     hex:
       symbol?.hex ??
       CARD_COLOR_NAME_HEX[normalizeSwatchKey(key)] ??

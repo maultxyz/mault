@@ -1,5 +1,11 @@
 import {
   BULK_SCAN_IDS_MAX,
+  binConditionSchema,
+  CARD_COLOR_MATCHES,
+  CARD_FIELD_CONDITIONS_MAX,
+  cardFiltersForRequest,
+  DEFAULT_CARD_COLOR_MATCH,
+  splitCardSortKeys,
   CARD_DUPLICATES_SORT_FIELD,
   CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
   CARD_PRICE_CHANGE_SORT_FIELD,
@@ -78,6 +84,8 @@ import {
 } from "../../lib/constants/card-prices";
 import {
   cardPricesJoinSql,
+  cardWithoutSavedPricesSql,
+  cardWithStoredPricesSql,
   joinedCardPricesJsonSql,
   joinedScannedCardPriceChangeAmountSql,
   joinedScannedCardPriceChangeRatioSql,
@@ -86,6 +94,7 @@ import {
 } from "../../lib/card-price-sql";
 import { cardCatalogJoinSql } from "../../lib/card-catalog-sql";
 import { isListedOnMarketplaceSql } from "../../lib/marketplace-listings";
+import { cardColorCountsSql, cardColorFilterSql, cardFieldConditionsSql } from "../../lib/card-field-filter-sql";
 import {
   CARD_CATALOG_ALIAS,
   CATALOG_CC_ALIAS_COLUMNS,
@@ -105,6 +114,8 @@ const cardFilterPriceBoundSchema = z.number().finite().min(0).nullable().default
 
 const cardFiltersSchema = z.object({
   colors: z.array(z.string()).default([]),
+  colorMatch: z.enum(CARD_COLOR_MATCHES).optional(),
+  fieldConditions: z.array(binConditionSchema).max(CARD_FIELD_CONDITIONS_MAX).optional(),
   rarities: z.array(z.string()).default([]),
   bins: z.array(z.number().int().nullable()).default([]),
   needsAttention: z.boolean().default(false),
@@ -148,8 +159,8 @@ function parseJsonParam<T>(
 export function parseCardsQuery(
   params: Record<string, string | undefined>,
 ): CollectionCardsQuery {
-  const filters: CardFilters =
-    parseJsonParam(params.filters, cardFiltersSchema) ?? EMPTY_CARD_FILTERS;
+  const parsedFilters = parseJsonParam(params.filters, cardFiltersSchema);
+  const filters: CardFilters = parsedFilters ? cardFiltersForRequest(parsedFilters) : EMPTY_CARD_FILTERS;
   return {
     search: (params.search ?? "").toLowerCase().trim(),
     sort: params.sort || null,
@@ -281,10 +292,10 @@ function fieldValueSql(path: string): SQL {
   const segments = path.split(".");
   const saved = sql`COALESCE(${CATALOG_CC_ALIAS_COLUMNS.data} #> ${pgTextArray(segments)}::text[], cc.card #> ${pgTextArray(["raw", ...segments])}::text[], cc.card #> ${pgTextArray(segments)}::text[])`;
   if (isCardPriceKey(path)) {
-    return sql`COALESCE(to_jsonb(${sql.raw(`cp.${CARD_PRICE_COLUMNS[path]}`)}), ${saved})`;
+    return sql`to_jsonb(${sql.raw(`cp.${CARD_PRICE_COLUMNS[path]}`)})`;
   }
   if (isCardPriceDetailKey(segments[0])) {
-    return sql`COALESCE(cp.details #> ${pgTextArray(segments)}::text[], ${saved})`;
+    return sql`(cp.details #> ${pgTextArray(segments)}::text[])`;
   }
   return saved;
 }
@@ -299,10 +310,10 @@ export function cardQueryFiltersByPrice({ filters }: CollectionCardsQuery): bool
 
 export function collectionCardFilterSql(
   query: CollectionCardsQuery,
-  collection: Pick<CardsCollection, "gameKey" | "pricing">,
+  collection: Pick<CardsCollection, "gameKey" | "pricing" | "fieldDefinitions">,
   keepScanId?: string,
 ): SQL {
-  return cardFilterSql(query, keepScanId, collection.pricing, collection.gameKey);
+  return cardFilterSql(query, keepScanId, collection.pricing, collection.gameKey, collection.fieldDefinitions);
 }
 
 export function cardFilterSql(
@@ -310,6 +321,7 @@ export function cardFilterSql(
   keepScanId?: string,
   pricing: OrgPricing | null = null,
   searchGameKey?: string | null,
+  fieldDefinitions: FieldMeta[] = [],
 ): SQL {
   const conditions: SQL[] = [];
 
@@ -322,18 +334,13 @@ export function cardFilterSql(
   }
 
   if (filters.colors.length > 0) {
-    const named = filters.colors.filter((c) => c !== "C");
-    const parts: SQL[] = [];
-    if (filters.colors.includes("C")) {
-      parts.push(sql`jsonb_array_length(${COLOR_IDENTITY}) = 0`);
-    }
-    if (named.length > 0) {
-      parts.push(
-        sql`jsonb_exists_any(${COLOR_IDENTITY}, ${pgTextArray(named)}::text[])`,
-      );
-    }
-    conditions.push(sql`(${sql.join(parts, sql` OR `)})`);
+    conditions.push(
+      cardColorFilterSql(filters.colors, filters.colorMatch ?? DEFAULT_CARD_COLOR_MATCH, COLOR_IDENTITY),
+    );
   }
+
+  const fieldConditions = cardFieldConditionsSql(filters.fieldConditions, fieldDefinitions);
+  if (fieldConditions) conditions.push(fieldConditions);
 
   if (filters.rarities.length > 0) {
     conditions.push(sql`${CATALOG_CC_ALIAS_COLUMNS.rarity} = ${anyOf(filters.rarities)}`);
@@ -443,17 +450,33 @@ export function cardQueryUsesCatalog(
   return (
     filters.colors.length > 0 ||
     filters.rarities.length > 0 ||
+    cardQueryFiltersByFields({ filters }) ||
     !!search ||
-    parseCardSort(sort, sortScope)?.kind === "field"
+    parseCardSorts(sort, sortScope).some((parsed) => parsed.kind === "field")
   );
 }
 
-function parseCardSort(
-  sort: string | null,
+export function cardQueryFiltersByFields({ filters }: Pick<CollectionCardsQuery, "filters">): boolean {
+  return (filters.fieldConditions?.length ?? 0) > 0;
+}
+
+function parseCardSorts(sort: string | null, sortScope: CardSortScope): ParsedCardSort[] {
+  const parsed = splitCardSortKeys(sort).flatMap((sortKey) => {
+    const single = parseSingleCardSort(sortKey, sortScope);
+    return single ? [single] : [];
+  });
+  if (parsed[0]?.kind === "duplicates") return [parsed[0]];
+  return parsed.filter((single) => single.kind !== "duplicates");
+}
+
+function parseCardSort(sort: string | null, sortScope: CardSortScope): ParsedCardSort | null {
+  return parseCardSorts(sort, sortScope)[0] ?? null;
+}
+
+function parseSingleCardSort(
+  sort: string,
   { fieldDefinitions, pricing }: CardSortScope,
 ): ParsedCardSort | null {
-  if (!sort || sort === DEFAULT_CARD_SORT) return null;
-
   const split = sort.lastIndexOf("-");
   const field = sort.slice(0, split);
   const dir = sort.slice(split + 1);
@@ -484,17 +507,18 @@ export function sortUsesStoredPrices(
   sort: string | null,
   sortScope: CardSortScope,
 ): boolean {
-  const parsed = parseCardSort(sort, sortScope);
-  if (!parsed || parsed.kind === "duplicates") return false;
-  if (
-    parsed.kind === "price" ||
-    parsed.kind === "priceChange" ||
-    parsed.kind === "priceChangeAmount"
-  ) {
-    return true;
-  }
-  const { path } = parsed.meta;
-  return isCardPriceKey(path) || isCardPriceDetailKey(path.split(".")[0]);
+  return parseCardSorts(sort, sortScope).some((parsed) => {
+    if (parsed.kind === "duplicates") return false;
+    if (
+      parsed.kind === "price" ||
+      parsed.kind === "priceChange" ||
+      parsed.kind === "priceChangeAmount"
+    ) {
+      return true;
+    }
+    const { path } = parsed.meta;
+    return isCardPriceKey(path) || isCardPriceDetailKey(path.split(".")[0]);
+  });
 }
 
 function duplicatesOrderSql(
@@ -528,8 +552,15 @@ export function cardSortKeySql(
   sort: string | null,
   sortScope: CardSortScope,
 ): SQL | null {
-  const parsed = parseCardSort(sort, sortScope);
-  if (!parsed || parsed.kind === "duplicates") return null;
+  const keys = parseCardSorts(sort, sortScope).flatMap((parsed) => {
+    const key = parsedCardSortKeySql(parsed);
+    return key ? [key] : [];
+  });
+  return keys.length > 0 ? sql.join(keys, sql`, `) : null;
+}
+
+function parsedCardSortKeySql(parsed: ParsedCardSort): SQL | null {
+  if (parsed.kind === "duplicates") return null;
   const direction = parsed.dir === "asc" ? sql`ASC` : sql`DESC`;
 
   if (parsed.kind === "price") {
@@ -1044,7 +1075,7 @@ export async function loadAllCards(
   { includesAlternativeMatches = true }: LoadAllCardsOptions = {},
 ) {
   const result = await tx.execute(sql`
-    SELECT cc.guid, (cc.card || COALESCE(${joinedCardPricesJsonSql()}, '{}'::jsonb)) AS card,
+    SELECT cc.guid, (${cardWithoutSavedPricesSql(sql`cc.card`)} || COALESCE(${joinedCardPricesJsonSql()}, '{}'::jsonb)) AS card,
       ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
       cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
       cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
@@ -1113,9 +1144,7 @@ function cardStatsJsonSql(source: SQL): SQL {
     ),
     'colors', (
       SELECT COALESCE(json_agg(c), '[]'::json) FROM (
-        SELECT color AS key, count(*)::int AS count
-        FROM ${source}, jsonb_array_elements_text(colors) AS color
-        GROUP BY color
+        ${cardColorCountsSql(source)}
       ) c
     ),
     'foilTypes', (
@@ -1160,6 +1189,7 @@ function cardStatsCtesSql(
   source: CardStatsSource,
   filter: SQL,
   pricing: OrgPricing,
+  filterReadsCatalogData = false,
 ): SQL {
   const price = sql`COALESCE(${joinedScannedCardPriceSql(pricing, CC_ALIAS_SQL_COLUMNS, "cp")}, 0)`;
   const keys = sql.raw(CARD_STATS_KEYS_CTE);
@@ -1178,7 +1208,7 @@ function cardStatsCtesSql(
     ),
     ${sql.raw(CARD_STATS_CATALOG_CTE)} AS MATERIALIZED (
       SELECT cat.game_key, cat.lang, cat.card_id, cat.set_name, cat.rarity,
-        cat.color_identity, cat.search_text
+        cat.color_identity, cat.search_text${filterReadsCatalogData ? sql`, cat.data` : sql``}
       FROM ${keys} k
       JOIN cards cat ON cat.game_key = k.game_key AND cat.lang = k.lang AND cat.card_id = k.card_id
     ),
@@ -1242,9 +1272,10 @@ export async function loadCardStats(
   collection: { id: number; gameKey: string | null; lang: string },
   filter: SQL,
   pricing: OrgPricing,
+  filterReadsCatalogData = false,
 ): Promise<{ all: CardStatsAggregate; filtered: CardStatsAggregate }> {
   const result = await tx.execute(sql`
-    WITH ${cardStatsCtesSql(collectionStatsSource(collection), filter, pricing)},
+    WITH ${cardStatsCtesSql(collectionStatsSource(collection), filter, pricing, filterReadsCatalogData)},
     filtered AS (SELECT * FROM base WHERE in_filter)
     SELECT
       ${cardStatsJsonSql(sql`base`)} AS all_stats,
@@ -1378,7 +1409,8 @@ export async function loadBinContents(
   if (bins.length === 0) return [];
   const collectionId = collection.id;
   const result = await tx.execute(sql`
-    SELECT cc.guid::text AS guid, cc.bin_number, cc.card, cc.is_foil, cc.foil_type,
+    SELECT cc.guid::text AS guid, cc.bin_number,
+      ${cardWithStoredPricesSql(sql`cc.card`, CC_ALIAS_SQL_COLUMNS)} AS card, cc.is_foil, cc.foil_type,
       ${SCANNED_AT_MS} AS scanned_at_ms
     ${binWindowsJoin(collectionId, bins)}
     ORDER BY cc.scanned_at DESC, cc.id DESC

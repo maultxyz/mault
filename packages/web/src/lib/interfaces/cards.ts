@@ -1,4 +1,10 @@
-import type { ScanRouteReason } from "@magic-vault/shared";
+import type { RuleFieldScope } from "@/lib/interfaces/bins";
+import type {
+  BinCondition,
+  ScanRouteReason,
+  WrappedSlide,
+  WrappedStorySlide,
+} from "@magic-vault/shared";
 import type { useCardActions } from "@/features/cards/api/use-card-actions";
 import type {
   FetchQueryOptions,
@@ -25,8 +31,11 @@ import type {
   CollectionCsvParseResult,
   DeckLinkImport,
   DeckLinkSource,
+  ExportAdapter,
   FieldMeta,
   GroupedScannedCard,
+  Marketplace,
+  MarketplaceKey,
   OcrOverlayRegion,
   OcrRegion,
   PlayingCard,
@@ -39,6 +48,7 @@ import type {
   ScannedCard,
   ScanTimelineBlock,
   ScanTimelineGrouping,
+  UnmatchedExportCard,
   PrintingMarkRegion,
   MatchedScanDiagnostics,
 } from "@magic-vault/shared";
@@ -110,6 +120,7 @@ export interface CardSortOptionsProps {
   onSortChange: (key: string | null) => void;
   sortableFields: FieldMeta[];
   defaultSortLabel?: string;
+  showsThenSort?: boolean;
 }
 
 export interface CardDetailsListProps {
@@ -340,6 +351,7 @@ export interface PriceTableProps {
 
 export interface PriceHeadlineProps {
   label: string;
+  note?: string;
   price: number | null;
   foilPrice: number | null;
   priceAtScan?: number | null;
@@ -440,7 +452,7 @@ export interface AddCardButtonGroupProps {
   className?: string;
 }
 
-export interface CardToolbarProps {
+export interface CardToolbarProps extends CardFilterSidebarToggleProps {
   leading?: ReactNode;
   onShareLink?: () => void;
   onAddCard?: () => void;
@@ -453,6 +465,8 @@ export interface CardToolbarProps {
   sortKey: string | null;
   onSortChange: (key: string | null) => void;
   sortableFields: FieldMeta[];
+  filterableFields?: FieldMeta[];
+  showsAdvancedFilters?: boolean;
   onExport?: () => void;
   onStartReview?: () => void;
   needsReviewCount?: number;
@@ -491,6 +505,81 @@ export interface StorageDeleteWarningProps {
   className?: string;
 }
 
+export type RunCardExport = (
+  adapter: ExportAdapter,
+  listedOn?: MarketplaceKey | null,
+  scanIds?: string[],
+) => Promise<void>;
+
+export interface CardExportMenuItemsProps {
+  adapters: ExportAdapter[];
+  offersPhotoZip: boolean;
+  isPhotoZipLocked: boolean;
+  onExportCsv: (adapter: ExportAdapter) => void;
+  onExportPhotos: () => void;
+}
+
+export interface CardExportMenuProps {
+  adapters: ExportAdapter[];
+  cardCount: number;
+  exportName: string;
+  sourceCollectionGuids: string[];
+  loadScanIds: () => Promise<string[]>;
+  isExporting: boolean;
+  label: string;
+  exportingLabel: string;
+  buttonVariant?: "default" | "ghost";
+  buttonClassName?: string;
+  side?: "top" | "bottom";
+  onExportCsv: RunCardExport;
+  onPhotoZipStarted?: () => void;
+  nestedDialogs?: boolean;
+}
+
+export interface ExportByRulesFormProps {
+  scope: RuleFieldScope;
+  cardCount: number;
+  sourceCollectionGuids: string[];
+  loadScanIds: () => Promise<string[]>;
+  adapters: ExportAdapter[];
+  offersPhotoZip: boolean;
+  isPhotoZipLocked: boolean;
+  onExportCsv: (adapter: ExportAdapter, scanIds: string[]) => void;
+  onExportPhotos: (scanIds: string[]) => void;
+  onClose: () => void;
+}
+
+export interface ExportByRulesDialogProps extends Omit<ExportByRulesFormProps, "onClose"> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface ExportListingDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  marketplaces: Marketplace[];
+  suggestedMarketplace: MarketplaceKey | null;
+  cardCount: number;
+  onExport: (listedOn: MarketplaceKey | null) => void;
+  drawerOnMobile?: boolean;
+}
+
+export interface ExportListingPrompt {
+  startExport: (adapter: ExportAdapter, scanIds?: string[]) => void;
+  dialog: ExportListingDialogProps;
+}
+
+export interface UnmatchedExportCardsRequest {
+  cards: UnmatchedExportCard[];
+  source: PriceSource;
+  exportName: string;
+}
+
+export interface PendingUnmatchedExportCards extends UnmatchedExportCardsRequest {
+  isOpen: boolean;
+  resolve: () => void;
+}
+
 export interface ExportedCardsDialogProps {
   open: boolean;
   count: number;
@@ -527,6 +616,7 @@ export interface ScannedCardItemProps {
   isReviewed?: boolean;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string | null;
   condition?: CardCondition;
   language?: string | null;
   isDownloaded?: boolean;
@@ -547,6 +637,7 @@ export interface ScannedCardTableRow {
   quantity: number;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string;
   condition?: CardCondition;
   isDownloaded?: boolean;
   marketplaceListings?: CardMarketplaceListings;
@@ -574,6 +665,7 @@ export interface ScannedCardTableProps {
 
 export interface CardGridProps {
   toolbarLeading?: ReactNode;
+  offersFilterSidebar?: boolean;
 }
 
 export interface SelectionActionBarProps {
@@ -622,11 +714,46 @@ export interface CardContextMenuProps {
   children: ReactNode;
 }
 
+export interface CardContextMenuItemsProps {
+  entry: GroupedScannedCard;
+  isSelected: boolean;
+  onOpen: () => void;
+  onToggleSelect: () => void;
+  onRequestMove: () => void;
+  onRequestRemove: () => void;
+}
+
+export interface CardHoverActionsLayerProps {
+  entry: GroupedScannedCard;
+  anchorRef: RefObject<HTMLDivElement | null>;
+  isHovered: boolean;
+  openMenuCount: number;
+  onMenuOpenChange: (open: boolean) => void;
+  onPointerEnter: (event: PointerEvent) => void;
+  onPointerLeave: () => void;
+  onRequestMove: () => void;
+  onRequestRemove: () => void;
+}
+
+export interface CardActionDialogsProps {
+  entry: GroupedScannedCard;
+  isConfirmRemoveOpen: boolean;
+  onConfirmRemoveOpenChange: (open: boolean) => void;
+  isMoveToLocationOpen: boolean;
+  onMoveToLocationOpenChange: (open: boolean) => void;
+}
+
 export interface ClearCardQueryButtonProps {
   searchQuery: string;
   activeFilterCount: number;
   onClear: () => void;
   className?: string;
+}
+
+export interface CollectionExportDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  collection: Collection;
 }
 
 export interface SessionSummaryDialogProps {
@@ -640,36 +767,21 @@ export interface SessionSummaryDialogProps {
   gridFilterCount: number;
 }
 
-export type WrappedStorySlide = Exclude<WrappedSlide, { type: "outro" }>;
+export interface WrappedSlideContentProps {
+  slide: WrappedStorySlide;
+  active: boolean;
+  collectionName: string;
+}
 
-export type WrappedSlide =
-  | { key: string; type: "intro" }
-  | { key: string; type: "total"; count: number }
-  | { key: string; type: "unique"; uniqueCount: number; totalCount: number }
-  | { key: string; type: "set"; name: string; count: number }
-  | {
-      key: string;
-      type: "rarity";
-      rarities: ScanStats["rarities"];
-      total: number;
-    }
-  | {
-      key: string;
-      type: "color";
-      label: string;
-      bg: string;
-      count: number;
-      total: number;
-    }
-  | { key: string; type: "mvp"; name: string; price: number }
-  | { key: string; type: "value"; totalValue: number; avgValue: number }
-  | {
-      key: string;
-      type: "speed";
-      cardsPerHour: number | null;
-      elapsedMs: number;
-    }
-  | { key: string; type: "outro" };
+export interface WrappedStoryDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  slides: WrappedSlide[];
+  collectionName: string;
+  outroTitle: string;
+  outro: ReactNode;
+  children?: ReactNode;
+}
 
 export interface CardFiltersSearchParamsState {
   filters: CardFilters;
@@ -795,6 +907,7 @@ export interface CardDetailPanelProps {
   condition?: CardCondition;
   language?: string;
   binNumber?: number;
+  isBinEmptied?: boolean;
   routeReason?: ScanRouteReason;
   onPrev?: () => void;
   onNext?: () => void;
@@ -893,6 +1006,75 @@ export interface CardFilterFieldsProps {
   unmatchedCount?: number;
   onShowUnmatched?: () => void;
   openBuyGuid?: string | null;
+  filterableFields?: FieldMeta[];
+  showsAdvancedFilters?: boolean;
+}
+
+export type CardFilterPanelProps = Omit<CardFilterFieldsProps, "activeFilterCount" | "showsAdvancedFilters">;
+
+export type CardFilterPanelGroup = "card" | "copies" | "selling";
+
+export interface CardFilterPanelItem {
+  key: string;
+  group: CardFilterPanelGroup;
+  label: string;
+  summary: string | null;
+  clear: () => void;
+  renderContent: () => ReactNode;
+}
+
+export interface CardFieldFacetFilterProps {
+  field: FieldMeta;
+  conditions: BinCondition[];
+  onConditionsChange: (conditions: BinCondition[]) => void;
+}
+
+export interface CardRangeFilterProps {
+  label: string;
+  inputType: "number" | "date";
+  min: string | null;
+  max: string | null;
+  onChange: (range: { min: string | null; max: string | null }) => void;
+}
+
+export interface CardTextFilterProps {
+  label: string;
+  value: string;
+  onChange: (text: string) => void;
+}
+
+export interface CardResultsHeaderProps extends CardFilterPanelProps, CardSortSelectProps {
+  scanTimeline?: CardScanTimeline;
+}
+
+export interface CardFilterSidebarProps extends CardFilterPanelProps {
+  stickyTop: string;
+  scrollAreaPaddingBottom?: string;
+  className?: string;
+}
+
+export interface CardSortSelectProps {
+  sortKey: string | null;
+  onSortChange: (key: string | null) => void;
+  sortableFields: FieldMeta[];
+  defaultSortLabel?: string;
+}
+
+export interface CardFilterSidebarToggleButtonProps {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  activeFilterCount: number;
+}
+
+export interface CardFilterSidebarToggleProps {
+  isFilterSidebarOpen?: boolean;
+  onFilterSidebarOpenChange?: (isOpen: boolean) => void;
+}
+
+export interface CardThenSortSelectProps {
+  sortKey: string | null;
+  onSortChange: (key: string | null) => void;
+  sortableFields: FieldMeta[];
 }
 
 export interface CardDisplayOptionsProps {
@@ -909,6 +1091,7 @@ export interface CardDisplayOptionsProps {
 export interface CardViewOptionsDrawerProps
   extends CardSortOptionsProps, CardFilterFieldsProps, CardDisplayOptionsProps {
   triggerClassName?: string;
+  leavesQueryToSidebar?: boolean;
 }
 
 export type GridNavigationKey =
@@ -968,6 +1151,7 @@ export interface CardGridLocationState {
 export interface CardQueryStateOptions {
   persistsSearchAndSortInUrl?: boolean;
   offersDuplicatesSort?: boolean;
+  filterFieldDefinitions?: FieldMeta[];
 }
 
 export interface DebouncedSearchParamTextOptions {
@@ -978,6 +1162,7 @@ export interface DebouncedSearchParamTextOptions {
 
 export interface CardThumbnailProps {
   image: PlayingCardImage | null | undefined;
+  previewName?: string;
   className?: string;
   loading?: "lazy" | "eager";
 }
@@ -1131,7 +1316,7 @@ export interface DeckLinkImportFormProps {
 export interface CardFilterOption {
   key: string;
   label: string;
-  count: number;
+  count?: number;
 }
 
 export interface CardFilterCheckboxGroupProps {
@@ -1140,6 +1325,7 @@ export interface CardFilterCheckboxGroupProps {
   selected: string[];
   onChange: (selected: string[]) => void;
   searchPlaceholder?: string;
+  hidesLegend?: boolean;
 }
 
 export interface CardFilterRadioGroupProps<T extends string> {
@@ -1148,6 +1334,7 @@ export interface CardFilterRadioGroupProps<T extends string> {
   options: { key: T; label: string; count?: number }[];
   value: T;
   onChange: (value: T) => void;
+  hidesLegend?: boolean;
 }
 
 export interface CardPriceHistoryRequest {
@@ -1162,6 +1349,19 @@ export interface PriceHistorySparklineProps {
   onSelectedIndexChange: (index: number | null) => void;
   ariaLabel: string;
   ariaValueText: string;
+  dimensions?: PriceHistorySparklineDimensions;
+}
+
+export interface StaticValueSparklineProps {
+  values: number[];
+  dimensions: PriceHistorySparklineDimensions;
+}
+
+export interface PriceHistorySparklineDimensions {
+  width: number;
+  height: number;
+  verticalPadding: number;
+  strokeWidth: number;
 }
 
 export interface CardPriceHistoryProps {
@@ -1169,6 +1369,8 @@ export interface CardPriceHistoryProps {
   gameKey: string;
   lang: string;
   isFoil: boolean;
+  foilType?: string | null;
+  stamp?: string | null;
 }
 
 export interface QuickAddDialogProps {
@@ -1176,20 +1378,18 @@ export interface QuickAddDialogProps {
   onOpenChange: (open: boolean) => void;
   collectionGuid?: string;
   locationGuid?: string;
+  addsToIntakeLot?: boolean;
 }
 
 export interface QuickAddPanelProps {
   initialCollectionGuid?: string;
   initialLocationGuid?: string;
+  addsToIntakeLot?: boolean;
   searchInputRef: RefObject<HTMLInputElement | null>;
 }
 
-export interface ParsedQuickAddLine {
-  quantity: number;
-  cardName: string;
-  setCode?: string;
-  collectorNumber?: string;
-  isFoil: boolean;
+export interface QuickAddCardsOptions {
+  addsToIntakeLot: boolean;
 }
 
 export interface QuickAddRequest {
@@ -1221,6 +1421,7 @@ export interface QuickAddOptionsProps {
   onCollectionChange: (collectionGuid: string) => void;
   locationGuid: string;
   onLocationChange: (locationGuid: string) => void;
+  showsCollections: boolean;
   showsLocations: boolean;
   condition: CardCondition;
   onConditionChange: (condition: CardCondition) => void;
@@ -1282,6 +1483,8 @@ export interface CardHoverActionsProps {
   actions: CardActions;
   anchorRef: RefObject<HTMLDivElement | null>;
   isHovered: boolean;
+  openMenuCount: number;
+  onMenuOpenChange: (open: boolean) => void;
   onPointerEnter: (event: PointerEvent) => void;
   onPointerLeave: () => void;
   onRequestMove: () => void;
@@ -1318,7 +1521,7 @@ export interface ViewedCollectionBulkEdits {
   setCardsFoilType: (scanIds: string[], foilType: string | null) => void;
   setCardsCondition: (scanIds: string[], condition: CardCondition) => void;
   setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
-  removeCardsWithUndo: (scanIds: string[]) => void;
+  deleteCards: (scanIds: string[]) => void;
 }
 
 export interface RememberedCardView {

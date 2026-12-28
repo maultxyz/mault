@@ -61,7 +61,7 @@ export interface ShareableLink {
 }
 
 export interface ParsedPublicShareLinkUrl {
-  kind: "collection" | "storage";
+  kind: "collection" | "storage" | null;
   linkGuid: string;
 }
 
@@ -110,6 +110,7 @@ export interface MonitorLinkInfo {
   conditionMultipliers: ConditionMultipliers;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats?: boolean;
   requiresGuestContact?: boolean;
   requiresGuestAccount?: boolean;
   purpose: ShareLinkPurpose;
@@ -131,12 +132,16 @@ export interface OrgShareLink {
   purpose: ShareLinkPurpose;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats?: boolean;
   createdAt: string;
   expiresAt: string;
   token: string;
   shortCode: string;
   shortUrl?: string | null;
   isPublic?: boolean;
+  requiresGuestContact?: boolean;
+  requiresGuestAccount?: boolean;
+  shortDomain?: string | null;
   label?: string | null;
   clickCount?: number;
 }
@@ -164,5 +169,6 @@ export interface CustomShortLinkResult<T> {
 export interface CustomShortLinksOverview {
   enabled: boolean;
   shortLinkBaseUrl: string | null;
+  shortLinkBaseUrls?: string[];
   links: CustomShortLink[];
 }

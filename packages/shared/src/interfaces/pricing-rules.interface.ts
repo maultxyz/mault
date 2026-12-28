@@ -1,3 +1,4 @@
+import type { BulkJobQueued } from "./bulk-jobs.interface";
 import type {
   PRICING_INPUTS,
   PRICING_RULE_FINISHES,
@@ -5,6 +6,7 @@ import type {
 } from "../constants/pricing-rules.constant";
 import type { CardCondition } from "./card-condition.interface";
 import type { CardLanguage } from "./card-language.interface";
+import type { Collection } from "./collections.interface";
 import type { PriceLabelRoundingMode } from "./price-labels.interface";
 
 export type PricingInput = (typeof PRICING_INPUTS)[number];
@@ -15,6 +17,7 @@ export type PricingRuleTrendDays = (typeof PRICING_RULE_TREND_DAYS)[number];
 
 export interface PricingRuleMatch {
   gameKeys: string[];
+  collectionGuids: string[];
   setCodes: string[];
   rarities: string[];
   finish: PricingRuleFinish;
@@ -52,6 +55,7 @@ export type PricingInputValues = Record<PricingInput, number | null>;
 
 export interface RepriceCardInputs {
   gameKey: string;
+  collectionGuid: string | null;
   setCode: string | null;
   rarity: string | null;
   isFoil: boolean;
@@ -63,9 +67,28 @@ export interface RepriceCardInputs {
   cost: number | null;
 }
 
+export type PricingRuleLimit = "floorInput" | "minPrice" | "maxPrice" | "cost";
+
+export interface PricingRulePriceSteps {
+  input: PricingInput;
+  startPrice: number;
+  adjustedPrice: number;
+  limit: PricingRuleLimit | null;
+  limitedPrice: number;
+  finalPrice: number;
+}
+
 export interface PricingRuleResult {
   price: number;
   ruleId: string;
+  limit: PricingRuleLimit | null;
+}
+
+export type PricedCollection = Pick<Collection, "guid" | "name" | "game" | "isPrivate">;
+
+export interface PricedCollectionOption {
+  guid: string;
+  name: string | null;
 }
 
 export interface RepriceScope {
@@ -85,12 +108,16 @@ export interface RepriceChange {
   ruleId: string | null;
 }
 
-export interface RepriceRuleCount {
+export interface PricingRuleCardCount {
   ruleId: string;
   count: number;
 }
 
-export interface RepriceSummary {
+export interface RepriceRuleCount extends PricingRuleCardCount {
+  changedCount: number;
+}
+
+export interface RepriceSummary extends BulkJobQueued {
   currency: string;
   cardCount: number;
   changedCount: number;
@@ -107,6 +134,7 @@ export interface PricingRuleDescriptionContext {
   translate: (key: string, values?: Record<string, string | number>) => string;
   formatPrice: (value: number) => string;
   gameName: (gameKey: string) => string;
+  collectionName: (collectionGuid: string) => string;
 }
 
 export interface PricingRuleDescription {
@@ -115,6 +143,6 @@ export interface PricingRuleDescription {
   limits: string[];
 }
 
-export interface RevertedReprice {
+export interface RevertedReprice extends BulkJobQueued {
   revertedCount: number;
 }

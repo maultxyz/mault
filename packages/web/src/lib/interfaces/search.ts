@@ -30,6 +30,7 @@ export interface GlobalSearchState {
 export interface GlobalSearchResultItemProps {
   value: string;
   title: string;
+  titleAccessory?: ReactNode;
   subtitle?: string | null;
   leading: ReactNode;
   onSelect: () => void;

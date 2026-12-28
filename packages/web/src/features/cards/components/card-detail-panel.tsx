@@ -1,4 +1,4 @@
-import { formatStorageSlot, hasAlternativeMatches, LANGUAGE_LABELS } from "@magic-vault/shared";
+import { binNumberWhileInBin, formatStorageSlot, hasAlternativeMatches, LANGUAGE_LABELS } from "@magic-vault/shared";
 import { ScanPhoto } from "@/components/scan-photo";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { useCardAlternativeMatches } from "@/features/collections/api/use-card-alternative-matches";
@@ -228,7 +228,8 @@ export function CardDetailPanel({
   stamp,
   condition,
   language,
-  binNumber,
+  binNumber: scannedBinNumber,
+  isBinEmptied,
   routeReason,
   onPrev,
   onNext,
@@ -323,6 +324,11 @@ export function CardDetailPanel({
   const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
   const areRouteReasonsEnabled = useFeatureFlag("routeReasons");
   const isCardPrintingsTableEnabled = useFeatureFlag("cardPrintingsTable");
+  const binNumber = binNumberWhileInBin({
+    binNumber: scannedBinNumber,
+    isBinEmptied,
+    storageLocation,
+  });
   const routeReasonMessage =
     areRouteReasonsEnabled && routeReason && binNumber != null
       ? scanRouteReasonMessage(routeReason, binNumber)
@@ -1499,7 +1505,7 @@ export function CardDetailPanel({
         card={currentCard}
         isFoil={isFoil}
         foilType={foilType}
-        scannedBinNumber={binNumber}
+        scannedBinNumber={scannedBinNumber}
       />
     </div>
   );

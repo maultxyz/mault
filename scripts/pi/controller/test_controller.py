@@ -448,6 +448,90 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("module 3", response["error"])
         self.assertNotIn((15, 315), self.hardware.writes)
 
+    async def overlapped_route(self, route, on_write, on_tick=lambda now: None):
+        async def sleep(seconds):
+            deadline = self.now + seconds
+            while self.now < deadline:
+                await asyncio.sleep(0)
+
+        async def tick():
+            while True:
+                self.now += 0.0005
+                on_tick(self.now)
+                await asyncio.sleep(0)
+
+        self.controller.sleep = sleep
+        self.hardware.sensors[0] = True
+        self.hardware.on_write = on_write
+        ticker = asyncio.ensure_future(tick())
+        try:
+            return await self.command(dict(route=dict(overlap=True, **route)))
+        finally:
+            ticker.cancel()
+
+    async def test_overlapping_route_feeds_while_the_card_is_still_falling(self):
+        written_at = {}
+        landed = []
+
+        def advance(channel, pulse):
+            written_at.setdefault((channel, pulse), self.now)
+            if (channel, pulse) == (3, 310):
+                self.hardware.sensors[0] = False
+                self.hardware.sensors[1] = True
+            elif (channel, pulse) == (15, 315):
+                self.hardware.sensors[0] = True
+
+        def fall(now):
+            opened = written_at.get((3, 310))
+            if opened is not None and not landed and now - opened > 0.6:
+                landed.append(now)
+                self.hardware.sensors[1] = False
+                self.hardware.sensors[2] = True
+
+        response = await self.overlapped_route(
+            dict(module=3, direction="left", feedNext=True), advance, fall)
+        self.assertEqual(response, dict(status="routed", module=3, direction="left", fedNext=True))
+        self.assertEqual(self.events, [dict(event="fed", status="ok", detected=True, empty=False)])
+        self.assertGreaterEqual(written_at[(0, 300)] - written_at[(3, 310)], 0.12)
+        self.assertGreaterEqual(written_at[(15, 315)] - written_at[(0, 300)], 0.2)
+        self.assertLess(written_at[(15, 315)], landed[0])
+        self.assertGreaterEqual(written_at[(7, 310)] - landed[0], 0.3)
+
+    async def test_overlapping_route_never_feeds_over_a_card_no_lower_sensor_saw(self):
+        def advance(channel, pulse):
+            if (channel, pulse) == (0, 310):
+                self.hardware.sensors[0] = False
+
+        response = await self.overlapped_route(
+            dict(module=3, direction="left", feedNext=True), advance)
+        self.assertEqual(self.events, [])
+        self.assertIn("module 3", response["error"])
+        self.assertNotIn((15, 315), self.hardware.writes)
+
+    async def test_overlapping_jam_recovery_leaves_the_next_card_in_module_one(self):
+        fed = []
+
+        def advance(channel, pulse):
+            if (channel, pulse) == (3, 310) and not fed:
+                self.hardware.sensors[0] = False
+                self.hardware.sensors[1] = True
+            elif (channel, pulse) == (15, 315):
+                self.hardware.sensors[0] = True
+                fed.append(len(self.hardware.writes))
+
+        response = await self.overlapped_route(
+            dict(module=3, direction="left", feedNext=True), advance)
+        self.assertEqual(len(self.events), 1)
+        self.assertIn("module 3", response["error"])
+        self.assertNotIn((0, 310), self.hardware.writes[fed[0]:])
+        self.assertTrue(self.hardware.sensors[0])
+
+    async def test_overlapping_route_refuses_when_a_module_on_the_way_holds_a_card(self):
+        self.hardware.sensors[1] = True
+        response = await self.overlapped_route(dict(module=3, direction="left"), None)
+        self.assertIn("module 2 still holds a card", response["error"])
+        self.assertEqual(self.hardware.writes, [])
+
     async def test_scan_route_refuses_without_motion_when_module_one_is_empty(self):
         response = await self.command(
             dict(route=dict(module=2, direction="left", requireLoaded=True)))

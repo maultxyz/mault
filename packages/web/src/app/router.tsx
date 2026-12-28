@@ -39,6 +39,7 @@ import {
   withNamespaces,
 } from "@/lib/i18n";
 import { lazyRoute } from "@/lib/route-chunks";
+import { BACKGROUND_TASKS_PATH } from "@/lib/constants/bulk-jobs";
 import { MACHINES_ROUTE_PATH } from "@/lib/constants/machines";
 import { WHATS_NEW_PATH } from "@/lib/constants/feature-highlights";
 import { SORTERS_OVERVIEW_PATH } from "@/lib/constants/scanner";
@@ -54,6 +55,7 @@ import {
   TRADE_OFFER_COUNTER_PATH,
   TRADES_PATH,
 } from "@/lib/constants/trade-offers";
+import { LOOKING_FOR_IMPORT_PATH, LOOKING_FOR_PATH } from "@/lib/constants/looking-for-list";
 import { STATS_PATH } from "@/lib/constants/stats";
 import { CATALOG_CARD_ROUTE_PATH, SEARCH_PATH } from "@/lib/constants/search";
 import { CONTROL_CARDS_PATH } from "@/lib/constants/control-cards";
@@ -91,6 +93,13 @@ import {
   LEGACY_PICKS_VIEW,
   LEGACY_PICKS_VIEW_PARAM,
   ORDER_PARAM,
+  BUSINESS_ACCURACY_PATH,
+  BUSINESS_ACCURACY_VIEW,
+  BUSINESS_OVERVIEW_VIEW_PARAM,
+  BUSINESS_STAFF_PATH,
+  BUSINESS_STAFF_VIEW,
+  LISTED_CARDS_PATH,
+  LISTINGS_PATH,
   ORDERS_PATH,
   PICK_IMPORT_PATH,
   PACKING_SLIPS_PATH,
@@ -106,6 +115,7 @@ import {
   SHOP_CATALOG_NEW_PATH,
   picksPath,
   LEGACY_REPORTS_PATH,
+  PRICE_REVIEW_PATH,
   PRICING_RULE_PATH_PATTERN,
 } from "@/lib/constants/business";
 
@@ -277,6 +287,9 @@ const AdminFeatureFlagsPage = lazyRoute(
 const AdminReportsPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/admin/reports"), ["admin"]),
 );
+const AdminQueuesPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/admin/queues"), ["admin"]),
+);
 const AdminDeveloperPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/admin/developer"), ["admin"]),
 );
@@ -317,6 +330,7 @@ const SettingsScanningPage = lazyRoute(
 const SettingsPricingPage = lazyRoute(
   () => import("@/app/routes/app/settings/pricing"),
 );
+const PriceReviewPage = lazyRoute(() => import("@/app/routes/app/price-review"));
 const PricingRulePage = lazyRoute(
   () => import("@/app/routes/app/settings/pricing-rule"),
 );
@@ -328,6 +342,15 @@ const SettingsBusinessPage = lazyRoute(
 );
 const SettingsProfilePage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/profile"), ["org-profile"]),
+);
+const LookingForPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/looking-for"), ["org-profile"]),
+);
+const LookingForImportPage = lazyRoute(
+  withNamespaces(
+    () => import("@/app/routes/app/looking-for-import"),
+    ["org-profile", "csvImport"],
+  ),
 );
 const SettingsLookingForPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/looking-for"), ["org-profile"]),
@@ -367,6 +390,7 @@ const SettingsNotificationsPage = lazyRoute(
 const AccountPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/account"), ["account"]),
 );
+const BackgroundTasksPage = lazyRoute(() => import("@/app/routes/app/background-tasks"));
 const HealthPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/health"), ["games", "health"]),
 );
@@ -398,6 +422,10 @@ const IntakePage = lazyRoute(() => import("@/app/routes/app/intake"));
 const PicksPage = lazyRoute(() => import("@/app/routes/app/picks"));
 const PriceLabelsPage = lazyRoute(() => import("@/app/routes/app/price-labels"));
 const ReservationsPage = lazyRoute(() => import("@/app/routes/app/reservations"));
+const BusinessStaffPage = lazyRoute(() => import("@/app/routes/app/business-staff"));
+const BusinessAccuracyPage = lazyRoute(() => import("@/app/routes/app/business-accuracy"));
+const BusinessListedCardsPage = lazyRoute(() => import("@/app/routes/app/business-listed-cards"));
+const BusinessListingsPage = lazyRoute(() => import("@/app/routes/app/business-listings"));
 const SalesPage = lazyRoute(() => import("@/app/routes/app/sales"));
 const BusinessPricingPage = lazyRoute(() => import("@/app/routes/app/business-pricing"));
 const ShopCatalogsPage = lazyRoute(() => import("@/app/routes/app/shop-catalogs"));
@@ -505,6 +533,20 @@ function LegacyMonitorRedirect({ toPhoneCamera = false }: LegacyMonitorRedirectP
   return <Navigate to={{ pathname, search }} replace />;
 }
 
+function BusinessOverviewRoute() {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const legacyView = params.get(BUSINESS_OVERVIEW_VIEW_PARAM);
+  params.delete(BUSINESS_OVERVIEW_VIEW_PARAM);
+  if (legacyView === BUSINESS_STAFF_VIEW) {
+    return <Navigate to={{ pathname: BUSINESS_STAFF_PATH, search: params.toString() }} replace />;
+  }
+  if (legacyView === BUSINESS_ACCURACY_VIEW) {
+    return <Navigate to={{ pathname: BUSINESS_ACCURACY_PATH, search: params.toString() }} replace />;
+  }
+  return <BusinessOverviewPage />;
+}
+
 function LegacyIntakeRedirect() {
   const { search } = useLocation();
   const params = new URLSearchParams(search);
@@ -552,6 +594,14 @@ const marketingPageRoutes: RouteObject[] = [
     path: MARKETING_PAGE_PATHS.build,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.build} />,
   },
+  ...(IS_HOSTED_INSTANCE
+    ? [
+        {
+          path: MARKETING_PAGE_PATHS.pricing,
+          element: <MarketingRoute path={MARKETING_PAGE_PATHS.pricing} />,
+        },
+      ]
+    : []),
   {
     path: MARKETING_PAGE_PATHS.selfHost,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.selfHost} />,
@@ -589,6 +639,7 @@ const hiddenMarketingPageRoutes: RouteObject[] = [
   ...[
     MARKETING_PAGE_PATHS.features,
     MARKETING_PAGE_PATHS.build,
+    MARKETING_PAGE_PATHS.pricing,
     MARKETING_PAGE_PATHS.selfHost,
     MARKETING_PAGE_PATHS.discordBot,
     MARKETING_PAGE_PATHS.chromeExtension,
@@ -838,6 +889,10 @@ export const routes: RouteObject[] = [
                         element: <AdminReportsPage />,
                       },
                       {
+                        path: "queues",
+                        element: <AdminQueuesPage />,
+                      },
+                      {
                         path: "feature-flags",
                         element: <AdminFeatureFlagsPage />,
                       },
@@ -958,6 +1013,14 @@ export const routes: RouteObject[] = [
                 element: <TradesPage />,
               },
               {
+                path: LOOKING_FOR_PATH,
+                element: <LookingForPage />,
+              },
+              {
+                path: LOOKING_FOR_IMPORT_PATH,
+                element: <LookingForImportPage />,
+              },
+              {
                 path: IN_PERSON_TRADE_PATH,
                 element: <InPersonTradePage />,
               },
@@ -983,7 +1046,23 @@ export const routes: RouteObject[] = [
               },
               {
                 path: ORDERS_PATH,
-                element: <BusinessOverviewPage />,
+                element: <BusinessOverviewRoute />,
+              },
+              {
+                path: BUSINESS_STAFF_PATH,
+                element: <BusinessStaffPage />,
+              },
+              {
+                path: BUSINESS_ACCURACY_PATH,
+                element: <BusinessAccuracyPage />,
+              },
+              {
+                path: LISTINGS_PATH,
+                element: <BusinessListingsPage />,
+              },
+              {
+                path: LISTED_CARDS_PATH,
+                element: <BusinessListedCardsPage />,
               },
               {
                 path: INTAKE_PATH,
@@ -1053,6 +1132,10 @@ export const routes: RouteObject[] = [
               {
                 path: MOBILE_SETUP_PATH,
                 element: <MobileSetupPage />,
+              },
+              {
+                path: PRICE_REVIEW_PATH,
+                element: <PriceReviewPage />,
               },
               {
                 path: PRICING_RULE_PATH_PATTERN,
@@ -1139,6 +1222,10 @@ export const routes: RouteObject[] = [
               {
                 path: "/app/health",
                 element: <HealthPage />,
+              },
+              {
+                path: BACKGROUND_TASKS_PATH,
+                element: <BackgroundTasksPage />,
               },
               {
                 path: CONTROL_CARDS_PATH,

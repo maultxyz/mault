@@ -9,6 +9,7 @@ import type { StorageLocationRowProps } from "@/lib/interfaces/storage";
 import { cn } from "@/lib/utils";
 import { storageLocationFillText } from "@/features/storage/lib/storage-location-fill";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function StorageLocationRow({
   location,
@@ -54,6 +55,7 @@ export function StorageLocationRow({
           <p className="min-w-0 truncate text-sm font-medium">
             {location.name}
           </p>
+          <PrivateLockIcon isPrivate={location.isPrivate} />
           {planCount > 0 && (
             <Badge variant="outline">
               {t("planUses.rowBadge", { count: planCount })}

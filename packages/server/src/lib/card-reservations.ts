@@ -70,6 +70,7 @@ import { findPublicCardRowIds } from "./public-card-browse";
 import { lockOrgCardHolds } from "./card-reservation-sql";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
 import { ownedByGuestSql } from "./guest-keys";
+import { countKeptRemovedCards, keepRemovedCards } from "./removed-cards";
 import { isBlockedGuest, loadBlockedGuests } from "./guest-moderation";
 import { loadCurrentWantedCards, storedCardPrice } from "./trade-offers";
 
@@ -117,7 +118,7 @@ async function closeReservations(
     .where(inArray(cardReservations.id, ids));
 }
 
-async function settleWhileLocked(tx: Transaction, orgId: string, now: Date): Promise<boolean> {
+export async function settleWhileLocked(tx: Transaction, orgId: string, now: Date): Promise<boolean> {
   const plan = planCardReservationSettlement(await loadActiveCardReservationRows(tx, orgId), now);
   await closeReservations(tx, plan.unavailableIds, "unavailable", now);
   await closeReservations(tx, plan.expiredIds, "expired", now);
@@ -385,11 +386,35 @@ function matchingRequestSql(orgId: string, search: string | null) {
   )`;
 }
 
+export async function reopenableReservationIds(
+  tx: Transaction,
+  orgId: string,
+  closed: { id: number; status: string; cardExists: boolean }[],
+): Promise<Set<number>> {
+  const collectedIds = closed
+    .filter((reservation) => reservation.status === "collected")
+    .map((reservation) => reservation.id);
+  const keptByReservation = await countKeptRemovedCards(tx, orgId, {
+    entityType: "cardReservation",
+    entityIds: collectedIds,
+  });
+  return new Set(
+    closed
+      .filter((reservation) =>
+        reservation.status === "collected"
+          ? keptByReservation.has(reservation.id)
+          : reservation.cardExists,
+      )
+      .map((reservation) => reservation.id),
+  );
+}
+
 export async function listOwnerCardReservations(
   tx: Transaction,
   orgId: string,
   view: CardReservationListView,
   search: string | null = null,
+  showsReopenable = false,
 ): Promise<CardReservation[]> {
   await settleCardReservations(tx, orgId);
   const selectRows = () =>
@@ -437,6 +462,14 @@ export async function listOwnerCardReservations(
     view === "active"
       ? cardReservationQueuesByCard(await loadActiveCardReservationRows(tx, orgId))
       : new Map<number, ActiveCardReservationRow[]>();
+  const reopenableIds =
+    showsReopenable && view === "closed"
+      ? await reopenableReservationIds(
+          tx,
+          orgId,
+          rows.map((row) => ({ ...row.reservation, cardExists: row.scanId !== null })),
+        )
+      : null;
   const pricing = await loadOrgPricing(tx, orgId);
   const blockedGuests = await loadBlockedGuests(tx, orgId);
   const { cardsByScanId, placementsByScanId } = await loadCurrentWantedCards(
@@ -474,11 +507,12 @@ export async function listOwnerCardReservations(
         : null,
       pickOrderGuid: publicReservation.status === "ready" ? (row.pickOrderGuid ?? null) : null,
       pickOrderName: publicReservation.status === "ready" ? (row.pickOrderName ?? null) : null,
+      ...(reopenableIds ? { canReopen: reopenableIds.has(row.reservation.id) } : {}),
     };
   });
 }
 
-function selectedReservationSql(selection: CardReservationSelection) {
+export function selectedReservationSql(selection: CardReservationSelection) {
   return selection.kind === "reservation"
     ? eq(cardReservations.guid, selection.reservationGuid)
     : eq(cardReservations.requestGuid, selection.requestGuid);
@@ -559,7 +593,21 @@ export async function collectCardReservations(
       reservedPriceByRowId.get(row.rowId) ?? storedCardPrice(stored[index], pricing),
     ]),
   );
-  const sold = await deleteSoldCards(tx, orgId, sql`cc.id = ANY(${integerArraySql(heldRowIds)})`);
+  const heldCardFilter = sql`cc.id = ANY(${integerArraySql(heldRowIds)})`;
+  await keepRemovedCards(
+    tx,
+    audit,
+    {
+      entityType: "cardReservation",
+      entityId: sql`(
+        SELECT r.id FROM card_reservations r
+        WHERE r.id = ANY(${integerArraySql(held.map((reservation) => reservation.id))})
+          AND r.collection_card_id = cc.id
+      )`,
+    },
+    heldCardFilter,
+  );
+  const sold = await deleteSoldCards(tx, orgId, heldCardFilter);
   if (sold.length === 0) return { status: "card-gone" };
   const salePriceOf = (card: (typeof sold)[number]) =>
     salePriceByRowId.get(Number(card.row_id)) ?? null;

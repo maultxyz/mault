@@ -9,6 +9,10 @@ import {
   sorceryPrimaryArtworkKey,
   sorceryProductArtworkKey,
 } from "../adapters/sorcery/tcgplayer-products";
+import {
+  scryfallMainProduct,
+  scryfallSeparateFoilProducts,
+} from "../adapters/scryfall/tcgplayer-products";
 import { onePiecePrintedName } from "../adapters/onepiece/printed-id";
 import {
   POKEMON_NON_CARD_PRODUCT_NAME_PATTERN,
@@ -20,9 +24,10 @@ import {
   yugiohProductPrintingKey,
 } from "../adapters/yugioh/tcgtracking-products";
 import type { GundamCard } from "../interfaces/gundam";
+import type { RiftboundCard } from "../interfaces/riftbound";
 import type { SorceryCard } from "../interfaces/sorcery";
 import type { TcgtrackingGameConfig } from "../interfaces/tcgtracking";
-import { collectorNumberKey } from "./keys";
+import { collectorNumberKey, pokemonAbbreviatedNameKey } from "./keys";
 import {
   gundamPrimaryShape,
   onePiecePrimaryShape,
@@ -40,6 +45,10 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
     numbering: "per-set",
     fallbacks: false,
     primaryCardIdOf: (product) => product.scryfall_id ?? null,
+    mainProductOf: scryfallMainProduct,
+    finishProductsOf: scryfallSeparateFoilProducts,
+    prefersPrimaryProductId: true,
+    severalCardsShareOneProduct: true,
     colorIdentityOf: (colors) =>
       colors.flatMap((color) => {
         const letter = TCGTRACKING_MTG_COLOR_LETTERS[color];
@@ -48,6 +57,7 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
   },
   onepiece: {
     numbering: "global",
+    linksCardmarketProducts: true,
     isBasePrinting: (card) => card.id === card.collectorNumber,
     primaryShapedFieldsOf: onePiecePrimaryShape,
     storedNameOf: onePiecePrintedName,
@@ -55,6 +65,7 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
   },
   gundam: {
     numbering: "global",
+    linksCardmarketProducts: true,
     numberKeyOf: (card) => {
       const raw = card.raw as GundamCard;
       return raw.card_number ? collectorNumberKey(raw.card_number) : null;
@@ -74,10 +85,14 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
   },
   fab: {
     numbering: "global",
+    severalCardsShareOneProduct: true,
     primaryShapedFieldsOf: ({ name }) => ({ card: { name } }),
   },
   pokemon: {
     numbering: "per-set",
+    linksCardmarketProducts: true,
+    checksCardmarketProductNames: true,
+    abbreviatedNameKeyOf: pokemonAbbreviatedNameKey,
     comparableProductName: (name) =>
       name.replace(POKEMON_BASIC_ENERGY_PREFIX_PATTERN, ""),
     primaryShapedFieldsOf: pokemonPrimaryShape,
@@ -97,6 +112,8 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
   },
   riftbound: {
     numbering: "per-set",
+    checksCardmarketProductNames: true,
+    sourcePrintingIdOf: (card) => (card.raw as RiftboundCard).riftbound_id || null,
     primaryShapedFieldsOf: riftboundPrimaryShape,
     normalizesFallbackThroughPrimaryAdapter: true,
   },
@@ -136,3 +153,7 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
     comparableProductName: sorceryComparableProductName,
   },
 };
+
+export const GAME_KEYS_PREFERRING_PRIMARY_PRODUCT_ID = Object.entries(TCGTRACKING_GAMES).flatMap(
+  ([gameKey, config]) => (config.prefersPrimaryProductId ? [gameKey] : []),
+);

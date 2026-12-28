@@ -1,0 +1,1 @@
+ALTER TABLE "devices" ADD COLUMN "overlapping_routes" boolean DEFAULT false NOT NULL;

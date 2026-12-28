@@ -15,8 +15,9 @@ export function StoragePlanDialogs({ dialogs }: StoragePlanDialogsProps) {
       name: editing?.name ?? "",
       capacity: editing?.capacity ?? null,
       batchSize: editing?.batchSize ?? null,
+      isPrivate: editing?.isPrivate === true,
     }),
-    [editing?.name, editing?.capacity, editing?.batchSize],
+    [editing?.name, editing?.capacity, editing?.batchSize, editing?.isPrivate],
   );
   return (
     <>
@@ -24,6 +25,7 @@ export function StoragePlanDialogs({ dialogs }: StoragePlanDialogsProps) {
         open={dialogs.addOpen}
         onOpenChange={dialogs.setAddOpen}
         locations={plan.availableLocations}
+        binNumbers={plan.assignableBinNumbers}
         onAdd={plan.add}
       />
       <StorageLocationSeriesDialog
@@ -37,7 +39,7 @@ export function StoragePlanDialogs({ dialogs }: StoragePlanDialogsProps) {
           if (!open) dialogs.setEditingLocation(null);
         }}
         initialValues={editValues}
-        title={t("page.rename")}
+        title={t("page.edit")}
         submitLabel={t("nameDialog.save")}
         onSubmit={(values) =>
           editing ? plan.updateLocation(editing.guid, values) : Promise.resolve(false)

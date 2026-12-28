@@ -1,4 +1,4 @@
-import { LANGUAGE_LABELS, newCollectionFormSchema, type NewCollectionFormValues } from "@magic-vault/shared";
+import { collectionLanguageForMatching, LANGUAGE_LABELS, newCollectionFormSchema, type NewCollectionFormValues } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
@@ -18,8 +18,11 @@ import { SelectField } from "@/components/ui/select-field";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { TextField } from "@/components/ui/text-field";
 import { checkCollectionName, collectionsQueryOptions, createCollection } from "@/features/collections/api/collections";
+import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
+import { announceCreatedCollection } from "@/features/collections/lib/created-collection-listener";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { rememberScanPileCollection } from "@/features/scanner/lib/scan-pile-store";
+import { MatchLanguagesField } from "@/features/collections/components/match-languages-field";
 import { gameLanguagesQueryOptions, gamesQueryOptions } from "@/features/games/api/games";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -35,7 +38,17 @@ export default function NewCollectionScreen() {
   const colors = useTheme();
   const queryClient = useQueryClient();
   const orgId = useActiveOrgId();
-  const pileGroup = useLocalSearchParams<{ gameKey?: string; lang?: string }>();
+  const { forIntake, initialName, initialGameGuid, initialLang, locksGame, ...pileGroup } = useLocalSearchParams<{
+    gameKey?: string;
+    lang?: string;
+    forIntake?: string;
+    initialName?: string;
+    initialGameGuid?: string;
+    initialLang?: string;
+    locksGame?: string;
+  }>();
+  const isForIntake = forIntake === "1";
+  const suggestedLang = initialLang ?? pileGroup.lang;
   const [sheet, setSheet] = useState<"game" | "lang" | null>(null);
   const [nameEdited, setNameEdited] = useState(false);
   const { data: games = [] } = useQuery(gamesQueryOptions);
@@ -43,14 +56,18 @@ export default function NewCollectionScreen() {
   const collectionLimit = billing?.maxCollections ?? null;
   const collectionLimitReached = collectionLimit != null && (billing?.collectionCount ?? 0) >= collectionLimit;
   const activeGames = useMemo(() => games.filter((g) => g.isActive), [games]);
-  const canSortByGame = billing?.featureFlags?.gameSortCollections === true;
+  const canSortByGame = billing?.featureFlags?.gameSortCollections === true && !isForIntake;
+  const canChooseMatchLanguages = billing?.featureFlags?.collectionMatchLanguages === true;
+  const canMarkPrivate = usePrivateInventoryEnabled();
   const form = useForm<NewCollectionFormValues>({
     resolver: zodResolver(newCollectionFormSchema),
-    defaultValues: { name: "", gameGuid: "", lang: "", matchAllLanguages: false, sortsByGame: false },
+    defaultValues: { name: "", gameGuid: "", lang: "", matchAllLanguages: false, matchLanguages: [], sortsByGame: false, isPrivate: false },
   });
   const sortsByGame = form.watch("sortsByGame");
   const gameGuid = form.watch("gameGuid");
   const lang = form.watch("lang");
+  const matchesAllLanguages = form.watch("matchAllLanguages");
+  const gameKey = games.find((game) => game.guid === gameGuid)?.key;
   const name = form.watch("name");
   const { data: languages = [] } = useQuery(gameLanguagesQueryOptions(gameGuid || null));
   const debouncedName = useDebouncedValue(name.trim(), SEARCH_DEBOUNCE_MS);
@@ -62,6 +79,12 @@ export default function NewCollectionScreen() {
 
   useEffect(() => {
     if (activeGames.length === 0 || form.getValues("gameGuid")) return;
+    if (initialGameGuid) {
+      form.setValue("gameGuid", initialGameGuid);
+      form.setValue("name", initialName ?? "");
+      setNameEdited(true);
+      return;
+    }
     const pileGame = activeGames.find((game) => game.key === pileGroup.gameKey);
     const initialGame = pileGame ?? activeGames[0];
     form.setValue("gameGuid", initialGame.guid);
@@ -71,22 +94,25 @@ export default function NewCollectionScreen() {
         ? t("scanPile.newCollectionName", { game: pileGame.name, language: LANGUAGE_LABELS[pileGroup.lang] ?? pileGroup.lang })
         : initialGame.name,
     );
-  }, [activeGames, form, pileGroup.gameKey, pileGroup.lang, t]);
+  }, [activeGames, form, initialGameGuid, initialName, pileGroup.gameKey, pileGroup.lang, t]);
 
   useEffect(() => {
     if (languages.length === 1) form.setValue("lang", languages[0], { shouldValidate: true });
-    else if (pileGroup.lang && languages.includes(pileGroup.lang) && !form.getValues("lang")) {
-      form.setValue("lang", pileGroup.lang, { shouldValidate: true });
+    else if (suggestedLang && languages.includes(suggestedLang) && !form.getValues("lang")) {
+      form.setValue("lang", suggestedLang, { shouldValidate: true });
     }
-  }, [languages, form, pileGroup.lang]);
+  }, [languages, form, suggestedLang]);
 
-  const { setScanTargetGuid } = useScanTarget();
+  const { collection: scanTargetCollection, setScanTargetGuid } = useScanTarget();
   const create = useMutation({
     mutationFn: createCollection,
     onSuccess: (next) => {
       queryClient.setQueryData(collectionsQueryOptions(orgId).queryKey, next);
       const createdCollection = next.find((collection) => collection.isActive);
-      if (createdCollection) setScanTargetGuid(createdCollection.guid);
+      if (createdCollection) {
+        setScanTargetGuid(isForIntake && scanTargetCollection ? scanTargetCollection.guid : createdCollection.guid);
+        if (isForIntake) announceCreatedCollection(createdCollection.guid);
+      }
       if (createdCollection && orgId && pileGroup.gameKey && pileGroup.lang) {
         rememberScanPileCollection(orgId, pileGroup.gameKey, pileGroup.lang, createdCollection.guid);
       }
@@ -98,7 +124,11 @@ export default function NewCollectionScreen() {
 
   const onSubmit = form.handleSubmit((values) => {
     if (!nameAvailable || collectionLimitReached) return;
-    create.mutate({ ...values, name: values.name.trim() });
+    create.mutate({
+      ...values,
+      name: values.name.trim(),
+      lang: collectionLanguageForMatching(values, gameKey, languages),
+    });
   });
 
   const errors = form.formState.errors;
@@ -156,6 +186,7 @@ export default function NewCollectionScreen() {
               label={t("collections.gameLabel")}
               value={activeGames.find((g) => g.guid === gameGuid)?.name ?? null}
               placeholder={t("collections.gamePlaceholder")}
+              disabled={locksGame === "1"}
               onPress={() => setSheet("game")}
             />
             {errors.gameGuid ? (
@@ -190,20 +221,6 @@ export default function NewCollectionScreen() {
         />
         {sortsByGame ? null : (
           <>
-            <View style={{ gap: SPACING.xs }}>
-              <SelectField
-                label={t("collections.langLabel")}
-                value={lang ? (LANGUAGE_LABELS[lang] ?? lang) : null}
-                placeholder={t("collections.langPlaceholder")}
-                disabled={languages.length <= 1}
-                onPress={() => setSheet("lang")}
-              />
-              {errors.lang ? (
-                <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
-                  {translateFormErrorMessage(t, errors.lang.message)}
-                </AppText>
-              ) : null}
-            </View>
             <Controller
               control={form.control}
               name="matchAllLanguages"
@@ -215,13 +232,65 @@ export default function NewCollectionScreen() {
                     description={t("collections.matchAllLanguagesDescription")}
                     value={field.value}
                     disabled={languages.length <= 1}
-                    onValueChange={field.onChange}
+                    onValueChange={(matchAllLanguages) => {
+                      field.onChange(matchAllLanguages);
+                      if (matchAllLanguages && !form.getValues("lang")) {
+                        form.setValue(
+                          "lang",
+                          collectionLanguageForMatching({ lang: "", matchAllLanguages }, gameKey, languages),
+                          { shouldValidate: true },
+                        );
+                      }
+                    }}
                   />
+                  {canChooseMatchLanguages && field.value && languages.length > 1 ? (
+                    <Controller
+                      control={form.control}
+                      name="matchLanguages"
+                      render={({ field: languagesField }) => (
+                        <MatchLanguagesField
+                          languages={languages}
+                          value={languagesField.value}
+                          onChange={languagesField.onChange}
+                        />
+                      )}
+                    />
+                  ) : null}
                 </View>
               )}
             />
+            {matchesAllLanguages ? null : (
+              <View style={{ gap: SPACING.xs }}>
+                <SelectField
+                  label={t("collections.langLabel")}
+                  value={lang ? (LANGUAGE_LABELS[lang] ?? lang) : null}
+                  placeholder={t("collections.langPlaceholder")}
+                  disabled={languages.length <= 1}
+                  onPress={() => setSheet("lang")}
+                />
+                {errors.lang ? (
+                  <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
+                    {translateFormErrorMessage(t, errors.lang.message)}
+                  </AppText>
+                ) : null}
+              </View>
+            )}
           </>
         )}
+        {canMarkPrivate ? (
+          <Controller
+            control={form.control}
+            name="isPrivate"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("collections.privateLabel")}
+                description={t("collections.privateDescription")}
+                value={field.value}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        ) : null}
       </PinnedActionsLayout>
       <OptionSheet
         visible={sheet === "game"}
@@ -233,6 +302,7 @@ export default function NewCollectionScreen() {
           form.setValue("gameGuid", value, { shouldValidate: true });
           form.setValue("lang", "");
           form.setValue("matchAllLanguages", false);
+          form.setValue("matchLanguages", []);
           if (!nameEdited) form.setValue("name", activeGames.find((g) => g.guid === value)?.name ?? "");
         }}
         onClose={() => setSheet(null)}

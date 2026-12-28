@@ -8,6 +8,7 @@ import type {
   RevertedReprice,
 } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
+import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { apiGet, apiPost, apiPut, unwrap } from "@/lib/api/client";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
 
@@ -34,9 +35,17 @@ export function previewReprice(request: RepriceRequest): Promise<RepriceSummary>
 }
 
 export function applyReprice(request: RepriceRequest): Promise<RepriceSummary> {
-  return unwrap(apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", request));
+  return unwrap(
+    withQueuedBulkJob(
+      apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", { ...request, canRunInBackground: true }),
+    ),
+  );
 }
 
 export function revertReprice(runId: string): Promise<RevertedReprice> {
-  return unwrap(apiPost<Result<RevertedReprice>>("/api/business/reprice/revert", { runId }));
+  return unwrap(
+    withQueuedBulkJob(
+      apiPost<Result<RevertedReprice>>("/api/business/reprice/revert", { runId, canRunInBackground: true }),
+    ),
+  );
 }

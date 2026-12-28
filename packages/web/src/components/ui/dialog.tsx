@@ -5,7 +5,11 @@ import { Drawer as DrawerPrimitive } from "vaul"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DrawerContent } from "@/components/ui/drawer"
+import { OverlayLayer } from "@/components/ui/overlay-layer"
+import { useKeyboardAwareOverlay } from "@/hooks/use-keyboard-aware-overlay"
 import { useIsMobile } from "@/hooks/use-is-mobile"
+import { useOverlayBackdropClass } from "@/hooks/use-overlay-backdrop-class"
+import { KEYBOARD_AWARE_DIALOG_CLASS } from "@/lib/constants/ui"
 import { DialogPresentationContext } from "@/lib/dialog-presentation-context"
 import type { DialogProps } from "@/lib/interfaces/dialog"
 import { IconX } from "@tabler/icons-react"
@@ -38,7 +42,7 @@ function Dialog({
           onOpenChange={onOpenChange}
           dismissible={dismissible}
         >
-          {children}
+          <OverlayLayer>{children}</OverlayLayer>
         </DrawerPrimitive.Root>
       </DialogPresentationContext>
     )
@@ -52,7 +56,7 @@ function Dialog({
         onOpenChange={(next) => onOpenChange?.(next)}
         disablePointerDismissal={!dismissible}
       >
-        {children}
+        <OverlayLayer>{children}</OverlayLayer>
       </DialogPrimitive.Root>
     </DialogPresentationContext>
   )
@@ -106,11 +110,14 @@ function DialogOverlay({
   className,
   ...props
 }: DialogPrimitive.Backdrop.Props) {
+  const backdropClass = useOverlayBackdropClass()
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
+      forceRender
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/80 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 motion-backdrop data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        backdropClass,
         className
       )}
       {...props}
@@ -122,12 +129,15 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  style,
   ...props
-}: DialogPrimitive.Popup.Props & {
+}: Omit<DialogPrimitive.Popup.Props, "style"> & {
+  style?: React.CSSProperties
   showCloseButton?: boolean
 }) {
   const presentation = React.useContext(DialogPresentationContext)
   const { t } = useTranslation("common")
+  const { isKeyboardOpen, keyboardStyle } = useKeyboardAwareOverlay()
   if (presentation === "drawer") {
     return (
       <DrawerContent data-slot="dialog-content">
@@ -142,8 +152,11 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-keyboard-open={isKeyboardOpen ? "" : undefined}
+        style={{ ...style, ...keyboardStyle }}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-control text-popover-foreground shadow-popover ring-1 ring-border duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-[nested-dialog-open]:after:absolute data-[nested-dialog-open]:after:inset-0 data-[nested-dialog-open]:after:z-50 data-[nested-dialog-open]:after:rounded-[inherit] data-[nested-dialog-open]:after:bg-black/50 data-[nested-dialog-open]:after:content-['']",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-control text-popover-foreground shadow-popover ring-1 ring-border motion-dialog outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.97] data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.98]",
+          KEYBOARD_AWARE_DIALOG_CLASS,
           className
         )}
         {...props}

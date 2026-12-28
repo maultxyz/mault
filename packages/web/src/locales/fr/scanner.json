@@ -58,7 +58,7 @@
     "count": "{{count}} cartes pour cette session",
     "pause": "Pause",
     "resume": "Reprendre",
-    "stop": "Arrêter",
+    "stop": "Terminer le scan",
     "openScanner": "Ouvrir le scanner",
     "requestFailed": "Impossible de joindre le Pi. Vérifie la connexion et réessaie."
   },
@@ -78,32 +78,32 @@
     "recentSorterUnplugged": "Vérifie que le trieur est branché et allumé, puis réessaie.",
     "connectionLost": {
       "title": "Connexion perdue",
-      "description": "Le trieur s'est déconnecté de manière inattendue. Si tu es connecté via USB, vérifie qu'aucune autre application (comme le moniteur série de l'IDE Arduino) n'utilise le port, puis reconnecte-toi."
+      "description": "Le trieur s'est déconnecté. En USB, ferme les autres applications qui utilisent le port, puis reconnecte-toi."
     },
     "testingDevice": "Test de l'appareil…",
     "deviceReady": "Appareil prêt",
     "sensorBlocked": {
       "title": "Carte sur un capteur",
-      "description": "Le capteur du module {{module}} détecte une carte, le test automatique n'a donc pas été lancé. Éjectez la carte ou retirez-la à la main, puis marquez le problème comme résolu pour relancer le test.",
+      "description": "Le module {{module}} contient une carte, le test automatique n'a donc pas été lancé. Retirez-la, puis marquez le problème comme résolu.",
       "dropped": "Cartes éjectées. Marquez le problème comme résolu pour relancer le test automatique.",
       "stillBlocked": "Le module {{module}} détecte encore une carte. Retirez-la, puis marquez le problème comme résolu.",
       "noResponse": "Le trieur n'a pas répondu. Reconnectez-le et réessayez."
     },
     "emergencyStopped": {
       "title": "Trieuse en arrêt d'urgence",
-      "description": "La trieuse est encore bloquée par un arrêt d'urgence, le test automatique n'a donc pas été lancé. Retirez toute carte restée à l'intérieur, puis réinitialisez la trieuse.",
+      "description": "Le test automatique n'a pas été lancé. Retirez toute carte restée dans la trieuse, puis réinitialisez-la.",
       "reset": "Réinitialiser la trieuse",
       "resetFailedTitle": "Impossible de réinitialiser la trieuse",
       "resetFailedDescription": "La trieuse n'a pas confirmé la réinitialisation. Vérifiez qu'elle est allumée, puis réessayez."
     },
     "deviceTestFailed": {
       "title": "Échec du test de l'appareil",
-      "description": "Connecté mais aucune réponse. Vérifiez l'alimentation et le firmware sur la page Connexion, puis reconnectez-vous.",
+      "description": "Aucune réponse de la trieuse. Vérifiez l'alimentation et le firmware sur la page Connexion, puis reconnectez-vous.",
       "openSetup": "Vérifier le firmware"
     },
     "servoDriverMissing": {
       "title": "Pilote de servos non détecté",
-      "description": "Le trieur est connecté, mais sa carte pilote de servos PCA9685 ne répond pas. Vérifie les fils SDA/SCL et VCC/GND entre le contrôleur et la carte pilote, puis reconnecte-toi."
+      "description": "La carte PCA9685 ne répond pas. Vérifie ses fils SDA/SCL et VCC/GND, puis reconnecte-toi."
     },
     "dropCard": "Lâcher la carte",
     "copyCommunication": "Copier la communication",
@@ -123,7 +123,7 @@
       "browserButton": "Mettre à jour",
       "manualButton": "Obtenir la mise à jour",
       "dialogTitle": "Mise à jour du firmware",
-      "dialogDescription": "Installe le dernier firmware sur ton ESP32 connecté via cet onglet. Ne déconnecte pas l'appareil et ne ferme pas cet onglet pendant l'opération.",
+      "dialogDescription": "Installe le dernier firmware sur ton ESP32. Ne le déconnecte pas et ne ferme pas cet onglet pendant l'opération.",
       "startButton": "Démarrer la mise à jour",
       "flashing": "Installation en cours, ne déconnecte pas l'appareil…",
       "success": "Firmware installé. Débranchez le câble USB de l'ESP32, puis rebranchez-le pour démarrer le nouveau firmware.",
@@ -139,7 +139,7 @@
     },
     "unidentifiedBoard": {
       "title": "Ancien firmware détecté",
-      "description": "Le firmware de cette trieuse ne transmet pas de numéro de série. Elle utilisera donc la calibration de l'appareil actuel ({{name}}). Mettez à jour le firmware pour que chaque trieuse conserve sa propre calibration.",
+      "description": "Cette trieuse utilise la calibration de {{name}}. Mettez à jour le firmware pour que chaque trieuse conserve la sienne.",
       "descriptionNoDevice": "Le firmware de cette trieuse ne transmet pas de numéro de série. Elle utilisera donc la calibration de l'appareil actuel. Mettez à jour le firmware pour que chaque trieuse conserve sa propre calibration."
     },
     "flash": {
@@ -153,7 +153,7 @@
       },
       "newBoard": {
         "dialogTitle": "Flasher une nouvelle carte",
-        "dialogDescription": "Installe le firmware de la trieuse sur un ESP32-S3 directement depuis ce navigateur. Fonctionne sur les cartes vierges et celles qui exécutent un autre firmware.",
+        "dialogDescription": "Installe le firmware de la trieuse sur tout ESP32-S3, vierge ou non, depuis ce navigateur.",
         "hintPort": "Branchez la carte par son port USB-C gauche (marqué USB, pas UART ou COM), puis sélectionnez-la dans la fenêtre de choix du port du navigateur.",
         "hintBootMode": "Si le flashage ne démarre pas, maintenez BOOT, appuyez sur RESET, relâchez BOOT et réessayez.",
         "startButton": "Choisir la carte et flasher",
@@ -170,12 +170,12 @@
     },
     "pushBlocked": {
       "title": "Poussoir bloqué",
-      "description": "Une carte se trouve sur la plateforme du module {{module}}. Abaisse d'abord sa palette latérale avant de déplacer le poussoir."
+      "description": "Le module {{module}} contient une carte. Abaisse sa palette latérale avant de déplacer le poussoir."
     },
     "deviceReadyNoTest": "Appareil prêt (autotest ignoré)",
     "unexpectedReset": {
       "title": "Trieuse redémarrée",
-      "description": "La trieuse a redémarré d'elle-même : {{reason}} Une carte en mouvement n'a pas été triée, vérifiez donc les modules avant de reprendre. L'autotest est ignoré pour ne pas déplacer les cartes encore à l'intérieur."
+      "description": "La trieuse a redémarré : {{reason}} Une carte en mouvement n'a pas été triée, vérifiez les modules avant de reprendre."
     },
     "abnormalBoot": {
       "title": "Trieuse redémarrée avant la connexion",
@@ -183,7 +183,7 @@
     },
     "heartbeatLost": {
       "title": "La trieuse ne répond plus",
-      "description": "Elle n'a pas répondu à deux vérifications d'état de suite, elle a donc été déconnectée. Vérifiez son alimentation et son câble, puis reconnectez-la."
+      "description": "Elle a été déconnectée. Vérifiez son alimentation et son câble, puis reconnectez-la."
     },
     "resetReasons": {
       "power_on": "l'alimentation a été coupée ou elle a été branchée.",
@@ -241,11 +241,11 @@
     },
     "sorterNotReady": {
       "title": "La trieuse n'est pas prête",
-      "description": "La carte n'a pas été enregistrée. Attends la fin de l'autotest de la trieuse, puis reprends pour la scanner à nouveau."
+      "description": "La carte n'a pas été enregistrée. Attends la fin de l'autotest, puis reprends pour la rescanner."
     },
     "cardMissingBeforeRoute": {
       "title": "Carte absente avant le tri",
-      "description": "Le module 1 ne détecte plus la carte scannée, donc rien n'a été envoyé au bac {{binNumber}}. Vérifie le module 1, puis reprends."
+      "description": "La carte n'est plus dans le module 1, rien n'est donc allé au bac {{binNumber}}. Vérifie le module 1, puis reprends."
     },
     "sorterError": {
       "title": "Erreur de la trieuse"
@@ -256,11 +256,11 @@
     },
     "saveFailed": {
       "title": "Carte non enregistrée",
-      "description": "{{name}} a été triée mais le serveur a refusé de l'enregistrer. Le scan est en pause. Ressortez la carte et scannez-la à nouveau."
+      "description": "{{name}} a été triée mais pas enregistrée. Le scan est en pause. Ressortez la carte et scannez-la à nouveau."
     },
     "saveFailedUnmatched": {
       "title": "Carte non reconnue non enregistrée",
-      "description": "Une carte est partie dans le bac fourre-tout mais le serveur a refusé de l'enregistrer. Le scan est en pause. Ressortez la carte et scannez-la à nouveau."
+      "description": "Une carte du bac fourre-tout n'a pas été enregistrée. Le scan est en pause. Ressortez la carte et scannez-la à nouveau."
     },
     "pickListComplete": {
       "title": "Liste de tri terminée",
@@ -269,7 +269,8 @@
     "removed": {
       "title_one": "{{count}} carte retirée",
       "title_other": "{{count}} cartes retirées",
-      "undo": "Annuler"
+      "removing_one": "Retrait de {{count}} carte…",
+      "removing_other": "Retrait de {{count}} cartes…"
     },
     "editFailed": {
       "title": "Impossible d'enregistrer cette modification. Elle a été annulée."
@@ -324,11 +325,11 @@
     "lastSearchImageAlt": "Dernière image de recherche",
     "pausedAfterUnmatchedScans": {
       "title": "Deux cartes d'affilée sans correspondance",
-      "description": "La numérisation est en pause. Vérifie que les cartes sont bien droites sous la caméra, l'éclairage et le jeu de la collection, puis appuie sur Reprendre."
+      "description": "La numérisation est en pause. Vérifie la position des cartes, l'éclairage et le jeu de la collection, puis appuie sur Reprendre."
     },
     "pausedTabHidden": {
       "title": "Numérisation en pause",
-      "description": "L'onglet du scanner a été masqué, la numérisation et l'alimentation automatique ont donc été mises en pause. L'aperçu de la caméra se fige tant que l'onglet n'est pas visible. Appuie sur Reprendre pour continuer.",
+      "description": "La numérisation s'arrête quand l'onglet du scanner est masqué. Appuie sur Reprendre pour continuer.",
       "desktopAppHint": "L'application de bureau MAULT continue la numérisation quand sa fenêtre est en arrière-plan.",
       "desktopAppLink": "Télécharger l'application de bureau"
     },
@@ -387,13 +388,16 @@
     "scanOptionsLabel": "Options de scan : {{condition}}, {{foil}}, {{set}}",
     "conditionMenu": "État",
     "foilMenu": "Foil",
+    "languageMenu": "Langues des cartes",
+    "languageHint": "Les scans ne reconnaissent que les cartes dans les langues choisies. Enregistré pour cette collection.",
+    "everyLanguage": "Toutes les langues",
     "setMenu": "Extension",
     "anySet": "N'importe quelle extension",
     "setCount_one": "{{count}} extension",
     "setCount_other": "{{count}} extensions",
     "setSearchPlaceholder": "Rechercher une extension",
     "noSets": "Aucune extension trouvée",
-    "setHint": "Les cartes scannées utilisent leur impression de l'une de ces extensions lorsqu'elle existe. Choisissez-en autant que nécessaire.",
+    "setHint": "Les cartes scannées utilisent leur impression de ces extensions lorsqu'elle existe.",
     "start": "Démarrer le scan",
     "sessionSummary_one": "{{count}} carte scannée · {{time}}",
     "sessionSummary_other": "{{count}} cartes scannées · {{time}}",
@@ -463,7 +467,7 @@
     "cameraSettings": "Réglages de la caméra"
   },
   "phoneCamera": {
-    "scanDescription": "Scanne ce code QR avec ton téléphone, ou ouvre le lien, pour qu'il puisse être utilisé comme caméra de ce scanner.",
+    "scanDescription": "Scanne ce code QR ou ouvre le lien pour utiliser ton téléphone comme caméra de ce scanner.",
     "connectedDescription": "Ton téléphone est prêt : il prendra une photo dès que ce scanner en aura besoin.",
     "qrAlt": "Code QR pour associer une caméra de téléphone",
     "statusWaiting": "En attente du téléphone…",
@@ -478,7 +482,7 @@
     "cameraFallbackLabel": "Caméra {{number}}",
     "disconnected": "Déconnecté de la trieuse.",
     "sessionEndedTitle": "Session terminée",
-    "sessionEndedDescription": "Le scanner a déconnecté cette caméra. Tu peux éteindre la caméra ou scanner un nouveau code QR pour te reconnecter."
+    "sessionEndedDescription": "Le scanner a déconnecté cette caméra. Scanne un nouveau code QR pour te reconnecter."
   },
   "scanMark": {
     "label": "Dernière carte scannée",
@@ -554,12 +558,12 @@
       "card_back": "Face cachée"
     },
     "reasonHints": {
-      "too_far": "La carte la plus proche dépassait la distance limite. Si la bonne carte figure ci-dessous, la limite est peut-être trop stricte. Sinon, la carte n'est peut-être pas synchronisée ou la photo est de mauvaise qualité.",
+      "too_far": "Aucune carte n'était assez proche. Si la bonne figure ci-dessous, la limite est peut-être trop stricte.",
       "ambiguous": "Deux cartes différentes étaient presque aussi proches l'une que l'autre, aucune n'a donc été choisie.",
-      "empty_index": "Aucune carte n'est encore synchronisée pour ce jeu et cette langue. Lance une synchronisation depuis l'administration.",
-      "no_consensus": "Les tentatives de scan ne concordaient pas, le nombre de résultats identiques requis n'a donc pas été atteint. Vérifie l'éclairage, la netteté et le mouvement de la carte.",
+      "empty_index": "Aucune carte n'est synchronisée pour ce jeu et cette langue. Lance une synchronisation depuis l'administration.",
+      "no_consensus": "Les tentatives de scan ont trouvé des cartes différentes. Vérifie l'éclairage, la netteté et le mouvement de la carte.",
       "lookup_failed": "Une carte a été reconnue, mais ses détails n'ont pas pu être chargés.",
-      "card_back": "Le scan ressemblait au dos des cartes de ce jeu, la recherche s'est donc arrêtée tôt. Retournez la carte et scannez-la à nouveau."
+      "card_back": "Le scan ressemblait à un dos de carte. Retournez la carte et scannez-la à nouveau."
     },
     "candidates": "Cartes les plus proches (limite {{threshold}})",
     "runnerUp": "Trop proche de {{name}} à {{distance}}",
@@ -585,12 +589,12 @@
     "removeAll": "Tout retirer",
     "removeAllTitle_one": "Retirer {{count}} carte non reconnue ?",
     "removeAllTitle_other": "Retirer les {{count}} cartes non reconnues ?",
-    "removeAllDescription": "À utiliser pour les scans ratés. Les photos sont supprimées et les cartes quittent la file de vérification. Rien n'est ajouté à la collection.",
+    "removeAllDescription": "Pour les scans ratés. Supprime les photos et n'ajoute rien à la collection.",
     "removedAll_one": "{{count}} carte non reconnue retirée.",
     "removedAll_other": "{{count}} cartes non reconnues retirées.",
     "removeAllFailed": "Impossible de retirer les cartes non reconnues. Réessaie.",
     "gridTitle": "Cartes non reconnues",
-    "gridDescription": "Tous les scans non reconnus, du plus récent au plus ancien. Ouvrez-en un pour voir pourquoi il n'a pas été reconnu et le corriger.",
+    "gridDescription": "Ouvrez un scan pour voir pourquoi il n'a pas été reconnu et le corriger.",
     "gridNearest": "La plus proche : {{name}}",
     "showingRecent": "{{count}} plus récentes",
     "viewAll_one": "Voir la carte non reconnue",
@@ -599,7 +603,7 @@
     "previous": "Carte précédente",
     "next": "Carte suivante",
     "skip": "Passer",
-    "reviewIdentifyHint": "Recherchez la carte de cette photo et choisissez-la pour l'ajouter à la collection.",
+    "reviewIdentifyHint": "Recherchez cette carte et choisissez-la pour l'ajouter à la collection.",
     "reviewReadOnlyHint": "Vous pouvez consulter ces cartes, mais pas les identifier.",
     "reviewDone": "Tout est à jour",
     "reviewDoneDescription": "Il n'y a plus de cartes non reconnues à passer en revue.",
@@ -618,7 +622,7 @@
       "progress_other": "{{checked}} sur {{total}} vérifiées, {{count}} correspondances",
       "confirmTitle_one": "Réessayer {{count}} carte non reconnue avec une précision accrue ?",
       "confirmTitle_other": "Réessayer {{count}} cartes non reconnues avec une précision accrue ?",
-      "confirmDescription": "Mault lit le nom, l'extension et le numéro imprimés sur chaque scan enregistré et vérifie à nouveau l'image. Les cartes identifiées sont ajoutées à cette collection et marquées à vérifier. Chaque correspondance compte dans les scans du jour, et les autres restent non reconnues.",
+      "confirmDescription": "Les correspondances sont ajoutées à cette collection et marquées à vérifier. Chacune compte dans les scans du jour.",
       "confirm": "Réessayer les cartes",
       "matched_one": "{{count}} carte identifiée sur {{checked}}. Elle est marquée à vérifier.",
       "matched_other": "{{count}} cartes identifiées sur {{checked}}. Elles sont marquées à vérifier.",
@@ -664,8 +668,8 @@
     "emptyAction": "Vider le bac {{bin}}",
     "emptyAll": "Tout vider",
     "emptyAllTitle": "Vider tous les bacs ?",
-    "emptyAllDescription_one": "Marquer tous les bacs comme vidés. La {{count}} carte dans les bacs reste dans la collection, mais ne compte plus dans le remplissage des bacs.",
-    "emptyAllDescription_other": "Marquer tous les bacs comme vidés. Les {{count}} cartes dans les bacs restent dans la collection, mais ne comptent plus dans le remplissage des bacs.",
+    "emptyAllDescription_one": "Marque tous les bacs comme vidés. La {{count}} carte dans les bacs reste dans la collection.",
+    "emptyAllDescription_other": "Marque tous les bacs comme vidés. Les {{count}} cartes dans les bacs restent dans la collection.",
     "emptyAllConfirm": "Vider tous les bacs",
     "summaryFullest_one": "{{count}} carte · bac {{bin}} le plus plein à {{percent}} %",
     "summaryFullest_other": "{{count}} cartes · bac {{bin}} le plus plein à {{percent}} %",
@@ -718,14 +722,14 @@
   },
   "repackCompleteDialog": {
     "title": "Tous les paquets sont complets",
-    "description_one": "Le scan est en pause. Sortez le paquet du bac {{bins}}, puis videz-le pour lancer le tour suivant. Les paquets ne sont pas rangés dans un emplacement.",
-    "description_other": "Le scan est en pause. Sortez les paquets des bacs {{bins}}, puis videz-les tous pour lancer le tour suivant. Les paquets ne sont pas rangés dans un emplacement.",
+    "description_one": "Sortez le paquet du bac {{bins}} et videz-le pour lancer le tour suivant.",
+    "description_other": "Sortez les paquets des bacs {{bins}} et videz-les pour lancer le tour suivant.",
     "notNow": "Pas maintenant",
     "emptyAll": "Tout vider et reprendre"
   },
   "binLimitDialog": {
     "title": "Le bac {{number}} est plein",
-    "description": "Le bac {{number}} a atteint sa limite de {{limit}} cartes, le scan est donc en pause. Sortez les cartes, choisissez où vous les rangez si vous voulez l'enregistrer, puis continuez.",
+    "description": "Le bac {{number}} a atteint sa limite de {{limit}} cartes. Sortez-les, puis continuez.",
     "notNow": "Plus tard"
   },
   "feederEmpty": {
@@ -735,8 +739,8 @@
   "feederError": {
     "title": "Erreur du chargeur"
   },
-  "feederCommandFailedDescription": "Impossible d'envoyer la commande d'alimentation. Vérifiez le câble ou la connexion Wi-Fi de la trieuse, puis réessayez.",
-  "feederTimeoutDescription": "Le chargeur n'a pas répondu à temps. Vérifiez qu'il n'est pas bloqué, puis réessayez.",
+  "feederCommandFailedDescription": "Impossible de charger une carte. Vérifiez le câble ou le Wi-Fi de la trieuse, puis réessayez.",
+  "feederTimeoutDescription": "Le chargeur n'a pas répondu. Vérifiez qu'il n'est pas bloqué, puis réessayez.",
   "feederUnexpectedResponseDescription": "Réponse inattendue du chargeur.",
   "totalCards": "Total des cartes",
   "unique": "Uniques",
@@ -754,32 +758,32 @@
   "cameraAccessError": "Impossible d'accéder à la caméra. Vérifie ton appareil.",
   "staleDeviceDialog": {
     "title": "La calibration date de plus de 30 jours",
-    "description": "La calibration de cette trieuse n'a pas changé depuis plus de 30 jours. Lancez le test automatique tel quel, ou vérifiez d'abord la calibration. Ensuite, la question ne sera plus posée pendant 30 jours.",
+    "description": "Lancez le test automatique ou vérifiez d'abord la calibration. La question ne sera plus posée pendant 30 jours.",
     "runTest": "Lancer le test quand même",
     "calibrateFirst": "Calibrer d'abord"
   },
   "cameraFocus": {
     "label": "Mise au point",
     "auto": "Auto",
-    "autoOnHelp": "L'automatique refait la mise au point en continu, donc une image peut être floue pendant que l'objectif cherche. Sur un trieur, la carte est toujours à la même distance : désactivez Auto et déplacez le curseur jusqu'à ce que le texte de la carte soit net. Laissez Auto activé seulement si vous tenez les cartes à la main à des distances variables.",
-    "autoOffHelp": "La mise au point manuelle reste là où vous la réglez, ce qui convient le mieux à un trieur, car chaque carte est à la même distance. Déplacez le curseur jusqu'à ce que le texte de la carte soit net. Activez Auto si vous tenez les cartes à la main."
+    "autoOnHelp": "Sur un trieur, désactivez Auto et déplacez le curseur jusqu'à ce que le texte de la carte soit net.",
+    "autoOffHelp": "Déplacez le curseur jusqu'à ce que le texte de la carte soit net. Activez Auto si vous tenez les cartes à la main."
   },
   "cameraZoom": {
     "label": "Zoom",
-    "description": "Zoomez jusqu'à ce que la carte remplisse la majeure partie de la zone de scan. Plus de pixels sur la carte donnent une meilleure correspondance ; gardez une petite marge pour que les bords restent visibles."
+    "description": "Zoomez jusqu'à ce que la carte remplisse presque la zone de scan, bords encore visibles."
   },
   "cameraImageControls": {
     "exposure": {
       "label": "Exposition",
       "value": "{{value}} ms",
-      "autoOnHelp": "L'automatique modifie l'exposition dès que la lumière change, donc la même carte peut paraître plus claire ou plus sombre d'un scan à l'autre. Désactivez Auto pour la verrouiller à l'exposition actuelle.",
-      "autoOffHelp": "L'exposition est verrouillée à {{value}}. Déplacez le curseur jusqu'à ce que la carte soit lumineuse sans que ses zones claires soient brûlées. Activez Auto si la lumière autour du scanner change."
+      "autoOnHelp": "Avec Auto, la même carte peut paraître plus claire ou plus sombre. Désactivez-le pour verrouiller l'exposition.",
+      "autoOffHelp": "Verrouillée à {{value}}. Déplacez le curseur jusqu'à ce que la carte soit lumineuse sans brûler ses zones claires."
     },
     "whiteBalance": {
       "label": "Balance des blancs",
       "value": "{{value}} K",
-      "autoOnHelp": "L'automatique adapte les couleurs à ce qui se trouve dans l'image, donc les couleurs d'une carte peuvent changer d'un scan à l'autre. Désactivez Auto pour la verrouiller à la balance des blancs actuelle.",
-      "autoOffHelp": "La balance des blancs est verrouillée à {{value}}. Déplacez le curseur jusqu'à ce qu'une bordure de carte blanche paraisse blanche. Activez Auto si la lumière autour du scanner change."
+      "autoOnHelp": "Avec Auto, les couleurs d'une carte peuvent changer d'un scan à l'autre. Désactivez-le pour verrouiller la balance des blancs.",
+      "autoOffHelp": "Verrouillée à {{value}}. Déplacez le curseur jusqu'à ce qu'une bordure de carte blanche paraisse blanche."
     }
   },
   "stations": {
@@ -791,7 +795,7 @@
     "overview": {
       "open": "Tous les trieurs",
       "title": "Tous les trieurs",
-      "description": "Chaque trieur de cette organisation avec la dernière carte qu'il a scannée, ainsi que la caméra en direct de chaque trieur connecté. Cliquez sur un trieur connecté pour l'ouvrir dans le scanner.",
+      "description": "Voyez la dernière carte et la caméra en direct de chaque trieur. Cliquez sur un trieur connecté pour l'ouvrir.",
       "openStation": "Basculer vers {{name}}",
       "offline": "Non connecté",
       "noCamera": "Aucune caméra",
@@ -833,13 +837,13 @@
       "renameFailed": "Impossible de renommer le trieur",
       "renameDialog": {
         "title": "Renommer le trieur",
-        "description": "Le nom apparaît dans les onglets des trieurs, sur cette page et dans les listes d’appareils Bluetooth une fois le trieur connecté avec le firmware 2.14.0 ou plus récent.",
+        "description": "Apparaît dans Mault, et dans les listes Bluetooth avec le firmware 2.14.0 ou plus récent.",
         "nameLabel": "Nom",
         "submit": "Enregistrer"
       },
       "deleteConfirm": {
         "title": "Supprimer {{name}} ?",
-        "description": "Cela supprime le trieur et tout ce qui est enregistré pour lui : son étalonnage, ses routes de bacs, ses hauteurs de bacs, ses réglages du chargeur et leur historique. Les cartes scannées et les collections sont conservées. Si vous le rebranchez, il apparaîtra comme un nouveau trieur non étalonné."
+        "description": "Supprime le trieur avec son étalonnage, ses réglages et leur historique. Les cartes scannées et les collections sont conservées."
       },
       "start": "Démarrer",
       "pauseAll": "Tout mettre en pause",
@@ -866,7 +870,7 @@
     },
     "cpuInferenceLimitReached": {
       "title": "WASM gère une seule trieuse à la fois",
-      "description": "La reconnaissance des cartes sur le processeur (WASM) suffit pour une seule trieuse. Passe le moteur de détection IA sur WebGPU sur la page d'étalonnage Caméra pour utiliser plusieurs trieuses à la fois."
+      "description": "Pour utiliser plusieurs trieuses, passe le moteur de détection IA sur WebGPU sur la page d'étalonnage Caméra."
     },
     "hardCapReached": {
       "title": "{{max}} trieuses maximum à la fois",
@@ -874,7 +878,7 @@
     },
     "limitReached": {
       "title": "La limite de trieuses de votre offre est atteinte",
-      "description": "Votre offre ne gère qu'un nombre limité de trieuses à la fois. Déconnectez une autre trieuse, ou passez à une offre supérieure dans les paramètres pour en utiliser plus à la fois."
+      "description": "Déconnectez une autre trieuse, ou passez à une offre supérieure dans les paramètres pour en utiliser plus à la fois."
     },
     "attention": {
       "needsAttention": "À vérifier",
@@ -950,13 +954,12 @@
   },
   "watchPage": {
     "liveBadge": "En direct",
-    "readOnly": "Lecture seule",
     "invalidTitle": "Ce lien ne fonctionne pas",
-    "invalidDescription": "Il a peut-être expiré ou été révoqué. Demande un nouveau lien à la personne qui l'a partagé."
+    "invalidDescription": "Il a peut-être expiré ou été révoqué. Demandes-en un nouveau à la personne qui l'a partagé."
   },
   "unmatchedRateToast": {
     "title": "Beaucoup de cartes ne sont pas reconnues",
-    "description": "Plusieurs de tes derniers scans n'ont trouvé aucune carte. Vérifie ta calibration : la zone de scan, le délai de capture et les réglages de correspondance de ce trieur.",
+    "description": "Vérifie la zone de scan, le délai de capture et les réglages de correspondance de ce trieur.",
     "descriptionWithOcr": "Plusieurs de tes derniers scans n'ont trouvé aucune carte. Vérifie ta calibration : la zone de scan, le délai de capture et les réglages de correspondance de ce trieur. Activer l'OCR peut aussi aider à trouver les cartes grâce au texte imprimé dessus.",
     "calibration": "Calibration",
     "turnOnOcr": "Activer l'OCR",
@@ -964,7 +967,7 @@
   },
   "onnxRuntimeFailure": {
     "title": "La détection des cartes dans le navigateur ne fonctionne plus",
-    "description": "Le moteur de détection IA a planté dans cet onglet. Les scans sont pour l'instant comparés sur le serveur, ce qui est plus lent et saute la détection des coins. Recharge la page pour corriger ça.",
+    "description": "Les scans sont pour l'instant comparés sur le serveur, ce qui est plus lent. Recharge la page pour corriger ça.",
     "reload": "Recharger"
   },
   "mobileMonitor": {
@@ -993,7 +996,7 @@
     "targetLabel": "Destination",
     "move": {
       "title": "Déplacez {{name}} dans le bac {{to}}",
-      "description": "La carte est dans le bac {{from}}, mais après la correction elle va dans le bac {{to}}. Déplacez-la, puis confirmez pour que le compte des bacs reste juste.",
+      "description": "Déplacez-la du bac {{from}} au bac {{to}}, puis confirmez pour que le compte des bacs reste juste.",
       "descriptionNoBin": "Après la correction, la carte va dans le bac {{to}}. Placez-la dedans, puis confirmez pour que le compte des bacs reste juste."
     },
     "staysIn": {
@@ -1024,14 +1027,14 @@
     },
     "added": {
       "title": "Placez {{name}} dans le bac {{to}}",
-      "description": "D'après vos règles de tri, elle va dans le bac {{to}}. Placez-la, puis confirmez pour que le décompte des bacs reste juste.",
+      "description": "D'après vos règles de tri, elle va dans le bac {{to}}. Placez-la, puis confirmez pour que le compte des bacs reste juste.",
       "noBinDescription": "Aucun de vos bacs n'accepte cette carte, mettez-la de côté."
     }
   },
   "deployPause": {
     "title": "Mise à jour en cours",
-    "description_one": "Mault est en cours de mise à jour, le scan a donc été mis en pause pour qu'aucune carte ne soit perdue. Tu peux reprendre maintenant, mais les scans peuvent échouer jusqu'à la fin de la mise à jour.",
-    "description_other": "Mault est en cours de mise à jour, le scan a donc été mis en pause sur {{count}} trieuses pour qu'aucune carte ne soit perdue. Tu peux reprendre maintenant, mais les scans peuvent échouer jusqu'à la fin de la mise à jour.",
+    "description_one": "En pause pour qu'aucune carte ne soit perdue. Si tu reprends maintenant, des scans peuvent échouer.",
+    "description_other": "En pause sur {{count}} trieuses pour qu'aucune carte ne soit perdue. Si tu reprends maintenant, des scans peuvent échouer.",
     "stayPaused": "Rester en pause",
     "resume_one": "Reprendre le scan",
     "resume_other": "Tout reprendre ({{count}})"
@@ -1067,14 +1070,14 @@
     "saving": {
       "title_one": "Enregistrement de {{count}} scan",
       "title_other": "Enregistrement de {{count}} scans",
-      "description": "Le serveur est injoignable. Les scans sont conservés dans ce navigateur et renvoyés automatiquement, même après un rechargement."
+      "description": "Le serveur est injoignable. Les scans sont conservés dans ce navigateur et renvoyés automatiquement."
     },
     "saved": {
       "title": "Tous les scans sont enregistrés"
     },
     "rejected": {
       "title": "Un scan en attente n'a pas pu être enregistré",
-      "description": "Le serveur a refusé un scan en attente d'enregistrement. Vérifiez qu'il ne manque pas de carte dans la collection."
+      "description": "Le serveur l'a refusé. Vérifiez qu'il ne manque pas de carte dans la collection."
     }
   },
   "mobileScan": {
@@ -1110,7 +1113,9 @@
         "notSaved": "Non enregistrée",
         "removed": "Retirée",
         "inPile": "Dans la pile"
-      }
+      },
+      "mark": "Marquer",
+      "markHint": "Définir l'état et la finition de cette carte"
     },
     "sessionBar": {
       "cards_one": "{{count}} carte",
@@ -1146,9 +1151,9 @@
     "allowDuplicates": "Autoriser les doublons",
     "allowDuplicatesDescription": "Enregistrer la même impression plusieurs fois",
     "handScan": "Détection auto des cartes",
-    "handScanDescription": "Scanner sans trieuse. Tiens une carte immobile dans le cadre et elle est scannée toute seule.",
+    "handScanDescription": "Sans trieuse. Tiens une carte immobile dans le cadre et elle est scannée toute seule.",
     "handScanBins": "Trier dans les bacs",
-    "handScanBinsDescription": "Indique dans quel bac va chaque carte, d'après ton préréglage de règles. Laisse désactivé pour simplement enregistrer les cartes dans la collection.",
+    "handScanBinsDescription": "Indique dans quel bac va chaque carte, d'après ton préréglage de règles.",
     "camera": "Caméra",
     "preset": "Préréglage de règles",
     "choosePreset": "Choisir un préréglage",
@@ -1214,7 +1219,25 @@
       "description": "Touchez la caméra pour ajouter un autre exemplaire, ou montrez la carte suivante.",
       "action": "Ajouter un exemplaire",
       "tapArea": "Ajouter un autre exemplaire de {{name}}"
-    }
+    },
+    "stats": {
+      "title": "Statistiques de la session",
+      "cards": "Cartes",
+      "value": "Valeur",
+      "pace": "Cartes / h",
+      "unique": "Uniques",
+      "unmatched": "Non reconnues",
+      "duration": "Temps de scan",
+      "topCards": "Les plus chères",
+      "openSummary": "Résumé de la session",
+      "done": "Terminé"
+    },
+    "bins": {
+      "fullest": "Le bac {{bin}} est plein à {{percent}} %",
+      "description": "Touche un bac pour le vider."
+    },
+    "cameraTuning": "Zoom et mise au point",
+    "checkPrinting": "Vérifier une impression"
   },
   "mobileSorter": {
     "title": "Trieuse",
@@ -1249,7 +1272,7 @@
   },
   "sorterWifi": {
     "title": "Accès à distance en Wi-Fi",
-    "description": "Connecte la trieuse à ton Wi-Fi pour la contrôler de n'importe où, même depuis un téléphone sans Bluetooth.",
+    "description": "Contrôle la trieuse de n'importe où, même depuis un téléphone sans Bluetooth.",
     "connectFirst": "Connecte ta trieuse en USB ou en Bluetooth pour configurer le Wi-Fi.",
     "needsWifiBoard": "L'accès à distance en Wi-Fi nécessite une carte ESP32 ou Arduino Uno R4 WiFi. Sur une Uno R4 WiFi, installe le dernier firmware.",
     "sharesRadio": "Sur l'Uno R4 WiFi, le Wi-Fi et le Bluetooth partagent une seule radio : le Bluetooth est donc désactivé tant que le Wi-Fi est configuré. La trieuse redémarre quand tu configures ou désactives le Wi-Fi.",
@@ -1269,7 +1292,7 @@
     "saveFailed": "Impossible d'enregistrer le Wi-Fi",
     "saveFailedDescription": "La trieuse n'a pas accepté les réglages. Vérifie qu'elle est toujours connectée et réessaie.",
     "dialogTitle": "Connecter la trieuse au Wi-Fi",
-    "dialogDescription": "La trieuse mémorise ce réseau et se reconnecte seule au serveur. Elle ne prend en charge que les réseaux 2,4 GHz.",
+    "dialogDescription": "La trieuse mémorise ce réseau et se reconnecte seule. Réseaux 2,4 GHz uniquement.",
     "ssid": "Nom du réseau",
     "password": "Mot de passe",
     "passwordHint": "Laisse vide pour un réseau ouvert.",
@@ -1304,7 +1327,7 @@
   },
   "scanRemoval": {
     "title": "Scanner pour retirer",
-    "description": "Scannez des cartes pour les mettre en file de retrait de {{collection}}. Rien n'est retiré avant votre confirmation.",
+    "description": "Scannez les cartes à retirer de {{collection}}. Rien n'est retiré avant votre confirmation.",
     "exit": "Arrêter le retrait",
     "queuedCount_one": "{{count}} en file",
     "queuedCount_other": "{{count}} en file",
@@ -1405,7 +1428,7 @@
     "page": {
       "back": "Retour au scanner",
       "title": "Cartes de contrôle",
-      "description": "Fais passer l'une de ces cartes dans le trieur pour changer de réglages en cours de session. Elle va là où vont les cartes non reconnues et n'est jamais enregistrée dans une collection. Un séparateur de lot va plutôt dans le même bac que la dernière carte triée, pour voir où chaque lot se termine.",
+      "description": "Fais-en passer une dans le trieur pour changer de réglages en cours de session. Elles ne sont jamais enregistrées dans une collection.",
       "print": "Imprimer",
       "printTip": "Imprime sur du papier cartonné au format Letter à l'échelle 100 % (Taille réelle) avec les marges sur Aucune. Chaque page contient 9 cartes. Découpe le long des repères de coupe et garde le QR code bien à plat et sans reflets."
     },
@@ -1456,15 +1479,15 @@
     "archiveFailed": "Impossible d'enregistrer le scan dans {{folder}}",
     "moveFlatbedCard": {
       "title": "Placez la carte dans le trieur",
-      "description": "Retirez la carte numérisée de la vitre et placez-la dans le module 1, puis posez la carte suivante sur la vitre."
+      "description": "Placez la carte numérisée dans le module 1, puis posez la carte suivante sur la vitre."
     }
   },
   "feederCardSetup": {
     "title": "Face et orientation de la carte",
-    "description": "Indiquez de quel côté de la feuille se trouve la face de la carte et comment la carte sort du scanner.",
+    "description": "Indiquez de quel côté se trouve la face et comment la carte sort du scanner.",
     "savesBackPhoto": {
       "label": "Enregistrer une photo du dos de la carte",
-      "description": "Numérise les deux faces de chaque carte. Laissez désactivé pour ne numériser que la face de la carte, c'est plus rapide."
+      "description": "Numérise les deux faces de chaque carte. Numériser une seule face est plus rapide."
     },
     "sheetSide": {
       "label": "Côté numérisé",
@@ -1496,7 +1519,7 @@
     "testScan": "Numérisation de test",
     "testAgain": "Numériser à nouveau",
     "testScanning": "Numérisation...",
-    "testResultHint": "Voici l'aspect des cartes numérisées. La carte doit être droite et montrer sa face.",
+    "testResultHint": "La carte numérisée doit être droite et montrer sa face.",
     "testPreviewAlt": "Numérisation de test de la carte",
     "testFailed": "Impossible d'afficher la numérisation de test.",
     "cancel": "Annuler",
@@ -1538,7 +1561,7 @@
         "widthMm": "Largeur (mm)",
         "heightMm": "Hauteur (mm)"
       },
-      "fieldsHint": "Vous pouvez aussi saisir la position et la taille du cadre, mesurées depuis le coin supérieur gauche de la vitre.",
+      "fieldsHint": "Ou saisissez la position et la taille du cadre, mesurées depuis le coin supérieur gauche de la vitre.",
       "save": "Enregistrer la position",
       "cancel": "Annuler",
       "previewAlt": "Numérisation de toute la vitre du scanner à plat",
@@ -1547,6 +1570,7 @@
     }
   },
   "emergencyStop": {
+    "label": "Arrêt d'urgence",
     "stop": "Arrêt",
     "stopTooltip": "Arrêt d'urgence : arrête immédiatement le chargeur, les volets et les poussoirs",
     "stoppedTitle": "Trieuse arrêtée",
@@ -1555,7 +1579,7 @@
     "reset": "Réinitialiser la trieuse",
     "unsupported": {
       "title": "La carte en cours sera quand même triée",
-      "description": "Le micrologiciel de cette trieuse ne peut pas s'arrêter en cours de carte. Le scan s'arrête après cette carte. Mettez à jour le micrologiciel pour un arrêt immédiat."
+      "description": "Le scan s'arrête après cette carte. Mettez à jour le micrologiciel de la trieuse pour un arrêt immédiat."
     },
     "unconfirmed": {
       "title": "La trieuse n'a pas confirmé l'arrêt",
@@ -1629,7 +1653,7 @@
     "game": "Jeu",
     "chooseGame": "Choisir un jeu",
     "language": "Langue",
-    "languageDescription": "Choisissez la langue des cartes que vous scannez, ou Toutes les langues pour reconnaître n'importe quelle langue.",
+    "languageDescription": "Choisissez la langue de vos cartes, ou Toutes les langues pour les reconnaître toutes.",
     "allLanguages": "Toutes les langues",
     "allLanguagesBadge": "Toutes les langues",
     "summary_one": "{{count}} carte",
@@ -1637,7 +1661,7 @@
     "summaryWithValue_one": "{{count}} carte · {{value}}",
     "summaryWithValue_other": "{{count}} cartes · {{value}}",
     "emptyTitle": "Votre pile est vide",
-    "emptyDescription": "Les cartes que vous scannez à la main arrivent ici. Une fois terminé, rangez-les dans une collection.",
+    "emptyDescription": "Les cartes scannées à la main arrivent ici, prêtes à être rangées dans une collection.",
     "cardsHeading_one": "{{count}} carte dans la pile",
     "cardsHeading_other": "{{count}} cartes dans la pile",
     "groupTitle_one": "{{game}} · {{language}} ({{count}} carte)",
@@ -1648,7 +1672,7 @@
     "newCollectionName": "{{game}} {{language}}",
     "severalGroupsTitle_one": "Cette pile contient des cartes en {{count}} langue",
     "severalGroupsTitle_other": "Cette pile contient des cartes en {{count}} langues",
-    "severalGroupsDescription": "Choisissez une collection pour chaque langue. S'il n'y en a pas encore, créez-la depuis la liste.",
+    "severalGroupsDescription": "Choisissez une collection pour chaque langue, ou créez-en une depuis la liste.",
     "file_one": "Ranger {{count}} carte",
     "file_other": "Ranger {{count}} cartes",
     "filingProgress": "{{filed}} sur {{total}} rangées",

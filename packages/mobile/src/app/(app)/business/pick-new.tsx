@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   formValidationMessage,
   isSalesChannel,
-  normalizePickListEntries,
   orderDecklistWithChannelSchema,
   parseDecklist,
   type OrderDecklistFormValues,
@@ -21,6 +20,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { TextField } from "@/components/ui/text-field";
 import { createOrder } from "@/features/business/api/business";
+import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
 import { useSalesChannelsEnabled } from "@/features/business/api/use-sales-channels-enabled";
 import { salesChannelOptions } from "@/features/business/lib/sales-channel-options";
 import { useTheme } from "@/hooks/use-theme";
@@ -35,6 +35,7 @@ export default function NewPickScreen() {
     resolver: zodResolver(orderDecklistWithChannelSchema),
     defaultValues: ORDER_DECKLIST_DEFAULT_VALUES,
   });
+  const isSellingToolsEnabled = useMobileSellingToolsEnabled();
   const asksForSalesChannel = useSalesChannelsEnabled();
   const [isSalesChannelSheetOpen, setIsSalesChannelSheetOpen] = useState(false);
   const submit = form.handleSubmit((values) => {
@@ -50,9 +51,12 @@ export default function NewPickScreen() {
         name: values.name.trim(),
         source: "generic",
         ...(asksForSalesChannel ? { salesChannel: values.salesChannel } : {}),
-        lines: normalizePickListEntries(parseDecklist(values.decklist)).map((entry) => ({
+        lines: parseDecklist(values.decklist).map((entry) => ({
           name: entry.name,
           quantity: entry.quantity,
+          setCode: entry.setCode,
+          collectorNumber: entry.collectorNumber,
+          isFoil: entry.isFoil,
         })),
       }),
     onSuccess: ({ guid }) => {
@@ -76,6 +80,17 @@ export default function NewPickScreen() {
           />
         }
       >
+        {isSellingToolsEnabled ? (
+          <Button
+            variant="secondary"
+            icon="upload"
+            label={t("business.pickImport.openImport")}
+            onPress={() => {
+              router.back();
+              router.push("/business/pick-import");
+            }}
+          />
+        ) : null}
         {create.isError ? (
           <Callout
             tone="destructive"

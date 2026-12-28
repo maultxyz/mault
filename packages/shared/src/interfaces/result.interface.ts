@@ -1,6 +1,7 @@
 export interface Response {
   success: boolean;
   message: string;
+  errorCode?: string;
 }
 
 export interface Result<T> extends Response {

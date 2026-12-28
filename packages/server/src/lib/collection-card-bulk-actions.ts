@@ -29,7 +29,10 @@ import type {
   CollectionCardsJobPlan,
 } from "./interfaces/bulk-jobs";
 import { marketplaceListedTagsSql } from "./marketplace-listings";
+import { priceUnpricedCardsSoon } from "./new-card-pricing";
+import { takeCardsOutOfPublicLocationsForCollection } from "./private-inventory";
 import { hydrateSavedCards, savedCardCatalogKeys, slimSavedCardSnapshots } from "./saved-cards";
+import { keepCardsLeavingIntakes } from "./removed-cards";
 import { deleteScanImages } from "./scan-images";
 import { setScansCorrected } from "./scan-stats";
 import { emitCollectionCardsChanged, emitToSession } from "./session-stream";
@@ -51,11 +54,13 @@ export async function setCardsCondition(
   await withCardAudit(tx, audit, { where }, () =>
     tx.update(collectionCards).set({ condition: input.condition }).where(where),
   );
-  return () =>
+  return () => {
     emitToSession(input.orgId, input.collectionGuid, "cards_condition_changed", {
       scanIds: input.scanIds,
       condition: input.condition,
     });
+    priceUnpricedCardsSoon(input.orgId);
+  };
 }
 
 export async function setCardsFoil(
@@ -129,6 +134,7 @@ export async function setCardsFoil(
     for (const scan of swappedScans) {
       emitToSession(input.orgId, input.collectionGuid, "card_updated", scan);
     }
+    priceUnpricedCardsSoon(input.orgId);
   };
 }
 
@@ -198,13 +204,18 @@ export async function moveCardsToCollection(
     scanIdsWhere(input.orgId, input.scanIds),
     eq(collectionCards.collectionId, input.sourceCollectionId),
   )!;
-  const moved = await withCardAudit(tx, audit, { where }, () =>
-    tx
+  const moved = await withCardAudit(tx, audit, { where }, async () => {
+    await takeCardsOutOfPublicLocationsForCollection(
+      tx,
+      input.targetCollectionId,
+      sql`cc.org_id = ${input.orgId} AND cc.collection_id = ${input.sourceCollectionId} AND cc.guid = ANY(${uuidArraySql(input.scanIds)})`,
+    );
+    return tx
       .update(collectionCards)
       .set({ collectionId: input.targetCollectionId, binNumber: null, updatedAt: new Date() })
       .where(where)
-      .returning({ guid: collectionCards.guid }),
-  );
+      .returning({ guid: collectionCards.guid });
+  });
   const movedScanIds = moved.map((row) => row.guid!);
   return {
     movedScanIds,
@@ -262,8 +273,10 @@ export async function acceptCardsReview(
 
 export async function removeCards(
   tx: Transaction,
+  audit: AuditRecorder,
   input: { orgId: string; collectionGuid: string; scanIds: string[] },
 ): Promise<{ removedCount: number; afterCommit: AfterBulkJobCommit }> {
+  await keepCardsLeavingIntakes(tx, audit, sql`cc.guid = ANY(${uuidArraySql(input.scanIds)})`);
   const deleted = await tx
     .delete(collectionCards)
     .where(scanIdsWhere(input.orgId, input.scanIds))
@@ -366,7 +379,7 @@ async function runCollectionCardsChunk(
       ).afterCommit;
     }
     case "remove":
-      return (await removeCards(tx, { orgId, collectionGuid, scanIds })).afterCommit;
+      return (await removeCards(tx, audit, { orgId, collectionGuid, scanIds })).afterCommit;
   }
 }
 

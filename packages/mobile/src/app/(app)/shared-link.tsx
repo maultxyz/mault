@@ -4,6 +4,7 @@ import {
   EMPTY_PUBLIC_CARD_FILTERS,
   parseShareLinkUrl,
   parseStorageLabelUrl,
+  withoutGameSpecificFilters,
   type PublicCardFilters,
   type PublicCardSort,
 } from "@magic-vault/shared";
@@ -18,7 +19,9 @@ import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { PageHeader } from "@/components/ui/page-header";
 import { QueryErrorState } from "@/components/ui/query-error-state";
 import { Screen } from "@/components/ui/screen";
+import { OptionSheet } from "@/components/ui/option-sheet";
 import { SearchInput } from "@/components/ui/search-input";
+import { SelectField } from "@/components/ui/select-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { publicShareLinkQueryOptions } from "@/features/share-links/api/public-share-links";
 import { shortLinkQueryOptions } from "@/features/share-links/api/short-links";
@@ -26,6 +29,7 @@ import { useOpenStorageLabel } from "@/features/storage/api/use-open-storage-lab
 import {
   tradeLinkCardsQueryOptions,
   tradeLinkFacetsQueryOptions,
+  tradeLinkGamesQueryOptions,
   tradeLinkInfoQueryOptions,
 } from "@/features/trade-offers/api/public-trade";
 import { IconButton } from "@/components/ui/icon-button";
@@ -85,12 +89,21 @@ export default function SharedLinkScreen() {
   const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
   const [sort, setSort] = useState<PublicCardSort>(DEFAULT_PUBLIC_CARD_SORT);
   const [filters, setFilters] = useState<PublicCardFilters>(EMPTY_PUBLIC_CARD_FILTERS);
+  const [requestedGameKey, setRequestedGameKey] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const cards = useInfiniteQuery({
-    ...tradeLinkCardsQueryOptions(link ?? placeholderLink, debouncedSearch, { sort, filters }),
-    enabled: !!link && isViewLink,
+  const [pickingGame, setPickingGame] = useState(false);
+  const gamesQuery = useQuery({
+    ...tradeLinkGamesQueryOptions(link ?? placeholderLink),
+    enabled: isViewLink && link?.kind === "storage",
   });
-  const facets = useQuery({ ...tradeLinkFacetsQueryOptions(link ?? placeholderLink), enabled: !!link && isViewLink && filtersOpen });
+  const games = gamesQuery.data ?? [];
+  const shownGame = games.find((game) => game.key === requestedGameKey) ?? games[0];
+  const gameKey = shownGame?.key ?? null;
+  const cards = useInfiniteQuery({
+    ...tradeLinkCardsQueryOptions(link ?? placeholderLink, debouncedSearch, { sort, filters, gameKey }),
+    enabled: !!link && isViewLink && !gamesQuery.isLoading,
+  });
+  const facets = useQuery({ ...tradeLinkFacetsQueryOptions(link ?? placeholderLink, gameKey), enabled: !!link && isViewLink && filtersOpen });
   const entries = cards.data?.pages.flatMap((page) => page.cards) ?? [];
   const total = cards.data?.pages[0]?.total;
 
@@ -191,13 +204,21 @@ export default function SharedLinkScreen() {
 
   return (
     <Screen header={header} onRefresh={() => Promise.all([info.refetch(), cards.refetch()])}>
+      {games.length > 1 ? (
+        <SelectField
+          accessibilityLabel={t("sharedLink.filters.game")}
+          value={shownGame?.name ?? null}
+          placeholder={t("sharedLink.filters.game")}
+          onPress={() => setPickingGame(true)}
+        />
+      ) : null}
       <SearchInput
         value={search}
         onChangeText={setSearch}
         placeholder={t("sharedLink.search")}
         accessibilityLabel={t("sharedLink.search")}
       />
-      {cards.isLoading ? (
+      {cards.isPending ? (
         loadingCards
       ) : cards.isError ? (
         <QueryErrorState
@@ -214,7 +235,11 @@ export default function SharedLinkScreen() {
             <TradeCardRow
               key={card.scanId}
               name={card.card.name}
-              subtitle={[card.card.setName, card.condition, card.isFoil ? (card.foilType ?? t("trade.foil")) : null]
+              subtitle={[
+                card.card.setName,
+                card.condition,
+                card.isFoil ? (card.foilType ?? t("trade.foil")) : null,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
               imageUrl={card.card.image?.small ?? card.card.image?.normal ?? null}
@@ -232,6 +257,7 @@ export default function SharedLinkScreen() {
       ) : null}
       <SharedLinkFilterSheet
         visible={filtersOpen}
+        gameKey={gameKey}
         facets={facets.data}
         showsPrices={!!info.data?.showsPrices}
         sort={sort}
@@ -239,6 +265,22 @@ export default function SharedLinkScreen() {
         onSortChange={setSort}
         onFiltersChange={setFilters}
         onClose={() => setFiltersOpen(false)}
+      />
+      <OptionSheet
+        visible={pickingGame}
+        title={t("sharedLink.filters.game")}
+        options={games.map((game) => ({
+          value: game.key,
+          label: game.name,
+          badge: String(game.cardCount),
+        }))}
+        selected={gameKey ? [gameKey] : []}
+        onSelect={(nextGameKey) => {
+          setRequestedGameKey(nextGameKey);
+          setFilters(withoutGameSpecificFilters(filters));
+          setPickingGame(false);
+        }}
+        onClose={() => setPickingGame(false)}
       />
     </Screen>
   );

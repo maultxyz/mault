@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { OptionalNumberInput } from "@/features/storage/components/optional-number-input";
+import { PrivateInventorySwitch } from "@/components/private-inventory-switch";
+import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
 import { EMPTY_STORAGE_LOCATION_NAME_FORM } from "@/lib/constants/storage";
 import type { StorageLocationNameDialogProps } from "@/lib/interfaces/storage";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -37,6 +39,7 @@ export function StorageLocationNameDialog({
   onSubmit,
 }: StorageLocationNameDialogProps) {
   const { t } = useTranslation("storage");
+  const canMarkPrivate = usePrivateInventoryEnabled();
   const form = useForm<StorageLocationNameFormValues>({
     resolver: zodResolver(storageLocationNameFormSchema),
     defaultValues: initialValues,
@@ -132,6 +135,21 @@ export function StorageLocationNameDialog({
             />
           </div>
           <FieldDescription>{t("sizes.description")}</FieldDescription>
+          {canMarkPrivate && (
+            <Controller
+              name="isPrivate"
+              control={form.control}
+              render={({ field }) => (
+                <PrivateInventorySwitch
+                  id="storage-location-private"
+                  label={t("privateLocation.label")}
+                  description={t("privateLocation.description")}
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+          )}
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

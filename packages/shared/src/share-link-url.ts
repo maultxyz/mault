@@ -1,13 +1,17 @@
 import {
+  MONITOR_LINK_ISSUER,
   SHARED_CARD_PATH_PREFIX,
   SHARED_STORAGE_PATH_PREFIX,
   SHARE_LINK_TOKEN_PARAM,
+  STORAGE_SHARE_LINK_ISSUER,
   SHORT_LINK_PATH_PREFIX,
   WATCH_DISPLAY_PATH_SEGMENT,
   WATCH_PATH_PREFIX,
 } from "./constants/monitor-links.constant";
 import { SHOP_CATALOG_PATH_PREFIX } from "./constants/shop-catalogs.constant";
+import { jwtIssuer } from "./jwt";
 import type {
+  BrowsableShareLinkKind,
   ParsedPublicShareLinkUrl,
   ParsedShareLinkUrl,
   ShareableLink,
@@ -21,8 +25,28 @@ function escapeForPattern(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 }
 
+const BARE_SHARE_LINK_PATH_PATTERN = new RegExp(`^/(${UUID_TEXT})/?$`);
+
+export function bareShareLinkGuid(pathname: string): string | null {
+  return BARE_SHARE_LINK_PATH_PATTERN.exec(pathname)?.[1].toLowerCase() ?? null;
+}
+
+export function bareShareLinkPath(guid: string, token: string | null): string {
+  return shareLinkPathWithToken(`/${guid}`, token);
+}
+
+export function shareLinkKindOfToken(token: string): BrowsableShareLinkKind | null {
+  const issuer = jwtIssuer(token);
+  if (issuer === MONITOR_LINK_ISSUER) return "collection";
+  return issuer === STORAGE_SHARE_LINK_ISSUER ? "storage" : null;
+}
+
+function shareLinkKindOfPathPrefix(pathPrefix: string): BrowsableShareLinkKind {
+  return pathPrefix === WATCH_PATH_PREFIX ? "collection" : "storage";
+}
+
 const SHARE_LINK_URL_PATTERN = new RegExp(
-  `^https?://[^/?#\\s]+(${escapeForPattern(WATCH_PATH_PREFIX)}|${escapeForPattern(SHARED_STORAGE_PATH_PREFIX)})/(${UUID_TEXT})/?\\?([^#\\s]*)`,
+  `^https?://[^/?#\\s]+(${escapeForPattern(WATCH_PATH_PREFIX)}|${escapeForPattern(SHARED_STORAGE_PATH_PREFIX)})?/(${UUID_TEXT})/?\\?([^#\\s]*)`,
 );
 
 export function parseShareLinkUrl(text: string): ParsedShareLinkUrl | null {
@@ -35,15 +59,17 @@ export function parseShareLinkUrl(text: string): ParsedShareLinkUrl | null {
     .find(([name]) => name === SHARE_LINK_TOKEN_PARAM);
   const token = tokenPair?.[1] ? decodeURIComponent(tokenPair[1]) : null;
   if (!token) return null;
+  const kind = pathPrefix ? shareLinkKindOfPathPrefix(pathPrefix) : shareLinkKindOfToken(token);
+  if (!kind) return null;
   return {
-    kind: pathPrefix === WATCH_PATH_PREFIX ? "collection" : "storage",
+    kind,
     guid: guid.toLowerCase(),
     token,
   };
 }
 
 const PUBLIC_SHARE_LINK_URL_PATTERN = new RegExp(
-  `^https?://[^/?#\\s]+(${escapeForPattern(WATCH_PATH_PREFIX)}|${escapeForPattern(SHARED_STORAGE_PATH_PREFIX)})/(${UUID_TEXT})(?:/${WATCH_DISPLAY_PATH_SEGMENT})?/?(?:\\?([^#\\s]*))?(?:#\\S*)?$`,
+  `^https?://[^/?#\\s]+(${escapeForPattern(WATCH_PATH_PREFIX)}|${escapeForPattern(SHARED_STORAGE_PATH_PREFIX)})?/(${UUID_TEXT})(?:/${WATCH_DISPLAY_PATH_SEGMENT})?/?(?:\\?([^#\\s]*))?(?:#\\S*)?$`,
 );
 
 export function parsePublicShareLinkUrl(text: string): ParsedPublicShareLinkUrl | null {
@@ -52,7 +78,7 @@ export function parsePublicShareLinkUrl(text: string): ParsedPublicShareLinkUrl 
   const [, pathPrefix, linkGuid, query = ""] = match;
   if (new URLSearchParams(query).has(SHARE_LINK_TOKEN_PARAM)) return null;
   return {
-    kind: pathPrefix === WATCH_PATH_PREFIX ? "collection" : "storage",
+    kind: pathPrefix ? shareLinkKindOfPathPrefix(pathPrefix) : null,
     linkGuid: linkGuid.toLowerCase(),
   };
 }
@@ -138,10 +164,16 @@ function shortenerUrlPattern(shortLinkBaseUrl: string): RegExp {
   );
 }
 
-export function parseShortLinkUrl(text: string, shortLinkBaseUrl?: string | null): string | null {
+export function parseShortLinkUrl(
+  text: string,
+  shortLinkBaseUrls: readonly string[] = [],
+): string | null {
   const trimmed = text.trim();
   const appPathCode = SHORT_LINK_URL_PATTERN.exec(trimmed)?.[1];
   if (appPathCode) return appPathCode;
-  if (!shortLinkBaseUrl) return null;
-  return shortenerUrlPattern(shortLinkBaseUrl).exec(trimmed)?.[1] ?? null;
+  for (const shortLinkBaseUrl of shortLinkBaseUrls) {
+    const shortCode = shortenerUrlPattern(shortLinkBaseUrl).exec(trimmed)?.[1];
+    if (shortCode) return shortCode;
+  }
+  return null;
 }

@@ -94,8 +94,8 @@ export function CardSearchSetSelect({
             <ComboboxItem key={set.code} value={set}>
               <span className="truncate">{set.name}</span>
               {set.code !== CARD_SEARCH_ALL_SETS && (
-                <span className="ml-auto shrink-0 pr-5 text-2xs uppercase text-foreground/70">
-                  {set.code}
+                <span className="ml-auto shrink-0 pr-5 text-2xs text-foreground/70">
+                  {set.code.toUpperCase()}
                 </span>
               )}
             </ComboboxItem>

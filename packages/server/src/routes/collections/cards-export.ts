@@ -1,7 +1,7 @@
 import { collectionCsvExportRequestSchema, customExportTemplateGuid } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
-import { buildCardExport, csvResponse } from "../../lib/card-export";
+import { buildCardExport, cardExportResponse } from "../../lib/card-export";
 import {
   isCsvExportTemplatesEnabledFor,
   loadCsvExportTemplateForFormat,
@@ -11,7 +11,7 @@ import { cardExportQueue } from "../../lib/org-request-queue";
 import { loadOrgPricing } from "../../lib/price-source";
 import { TCGPLAYER_EXPORT_FORMAT } from "../../lib/constants/tcgplayer-export";
 import { exportFormatListsPrices, loadExportListingPrices } from "../../lib/export-listing-prices";
-import { loadTcgplayerExportListing, recordTcgplayerExportListing } from "../../lib/tcgplayer-export";
+import { loadMarketplaceExportListing, recordMarketplaceExportListing } from "../../lib/marketplace-export";
 import {
   isPlatformStaff,
   markRequestAsReadOnly,
@@ -36,7 +36,10 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
     }
     const isCustomFormat = customExportTemplateGuid(input.data.format) !== null;
     const isStaff =
-      (input.data.format === TCGPLAYER_EXPORT_FORMAT || isCustomFormat || exportFormatListsPrices(input.data.format)) &&
+      (!!input.data.listedOn ||
+        input.data.format === TCGPLAYER_EXPORT_FORMAT ||
+        isCustomFormat ||
+        exportFormatListsPrices(input.data.format)) &&
       (await isPlatformStaff(c.get("userId")));
     const loadsCustomTemplate =
       isCustomFormat && isCsvExportTemplatesEnabledFor(c.get("orgId"), isStaff);
@@ -53,30 +56,18 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
           : null;
         const cards = await loadAllCards(tx, collection, input.data.scanIds);
         const pricing = await loadOrgPricing(tx, c.get("orgId"));
-        const tcgplayerListing = await loadTcgplayerExportListing(tx, {
-          orgId: c.get("orgId"),
-          isStaff,
-          format: input.data.format,
-          cards,
-          pricing,
-        });
-        const listingPricesByEntryKey =
-          tcgplayerListing?.pricesByEntryKey ??
-          (await loadExportListingPrices(tx, {
-            orgId: c.get("orgId"),
-            isStaff,
-            format: input.data.format,
-            cards,
-            pricing,
-          }));
-        return { collection, customTemplate, cards, pricing, tcgplayerListing, listingPricesByEntryKey };
+        const listingInput = { orgId: c.get("orgId"), isStaff, format: input.data.format, listedOn: input.data.listedOn, cards, pricing };
+        const listingPricesByEntryKey = await loadExportListingPrices(tx, listingInput);
+        const marketplaceListing = await loadMarketplaceExportListing(tx, listingInput, listingPricesByEntryKey);
+        return { collection, customTemplate, cards, pricing, marketplaceListing, listingPricesByEntryKey };
       });
       if (!loaded) return null;
-      const { collection, customTemplate, cards, pricing, tcgplayerListing, listingPricesByEntryKey } = loaded;
+      const { collection, customTemplate, cards, pricing, marketplaceListing, listingPricesByEntryKey } = loaded;
       const exported = await buildCardExport({
         format: input.data.format,
         customTemplate,
         combineDuplicates: input.data.combineDuplicates,
+        includesUnmatchedCards: input.data.includesUnmatchedCards,
         cards,
         gameKeys: [collection.gameKey],
         game: collection.gameKey
@@ -90,7 +81,7 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
         pricing,
         listingPricesByEntryKey,
       });
-      if (exported.success && tcgplayerListing) await recordTcgplayerExportListing(c, tcgplayerListing);
+      if (exported.success && marketplaceListing) await recordMarketplaceExportListing(c, marketplaceListing);
       return exported;
     });
     if (!queuedExport) {
@@ -101,7 +92,7 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Collection not found." }, 404);
     }
     if (!result.success) return c.json(result, 400);
-    return csvResponse(c, result.csv, result.filename);
+    return cardExportResponse(c, result);
   })
   .post("/:guid/cards/stored-count", requireAuth, requireOrg, markRequestAsReadOnly, async (c) => {
     const scanIds = parseScanIds(await c.req.json().catch(() => ({})));

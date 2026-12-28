@@ -63,6 +63,8 @@ import {
   searchCatalogCardsGroupedByName,
 } from "./card-search/stored-cards";
 import type {
+  DeclineUnavailableTradeOffersInput,
+  TradeOfferRow,
   CreateTradeOfferInput,
   CurrentTradeOfferWantedCards,
   CreateTradeOfferResult,
@@ -76,6 +78,7 @@ import type {
   TradeOfferScope,
 } from "./interfaces/trade-offers";
 import { notHeldForPickingSql } from "./order-reservations";
+import { businessCardSql } from "./inventory-sql";
 import { lockOrgCardHolds, notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { uuidArraySql } from "./sql-arrays";
 import { ownedByGuestSql } from "./guest-keys";
@@ -126,6 +129,7 @@ async function loadScopedWantedStoredCards(
       eq(collections.orgId, scope.orgId),
       eq(collections.isDeleted, false),
       await scopedWantedCardSql(tx, scope, uniqueScanIds),
+      businessCardSql(),
       notHeldForPickingSql(scope.orgId, sql`${collectionCards.guid}`),
       notHeldByCardReservationsSql(scope.orgId, sql`${collectionCards.id}`),
     ),
@@ -423,6 +427,7 @@ export async function listOwnerTradeOffers(
   orgId: string,
   status: TradeOfferStatus | null,
   page: OwnerTradeOffersPage | null = null,
+  findsUnavailableCards = false,
 ): Promise<TradeOffer[]> {
   const orderedRows = tx
     .select({
@@ -469,6 +474,10 @@ export async function listOwnerTradeOffers(
         offers.flatMap((entry) => [...entry.public.offered, ...(entry.counterTerms?.offered ?? [])]),
       ),
     ]);
+  const pendingWantedScanIds = findsUnavailableCards
+    ? rows.filter((row) => row.offer.status === "pending").flatMap((row) => pendingTradeOfferWantedScanIds(row.offer))
+    : [];
+  const unavailableScanIds = await findUnavailableWantedScanIds(tx, orgId, pendingWantedScanIds);
   const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
   const pricesOfWanted = (cards: TradeOfferWantedCard[]) =>
     cards.map((card) => {
@@ -517,6 +526,13 @@ export async function listOwnerTradeOffers(
       remainingPickScanIds: offer.remainingPickScanIds ?? null,
       offeredCardsAddedAt: offer.offeredCardsAddedAt?.toISOString() ?? null,
       counter: counterTerms ? toCounter(counterTerms) : null,
+      ...(findsUnavailableCards && offer.status === "pending"
+        ? {
+            unavailableWantedScanIds: pendingTradeOfferWantedScanIds(offer).filter((scanId) =>
+              unavailableScanIds.has(scanId),
+            ),
+          }
+        : {}),
       ...(pickGuid && pickStatus
         ? { pick: { guid: pickGuid, status: pickStatus as FulfilmentOrderStatus } }
         : {}),
@@ -623,9 +639,66 @@ export async function findHeldWantedScanIds(
       AND NOT (
         ${notHeldForPickingSql(orgId, sql`cc.guid`)}
         AND ${notHeldByCardReservationsSql(orgId, sql`cc.id`)}
+        AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
       )
   `);
   return (result.rows as { scan_id: string }[]).map((row) => row.scan_id);
+}
+
+export function pendingTradeOfferWantedScanIds(
+  offer: Pick<TradeOfferRow, "wantedCards" | "counterWantedCards" | "counteredAt">,
+): string[] {
+  const wanted = offer.counteredAt ? (offer.counterWantedCards ?? offer.wantedCards) : offer.wantedCards;
+  return (wanted as TradeOfferWantedCard[]).map((card) => card.scanId);
+}
+
+export async function findUnavailableWantedScanIds(
+  tx: Transaction,
+  orgId: string,
+  wantedScanIds: string[],
+): Promise<Set<string>> {
+  const uniqueScanIds = [...new Set(wantedScanIds)];
+  const held = await findHeldWantedScanIds(tx, orgId, uniqueScanIds);
+  const gone = await findGoneWantedScanIds(tx, orgId, uniqueScanIds);
+  return new Set([...held, ...gone]);
+}
+
+export async function declineUnavailableTradeOffers(
+  tx: Transaction,
+  input: DeclineUnavailableTradeOffersInput,
+): Promise<string[]> {
+  await lockOrgCardHolds(tx, input.orgId);
+  const pendingOffers = await tx
+    .select({
+      guid: tradeOffers.guid,
+      wantedCards: tradeOffers.wantedCards,
+      counterWantedCards: tradeOffers.counterWantedCards,
+      counteredAt: tradeOffers.counteredAt,
+    })
+    .from(tradeOffers)
+    .where(
+      and(
+        eq(tradeOffers.orgId, input.orgId),
+        inArray(tradeOffers.guid, input.tradeOfferGuids),
+        eq(tradeOffers.status, "pending"),
+      ),
+    )
+    .orderBy(tradeOffers.id)
+    .for("update");
+  const unavailableScanIds = await findUnavailableWantedScanIds(
+    tx,
+    input.orgId,
+    pendingOffers.flatMap(pendingTradeOfferWantedScanIds),
+  );
+  const declinedGuids = pendingOffers
+    .filter((offer) => pendingTradeOfferWantedScanIds(offer).some((scanId) => unavailableScanIds.has(scanId)))
+    .map((offer) => offer.guid);
+  if (declinedGuids.length === 0) return [];
+  await tx
+    .update(tradeOffers)
+    .set({ status: "declined", respondedAt: new Date(), respondedByUserId: input.userId })
+    .where(and(eq(tradeOffers.orgId, input.orgId), inArray(tradeOffers.guid, declinedGuids)));
+  return declinedGuids;
 }
 
 export async function respondToTradeOffer(

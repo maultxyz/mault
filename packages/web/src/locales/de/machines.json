@@ -5,7 +5,7 @@
   "machinePicker": "{{name}}, andere Maschine wählen",
   "empty": {
     "title": "Keine Maschinen online",
-    "description": "Eine Maschine erscheint hier, solange ihr Sortierer in Mault auf einem Computer verbunden ist oder ein Raspberry Pi scannt."
+    "description": "Maschinen erscheinen, solange ein Sortierer am Computer verbunden ist oder ein Raspberry Pi scannt."
   },
   "runState": {
     "running": "Sortiert",
@@ -33,7 +33,7 @@
     "emergencyStopHint": "Stoppt alle Motoren dieser Maschine",
     "failed": "Die Maschine hat nicht reagiert. Prüfe, ob sie noch online ist.",
     "sent": "An {{name}} gesendet",
-    "remoteNote": "Fernsteuerung braucht eine Maschine, die online ist. Sorge dafür, dass du den Strom an der Maschine abschalten kannst."
+    "remoteNote": "Funktioniert nur, solange die Maschine online ist. Sorge dafür, dass du vor Ort den Strom abschalten kannst."
   },
   "preset": {
     "label": "Sortierregeln",
@@ -107,13 +107,54 @@
     "cameraOffline": "Die Kamera erscheint, sobald der Pi wieder online ist",
     "run": {
       "title": "Lauf auf {{name}} starten",
-      "description": "Der Pi zieht und sortiert Karten selbstständig ein. Du kannst ihn von hier aus beobachten und stoppen.",
+      "description": "Der Pi zieht Karten selbstständig ein und sortiert sie. Beobachte oder stoppe ihn von hier aus.",
       "start": "Starten",
       "collectionLabel": "Sammlung",
       "collectionPlaceholder": "Sammlung wählen",
       "collectionDescription": "Karten werden hier gespeichert und nach ihrer aktiven Vorlage sortiert.",
       "conditionLabel": "Zustand",
       "autoFeedLabel": "Nächste Karte automatisch einziehen"
+    }
+  },
+  "overview": {
+    "title": "Alle Sortierer",
+    "statsHeading": "Übersicht",
+    "loading": "Sortierer werden geladen",
+    "stats": {
+      "connected": "Verbunden",
+      "sorting": "Sortiert gerade",
+      "attention": "Braucht Hilfe",
+      "offline": "Offline"
+    },
+    "pauseAll": "Alle pausieren",
+    "resumeAll": "Alle fortsetzen",
+    "resumeAllHint": "Alle fortsetzen überspringt Sortierer, die Hilfe brauchen. Öffne sie, um zu sehen, was zu tun ist.",
+    "commandSent": "An alle Sortierer gesendet",
+    "commandFailed": "Keine Antwort von {{names}}",
+    "searchPlaceholder": "Sortierer durchsuchen",
+    "connectedHeading": "Verbunden ({{count}})",
+    "offlineHeading": "Nicht verbunden ({{count}})",
+    "connectedElsewhere": "Mit einem anderen Gerät verbunden",
+    "notConnected": "Nicht verbunden",
+    "cardsSorted_one": "{{formattedCount}} Karte sortiert",
+    "cardsSorted_other": "{{formattedCount}} Karten sortiert",
+    "lastSeen": "zuletzt gesehen {{date}}",
+    "noResultsTitle": "Keine passenden Sortierer",
+    "noResultsDescription": "Versuche einen anderen Suchbegriff",
+    "emptyTitle": "Noch keine Sortierer",
+    "emptyDescription": "Verbinde einen Sortierer einmal, dann bleibt er hier gelistet.",
+    "loadFailed": "Die Sortierer konnten nicht geladen werden",
+    "alerts": "Letzte Warnungen",
+    "noAlerts": "Keine Warnungen",
+    "noAlertsDescription": "Staus, Fehler, Neustarts und Verbindungsabbrüche erscheinen hier.",
+    "alertsLoadFailed": "Die Warnungen konnten nicht geladen werden",
+    "alertTypes": {
+      "jam": "Stau",
+      "error": "Fehler",
+      "timeout": "Zeitüberschreitung",
+      "restart": "Neustart",
+      "feeder_empty": "Einzug leer",
+      "offline": "Offline"
     }
   }
 }

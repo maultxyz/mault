@@ -46,6 +46,7 @@ import { NOT_FOIL_OPTION_VALUE } from "@/lib/constants/scanner";
 import { BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function ScanPileScreen() {
   const { t } = useTranslation();
@@ -82,12 +83,12 @@ export default function ScanPileScreen() {
   const selectedCardFinishChoices = finishChoicesOf(selectedCard);
   const languageName = (lang: string) => LANGUAGE_LABELS[lang] ?? lang;
   const priceOfCard = (card: ScanPileCard) =>
-    pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType }, card.condition);
+    pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType, stamp: card.stamp }, card.condition);
   const summary = useMemo(
     () =>
       summarizeScanSession(
         pile.cards.map((card) => ({ card, isMatched: true, saveState: "inPile" as const })),
-        ({ card }) => pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType }, card.condition),
+        ({ card }) => pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType, stamp: card.stamp }, card.condition),
       ),
     [pile.cards, pricing],
   );
@@ -308,7 +309,7 @@ export default function ScanPileScreen() {
         title={t("scan.destination.title")}
         options={[
           { value: NO_STORAGE_LOCATION_OPTION_VALUE, label: t("scan.destination.noLocation") },
-          ...filing.storageLocations.map((location) => ({ value: location.guid, label: location.name })),
+          ...filing.storageLocations.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) })),
         ]}
         selected={[filing.storageLocationGuid ?? NO_STORAGE_LOCATION_OPTION_VALUE]}
         onSelect={(value) => {

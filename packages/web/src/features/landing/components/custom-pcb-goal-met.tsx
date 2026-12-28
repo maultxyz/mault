@@ -1,6 +1,5 @@
-import { CUSTOM_PCB_GROUP_BUY_GOAL_USD, MARKETING_CARD_CLASS } from "@/lib/constants/landing";
-import { cn } from "@/lib/utils";
-import { IconCircleCheck } from "@tabler/icons-react";
+import { CUSTOM_PCB_GROUP_BUY_GOAL_USD } from "@/lib/constants/landing";
+import { IconCpu } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function LandingCustomPcbGoalMet() {
@@ -12,18 +11,11 @@ export function LandingCustomPcbGoalMet() {
   }).format(CUSTOM_PCB_GROUP_BUY_GOAL_USD);
 
   return (
-    <div className={cn(MARKETING_CARD_CLASS, "w-full max-w-4xl gap-4 text-left md:flex-row md:items-center md:gap-6")}>
-      <IconCircleCheck aria-hidden className="size-10 shrink-0 text-success-foreground" />
-      <div className="flex flex-col gap-2">
-        <p className="font-heading text-sm font-medium tracking-widest text-primary uppercase">
-          {t("customPcbGoalMet.eyebrow")}
-        </p>
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-balance">
-          {t("customPcbGoalMet.title")}
-        </h2>
-        <p className="text-sm/relaxed text-foreground/70">
-          {t("customPcbGoalMet.description", { goal })}
-        </p>
+    <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/8 px-4 py-3 text-base/relaxed md:items-center">
+      <IconCpu aria-hidden className="mt-0.5 size-5 shrink-0 text-primary md:mt-0" />
+      <div className="flex flex-col gap-x-3 lg:flex-row">
+        <h2 className="shrink-0 font-semibold">{t("customPcbGoalMet.title")}</h2>
+        <p className="text-foreground/75">{t("customPcbGoalMet.description", { goal })}</p>
       </div>
     </div>
   );

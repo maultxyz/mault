@@ -35,7 +35,7 @@ function ScannerPanels({
   return (
     <div
       className={cn(
-        "shrink-0 p-2 bg-sidebar/70 flex flex-col gap-2 overflow-y-auto",
+        "shrink-0 p-2 bg-muted/50 flex flex-col gap-2 overflow-y-auto",
         layout === "horizontal" ? "h-full" : "w-full",
       )}
       style={layout === "horizontal" ? { width: size } : { height: size }}

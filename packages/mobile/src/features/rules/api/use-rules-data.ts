@@ -4,8 +4,10 @@ import {
   computeBinCount,
   DEFAULT_MODULE_COUNT,
   presetMatchedGameOptions,
+  withCardKingdomBuylistRuleFieldsWhenReleased,
   withCollectorNumberRuleFieldWhenReleased,
   withScanRuleFields,
+  type Collection,
 } from "@magic-vault/shared";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
@@ -17,12 +19,17 @@ import type { RulesData } from "@/lib/interfaces/rules";
 import { useWithBinCopyRuleFields } from "@/features/rules/api/use-bin-copy-rule-fields";
 import { useWithCollectionCopyRuleFields } from "@/features/rules/api/use-collection-copy-rule-fields";
 import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
+import {
+  useCardKingdomBuylistRulesEnabled,
+  useScanRuleFieldLabels,
+} from "@/features/rules/api/use-card-kingdom-buylist-rules";
 import { useCollectorNumberRulesEnabled } from "@/features/rules/api/use-collector-number-rules-enabled";
 
-export function useRulesData(): RulesData {
+export function useRulesData(chosenCollection?: Collection): RulesData {
   const orgId = useActiveOrgId();
   const sorter = useSorter();
-  const { collection, collectionsQuery: collections } = useScanTarget();
+  const { collection: scanTarget, collectionsQuery: collections } = useScanTarget();
+  const collection = chosenCollection ?? scanTarget;
   const binSets = useQuery(binSetsQueryOptions(orgId));
   const gameGuid = collection?.game?.guid ?? undefined;
 
@@ -37,20 +44,25 @@ export function useRulesData(): RulesData {
   const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
   const withCardLanguageRuleField = useWithCardLanguageRuleField(collection);
   const collectorNumberRulesEnabled = useCollectorNumberRulesEnabled();
+  const cardKingdomBuylistRulesEnabled = useCardKingdomBuylistRulesEnabled();
+  const scanRuleFieldLabels = useScanRuleFieldLabels();
   const fieldDefinitions = useMemo(
     () =>
       withCollectionCopyRuleFields(
         withCardLanguageRuleField(
-          withCollectorNumberRuleFieldWhenReleased(
-            withScanRuleFields(
-              collection?.game?.fieldDefinitions ?? [],
-              collection?.game?.foilTypes ?? [],
+          withCardKingdomBuylistRuleFieldsWhenReleased(
+            withCollectorNumberRuleFieldWhenReleased(
+              withScanRuleFields(
+                collection?.game?.fieldDefinitions ?? [],
+                collection?.game?.foilTypes ?? [],
+                collection?.game?.key,
+                scanRuleFieldLabels,
+                presetMatchedGameOptions(activeSet, games),
+              ),
               collection?.game?.key,
-              undefined,
-              presetMatchedGameOptions(activeSet, games),
+              collectorNumberRulesEnabled,
             ),
-            collection?.game?.key,
-            collectorNumberRulesEnabled,
+            cardKingdomBuylistRulesEnabled,
           ),
         ),
       ),
@@ -59,8 +71,10 @@ export function useRulesData(): RulesData {
       collection?.game?.foilTypes,
       collection?.game?.key,
       activeSet,
+      cardKingdomBuylistRulesEnabled,
       collectorNumberRulesEnabled,
       games,
+      scanRuleFieldLabels,
       withCardLanguageRuleField,
       withCollectionCopyRuleFields,
     ],

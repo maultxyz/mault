@@ -9,7 +9,7 @@ import { BinLevelGrid } from "@/features/scanner/components/bin-level-grid";
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
 import { EmptyAllBinsDialog } from "@/features/storage/components/empty-all-bins-dialog";
 import { ResetAutoAssignToggle } from "@/features/storage/components/reset-auto-assign-toggle";
-import { summarizeBinLevels } from "@/features/scanner/lib/bin-levels";
+import { summarizeBinLevels } from "@magic-vault/shared";
 import { usePersistedFlag } from "@/hooks/use-persisted-state";
 import { BIN_LEVELS_EXPANDED_STORAGE_KEY } from "@/lib/constants/storage-keys";
 import { cn } from "@/lib/utils";
@@ -40,12 +40,13 @@ export function BinStatusMeter() {
   const canResetAutoAssignedRules = !!sets.find((set) => set.isActive)
     ?.autoAssignField;
 
-  if (levels.length === 0 || !isSorterConnected) return null;
+  if (levels.length === 0 || (!isSorterConnected && summary.totalCards === 0))
+    return null;
 
   const toggleCollapsed = () => setExpanded(!expanded);
 
   return (
-    <div className="flex-none overflow-hidden rounded-card bg-card">
+    <div className="flex-none overflow-hidden rounded-card border bg-card">
       <div className="flex items-center">
         <button
           type="button"

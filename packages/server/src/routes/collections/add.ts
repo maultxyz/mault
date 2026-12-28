@@ -10,11 +10,11 @@ import {
 import { emitToOrg } from "../../lib/session-stream";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { collectionNameTaken, loadCollections } from "./shared";
-import { orgPlanLimit } from "../../lib/plan-config";
+import { orgHasFeature, orgPlanLimit } from "../../lib/plan-config";
 import { collectionLimitMessage } from "../../lib/plan-limit-messages";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { GAME_SORT_PRESET_NAME } from "../../lib/constants/game-sort";
-import { computeBinCount, createDefaultCatchAllOnlyBins } from "@magic-vault/shared";
+import { computeBinCount, createDefaultCatchAllOnlyBins, normalizeMatchLanguages } from "@magic-vault/shared";
 import { getModuleCount, insertPresetWithEmptyBins } from "../bins/shared";
 
 export const addCollectionRoute = new Hono<AppEnv>().post(
@@ -23,23 +23,25 @@ export const addCollectionRoute = new Hono<AppEnv>().post(
   requireOrg,
   async (c) => {
     const orgId = c.get("orgId");
-    const { name, gameGuid, lang, matchAllLanguages, sortsByGame } = await c.req.json<{
+    const { name, gameGuid, lang, matchAllLanguages, matchLanguages, sortsByGame, isPrivate } = await c.req.json<{
       name: string;
       gameGuid?: string;
       lang?: string;
       matchAllLanguages?: boolean;
+      matchLanguages?: string[];
       sortsByGame?: boolean;
+      isPrivate?: boolean;
     }>();
     if (!isValidCollectionName(name)) {
       return c.json({ success: false, message: "Invalid collection name." }, 400);
     }
     const createsGameSortCollection = sortsByGame === true;
+    const isStaff = await isPlatformStaff(c.get("userId"));
+    const requestsPrivateCollection =
+      isPrivate === true && isFeatureEnabled("privateInventory", { orgId, isStaff });
     if (
       createsGameSortCollection &&
-      !isFeatureEnabled("gameSortCollections", {
-        orgId,
-        isStaff: await isPlatformStaff(c.get("userId")),
-      })
+      !isFeatureEnabled("gameSortCollections", { orgId, isStaff })
     ) {
       return c.json({ success: false, message: "Sorting by game is not available yet." }, 400);
     }
@@ -93,7 +95,12 @@ export const addCollectionRoute = new Hono<AppEnv>().post(
         gameId,
         lang: lang || "en",
         matchAllLanguages: matchAllLanguages === true,
+        matchLanguages: isFeatureEnabled("collectionMatchLanguages", { orgId, isStaff })
+          ? normalizeMatchLanguages(matchLanguages)
+          : [],
         sortsByGame: createsGameSortCollection,
+        isPrivate:
+          requestsPrivateCollection && (await orgHasFeature(tx, orgId, "businessTools")),
       });
       if (createsGameSortCollection) {
         const existingGameSortPreset = await tx.query.binSets.findFirst({

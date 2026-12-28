@@ -74,7 +74,7 @@
     }
   },
   "pickImport": {
-    "description": "Mach aus einem TCGplayer- oder Shopify-Export, einer beliebigen CSV mit Kartennamen oder einer einfachen Kartenliste einen Pick.",
+    "description": "Mach aus einem TCGplayer- oder Shopify-Export, einer CSV oder einer Kartenliste einen Pick.",
     "back": "Zurück zu den Picks",
     "stepsLabel": "Importschritte",
     "stepDone": "(erledigt)",
@@ -90,11 +90,11 @@
       "review": "Prüfen und erstellen"
     },
     "intros": {
-      "source": "Lade eine Datei hoch oder füge ihren Inhalt ein. Eine einfache Liste wie \"4 Lightning Bolt\" geht auch.",
-      "columns": "Wähle, welche Spalte welche Angabe enthält. Nur der Kartenname ist Pflicht; lass alles, was deine Datei nicht hat, auf \"Nicht in dieser Datei\".",
+      "source": "Lade eine Datei hoch oder füge ihren Inhalt oder eine Liste wie \"4 Lightning Bolt\" ein.",
+      "columns": "Wähle, welche Spalte welche Angabe enthält. Nur der Kartenname ist Pflicht.",
       "review": "Prüfe, wie die Zeilen zu Bestellungen werden, und erstelle dann den Pick."
     },
-    "noAccess": "Deine Rolle darf keine Picks erstellen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
+    "noAccess": "Deine Rolle darf keine Picks erstellen. Bitte einen Inhaber oder Admin, das unter Einstellungen > An- & Verkauf zu erlauben.",
     "source": {
       "dropTitle": "CSV-Datei hier ablegen",
       "dropHint": "oder klicken, um eine Datei auszuwählen",
@@ -139,8 +139,8 @@
       "condition": "NM, LP, MP, HP oder DMG, oder Wörter wie Near Mint.",
       "foil": "Foil oder nicht. Ja/Nein, Foil/Normal und Ähnliches funktioniert.",
       "language": "Kartensprache, etwa Englisch oder EN.",
-      "tcgplayerId": "TCGplayer-Produkt-ID. Zieht genau diese Version und ergänzt den Namen, wenn er fehlt.",
-      "cardmarketId": "Cardmarket-Produkt-ID. Zieht genau diese Version und ergänzt den Namen, wenn er fehlt.",
+      "tcgplayerId": "TCGplayer-Produkt-ID. Zieht genau diese Version.",
+      "cardmarketId": "Cardmarket-Produkt-ID. Zieht genau diese Version.",
       "unitPrice": "Verkaufspreis pro Karte, für den Umsatz."
     },
     "review": {
@@ -151,7 +151,7 @@
         "referenceHint": "Zeilen mit derselben Bestellnummer gehören zusammen.",
         "referenceDisabled": "Ordne im vorigen Schritt die Spalte für die Bestellreferenz zu, um das zu nutzen.",
         "masterdetail": "Kopfzeilen beginnen jede Bestellung",
-        "masterdetailHint": "Eine Zeile mit Bestelldaten, aber ohne Karte beginnt eine neue Bestellung, und die Kartenzeilen darunter gehören dazu.",
+        "masterdetailHint": "Eine Zeile mit Bestelldaten, aber ohne Karte beginnt eine neue Bestellung.",
         "single": "Die ganze Datei ist eine Bestellung",
         "singleHint": "Alle Zeilen kommen in eine einzige Bestellung."
       },
@@ -182,6 +182,15 @@
       "next": "Weiter",
       "create_one": "Pick erstellen",
       "create_other": "{{count}} Picks erstellen"
-    }
+    },
+    "descriptionWithManapool": "Mach aus einem Export von TCGplayer, Shopify oder Mana Pool, einer beliebigen CSV mit einer Spalte für Kartennamen oder einer einfachen Kartenliste einen Pick.",
+    "manapoolHint": "Füge die CSV deiner Mana-Pool-Bestellungen hinzu. Speichere das Layout für die nächste Datei."
+  },
+  "lookingForFieldHints": {
+    "name": "Die Karte, die du suchst.",
+    "setCode": "Kurzer Set-Code wie MH3. Bestimmt den Druck.",
+    "setName": "Vollständiger Set-Name. Wird ohne Set-Code verwendet.",
+    "collectorNumber": "Sammlernummer des Drucks.",
+    "language": "Kartensprache, zum Beispiel Englisch oder EN."
   }
 }

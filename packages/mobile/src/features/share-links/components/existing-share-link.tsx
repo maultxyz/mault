@@ -11,6 +11,7 @@ import { QuickActions } from "@/components/ui/quick-actions";
 import { Surface } from "@/components/ui/surface";
 import { orgShareLinkDisplayUrl, orgShareLinkUrl, shareLinksQueryOptions } from "@/features/share-links/api/share-links";
 import { useConfirmRevokeShareLink } from "@/features/share-links/api/use-confirm-revoke-share-link";
+import { useShareLinkEditingEnabled } from "@/features/share-links/api/use-share-link-editing-enabled";
 import { useRevokeShareLink } from "@/features/share-links/api/use-revoke-share-link";
 import { ShareLinkDetailPills } from "@/features/share-links/components/share-link-detail-pills";
 import { ShareLinkQr } from "@/features/share-links/components/share-link-qr";
@@ -24,12 +25,13 @@ import type { QuickAction } from "@/lib/interfaces/ui";
 import type { ExistingShareLinkProps } from "@/lib/interfaces/share-links";
 import { shareLink } from "@/lib/share-link";
 
-export function ExistingShareLink({ linkGuid, subjectGuid, onClose }: ExistingShareLinkProps) {
+export function ExistingShareLink({ linkGuid, subjectGuid, onClose, onEdit }: ExistingShareLinkProps) {
   const { t, i18n } = useTranslation();
   const orgId = useActiveOrgId();
   const links = useQuery(shareLinksQueryOptions(orgId, subjectGuid));
   const link = links.data?.find((candidate) => candidate.guid === linkGuid);
   const revoke = useRevokeShareLink(onClose);
+  const canEdit = useShareLinkEditingEnabled();
   const confirmRevoke = useConfirmRevokeShareLink();
   const [hasCopied, setHasCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -64,6 +66,16 @@ export function ExistingShareLink({ linkGuid, subjectGuid, onClose }: ExistingSh
                   icon: "desktop" as const,
                   label: t("shareLinks.tvDisplay"),
                   onPress: () => void shareLink(displayUrl),
+                },
+              ]
+            : []),
+          ...(canEdit
+            ? [
+                {
+                  key: "edit",
+                  icon: "edit" as const,
+                  label: t("shareLinks.edit"),
+                  onPress: () => onEdit(link),
                 },
               ]
             : []),

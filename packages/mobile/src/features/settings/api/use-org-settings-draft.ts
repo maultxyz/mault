@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   DEFAULT_ORG_SETTINGS,
+  firstFormErrorPath,
   type OrgSettings,
   orgSettingsDraftFormSchema,
   type OrgSettingsDraftFormValues,
@@ -11,6 +12,7 @@ import {
 import { orgSettingsQueryOptions, saveOrgSettings } from "@/features/org/api/org-settings";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { OrgSettingsDraft } from "@/lib/interfaces/settings";
+import { BUSINESS_QUERY_KEY } from "@/lib/constants/business";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 function toDraft(settings: OrgSettings): OrgSettingsDraftFormValues {
@@ -69,6 +71,7 @@ export function useOrgSettingsDraft(): OrgSettingsDraft {
         void queryClient.invalidateQueries({ queryKey: ["collection-cards"] });
         void queryClient.invalidateQueries({ queryKey: ["org-overview"] });
         void queryClient.invalidateQueries({ queryKey: ["stats"] });
+        void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
       }
     } catch {
       setSaveError(true);
@@ -90,6 +93,13 @@ export function useOrgSettingsDraft(): OrgSettingsDraft {
     save: () => {
       if (data) void form.handleSubmit(submit)();
     },
+    findInvalidField: () =>
+      new Promise<string | null>((resolve) => {
+        void form.handleSubmit(
+          () => resolve(null),
+          (errors) => resolve(firstFormErrorPath(errors)),
+        )();
+      }),
     discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }

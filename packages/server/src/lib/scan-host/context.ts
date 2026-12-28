@@ -82,6 +82,7 @@ async function loadRunContext(
       gameId: collections.gameId,
       lang: collections.lang,
       matchAllLanguages: collections.matchAllLanguages,
+      matchLanguages: collections.matchLanguages,
       sortsByGame: collections.sortsByGame,
       gameKey: games.key,
       gameGuid: games.guid,
@@ -144,6 +145,7 @@ async function loadRunContext(
       flipCamera: true,
       matchesNeeded: true,
       pipelinedFeed: true,
+      overlappingRoutes: true,
       ledBrightness: true,
     },
   });
@@ -284,6 +286,8 @@ async function loadRunContext(
     deviceGuid: device.guid,
     moduleCount: device.moduleCount,
     pipelinedFeed: device.pipelinedFeed,
+    overlappingRoutes:
+      features.isOverlappingRoutesEnabled && device.overlappingRoutes,
     ledBrightness: features.isSorterLedsEnabled
       ? (device.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS)
       : null,
@@ -313,6 +317,7 @@ async function loadRunContext(
     flipCamera: device.flipCamera,
     matchesNeeded: device.matchesNeeded ?? DEFAULT_MATCHES_NEEDED,
     matchAllLanguages: collection.matchAllLanguages,
+    matchLanguages: collection.matchLanguages,
     ocrEnabled: !collection.sortsByGame && settings?.ocrEnabled === true,
     highAccuracyScans: settings?.highAccuracyScans === true,
     isFoilStarDetectionEnabled:

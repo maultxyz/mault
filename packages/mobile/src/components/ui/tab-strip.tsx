@@ -12,6 +12,7 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
       accessibilityRole="tablist"
       style={{
         flexDirection: "row",
+        flexWrap: "wrap",
         paddingHorizontal: inline ? 0 : SCREEN_GUTTER - SPACING.sm,
       }}
     >

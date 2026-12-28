@@ -1,5 +1,6 @@
 import { MACHINES_PATH, type MachineCommand } from "@magic-vault/shared";
 import { apiPost, getAuthHeaders } from "@/lib/api/client";
+import { blobToDataUri } from "@/lib/blob-data-uri";
 import { API_BASE } from "@/lib/constants/config";
 
 function machinePath(machineId: string, action: string): string {
@@ -12,15 +13,6 @@ export async function sendMachineCommand(machineId: string, command: MachineComm
   });
   if (!result.success) throw new Error(result.message ?? "Command failed");
   return result;
-}
-
-function blobToDataUri(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
 }
 
 export async function fetchMachineCameraFrameUri(machineId: string): Promise<string | null> {

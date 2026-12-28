@@ -2,9 +2,11 @@ import type { StampTemplate } from "../interfaces/card-stamps.interface";
 
 export const FIRST_EDITION_STAMP = "1st Edition";
 
+export const UNLIMITED_EDITION_STAMP = "Unlimited";
+
 export const YUGIOH_EDITION_STAMPS = {
   firstEdition: FIRST_EDITION_STAMP,
-  unlimited: "Unlimited",
+  unlimited: UNLIMITED_EDITION_STAMP,
   limitedEdition: "Limited Edition",
 } as const;
 

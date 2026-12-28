@@ -140,6 +140,7 @@ export const DEVICE_TOGGLE_KEYS: DeviceToggleKey[] = [
   "autoConnect",
   "testOnConnect",
   "pipelinedFeed",
+  "overlappingRoutes",
 ];
 
 export const CALIBRATION_SECTION_PATHS: Record<CalibrationSection, string> = {
@@ -199,17 +200,6 @@ export const CALIBRATION_AID_ICONS: Record<CameraCalibrationAid, Icon> = {
 
 export const PRINTING_SCORE_FORM_ID = "camera-printing-score-form";
 export const PRINTING_SCORE_RESULTS_HEADING_ID = "camera-printing-score-results-heading";
-
-export const PRINTING_MATCH_SCORE_ANCHORS: readonly {
-  distanceShareOfThreshold: number;
-  score: number;
-}[] = [
-  { distanceShareOfThreshold: 0, score: 100 },
-  { distanceShareOfThreshold: 0.25, score: 100 },
-  { distanceShareOfThreshold: 0.575, score: 75 },
-  { distanceShareOfThreshold: 0.75, score: 50 },
-  { distanceShareOfThreshold: 1, score: 0 },
-];
 
 export const SYSTEM_BENCHMARK_DETECTOR_FRAME_WIDTH = 1280;
 export const SYSTEM_BENCHMARK_DETECTOR_FRAME_HEIGHT = 720;

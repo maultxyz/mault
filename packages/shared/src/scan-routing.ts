@@ -24,6 +24,7 @@ import {
 } from "./pick-list";
 import type {
   AutoAssignTarget,
+  CardBinPlacement,
   CorrectedScanBinTarget,
   ScanRoutingCard,
   ScanRoutingContext,
@@ -274,6 +275,26 @@ export function resolveUnmatchedScanBin(
   };
 }
 
+export function binNumberWhileInBin(
+  placement: CardBinPlacement,
+): number | undefined {
+  return placement.isBinEmptied || placement.storageLocation
+    ? undefined
+    : (placement.binNumber ?? undefined);
+}
+
+export function canCorrectionChangeBin(
+  placement: CardBinPlacement,
+  binSet: BinSet | null | undefined,
+): boolean {
+  return (
+    !placement.isBinEmptied &&
+    !placement.storageLocation &&
+    !binSet?.isChaosMode &&
+    placement.routeReason?.kind !== "chaos"
+  );
+}
+
 export function resolveCorrectedScanBin(
   correctedCard: ScanRoutingCard,
   currentBinNumber: number | null | undefined,
@@ -299,14 +320,6 @@ export function resolveCorrectedScanBin(
     };
   }
   const configs = routableConfigs(context);
-  if (binSet?.isChaosMode) {
-    const currentBin = configs.find(
-      (config) => config.binNumber === currentBinNumber,
-    );
-    if (currentBin && !currentBin.isCatchAll && !currentBin.isDisabled) {
-      return { bin: currentBin, autoAssignTarget: null };
-    }
-  }
   const autoAssignTarget = binSet?.isRepackMode
     ? null
     : findAutoAssignTarget(

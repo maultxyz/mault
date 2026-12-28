@@ -1,5 +1,9 @@
 import {
   PUSH_NOTIFICATION_ANDROID_CHANNEL_ID,
+  bulkJobDestination,
+  bulkJobLabel,
+  finishedBulkJobCount,
+  type BulkJob,
   type BusinessPermissionKey,
   type FeatureFlagKey,
   type PushNotificationKind,
@@ -9,14 +13,19 @@ import { authProvider } from "../../auth";
 import { db } from "../../db";
 import { tradeOffers } from "../../db/schema";
 import { findOrgMembership, isPlatformStaff } from "../../middleware/auth";
-import { isBusinessManager, loadBusinessSettings } from "../business-access";
+import { isBusinessManager, loadBusinessSettings, memberPermissionsOf } from "../business-access";
 import {
+  PUSH_NOTIFICATION_COLLECTION_PATH_PREFIX,
+  PUSH_NOTIFICATION_HOME_PATH,
+  PUSH_NOTIFICATION_INTAKE_LOT_PATH_PREFIX,
   PUSH_NOTIFICATION_PICK_PATH_PREFIX,
   PUSH_NOTIFICATION_PRICE_CHANGES_PATH,
+  PUSH_NOTIFICATION_PRICE_WARNINGS_PATH,
   PUSH_NOTIFICATION_RECEIVED_TRADE_OFFER_PATH_PREFIX,
   PUSH_NOTIFICATION_RESERVATIONS_PATH,
   PUSH_NOTIFICATION_SENT_TRADE_OFFER_PATH_PREFIX,
   PUSH_NOTIFICATION_SORTER_ALERTS_PATH,
+  PUSH_NOTIFICATION_STORAGE_LOCATION_PATH_PREFIX,
 } from "../constants/push-notifications";
 import { isFeatureEnabled } from "../feature-flags";
 import type {
@@ -75,13 +84,14 @@ async function notifyOrgMembers(
 ): Promise<void> {
   const devices = await loadPushDevicesOfUsers(await authProvider.listOrgMemberUserIdsBySeat(orgId));
   if (!devices.some((device) => device.kinds.includes(delivery.kind))) return;
-  const membersHavePermission = requiredPermission
-    ? (await loadBusinessSettings(db, orgId)).permissions[requiredPermission]
-    : true;
+  const settings = requiredPermission ? await loadBusinessSettings(db, orgId) : null;
   const recipients = await selectPushRecipients(devices, delivery.kind, async (userId) => {
     const membership = await findOrgMembership(userId, orgId);
     if (!membership) return false;
-    if (!membersHavePermission && !isBusinessManager(membership.role)) return false;
+    if (settings && requiredPermission && !isBusinessManager(membership.role)) {
+      const permissions = await memberPermissionsOf(settings, orgId, userId);
+      if (!permissions[requiredPermission]) return false;
+    }
     for (const flag of ["pushNotifications", ...requiredFlags] as const) {
       if (!(await isFlagOnForUser(flag, orgId, userId))) return false;
     }
@@ -160,7 +170,7 @@ export function notifyCardReservationRequested(orgId: string, guestName: string,
         event: { type: "reservationRequested", guestName, cardCount },
         data: { kind: "cardReservations", orgId, path: PUSH_NOTIFICATION_RESERVATIONS_PATH },
       },
-      { requiredPermission: "fulfilOrders" },
+      { requiredPermission: "manageReservations" },
     ),
   );
 }
@@ -199,6 +209,18 @@ export function notifySorterAlert(orgId: string, alertTitle: string, sorterName:
   );
 }
 
+export function notifyPriceWarnings(orgId: string, cardCount: number): Promise<void> {
+  return notifyOrgMembers(
+    orgId,
+    {
+      kind: "priceWarnings",
+      event: { type: "priceWarnings", cardCount },
+      data: { kind: "priceWarnings", orgId, path: PUSH_NOTIFICATION_PRICE_WARNINGS_PATH },
+    },
+    { requiredPermission: "viewActivity", requiredFlags: ["priceWarnings"] },
+  );
+}
+
 export function notifyAutoRepriced(orgId: string, cardCount: number): Promise<void> {
   return notifyOrgMembers(
     orgId,
@@ -209,4 +231,39 @@ export function notifyAutoRepriced(orgId: string, cardCount: number): Promise<vo
     },
     { requiredPermission: "viewActivity", requiredFlags: ["autoRepriceAlerts", "priceChangeHistory"] },
   );
+}
+
+export function bulkJobPushPath(job: BulkJob): string {
+  const destination = bulkJobDestination(job);
+  switch (destination?.page) {
+    case "intakeLot":
+      return `${PUSH_NOTIFICATION_INTAKE_LOT_PATH_PREFIX}${destination.guid}`;
+    case "collection":
+      return `${PUSH_NOTIFICATION_COLLECTION_PATH_PREFIX}${destination.guid}`;
+    case "storageLocation":
+      return `${PUSH_NOTIFICATION_STORAGE_LOCATION_PATH_PREFIX}${destination.guid}`;
+    case "priceChanges":
+      return PUSH_NOTIFICATION_PRICE_CHANGES_PATH;
+    case undefined:
+      return PUSH_NOTIFICATION_HOME_PATH;
+  }
+}
+
+export function notifyBulkJobEnded(orgId: string, userId: string, job: BulkJob): void {
+  const kind: PushNotificationKind = "backgroundTasks";
+  runInBackground(async () => {
+    const recipients = await selectPushRecipients(await loadPushDevicesOfUsers([userId]), kind, async () =>
+      !!(await findOrgMembership(userId, orgId)) &&
+      (await isFlagOnForUser("pushNotifications", orgId, userId)) &&
+      (await isFlagOnForUser("queuedOperations", orgId, userId)),
+    );
+    const label = bulkJobLabel(job);
+    await deliver(recipients, {
+      kind,
+      event: job.hasFailed
+        ? { type: "bulkJobFailed", label }
+        : { type: "bulkJobFinished", label, cardCount: finishedBulkJobCount(job) },
+      data: { kind, orgId, path: bulkJobPushPath(job) },
+    });
+  });
 }

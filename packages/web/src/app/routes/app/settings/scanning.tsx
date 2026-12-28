@@ -1,6 +1,6 @@
 import { SaveBar } from "@/components/save-bar";
 import { SettingsGroup } from "@/components/settings-group";
-import { SettingsJumpList } from "@/components/settings-jump-list";
+import { SettingsGroups } from "@/components/settings-groups";
 import { SettingsSections } from "@/components/settings-section";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
@@ -109,8 +109,7 @@ export default function SettingsScanningPage() {
   ].filter((group) => group.isShown);
 
   return (
-    <SettingsSections>
-      <SettingsJumpList items={groups} />
+    <SettingsGroups items={groups}>
       <SettingsGroup id={SCANNING_SETTINGS_GROUP_IDS.recognition} heading={t("settingsGroups.recognition")}>
         <OcrSettingSection draft={draft} />
         {secondAttempt}
@@ -132,6 +131,6 @@ export default function SettingsScanningPage() {
         {visibility.showsTiming && <ScanTimingSetting />}
       </SettingsGroup>
       {saveBar}
-    </SettingsSections>
+    </SettingsGroups>
   );
 }

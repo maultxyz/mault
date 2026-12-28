@@ -1,6 +1,7 @@
 import { CardImage } from "@/components/card-image";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import {
+  CARD_TILE_OFFSCREEN_SKIP_CLASS,
   CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
   NEW_CARD_ANIMATION_WINDOW_MS,
 } from "@/lib/constants/card-grid";
@@ -52,6 +53,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   isReviewed = false,
   isFoil = false,
   foilType,
+  stamp,
   condition,
   language,
   isDownloaded = false,
@@ -74,9 +76,9 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   const { priceOf, priceAtScanOf } = usePriceSource();
   const showsPriceChangeSinceScan = useFeatureFlag("gridPriceChange");
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
-  const displayPrice = priceOf(card, { isFoil, foilType }, condition);
+  const displayPrice = priceOf(card, { isFoil, foilType, stamp }, condition);
   const displayPriceAtScan = showsPriceChangeSinceScan
-    ? priceAtScanOf(card, { isFoil, foilType }, condition)
+    ? priceAtScanOf(card, { isFoil, foilType, stamp }, condition)
     : null;
   const hasMarketplaceListings =
     isReadyToList || cardMarketplaceListings(marketplaceListings).length > 0;
@@ -102,6 +104,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       )}
       className={cn(
         "group/tile relative rounded-card border-2 bg-card p-1 transition-shadow",
+        CARD_TILE_OFFSCREEN_SKIP_CLASS,
         reviewStatus
           ? CARD_REVIEW_STATUS_BORDER_CLASS[reviewStatus]
           : "border-transparent",
@@ -235,7 +238,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
         <span
           role="presentation"
           className={cn(
-            "absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm",
+            "absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/90 shadow-sm",
             CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
           )}
           onMouseDown={onSelectMouseDown}

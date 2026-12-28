@@ -1,11 +1,11 @@
 import type { BinsPageView } from "@/lib/interfaces/bins";
 import type {
-  AddPassFormValues,
   CreatePresetFormValues,
 } from "@/schemas/sort-bins.schema";
 import {
 } from "@magic-vault/shared";
 import type {
+  AddPassFormValues,
   BinSetMode,
   FeatureFlagKey,
   StoragePlanLocationStatus,
@@ -46,6 +46,8 @@ export const DEFAULT_CATCH_ALL_MATCH_PERCENT = 80;
 export const REPACK_ALLOW_DUPLICATES_VALUE = "$allow";
 
 export const NO_OVERFLOW_VALUE = "$none";
+export const NO_EMPTY_INTO_COLLECTION_VALUE = "$none";
+export const BIN_EMPTY_INTO_COLLECTION_FLAG = "binEmptyIntoCollection";
 export const REPACK_PRIORITY_AUTO_VALUE = "$auto";
 
 export const PICK_LIST_DECKLIST_MAX_LENGTH = 50000;
@@ -128,6 +130,7 @@ export const SORTING_RULES_BUILDER_FLAG: FeatureFlagKey = "sortingRulesBuilder";
 export const COLLECTION_COPY_RULES_FLAG: FeatureFlagKey = "collectionCopyRules";
 export const BIN_COPY_RULES_FLAG: FeatureFlagKey = "binCopyRules";
 export const COLLECTOR_NUMBER_RULES_FLAG: FeatureFlagKey = "collectorNumberRules";
+export const CARD_KINGDOM_BUYLIST_RULES_FLAG: FeatureFlagKey = "cardKingdomBuylistRules";
 export const NO_BINS_EMPTIED_LOCALLY: ReadonlyMap<number, number> = new Map();
 export const CARD_LANGUAGE_RULES_FLAG: FeatureFlagKey = "cardLanguageRules";
 export const DEPRECATED_RULE_FIELDS_FLAG: FeatureFlagKey = "deprecatedRuleFields";
@@ -137,3 +140,7 @@ export const RULE_GROUP_MAX_NESTING = 2;
 export const GAME_SORT_UNUSED_BIN_VALUE = "unused";
 
 export const GAME_SORT_BINS_FORM_ID = "game-sort-bins-form";
+
+export const ANY_BIN_VALUE = "any";
+
+export const ADD_STORAGE_LOCATIONS_BIN_ID = "add-storage-locations-bin";

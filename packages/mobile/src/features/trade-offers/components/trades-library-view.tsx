@@ -6,6 +6,8 @@ import {
   guestCardReservationCounts,
   isTradeOfferBeingPicked,
   isTradeOfferCountered,
+  isTradeOfferUnavailable,
+  unavailableTradeOffers,
   PRICE_SOURCE_FIELDS,
   TRADES_INBOX_KINDS,
   tradeOfferOfferedCardCount,
@@ -40,8 +42,13 @@ import {
 import { StatusMessagesSwitch } from "@/features/status-messages/components/status-messages-switch";
 import { outgoingTradeOffersQueryOptions } from "@/features/trade-offers/api/outgoing-trade-offers";
 import { tradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
+import { useUnavailableTradeOffersPrompt } from "@/features/trade-offers/api/use-unavailable-trade-offers-prompt";
 import { NewTradeSheets } from "@/features/trade-offers/components/new-trade-sheets";
 import { tradeOfferSourceLabel } from "@/features/trade-offers/lib/trade-offer-source-label";
+import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
+import { BusinessListSearch } from "@/features/business/components/business-list-search";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { BUSINESS_LIST_SEARCH_DEBOUNCE_MS } from "@/lib/constants/business";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useSession } from "@/lib/auth/session";
 import { guestKindLabelKey } from "@/lib/guest-kind";
@@ -106,6 +113,8 @@ function TradesInboxRow({
                 label={t("tradeOffers.library.picking", { count: offer.remainingPickScanIds?.length ?? 0 })}
                 tone="info"
               />
+            ) : isTradeOfferUnavailable(offer) ? (
+              <Pill label={t("tradeOffers.conflicts.badge")} tone="warning" />
             ) : isTradeOfferCountered(offer) ? (
               <Pill label={t("tradeOffers.counter.badge")} tone="info" />
             ) : offer.status !== "pending" ? (
@@ -203,6 +212,8 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
   const sentOffers = useQuery(outgoingTradeOffersQueryOptions(userId));
   const myReservations = useQuery(myCardReservationsQueryOptions(userId));
   const newReservationGuids = useMyCardReservationNewGuids();
+  const blockedOffers = unavailableTradeOffers(receivedOffers.data ?? []);
+  const promptUnavailableOffers = useUnavailableTradeOffersPrompt();
   const billing = useQuery(billingQueryOptions(orgId));
   const areTradeLinksListed = billing.data?.featureFlags?.tradeLinksList === true;
   const [openReservation, setOpenReservation] = useState<MyCardReservationGroup | null>(null);
@@ -212,7 +223,11 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
     () => buildTradesInboxItems(receivedOffers.data ?? [], sentOffers.data ?? [], myReservations.data ?? []),
     [receivedOffers.data, sentOffers.data, myReservations.data],
   );
-  const listedItems = useMemo(() => filterTradesInboxItems(items, { kind, state: null, search: "" }), [items, kind]);
+  const isSellingToolsEnabled = useMobileSellingToolsEnabled();
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
+  const isNarrowed = !!kind || debouncedSearch.length > 0;
+  const listedItems = useMemo(() => filterTradesInboxItems(items, { kind, state: null, search: isSellingToolsEnabled ? debouncedSearch : "" }), [items, kind, isSellingToolsEnabled, debouncedSearch]);
   const isLoading = receivedOffers.isLoading || sentOffers.isLoading || myReservations.isLoading;
   const failures = [
     { kind: "received" as const, query: receivedOffers },
@@ -258,8 +273,26 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
         value={kind ?? TRADES_INBOX_KIND_ALL}
         onChange={(next) => setKind(TRADES_INBOX_KINDS.find((candidate) => candidate === next) ?? null)}
       />
+      {isSellingToolsEnabled && !isLoading && (items.length > 0 || search.length > 0) ? (
+        <BusinessListSearch value={search} onChange={setSearch} placeholder={t("tradeOffers.inbox.searchPlaceholder")} />
+      ) : null}
       {kind === "sent" ? <StatusMessagesSwitch kind="tradeOffers" /> : null}
       {kind === "reservations" ? <StatusMessagesSwitch kind="cardReservations" /> : null}
+      {blockedOffers.length > 0 && (kind === null || kind === "received") ? (
+        <Callout
+          tone="warning"
+          title={t("tradeOffers.conflicts.blockedTitle", { count: blockedOffers.length })}
+          description={t("tradeOffers.conflicts.blockedDescription")}
+          action={
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t("tradeOffers.conflicts.review")}
+              onPress={() => promptUnavailableOffers(blockedOffers)}
+            />
+          }
+        />
+      ) : null}
       {failures.map(({ kind: failedKind, query }) => (
         <Callout
           key={failedKind}
@@ -284,8 +317,8 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
       ) : listedItems.length === 0 ? (
         <EmptyState
           icon="transfer"
-          title={kind ? t("tradeOffers.inbox.noMatchesTitle") : t("tradeOffers.inbox.emptyTitle")}
-          description={kind ? t("tradeOffers.inbox.noMatchesDescription") : t("tradeOffers.inbox.emptyDescription")}
+          title={isNarrowed ? t("tradeOffers.inbox.noMatchesTitle") : t("tradeOffers.inbox.emptyTitle")}
+          description={isNarrowed ? t("tradeOffers.inbox.noMatchesDescription") : t("tradeOffers.inbox.emptyDescription")}
         />
       ) : (
         <View style={{ gap: SPACING.lg }}>

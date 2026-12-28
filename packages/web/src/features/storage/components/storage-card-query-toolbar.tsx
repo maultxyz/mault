@@ -2,6 +2,7 @@ import { CARD_LIST_SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { Button } from "@/components/ui/button";
 import { CardViewOptionsDrawer } from "@/features/cards/components/card-view-options-drawer";
+import { CardFilterSidebarToggle } from "@/features/cards/components/card-filter-sidebar-toggle";
 import { ClearCardQueryButton } from "@/features/cards/components/clear-card-query-button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { MOBILE_ICON_BUTTON_CLASS } from "@/lib/constants/nav";
@@ -19,6 +20,8 @@ export function StorageCardQueryToolbar({
   onViewModeChange,
   density,
   onDensityChange,
+  isFilterSidebarOpen,
+  onFilterSidebarOpenChange,
 }: StorageCardQueryToolbarProps) {
   const { t } = useTranslation("storage");
   const { t: tCards } = useTranslation("cards");
@@ -29,6 +32,8 @@ export function StorageCardQueryToolbar({
     sortKey,
     setSortKey,
     sortableFields,
+    filterableFields,
+    showsAdvancedFilters,
     filters,
     setFilters,
     activeFilterCount,
@@ -57,6 +62,13 @@ export function StorageCardQueryToolbar({
           }}
         />
       )}
+      {showsAdvancedFilters && !isMobile && onFilterSidebarOpenChange && (
+        <CardFilterSidebarToggle
+          isOpen={!!isFilterSidebarOpen}
+          onOpenChange={onFilterSidebarOpenChange}
+          activeFilterCount={activeFilterCount}
+        />
+      )}
       {!isMobile && (
         <Button
           variant={allSelected ? "selected" : "outline"}
@@ -75,9 +87,12 @@ export function StorageCardQueryToolbar({
         </Button>
       )}
       <CardViewOptionsDrawer
+        leavesQueryToSidebar={showsAdvancedFilters && !!onFilterSidebarOpenChange}
         sortKey={sortKey}
         onSortChange={setSortKey}
         sortableFields={sortableFields}
+        filterableFields={filterableFields}
+        showsAdvancedFilters={showsAdvancedFilters}
         defaultSortLabel={t("cards.positionOrder")}
         activeFilters={filters}
         onFiltersChange={setFilters}

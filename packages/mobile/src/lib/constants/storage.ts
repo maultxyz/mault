@@ -34,3 +34,7 @@ export const STORAGE_BULK_SIZE_DEFAULT_VALUES: StorageBulkSizeFormValues = {
 };
 
 export const STORAGE_BULK_SIZE_ROUTE = "/storage-bulk-size";
+
+export const STORAGE_LABELS_ROUTE = "/storage-labels";
+export const STORAGE_LABELS_FILE_NAME = "storage-labels.pdf";
+export const STORAGE_LABEL_LIST_PAGE_SIZE = 50;

@@ -6,6 +6,8 @@ import {
   rarityLabel,
   scanRouteReasonMessage,
 } from "@magic-vault/shared";
+import { CardNeighbourButtons } from "@/features/cards/components/card-neighbour-buttons";
+import { cardNeighboursOf } from "@/features/cards/lib/card-neighbours-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams, useNavigation, usePreventRemove } from "expo-router";
@@ -45,6 +47,8 @@ import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
+import { CardSortTestRow } from "@/features/rules/components/card-sort-test-row";
+import { useMobileSorterToolsEnabled } from "@/features/sorter/api/use-mobile-sorter-tools-enabled";
 import { useAvailableCardTags, useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
@@ -54,7 +58,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Surface } from "@/components/ui/surface";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCardCorrection } from "@/features/cards/api/use-card-correction";
-import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-removal";
+import { useCardDeletion } from "@/features/cards/api/use-card-deletion";
 import {
   patchCardsInCaches,
   restoreCardCaches,
@@ -88,6 +92,7 @@ import { CardDetailInfoSections } from "@/features/cards/components/card-detail-
 import { CardAttributeChip } from "@/features/cards/components/card-attribute-chip";
 import { CardDetailHeader } from "@/features/cards/components/card-detail-header";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { intakeReviewCardContextQueryOptions, loadIntakeReviewCardPage } from "@/features/cards/api/review-grid";
 import { setCardAcquisitionCost } from "@/features/business/api/card-cost";
 import { cardPricingQueryOptions } from "@/features/business/api/card-pricing";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
@@ -105,6 +110,7 @@ import {
 } from "@/features/collections/api/collection-cards";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
+import { usePrivateMoveConfirmation } from "@/features/storage/api/use-private-move-confirmation";
 import { useShareCardLink } from "@/features/cards/api/use-share-card-link";
 import { useLanguagePrintingCheck } from "@/features/cards/api/use-language-printing-check";
 import { useShareScanImage } from "@/features/cards/api/use-share-scan-image";
@@ -143,27 +149,43 @@ import { saveReviewLayout } from "@/lib/review-layout";
 import { absoluteUrl } from "@/lib/url";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function CardDetailScreen() {
-  const { scanId, guid, review, storage: storageGuid } = useLocalSearchParams<{
+  const {
+    scanId,
+    guid,
+    review,
+    storage: storageGuid,
+    intake: intakeGuid,
+    list,
+  } = useLocalSearchParams<{
     scanId: string;
     guid: string;
     review?: string;
     storage?: string;
+    intake?: string;
+    list?: string;
   }>();
   const reviewMode = review === "1";
+  const neighbours = list === "1" && !reviewMode ? cardNeighboursOf(scanId) : null;
   const storageReview = reviewMode && !!storageGuid;
+  const intakeReview = reviewMode && !storageReview && !!intakeGuid;
+  const isScopedReview = storageReview || intakeReview;
   const { t, i18n } = useTranslation();
+  const { confirmMoveToLocation, confirmMoveToCollection } = usePrivateMoveConfirmation();
   const colors = useTheme();
   const pricing = usePricing();
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const position = useQuery({
-    ...collectionCardQueryOptions(guid, scanId, reviewMode && !storageReview),
+    ...collectionCardQueryOptions(guid, scanId, reviewMode && !isScopedReview),
     placeholderData: reviewMode ? undefined : () => cachedCollectionCardPosition(queryClient, guid, scanId),
   });
   const storageContext = useQuery(storageLocationCardContextQueryOptions(storageGuid ?? "", scanId, storageReview));
+  const intakeContext = useQuery(intakeReviewCardContextQueryOptions(intakeGuid ?? "", scanId, intakeReview));
+  const scopedReviewContext = (intakeReview ? intakeContext.data : storageContext.data) ?? null;
   const image = useQuery(scanImageQueryOptions(guid, scanId));
   const origin = useQuery(cardScanOriginQueryOptions(guid, scanId));
   const hasScanOrigin =
@@ -176,7 +198,8 @@ export default function CardDetailScreen() {
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const availableTags = useAvailableCardTags();
   const canViewCosts = hasBusinessTools && !!businessAccess.data?.canViewCosts;
-  const canEditSellRule = hasBusinessTools && !!businessAccess.data?.canManageSettings;
+  const canEditCosts = canViewCosts && !!businessAccess.data?.canEditCosts;
+  const canEditSellRule = hasBusinessTools && !!businessAccess.data?.canSetSellPrices;
   const cardPricing = useQuery(cardPricingQueryOptions(activeOrgId, scanId, hasBusinessTools));
   const openBuy = useOpenBuy(hasBusinessTools ? guid : null);
   const isInOpenOpenedProductBuy = !!cardPricing.data?.isInOpenIntake && openBuy?.sourceType === "opened";
@@ -216,15 +239,16 @@ export default function CardDetailScreen() {
   const nextScanId = position.data?.nextScanId ?? null;
   const reviewPrefetchStartScanId = !reviewMode
     ? null
-    : storageReview
-      ? storageContext.data?.next?.scanId
+    : isScopedReview
+      ? scopedReviewContext?.next?.scanId
       : entry
         ? nextScanId
         : null;
   usePrefetchCardDetails(reviewPrefetchStartScanId, {
     collectionGuid: guid,
-    reviewMode: reviewMode && !storageReview,
+    reviewMode: reviewMode && !isScopedReview,
     storageGuid: storageReview ? storageGuid : undefined,
+    intakeGuid: intakeReview ? intakeGuid : undefined,
   });
   const collection = collections.data?.find((c) => c.guid === guid);
   const gameFoilOptions = collection?.game?.foilTypes?.length ? collection.game.foilTypes : [t("cardDetail.foil")];
@@ -331,6 +355,7 @@ export default function CardDetailScreen() {
     resetOptions: { keepDirtyValues: true },
   });
   const { isDirty, errors } = form.formState;
+  const hasSorterTools = useMobileSorterToolsEnabled();
   const draftFoil = form.watch("foilType");
   const draftStamp = form.watch("stamp");
   const draftCondition = form.watch("condition") as CardCondition;
@@ -470,7 +495,7 @@ export default function CardDetailScreen() {
     onSettled: () => invalidateCollectionCardsAfterEdits(queryClient, guid),
   });
 
-  const removeCardsWithUndo = useDeferredCardRemoval();
+  const deleteCards = useCardDeletion();
 
   const { targetCollections, moveToCollection } = useMoveCardsToCollection({
     sourceCollectionGuid: guid,
@@ -558,6 +583,22 @@ export default function CardDetailScreen() {
       }
       return;
     }
+    if (intakeReview && intakeGuid) {
+      const context = await queryClient
+        .fetchQuery({ ...intakeReviewCardContextQueryOptions(intakeGuid, scanId, true), staleTime: 0 })
+        .catch(() => intakeContext.data ?? null);
+      const next =
+        context?.next ?? (await loadIntakeReviewCardPage(intakeGuid, 0).catch(() => [])).find((card) => card.scanId !== scanId);
+      if (next && next.scanId !== scanId) {
+        router.replace({
+          pathname: "/card/[scanId]",
+          params: { scanId: next.scanId, guid: next.collectionGuid, review: "1", intake: intakeGuid },
+        });
+      } else {
+        finishReview();
+      }
+      return;
+    }
     if (nextScanId) {
       router.replace({ pathname: "/card/[scanId]", params: { scanId: nextScanId, guid, review: "1" } });
     } else {
@@ -581,7 +622,7 @@ export default function CardDetailScreen() {
 
   const acceptInReview = async () => {
     const kind = canConfirm ? "confirm" : "review";
-    if (storageReview) {
+    if (isScopedReview) {
       await markCorrect.mutateAsync(kind);
       await goToNextInReview();
       return;
@@ -602,11 +643,14 @@ export default function CardDetailScreen() {
 
   const showReviewGrid = () => {
     saveReviewLayout("grid");
-    router.replace({ pathname: "/review-grid", params: storageReview ? { storage: storageGuid } : { guid } });
+    router.replace({
+      pathname: "/review-grid",
+      params: storageReview ? { storage: storageGuid } : intakeReview ? { intake: intakeGuid } : { guid },
+    });
   };
 
-  const removeWithUndo = () => {
-    removeCardsWithUndo({ collectionGuid: guid, scanIds: [scanId] });
+  const removeCards = () => {
+    deleteCards({ collectionGuid: guid, scanIds: [scanId] });
     router.back();
   };
 
@@ -704,8 +748,8 @@ export default function CardDetailScreen() {
   ) : null;
 
   const cardDetailSubtitle =
-    storageReview && storageContext.data
-      ? t("cardDetail.reviewProgress", { index: storageContext.data.index + 1, total: storageContext.data.total })
+    scopedReviewContext
+      ? t("cardDetail.reviewProgress", { index: scopedReviewContext.index + 1, total: scopedReviewContext.total })
       : reviewMode && position.data
         ? t("cardDetail.reviewProgress", { index: position.data.index + 1, total: position.data.total })
         : card?.typeLine;
@@ -752,7 +796,7 @@ export default function CardDetailScreen() {
                 <IconButton icon="edit" accessibilityLabel={t("cardDetail.correctCard")} onPress={() => setEditing(true)} />
               )}
               {reviewMode ? (
-                <IconButton icon="trash" accessibilityLabel={t("cardDetail.remove")} onPress={removeWithUndo} />
+                <IconButton icon="trash" accessibilityLabel={t("cardDetail.remove")} onPress={removeCards} />
               ) : null}
               <IconButton icon="more" accessibilityLabel={t("cardDetail.actions")} onPress={() => setSheet("actions")} />
             </View>
@@ -895,6 +939,17 @@ export default function CardDetailScreen() {
           <CardDetailSkeleton variant="copy" />
         ) : (
           <>
+            {neighbours ? (
+              <CardNeighbourButtons
+                neighbours={neighbours}
+                onOpen={(neighbour) =>
+                  router.replace({
+                    pathname: "/card/[scanId]",
+                    params: { scanId: neighbour.scanId, guid: neighbour.collectionGuid, list: "1" },
+                  })
+                }
+              />
+            ) : null}
             <View style={{ gap: SPACING.md }}>
               <CardDetailHeader
                 name={card?.name ?? t("cardDetail.fallbackTitle")}
@@ -1127,7 +1182,7 @@ export default function CardDetailScreen() {
                       canEditSellRule={canEditSellRule}
                       onEditSellRule={() => setIsSellPriceSheetOpen(true)}
                       costField={
-                        canViewCosts && cardPricing.data && !isInOpenOpenedProductBuy ? (
+                        canEditCosts && cardPricing.data && !isInOpenOpenedProductBuy ? (
                           <Surface>
                             <DecimalTextField
                               label={t(
@@ -1252,6 +1307,18 @@ export default function CardDetailScreen() {
               </CollapsibleSection>
             ) : null}
 
+            {hasSorterTools && !reviewMode && entry && card && collection?.game ? (
+              <CardSortTestRow
+                collection={collection}
+                subject={{
+                  card,
+                  isFoil: draftFoil != null,
+                  foilType: draftFoil,
+                  stamp: draftStamp,
+                  scannedBinNumber: entry.binNumber ?? undefined,
+                }}
+              />
+            ) : null}
           </>
         )}
       </PinnedActionsLayout>
@@ -1276,7 +1343,7 @@ export default function CardDetailScreen() {
           }
           if (value === CARD_DETAIL_REMOVE_ACTION) {
             setSheet(null);
-            removeWithUndo();
+            removeCards();
             return;
           }
           setSheet(CARD_DETAIL_MENU_SHEETS.find((menuSheet) => menuSheet === value) ?? null);
@@ -1354,12 +1421,13 @@ export default function CardDetailScreen() {
         visible={sheet === "collection"}
         title={t("storage.moveToCollection")}
         emptyMessage={t("cardDetail.noCollectionsToMoveTo")}
-        options={targetCollections.map((target) => ({ value: target.guid, label: target.name }))}
+        options={targetCollections.map((target) => ({ value: target.guid, label: target.name, titleIcon: privateTitleIcon(target, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchCollections")}
-        onSelect={(targetCollectionGuid) => {
+        onSelect={async (targetCollectionGuid) => {
           setSheet(null);
-          moveToCollection.mutate({ scanIds: [scanId], targetCollectionGuid });
+          const confirmed = await confirmMoveToCollection({ targetCollectionGuid, sourceCollectionGuids: [guid] });
+          if (confirmed) moveToCollection.mutate({ scanIds: [scanId], targetCollectionGuid });
         }}
         onClose={() => setSheet(null)}
       />
@@ -1367,12 +1435,17 @@ export default function CardDetailScreen() {
         visible={sheet === "location"}
         title={t("storage.moveToLocation")}
         emptyMessage={t("cardDetail.noLocationsToMoveTo")}
-        options={moveTargets.map((location) => ({ value: location.guid, label: location.name }))}
+        options={moveTargets.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchLocations")}
-        onSelect={(locationGuid) => {
+        onSelect={async (locationGuid) => {
           setSheet(null);
-          moveToLocation.mutate(locationGuid);
+          const confirmed = await confirmMoveToLocation({
+            locationGuid,
+            sourceLocationGuid: storage.data?.guid,
+            sourceCollectionGuids: [guid],
+          });
+          if (confirmed) moveToLocation.mutate(locationGuid);
         }}
         onClose={() => setSheet(null)}
       />

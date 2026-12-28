@@ -5,25 +5,32 @@ import { EmptyState } from "@/components/empty-state";
 import { SidebarListSkeleton } from "@/components/sidebar-list-skeleton";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { MobilePageHeader } from "@/components/mobile-page-header";
+import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tools-enabled";
 import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
-import { ResponsiveSegmented } from "@/components/responsive-segmented";
+import { BusinessSplitView } from "@/features/business/components/business-split-view";
 import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
 import {
-  cardReservationsQueryOptions,
   collectCardReservations,
   createCardReservationPick,
   releaseCardReservations,
+  reopenCardReservations,
 } from "@/features/card-reservations/api/card-reservations";
+import { useCardReservationGroups } from "@/features/card-reservations/api/use-card-reservation-groups";
+import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-stages";
 import {
   BusinessListFilters,
   BusinessStatusFilter,
 } from "@/features/business/components/business-status-filter";
 import { CardReservationRequestCard } from "@/features/card-reservations/components/card-reservation-request-card";
+import { CardReservationRequestDetail } from "@/features/card-reservations/components/card-reservation-request-detail";
 import { CardReservationRequestList } from "@/features/card-reservations/components/card-reservation-request-list";
 import { CardReservationRequestSkeleton } from "@/features/card-reservations/components/card-reservation-request-skeleton";
+import { CardReservationSelectionBar } from "@/features/card-reservations/components/card-reservation-selection-bar";
+import { useCheckedCardReservations } from "@/features/card-reservations/lib/use-checked-card-reservations";
 import { cardReservationBusyKey } from "@/features/card-reservations/lib/card-reservation-busy-key";
+import { useCanOpenShopCatalogs } from "@/features/card-reservations/lib/use-can-open-shop-catalogs";
 import { useCardReservationConfirmText } from "@/features/card-reservations/lib/use-card-reservation-confirm-text";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
@@ -34,6 +41,7 @@ import {
   PICK_ALL_RESERVATIONS_BUSY_KEY,
   pickBatchPath,
   picksPath,
+  SHOP_CATALOGS_PATH,
 } from "@/lib/constants/business";
 import { ListSearchInput } from "@/components/list-search-input";
 import {
@@ -45,24 +53,22 @@ import type {
   CardReservationConfirmation,
   CardReservationRequestSectionProps,
 } from "@/lib/interfaces/card-reservations";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   BUSINESS_LIST_SEARCH_MAX_LENGTH,
-  CARD_RESERVATION_CLOSED_STATUSES,
-  CARD_RESERVATION_LIST_VIEWS,
-  CARD_RESERVATION_OPEN_STAGES,
-  type CardReservationStage,
-  cardReservationGroupStage,
-  groupCardReservationsByRequest,
-  type CardReservationListView,
+  BUSINESS_LIST_STATUS_PARAM,
+  CARD_RESERVATION_LIST_FILTERS,
+  cardReservationGroupSections,
+  matchesCardReservationListFilter,
+  type CardReservationListFilter,
   type CardReservationRequestGroup,
 } from "@magic-vault/shared";
 import { IconBookmark, IconListCheck, IconLoader2 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 function CardReservationRequestSection({
   title,
@@ -92,70 +98,95 @@ function CardReservationRequestSection({
 export function ReservationsWorkspace() {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
+  const hasSellingTools = useSellingToolsEnabled();
   const { orgId, access } = useBusinessAccess();
   const runBusinessAction = useBusinessAction();
   const navigate = useNavigate();
+  const canOpenShopCatalogs = useCanOpenShopCatalogs();
   const confirmText = useCardReservationConfirmText();
-  const [view, setView] = useState<CardReservationListView>(CARD_RESERVATION_LIST_VIEWS[0]);
+  const hasBulkActions = useBusinessWorkflowEnabled() && hasSellingTools;
+  const [searchParams, setSearchParams] = useSearchParams();
   const [confirmation, setConfirmation] = useState<CardReservationConfirmation>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [listSearch, setListSearch] = useState("");
   const debouncedListSearch = listSearch.trim();
-  const list = useQuery(cardReservationsQueryOptions(orgId, view, debouncedListSearch));
-  const [stageFilter, setStageFilter] = useState<CardReservationStage | null>(null);
-  const filterStages: readonly CardReservationStage[] =
-    view === "active" ? CARD_RESERVATION_OPEN_STAGES : CARD_RESERVATION_CLOSED_STATUSES;
-  const listSearchInput = (
-    <BusinessListFilters
-      search={
-        <ListSearchInput
-          value={listSearch}
-          onChange={setListSearch}
-          placeholder={t("search.reservationsPlaceholder")}
-          maxLength={BUSINESS_LIST_SEARCH_MAX_LENGTH}
-        />
-      }
-      filter={
-        <BusinessStatusFilter<CardReservationStage>
-          statuses={filterStages}
-          value={stageFilter}
-          onChange={setStageFilter}
-          labelOf={(stage) => t(`reservations.stages.${stage}`)}
-        />
+  const list = useCardReservationGroups(orgId, debouncedListSearch);
+  const [statusFilter, setStatusFilter] = useState<CardReservationListFilter | null>(
+    () =>
+      CARD_RESERVATION_LIST_FILTERS.find(
+        (filter) => filter === searchParams.get(BUSINESS_LIST_STATUS_PARAM),
+      ) ?? null,
+  );
+  const listFilters = (
+    <div data-tour="reservations-lists">
+      <BusinessListFilters
+        search={
+          <ListSearchInput
+            value={listSearch}
+            onChange={setListSearch}
+            placeholder={t("search.reservationsPlaceholder")}
+            maxLength={BUSINESS_LIST_SEARCH_MAX_LENGTH}
+          />
+        }
+        filter={
+          <BusinessStatusFilter<CardReservationListFilter>
+            statuses={CARD_RESERVATION_LIST_FILTERS}
+            value={statusFilter}
+            onChange={setStatusFilter}
+            labelOf={(filter) =>
+              t(
+                filter === "open" || filter === "closed"
+                  ? `reservations.filters.${filter}`
+                  : `reservations.stages.${filter}`,
+              )
+            }
+          />
+        }
+      />
+    </div>
+  );
+  const groups = list.groups.filter((group) => matchesCardReservationListFilter(group, statusFilter));
+  const isFiltered = debouncedListSearch !== "" || statusFilter !== null;
+  const hasNoRequests = !list.isPending && !list.isError && groups.length === 0 && !isFiltered;
+  const noRequestsState = (
+    <EmptyState
+      icon={IconBookmark}
+      title={t("reservations.empty.title")}
+      description={t("reservations.empty.description")}
+      action={
+        canOpenShopCatalogs && (
+          <Button variant="outline" nativeButton={false} render={<Link to={SHOP_CATALOGS_PATH} />}>
+            {t("reservations.empty.openCatalogs")}
+          </Button>
+        )
       }
     />
   );
-  const emptyTitle = debouncedListSearch || stageFilter
-    ? t("search.noResultsTitle")
-    : t(`reservations.empty.${view}Title`);
-  const emptyDescription = debouncedListSearch
-    ? t("search.noResultsDescription", { query: debouncedListSearch })
-    : stageFilter
-    ? t("filters.noMatchesDescription")
-    : t(`reservations.empty.${view}Description`);
-  const groups = groupCardReservationsByRequest(list.data ?? []).filter(
-    (group) => !stageFilter || cardReservationGroupStage(group) === stageFilter,
+  const noMatchesState = (
+    <EmptyState
+      size="compact"
+      icon={IconBookmark}
+      title={t("search.noResultsTitle")}
+      description={
+        debouncedListSearch
+          ? t("search.noResultsDescription", { query: debouncedListSearch })
+          : t("filters.noMatchesDescription")
+      }
+    />
   );
-  const readyGroups = groups.filter((group) => cardReservationGroupStage(group) === "readyForPickup");
-  const pullGroups = groups.filter((group) => {
-    const stage = cardReservationGroupStage(group);
-    return stage === "toPull" || stage === "beingPicked";
-  });
-  const waitingGroups = groups.filter((group) => cardReservationGroupStage(group) === "waiting");
-  const listedGroups =
-    view === "active" ? [...readyGroups, ...pullGroups, ...waitingGroups] : groups;
-  const [searchParams, setSearchParams] = useSearchParams();
+  const sections = cardReservationGroupSections(groups);
+  const listedGroups = [
+    ...sections.ready,
+    ...sections.pull,
+    ...sections.waiting,
+    ...sections.closed,
+  ];
   const requestedGuid = searchParams.get(CARD_RESERVATION_REQUEST_PARAM);
   const selectedGroup =
     listedGroups.find((group) => group.requestGuid === requestedGuid) ?? listedGroups[0] ?? null;
   const selectRequest = (requestGuid: string) =>
     setSearchParams({ [CARD_RESERVATION_REQUEST_PARAM]: requestGuid }, { replace: true });
-  const changeView = (nextView: CardReservationListView) => {
-    setView(nextView);
-    setStageFilter(null);
-    setSearchParams({}, { replace: true });
-  };
-  const canAct = !!access?.canFulfilOrders && !access.isLocked;
+  const canAct = !!access?.canManageReservations && !access.isLocked;
   const handlers = {
     canAct,
     busyKey,
@@ -164,7 +195,15 @@ export function ReservationsWorkspace() {
     onRelease: (target: CardReservationActionTarget) =>
       setConfirmation({ action: "release", target }),
     onCreatePick: (group: CardReservationRequestGroup) => void createPick(group),
+    onReopen: canAct
+      ? (target: CardReservationActionTarget) => setConfirmation({ action: "reopen", target })
+      : undefined,
   };
+  const checked = useCheckedCardReservations(list.groups, listedGroups);
+  const checkHandlers =
+    hasBulkActions && canAct
+      ? { checkedGuids: checked.checkedGuids, onToggleChecked: checked.toggle }
+      : {};
 
   async function createPick(group: CardReservationRequestGroup) {
     setBusyKey(cardReservationBusyKey({ kind: "request", group }, "pick"));
@@ -179,14 +218,12 @@ export function ReservationsWorkspace() {
     if (created?.data) navigate(picksPath(created.data.orderGuid));
   }
 
-  async function pickAllTogether() {
+  async function pickTogether(targetGroups: CardReservationRequestGroup[]) {
     setBusyKey(PICK_ALL_RESERVATIONS_BUSY_KEY);
     const orderGuids: string[] = [];
-    for (const group of pullGroups) {
-      if (group.pickOrders.length > 0) {
-        orderGuids.push(...group.pickOrders.map((order) => order.guid));
-        continue;
-      }
+    for (const group of targetGroups) {
+      orderGuids.push(...group.pickOrders.map((order) => order.guid));
+      if (group.toPullCount === 0) continue;
       const created = await runBusinessAction(() =>
         createCardReservationPick(group.requestGuid, {
           name: t("reservations.pickName", { name: group.guestName }),
@@ -202,6 +239,25 @@ export function ReservationsWorkspace() {
     if (!confirmation) return;
     const { action, target } = confirmation;
     setBusyKey(cardReservationBusyKey(target));
+    if (action === "reopen") {
+      const reopened = await runBusinessAction(() => reopenCardReservations(target));
+      setBusyKey(null);
+      setConfirmation(null);
+      if (!reopened?.data) return;
+      const { reopenedCount, skippedCount } = reopened.data;
+      const { guestName, requestGuid } = target.group;
+      toast.success(
+        [
+          t("reservations.reopen.done", { count: reopenedCount, name: guestName }),
+          skippedCount > 0 ? t("reservations.reopen.skipped", { count: skippedCount }) : null,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
+      setStatusFilter(null);
+      selectRequest(requestGuid);
+      return;
+    }
     const text = confirmText(confirmation);
     await runBusinessAction<unknown>(
       () =>
@@ -212,54 +268,45 @@ export function ReservationsWorkspace() {
     setConfirmation(null);
   };
 
-  const viewSwitch = (
-    <div data-tour="reservations-lists">
-      <ResponsiveSegmented<CardReservationListView>
-        label={t("reservations.listLabel")}
-        items={CARD_RESERVATION_LIST_VIEWS.map((listView) => ({
-          key: listView,
-          label: t(`reservations.lists.${listView}`),
-        }))}
-        value={view}
-        onChange={changeView}
-      />
-    </div>
-  );
-
   const content = list.isPending ? (
     <CardReservationRequestSkeleton />
   ) : list.isError ? (
-    <LoadErrorCallout message={t("errors.loadFailed")} onRetry={() => void list.refetch()} />
+    <LoadErrorCallout message={t("errors.loadFailed")} onRetry={list.refetch} />
+  ) : hasNoRequests ? (
+    noRequestsState
   ) : groups.length === 0 ? (
-    <EmptyState icon={IconBookmark} title={emptyTitle} description={emptyDescription} />
-  ) : view === "active" ? (
+    noMatchesState
+  ) : (
     <>
       <CardReservationRequestSection
-        title={t("reservations.readySection", { count: readyGroups.length })}
+        title={t("reservations.readySection", { count: sections.ready.length })}
         description={t("reservations.readySectionDescription")}
-        groups={readyGroups}
+        groups={sections.ready}
         {...handlers}
+        {...checkHandlers}
       />
       <CardReservationRequestSection
-        title={t("reservations.pullSection", { count: pullGroups.length })}
+        title={t("reservations.pullSection", { count: sections.pull.length })}
         description={t("reservations.pullSectionDescription")}
-        groups={pullGroups}
+        groups={sections.pull}
         {...handlers}
+        {...checkHandlers}
       />
       <CardReservationRequestSection
-        title={t("reservations.waitingSection", { count: waitingGroups.length })}
+        title={t("reservations.waitingSection", { count: sections.waiting.length })}
         description={t("reservations.waitingSectionDescription")}
-        groups={waitingGroups}
+        groups={sections.waiting}
         {...handlers}
+        {...checkHandlers}
+      />
+      <CardReservationRequestSection
+        title={t("reservations.closedSection", { count: sections.closed.length })}
+        description={t("reservations.closedSectionDescription")}
+        groups={sections.closed}
+        {...handlers}
+        {...checkHandlers}
       />
     </>
-  ) : (
-    <CardReservationRequestSection
-      title={t("reservations.lists.closed")}
-      groups={groups}
-      {...handlers}
-      canAct={false}
-    />
   );
 
   const shownConfirmText = confirmation ? confirmText(confirmation) : null;
@@ -276,6 +323,33 @@ export function ReservationsWorkspace() {
       destructive={confirmation?.action === "release"}
       isPending={busyKey !== null}
       onConfirm={() => void confirm()}
+    />
+  );
+
+  const showsPickAll =
+    hasSellingTools && canAct && checked.checkedGroups.length === 0 && sections.pull.length > 1;
+  const pickAllButton = showsPickAll && (
+    <Button
+      variant="outline"
+      disabled={busyKey !== null}
+      onClick={() => void pickTogether(sections.pull)}
+    >
+      {busyKey === PICK_ALL_RESERVATIONS_BUSY_KEY ? (
+        <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+      ) : (
+        <IconListCheck />
+      )}
+      {t("reservations.pickAllTogether", { count: sections.pull.length })}
+    </Button>
+  );
+
+  const selectionBar = (className?: string) => (
+    <CardReservationSelectionBar
+      className={className}
+      checkedGroups={checked.checkedGroups}
+      isBusy={busyKey !== null}
+      onPickTogether={(targetGroups) => void pickTogether(targetGroups)}
+      onClear={checked.clear}
     />
   );
 
@@ -296,11 +370,12 @@ export function ReservationsWorkspace() {
         <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
           <div className="flex flex-col gap-4 p-4">
             {access?.isLocked && <BusinessUpgradeCallout />}
-            {viewSwitch}
-            {listSearchInput}
+            {listFilters}
+            {pickAllButton}
             <div data-tour="reservations-requests" className="flex flex-col gap-4">
               {content}
             </div>
+            {selectionBar("mx-0 mb-0")}
           </div>
         </div>
         {confirmDialog}
@@ -310,39 +385,26 @@ export function ReservationsWorkspace() {
 
   const sidebarList = list.isPending ? (
     <SidebarListSkeleton rows={CARD_RESERVATION_LIST_SKELETON_COUNT} />
-  ) : list.isError ? null : groups.length === 0 ? (
-    <EmptyState size="compact" icon={IconBookmark} title={emptyTitle} description={emptyDescription} />
+  ) : list.isError || hasNoRequests ? null : groups.length === 0 ? (
+    noMatchesState
   ) : (
     <div data-tour="reservations-requests" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-      {view === "active" ? (
-        <>
-          <CardReservationRequestList
-            title={t("reservations.readySection", { count: readyGroups.length })}
-            groups={readyGroups}
-            selectedRequestGuid={selectedGroup?.requestGuid ?? null}
-            onSelect={selectRequest}
-          />
-          <CardReservationRequestList
-            title={t("reservations.pullSection", { count: pullGroups.length })}
-            groups={pullGroups}
-            selectedRequestGuid={selectedGroup?.requestGuid ?? null}
-            onSelect={selectRequest}
-          />
-          <CardReservationRequestList
-            title={t("reservations.waitingSection", { count: waitingGroups.length })}
-            groups={waitingGroups}
-            selectedRequestGuid={selectedGroup?.requestGuid ?? null}
-            onSelect={selectRequest}
-          />
-        </>
-      ) : (
+      {[
+        { key: "ready", title: "reservations.readySection", groups: sections.ready },
+        { key: "pull", title: "reservations.pullSection", groups: sections.pull },
+        { key: "waiting", title: "reservations.waitingSection", groups: sections.waiting },
+        { key: "closed", title: "reservations.closedSection", groups: sections.closed },
+      ].map((section) => (
         <CardReservationRequestList
-          title={t("reservations.lists.closed")}
-          groups={groups}
+          key={section.key}
+          title={t(section.title, { count: section.groups.length })}
+          groups={section.groups}
           selectedRequestGuid={selectedGroup?.requestGuid ?? null}
+          showsStage={section.key === "closed"}
           onSelect={selectRequest}
+          {...checkHandlers}
         />
-      )}
+      ))}
     </div>
   );
 
@@ -353,56 +415,31 @@ export function ReservationsWorkspace() {
         description={t("reservations.description")}
         actions={<BusinessTour tour={BUSINESS_RESERVATIONS_TOUR} />}
       />
-      <div className="grid min-h-0 flex-1 grid-cols-12 overflow-hidden">
-        <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-sidebar/70 p-2 lg:col-span-3">
-          {viewSwitch}
-          {listSearchInput}
-          {canAct && view === "active" && pullGroups.length > 1 && (
-            <Button
-              variant="outline"
-              disabled={busyKey !== null}
-              onClick={() => void pickAllTogether()}
-            >
-              {busyKey === PICK_ALL_RESERVATIONS_BUSY_KEY ? (
-                <IconLoader2 className="animate-spin motion-reduce:animate-none" />
-              ) : (
-                <IconListCheck />
-              )}
-              {t("reservations.pickAllTogether", { count: pullGroups.length })}
-            </Button>
-          )}
-          {sidebarList}
-        </section>
-        <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">
-          <div className="flex flex-col gap-2 px-3 py-2">
-            {access?.isLocked && <BusinessUpgradeCallout />}
-            {list.isError ? (
-              <LoadErrorCallout message={t("errors.loadFailed")} onRetry={() => void list.refetch()} />
-            ) : selectedGroup ? (
-              <CardReservationRequestCard
-                key={selectedGroup.requestGuid}
-                group={selectedGroup}
-                {...handlers}
-                canAct={handlers.canAct && view === "active"}
-              />
-            ) : (
-              !list.isPending && (
-                <EmptyState
-                  icon={IconBookmark}
-                  title={emptyTitle}
-                  description={
-                    debouncedListSearch
-                      ? emptyDescription
-                      : view === "active"
-                        ? t("reservations.howItWorks")
-                        : t("reservations.empty.closedDescription")
-                  }
-                />
-              )
-            )}
-          </div>
-        </section>
-      </div>
+      <BusinessSplitView
+        list={
+          <>
+            {listFilters}
+            {pickAllButton}
+            {sidebarList}
+          </>
+        }
+      >
+        {access?.isLocked && <BusinessUpgradeCallout />}
+        {list.isPending ? (
+          <CardReservationRequestSkeleton requests={1} />
+        ) : list.isError ? (
+          <LoadErrorCallout message={t("errors.loadFailed")} onRetry={list.refetch} />
+        ) : selectedGroup ? (
+          <CardReservationRequestDetail
+            key={selectedGroup.requestGuid}
+            group={selectedGroup}
+            {...handlers}
+          />
+        ) : hasNoRequests ? (
+          noRequestsState
+        ) : null}
+        {selectionBar("mt-auto mb-0")}
+      </BusinessSplitView>
       {confirmDialog}
     </div>
   );

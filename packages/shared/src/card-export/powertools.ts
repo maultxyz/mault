@@ -4,20 +4,32 @@ import {
   POWERTOOLS_FINISH_FAMILY_TOKENS,
   POWERTOOLS_FINISH_PATTERN_TOKENS,
 } from "../constants/card-export.constant";
-import type { PlayingCardWithDistance } from "../interfaces/card.interface";
-import type { ExportAdapter } from "../interfaces/card-export.interface";
+import {
+  FIRST_EDITION_STAMP,
+  UNLIMITED_EDITION_STAMP,
+} from "../constants/card-stamps.constant";
+import {
+  POKEMON_FINISH_BASE_LABELS,
+  POKEMON_STANDARD_VARIANT_SIZE,
+} from "../constants/pokemon-variants.constant";
+import { pokemonFinishPatternLabel, pokemonStampLabel } from "../pokemon-variants";
+import { cardPriceFor } from "../price-source";
+import type { ExportAdapter, GroupedEntry } from "../interfaces/card-export.interface";
 import { csvEscape, listingPriceOr } from "./base";
+import { cardmarketProductIdOf } from "./cardmarket-product";
 
 const FINISH_PATTERN_MATCH = /\s*\(([^)]*)\)$/;
 const REGULAR_FINISH_TOKEN = "Regular";
 
 interface PowertoolsVariantDetail {
   type?: string;
+  foil?: string;
+  size?: string;
+  stamp?: string[];
   thirdParty?: { cardmarket?: number | null };
 }
 
 interface PowertoolsCardRaw {
-  variants?: { firstEdition?: boolean };
   variants_detailed?: PowertoolsVariantDetail[];
   pricing?: { cardmarket?: { idProduct?: number } };
 }
@@ -41,26 +53,69 @@ function powertoolsFinishType(isFoil: boolean, foilType: string | undefined): st
     : `${patternToken}Holo`;
 }
 
-function powertoolsCardmarketId(
-  raw: PowertoolsCardRaw | undefined,
-  isFoil: boolean,
-  foilType: string | undefined,
-): string {
-  if (!raw) return "";
-  const family = isFoil ? finishFamily(foilType ?? "") : "";
-  const variantType = !isFoil
-    ? "normal"
-    : family === "Reverse Holo"
-      ? "reverse"
-      : "holo";
-  const variants = raw.variants_detailed ?? [];
-  const match = variants.find((variant) => variant.type === variantType) ?? variants[0];
-  const id = match?.thirdParty?.cardmarket ?? raw.pricing?.cardmarket?.idProduct;
-  return id != null ? String(id) : "";
+function ownVariantProductId(
+  variants: PowertoolsVariantDetail[],
+  raw: PowertoolsCardRaw,
+  mainProductId: number | null,
+): number | null {
+  const productIds = new Set(variants.map((variant) => variant.thirdParty?.cardmarket ?? null));
+  if (productIds.size !== 1) return null;
+  const [productId] = productIds;
+  return productId === raw.pricing?.cardmarket?.idProduct ? mainProductId : productId;
 }
 
-function powertoolsPrice(card: PlayingCardWithDistance, isFoil: boolean): string {
-  const eur = isFoil ? (card.priceEurFoil ?? card.priceEur) : card.priceEur;
+function powertoolsProductId({ card, isFoil, foilType, stamp }: GroupedEntry): number | null {
+  const raw = card.raw as PowertoolsCardRaw | undefined;
+  const mainProductId = cardmarketProductIdOf(card, isFoil);
+  const variants = (raw?.variants_detailed ?? []).filter(
+    (variant) =>
+      (variant.size ?? POKEMON_STANDARD_VARIANT_SIZE) === POKEMON_STANDARD_VARIANT_SIZE,
+  );
+  if (!raw || variants.length === 0) return mainProductId;
+
+  const family = finishFamily(foilType ?? "");
+  const variantType = !isFoil
+    ? "normal"
+    : family === POKEMON_FINISH_BASE_LABELS.reverse
+      ? "reverse"
+      : "holo";
+  if (stamp && stamp !== UNLIMITED_EDITION_STAMP) {
+    const stampedVariants = variants.filter(
+      (variant) =>
+        variant.type === variantType &&
+        !!variant.stamp?.length &&
+        pokemonStampLabel(variant.stamp) === stamp,
+    );
+    const isFirstEditionInMainProduct =
+      stamp === FIRST_EDITION_STAMP &&
+      stampedVariants.every((variant) => variant.thirdParty?.cardmarket == null);
+    return isFirstEditionInMainProduct
+      ? mainProductId
+      : ownVariantProductId(stampedVariants, raw, mainProductId);
+  }
+
+  const finishVariants = variants.filter(
+    (variant) => variant.type === variantType && !variant.stamp?.length,
+  );
+  const pattern = foilType?.match(FINISH_PATTERN_MATCH)?.[1];
+  if (isFoil && pattern) {
+    return ownVariantProductId(
+      finishVariants.filter(
+        (variant) => variant.foil && pokemonFinishPatternLabel(variant.foil) === pattern,
+      ),
+      raw,
+      mainProductId,
+    );
+  }
+  return finishVariants.length > 0 ? mainProductId : null;
+}
+
+function powertoolsCardmarketId(entry: GroupedEntry): string {
+  return String(powertoolsProductId(entry) ?? "");
+}
+
+function powertoolsPrice({ card, isFoil, foilType, stamp }: GroupedEntry): string {
+  const eur = cardPriceFor(card, { isFoil, foilType, stamp }, "cardmarket");
   return eur != null ? eur.toFixed(2) : "";
 }
 
@@ -70,6 +125,11 @@ export const powertoolsAdapter: ExportAdapter = {
   filenameSlug: "powertools",
   groupBy: "card-foil",
   games: ["pokemon"],
+  marketplace: "cardmarket",
+  productMatch: {
+    source: "cardmarket",
+    productId: powertoolsCardmarketId,
+  },
   listingPriceCurrency: "EUR",
   headers: () => [
     "cardmarketId",
@@ -88,21 +148,20 @@ export const powertoolsAdapter: ExportAdapter = {
     "buyPrice",
   ],
   row: (entry, ctx) => {
-    const { card, quantity, isFoil, foilType, condition, language } = entry;
-    const raw = card.raw as PowertoolsCardRaw | undefined;
+    const { card, quantity, isFoil, foilType, stamp, condition, language } = entry;
     const finishType = powertoolsFinishType(isFoil, foilType);
     return [
-      powertoolsCardmarketId(raw, isFoil, foilType),
+      powertoolsCardmarketId(entry),
       String(quantity),
       csvEscape(card.name),
       csvEscape(card.setName),
       card.collectorNumber.trim(),
       condition,
       CARD_LANGUAGE_NAMES[language] ?? language,
-      raw?.variants?.firstEdition ? "true" : "",
+      stamp === FIRST_EDITION_STAMP ? "true" : "",
       finishType.startsWith("Reverse") ? "true" : "",
       "",
-      listingPriceOr(entry, ctx, powertoolsPrice(card, isFoil)),
+      listingPriceOr(entry, ctx, powertoolsPrice(entry)),
       "",
       finishType,
       "",

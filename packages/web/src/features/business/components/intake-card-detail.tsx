@@ -95,6 +95,8 @@ export function IntakeCardDetail({
         condition={stored.condition}
         language={stored.language ?? undefined}
         binNumber={scanned.binNumber}
+        isBinEmptied={scanned.isBinEmptied}
+        storageLocation={scanned.storageLocation}
         onClose={onClose}
         onPrev={() => prevScanId && onNavigate(prevScanId)}
         onNext={() => nextScanId && onNavigate(nextScanId)}

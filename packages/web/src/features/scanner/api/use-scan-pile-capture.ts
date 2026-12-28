@@ -46,6 +46,7 @@ export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
         condition: pileCard.condition,
         isFoil: pileCard.isFoil,
         foilType: pileCard.foilType,
+        stamp: pileCard.stamp,
         alternatives: scanPanelAlternatives(pileCard.card, pileCard.alternativeMatches),
         saveState: "inPile",
       });

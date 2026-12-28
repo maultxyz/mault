@@ -1,6 +1,7 @@
 import type {
   CardCondition,
   CardLanguage,
+  LookingForCardRef,
   OutgoingTradeOffer,
   PublicTradeOffer,
   PriceSource,
@@ -25,7 +26,7 @@ import type {
 } from "@magic-vault/shared";
 import type { TRADE_OFFER_SIDES } from "@/lib/constants/trade-offers";
 import type { TFunction } from "i18next";
-import type { ReactNode } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 
 export interface TradeOfferLink {
   basePath: string;
@@ -49,6 +50,11 @@ export interface TradeOfferContextValue {
   toggleWanted: (entry: PublicCard) => void;
   removeWanted: (scanId: string) => void;
   clearWanted: () => void;
+  restoreWanted: (entries: PublicCard[]) => void;
+  offered: OfferedCardDraft[];
+  setOffered: Dispatch<SetStateAction<OfferedCardDraft[]>>;
+  addOffered: (option: TradeOfferCardOption) => boolean;
+  removeOffered: (option: LookingForCardRef) => void;
   replaceWanted: (entries: PublicCard[]) => void;
   openComposer: () => void;
   keepWantedForSignIn: () => void;
@@ -65,6 +71,7 @@ export interface OutgoingTradeOfferDetailProps {
 }
 
 export interface TradeOfferProviderProps {
+  isActive: boolean;
   draftLinkToken: string | null;
   onOpenComposer: () => void;
   children: ReactNode;
@@ -79,10 +86,16 @@ export interface TradeOfferPageProps {
   showsPrices: boolean;
   isVisible: boolean;
   onBack: () => void;
+  onOpenLookingFor: () => void;
+  pageEnd?: ReactNode;
+}
+
+export interface TradeOfferReviewBarProps {
+  showsPrices: boolean;
 }
 
 export interface TradeOfferPanelProps {
-  step: number;
+  step?: number;
   title: string;
   description: string;
   headingId: string;
@@ -113,12 +126,9 @@ export interface TradeOfferTileSkeletonsProps {
   minWidthClassName: string;
 }
 
-export type TradeOfferOfferedRowLayout = "compact" | "cart";
-
 export interface TradeOfferOfferedRowProps {
   draft: OfferedCardDraft;
   priceLabel: ReactNode;
-  layout?: TradeOfferOfferedRowLayout;
   defaultLanguage?: string;
   onChange: (draft: OfferedCardDraft) => void;
   onRemove: () => void;
@@ -214,11 +224,6 @@ export interface SendTradeOfferCounterInput {
 
 export interface TradeOfferCounterFormProps {
   offer: TradeOffer;
-}
-
-export interface DeclinedTradeOfferTraySectionProps {
-  offers: OutgoingTradeOffer[];
-  onNavigate: () => void;
 }
 
 export interface TradeOfferCounterCashProps {
@@ -336,6 +341,19 @@ export type TradeOfferSide = (typeof TRADE_OFFER_SIDES)[number];
 export type TradeOfferConfirmation = "accept" | "decline" | "finish" | null;
 
 export type { TradeOfferAcceptChoice } from "@magic-vault/shared";
+
+export interface UnavailableTradeOffersDialogProps {
+  guids: string[];
+}
+
+export interface UnavailableTradeOffersNoticeProps {
+  offers: readonly TradeOffer[];
+}
+
+export interface TradeOfferConflictNoticesProps {
+  offer: TradeOffer;
+  canCounter: boolean;
+}
 
 export interface RespondToTradeOfferInput {
   guid: string;

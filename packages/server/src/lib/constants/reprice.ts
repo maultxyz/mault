@@ -1,4 +1,14 @@
+import type { RepriceOptions } from "../interfaces/reprice";
+
 export const REPRICE_PAGE_SIZE = 1000;
+export const REPRICE_PREVIEW_OPTIONS: RepriceOptions = {
+  apply: false,
+  onlyUnpriced: false,
+  changeSource: "reprice",
+  audit: null,
+};
+export const PRICING_PIPELINE_DISABLED_MESSAGE = "The pricing pipeline is not available yet.";
+export const PRICING_PIPELINE_INVALID_MESSAGE = "Invalid pricing settings.";
 export const REPRICE_UPDATE_CHUNK_SIZE = 500;
 export const REPRICE_CHANGES_TRIM_FACTOR = 4;
 export const NEW_CARD_PRICING_DELAY_MS = 3000;

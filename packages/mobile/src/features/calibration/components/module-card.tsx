@@ -64,6 +64,7 @@ export function ModuleCard({ module, state, firmwareVersion }: ModuleCardProps) 
               activePosition={state.active[key]}
               calibration={calibration}
               canCalibrate={state.canCalibrate}
+              canTest={state.canCalibrate && !state.isOffline}
               isTesting={state.testingServos[key] ?? false}
               showRaw={showRaw}
               onControl={state.handleControl}
@@ -115,7 +116,7 @@ export function ModuleCard({ module, state, firmwareVersion }: ModuleCardProps) 
                 style={{ flex: 1 }}
                 variant="secondary"
                 icon="play"
-                label={t(`calibration.positions.${direction}`).toUpperCase()}
+                label={t(`calibration.positions.${direction}`)}
                 loading={state.pushTestingModule === module}
                 disabled={!state.isReady || state.pushTestingModule !== null}
                 onPress={() => void state.handlePushTest(module, direction)}

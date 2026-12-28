@@ -11,6 +11,13 @@ import {
   downloadStorageLocationCsv,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import type { MarketplaceKey } from "@magic-vault/shared";
+import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
+import {
+  useIncludesUnmatchedExportCards,
+  warnAboutUnmatchedExportCards,
+} from "@/features/cards/api/use-unmatched-export-cards-warning";
+import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import { storageLocationExportSummaryQueryOptions } from "@/features/storage/api/storage-locations";
@@ -38,14 +45,19 @@ export function StorageExportMenu({ location }: StorageExportMenuProps) {
   const exportGameKeys = useMemo(() => summary?.gameKeys ?? [], [summary?.gameKeys]);
   const adapters = useExportAdapters(exportGameKeys);
 
-  const handleExport = async (adapter: ExportAdapter) => {
+  const includesUnmatchedCards = useIncludesUnmatchedExportCards();
+
+  const handleExport = async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => {
     if (!summary) return;
     setExporting(true);
     try {
-      await downloadStorageLocationCsv(location.guid, adapter, location.name, {
+      const unmatchedCards = await downloadStorageLocationCsv(location.guid, adapter, location.name, {
         combineDuplicates,
+        listedOn,
+        includesUnmatchedCards,
       });
       markCardsDownloaded(summary.scanIds);
+      await warnAboutUnmatchedExportCards(adapter, unmatchedCards, location.name);
     } catch (err) {
       console.error("Failed to export storage location:", err);
       toast.error(t("export.failed"));
@@ -54,39 +66,44 @@ export function StorageExportMenu({ location }: StorageExportMenuProps) {
     }
   };
 
+  const exportListingPrompt = useExportListingPrompt(handleExport, summary?.scanIds.length ?? 0);
+
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            disabled={exporting}
-            variant={isMobile ? "secondary" : "outline"}
-            className={isMobile ? MOBILE_PILL_BUTTON_SM_CLASS : undefined}
-          />
-        }
-      >
-        {exporting ? (
-          <IconLoader2 className="animate-spin motion-reduce:animate-none" />
-        ) : (
-          <IconDownload />
-        )}
-        {exporting ? t("export.exporting") : t("export.button")}
-        <IconChevronDown />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuCheckboxItem
-          checked={combineDuplicates}
-          onCheckedChange={setCombineDuplicates}
+    <>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              disabled={exporting}
+              variant={isMobile ? "secondary" : "outline"}
+              className={isMobile ? MOBILE_PILL_BUTTON_SM_CLASS : undefined}
+            />
+          }
         >
-          {t("export.combineDuplicates")}
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuSeparator />
-        {summary ? (
-          <ExportFormatMenuItems adapters={adapters} onSelect={(adapter) => void handleExport(adapter)} />
-        ) : (
-          <DropdownMenuItem disabled>{t("export.loading")}</DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {exporting ? (
+            <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+          ) : (
+            <IconDownload />
+          )}
+          {exporting ? t("export.exporting") : t("export.button")}
+          <IconChevronDown />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuCheckboxItem
+            checked={combineDuplicates}
+            onCheckedChange={setCombineDuplicates}
+          >
+            {t("export.combineDuplicates")}
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuSeparator />
+          {summary ? (
+            <ExportFormatMenuItems adapters={adapters} onSelect={exportListingPrompt.startExport} />
+          ) : (
+            <DropdownMenuItem disabled>{t("export.loading")}</DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ExportListingDialog {...exportListingPrompt.dialog} />
+    </>
   );
 }

@@ -50,6 +50,8 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function InPersonTradeForm() {
   const { t } = useTranslation("common");
@@ -289,13 +291,16 @@ export function InPersonTradeForm() {
               >
                 <SelectTrigger id={collectionSelectId} className="w-full">
                   <SelectValue placeholder={t("tradeOffers.inPerson.receiveCollectionPlaceholder")}>
-                    {receiveCollection?.name}
+                    {receiveCollection ? (
+                      <PrivateName name={receiveCollection.name} isPrivate={receiveCollection.isPrivate} />
+                    ) : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {collections.map((collection) => (
                     <SelectItem key={collection.guid} value={collection.guid}>
                       {collection.name}
+                      <PrivateLockIcon isPrivate={collection.isPrivate} />
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -340,7 +345,7 @@ export function InPersonTradeForm() {
           </TradeOfferPanel>
         </div>
 
-        <section aria-labelledby={`${formId}-cash`} className="flex flex-col gap-2 rounded-card bg-card p-4 md:p-2.5">
+        <section aria-labelledby={`${formId}-cash`} className="flex flex-col gap-2 rounded-card border bg-card p-4 md:p-2.5">
           <h3 id={`${formId}-cash`} className="font-heading text-sm font-semibold">
             {t("tradeOffers.inPerson.cashTitle")}
           </h3>

@@ -33,16 +33,20 @@ import {
   type StorageLocationCardsSummary,
   type StorageRemoveCardsResult,
   SORTABLE_FIELD_TYPES,
+  cardFilterableFields,
   type StorageLocationSearchResult,
   type BulkJobQueued,
   type MoveCardsToCollectionResult,
+  LOCATION_HOLDS_PRIVATE_CARDS_ERROR_CODE,
 } from "@magic-vault/shared";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   BulkJobStarter,
   isLargeBulkAction,
   runsLargeBulkActionsInBackground,
+  runsQueuedOperations,
 } from "../../lib/bulk-jobs/queue";
+import { randomUUID } from "node:crypto";
 import { storageLocationLimitReachedResult } from "../../lib/storage-location-limit";
 import {
   ensureStorageLabelLinks,
@@ -71,7 +75,7 @@ import { canViewCardCosts } from "../../lib/business-access";
 import { emitToSession } from "../../lib/session-stream";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { containsLikePattern } from "../../lib/sql-like";
-import { buildCardExport, csvResponse } from "../../lib/card-export";
+import { buildCardExport, cardExportResponse } from "../../lib/card-export";
 import {
   isCsvExportTemplatesEnabledFor,
   loadCsvExportTemplateForFormat,
@@ -91,7 +95,7 @@ import { parseCardsQuery, parseScanIds } from "../collections/cards-query";
 import { loadOrgPricing } from "../../lib/price-source";
 import { TCGPLAYER_EXPORT_FORMAT } from "../../lib/constants/tcgplayer-export";
 import { exportFormatListsPrices, loadExportListingPrices } from "../../lib/export-listing-prices";
-import { loadTcgplayerExportListing, recordTcgplayerExportListing } from "../../lib/tcgplayer-export";
+import { loadMarketplaceExportListing, recordMarketplaceExportListing } from "../../lib/marketplace-export";
 import {
   findLocationId,
   loadLocationCardStats,
@@ -123,6 +127,7 @@ import {
   visibleAcquisitionCost,
 } from "./shared";
 import { orgHasFeature } from "../../lib/plan-config";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { STORAGE_LOCKED_RESULT } from "../../lib/constants/plan-access";
 import {
   STORAGE_LOCATION_LIST_CACHE_MAX_ENTRIES,
@@ -135,6 +140,11 @@ import {
 } from "../../lib/constants/storage-location-summaries";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { reclaimOrgFillLocations } from "../../lib/storage-fill-claims";
+import {
+  assertPrivateCardsFitLocation,
+  countPrivateCollectionCards,
+} from "../../lib/private-inventory";
+import { LOCATION_HOLDS_PRIVATE_CARDS_MESSAGE } from "../../lib/constants/private-inventory";
 
 const storageLocationListCache = createOrgReadCache<StorageLocation[]>(
   "org.storageLocationList",
@@ -228,7 +238,7 @@ const router = new Hono<AppEnv>()
             asc(collectionCards.locationPosition),
           )
           .limit(STORAGE_SEARCH_RESULT_LIMIT),
-        await canViewCardCosts(tx, orgId, c.get("orgRole")),
+        await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
       ),
     );
     return c.json({ success: true, data });
@@ -247,28 +257,44 @@ const router = new Hono<AppEnv>()
         tx,
         orgId,
         entries,
-        await canViewCardCosts(tx, orgId, c.get("orgRole")),
+        await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
       ),
     );
     return c.json({ success: true, data });
   })
   .post("/remove-cards", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
-    const scanIds = parseScanIds(
-      await c.req.json<{ scanIds?: unknown }>().catch(() => ({})),
-    );
+    const body = await c.req
+      .json<{ scanIds?: unknown; canRunInBackground?: boolean }>()
+      .catch((): { scanIds?: unknown; canRunInBackground?: boolean } => ({}));
+    const scanIds = parseScanIds(body);
     if (!scanIds) {
       return c.json({ success: false, message: "Invalid cards." }, 400);
     }
+    const inBackground =
+      isLargeBulkAction(scanIds.length) && (await runsQueuedOperations(c, body.canRunInBackground));
+    const jobs = new BulkJobStarter();
     const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
+      }
+      if (inBackground) {
+        const queued: StorageRemoveCardsResult = {
+          removed: 0,
+          queuedJob: await jobs.queue(tx, c, {
+            subjectGuid: randomUUID(),
+            subjectName: "",
+            plan: { kind: "cardsFromLocation", items: scanIds },
+          }),
+        };
+        return { success: true, data: queued };
       }
       const data: StorageRemoveCardsResult = {
         removed: await removeCardsFromLocations(tx, audit, orgId, scanIds),
       };
       return { success: true, data };
     });
+    jobs.startAfterCommit();
     return c.json(result);
   })
   .get("/:guid", requireAuth, requireOrg, async (c) => {
@@ -457,6 +483,12 @@ const router = new Hono<AppEnv>()
     if (!name || !sizes) {
       return c.json({ success: false, message: "Invalid name." }, 400);
     }
+    const requestsPrivateLocation =
+      body.isPrivate === true &&
+      isFeatureEnabled("privateInventory", {
+        orgId,
+        isStaff: await isPlatformStaff(c.get("userId")),
+      });
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
@@ -471,6 +503,7 @@ const router = new Hono<AppEnv>()
         .values({
           name,
           orgId,
+          isPrivate: requestsPrivateLocation && (await orgHasFeature(tx, orgId, "businessTools")),
           capacity: sizes.capacity ?? null,
           batchSize: sizes.batchSize ?? null,
         })
@@ -493,6 +526,15 @@ const router = new Hono<AppEnv>()
     if (!name || !sizes) {
       return c.json({ success: false, message: "Invalid name." }, 400);
     }
+    const bodyIsPrivate = typeof body.isPrivate === "boolean" ? body.isPrivate : undefined;
+    const requestedIsPrivate =
+      bodyIsPrivate !== undefined &&
+      isFeatureEnabled("privateInventory", {
+        orgId,
+        isStaff: await isPlatformStaff(c.get("userId")),
+      })
+        ? bodyIsPrivate
+        : undefined;
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
@@ -500,10 +542,26 @@ const router = new Hono<AppEnv>()
       if (await locationNameTaken(tx, orgId, name, guid)) {
         return { success: false, message: STORAGE_LOCATION_NAME_TAKEN_MESSAGE };
       }
+      const appliesIsPrivate =
+        requestedIsPrivate !== undefined && (await orgHasFeature(tx, orgId, "businessTools"));
+      if (appliesIsPrivate && requestedIsPrivate === false) {
+        const privateCardCount = await countPrivateCollectionCards(
+          tx,
+          sql`cc.location_id = (SELECT id FROM storage_locations WHERE guid = ${guid}::uuid AND org_id = ${orgId})`,
+        );
+        if (privateCardCount > 0) {
+          return {
+            success: false,
+            message: LOCATION_HOLDS_PRIVATE_CARDS_MESSAGE,
+            errorCode: LOCATION_HOLDS_PRIVATE_CARDS_ERROR_CODE,
+          };
+        }
+      }
       const updated = await tx
         .update(storageLocations)
         .set({
           name,
+          ...(appliesIsPrivate ? { isPrivate: requestedIsPrivate } : {}),
           ...(sizes.capacity !== undefined ? { capacity: sizes.capacity } : {}),
           ...(sizes.batchSize !== undefined ? { batchSize: sizes.batchSize } : {}),
           updatedAt: new Date(),
@@ -563,7 +621,7 @@ const router = new Hono<AppEnv>()
         .orderBy(asc(storedCardPosition), asc(collectionCards.id));
       const data: StorageLocationCard[] = await toStoredCards(
         rows,
-        await canViewCardCosts(tx, orgId, c.get("orgRole")),
+        await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
       );
       return { success: true, data };
     });
@@ -601,7 +659,7 @@ const router = new Hono<AppEnv>()
       const data: StorageLocationCardPage = {
         cards: await toStoredCards(
           await loadStoredCardsByRowIds(tx, rowIds),
-          await canViewCardCosts(tx, orgId, c.get("orgRole")),
+          await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
         ),
         total,
         page,
@@ -688,7 +746,7 @@ const router = new Hono<AppEnv>()
         card: (
           await toStoredCards(
             [current],
-            await canViewCardCosts(tx, orgId, c.get("orgRole")),
+            await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
           )
         )[0],
         ...navigation,
@@ -708,7 +766,7 @@ const router = new Hono<AppEnv>()
       const data: StorageLocationSearchResult[] = await loadStorageVerifyCards(
         tx,
         locationId,
-        await canViewCardCosts(tx, orgId, c.get("orgRole")),
+        await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
       );
       return { success: true, data };
     });
@@ -721,22 +779,27 @@ const router = new Hono<AppEnv>()
       authQuery(c.get("jwtClaims"), async (tx): Promise<StorageLocationCardsSummary | null> => {
         const locationId = await findLocationId(tx, orgId, guid);
         if (locationId === null) return null;
+        const fieldDefinitions = await loadLocationFieldDefinitions(tx, locationId);
         return {
           stats: await loadLocationCardStats(
             tx,
             locationId,
             await loadOrgPricing(tx, orgId),
           ),
-          sortableFields: (
-            await loadLocationFieldDefinitions(tx, locationId)
-          ).filter((field) => SORTABLE_FIELD_TYPES.includes(field.type)),
+          sortableFields: fieldDefinitions.filter((field) => SORTABLE_FIELD_TYPES.includes(field.type)),
+          filterableFields: cardFilterableFields(fieldDefinitions),
         };
       }),
     );
     if (!data) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE });
     }
-    return c.json({ success: true, data });
+    const showsAdvancedFilters = isFeatureEnabled("advancedCardFilters", {
+      orgId,
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
+    const { filterableFields, ...summary } = data;
+    return c.json({ success: true, data: showsAdvancedFilters ? data : summary });
   })
   .get("/:guid/cards/export", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
@@ -779,7 +842,10 @@ const router = new Hono<AppEnv>()
     }
     const isCustomFormat = customExportTemplateGuid(input.data.format) !== null;
     const isStaff =
-      (input.data.format === TCGPLAYER_EXPORT_FORMAT || isCustomFormat || exportFormatListsPrices(input.data.format)) &&
+      (!!input.data.listedOn ||
+        input.data.format === TCGPLAYER_EXPORT_FORMAT ||
+        isCustomFormat ||
+        exportFormatListsPrices(input.data.format)) &&
       (await isPlatformStaff(c.get("userId")));
     const loadsCustomTemplate = isCustomFormat && isCsvExportTemplatesEnabledFor(orgId, isStaff);
     const queuedLoad = cardExportQueue.tryRun(orgId, () => authQuery(c.get("jwtClaims"), async (tx) => {
@@ -809,17 +875,10 @@ const router = new Hono<AppEnv>()
         : undefined;
       const pricing = await loadOrgPricing(tx, orgId);
       const exportCards = cards.map((card) => ({ ...exportableStorageCard(card), scanId: card.scanId }));
-      const tcgplayerListing = await loadTcgplayerExportListing(tx, {
-        orgId,
-        isStaff,
-        format: input.data.format,
-        cards: exportCards,
-        pricing,
-      });
-      const listingPricesByEntryKey =
-        tcgplayerListing?.pricesByEntryKey ??
-        (await loadExportListingPrices(tx, { orgId, isStaff, format: input.data.format, cards: exportCards, pricing }));
-      return { location, customTemplate, cards, gameKeys, game, pricing, tcgplayerListing, listingPricesByEntryKey };
+      const listingInput = { orgId, isStaff, format: input.data.format, listedOn: input.data.listedOn, cards: exportCards, pricing };
+      const listingPricesByEntryKey = await loadExportListingPrices(tx, listingInput);
+      const marketplaceListing = await loadMarketplaceExportListing(tx, listingInput, listingPricesByEntryKey);
+      return { location, customTemplate, cards, gameKeys, game, pricing, marketplaceListing, listingPricesByEntryKey };
     }));
     if (!queuedLoad) {
       return c.json({ success: false, message: FULL_CARD_LIST_QUEUE_FULL_MESSAGE }, 429);
@@ -828,11 +887,12 @@ const router = new Hono<AppEnv>()
     if (!loaded) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE }, 404);
     }
-    const { location, customTemplate, cards, gameKeys, game, pricing, tcgplayerListing, listingPricesByEntryKey } = loaded;
+    const { location, customTemplate, cards, gameKeys, game, pricing, marketplaceListing, listingPricesByEntryKey } = loaded;
     const result = await buildCardExport({
       format: input.data.format,
       customTemplate,
       combineDuplicates: input.data.combineDuplicates,
+      includesUnmatchedCards: input.data.includesUnmatchedCards,
       cards: cards.map((card) => ({
         ...exportableStorageCard(card),
         storageLocation: {
@@ -855,8 +915,8 @@ const router = new Hono<AppEnv>()
       listingPricesByEntryKey,
     });
     if (!result.success) return c.json(result, 400);
-    if (tcgplayerListing) await recordTcgplayerExportListing(c, tcgplayerListing);
-    return csvResponse(c, result.csv, result.filename);
+    if (marketplaceListing) await recordMarketplaceExportListing(c, marketplaceListing);
+    return cardExportResponse(c, result);
   })
   .post("/:guid/cards/mark-downloaded", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
@@ -962,6 +1022,11 @@ const router = new Hono<AppEnv>()
           )
           .orderBy(collectionCards.scannedAt, collectionCards.id);
         if (isLargeBulkAction(unplaced.length)) {
+          await assertPrivateCardsFitLocation(
+            tx,
+            locationId,
+            sql`cc.collection_id = ${collection.id} AND cc.location_id IS NULL`,
+          );
           const queuedJob = await jobs.queue(tx, c, {
             subjectGuid: guid,
             subjectName: location.name,
@@ -1047,6 +1112,11 @@ const router = new Hono<AppEnv>()
             ),
           )
           .orderBy(collectionCards.scannedAt, collectionCards.id);
+        await assertPrivateCardsFitLocation(
+          tx,
+          location.id,
+          sql`cc.org_id = ${orgId} AND cc.guid = ANY(${uuidArraySql(scanIds)})`,
+        );
         const sourceCollections = new Set(cards.map((card) => card.collectionGuid));
         const onlySource = sourceCollections.size === 1 ? cards[0] : null;
         const queuedJob = await jobs.queue(tx, c, {

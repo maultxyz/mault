@@ -1,7 +1,6 @@
 import type { GuideSetupStepProps } from "@/lib/interfaces/guide";
 
 export function GuideSetupStep({
-  step,
   label,
   hint,
   children,
@@ -9,22 +8,20 @@ export function GuideSetupStep({
   return (
     <div className="group/step flex gap-3">
       <div className="flex flex-col items-center">
-        <span className="grid size-6 shrink-0 place-items-center rounded-sm border border-primary font-heading text-sm font-semibold text-primary">
-          {String(step).padStart(2, "0")}
-        </span>
+        <span aria-hidden className="mt-1.75 size-2.5 shrink-0 rounded-full bg-primary" />
         <span
           aria-hidden
-          className="my-1.5 w-px flex-1 bg-border group-last/step:hidden"
+          className="mt-2 w-px flex-1 bg-border group-last/step:hidden"
         />
       </div>
-      <div className="min-w-0 flex-1 pb-5 group-last/step:pb-0">
-        <h3 className="font-heading text-sm font-semibold">{label}</h3>
+      <div className="min-w-0 flex-1 pb-6 group-last/step:pb-0">
+        <h3 className="font-heading text-base font-semibold">{label}</h3>
         {hint && (
-          <div className="mt-0.5 text-sm/relaxed text-foreground/70">
+          <div className="mt-1 max-w-xl text-sm/relaxed text-pretty text-foreground/70">
             {hint}
           </div>
         )}
-        <div className="mt-2">{children}</div>
+        <div className="mt-3">{children}</div>
       </div>
     </div>
   );

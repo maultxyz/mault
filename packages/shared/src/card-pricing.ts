@@ -10,9 +10,16 @@ import {
   FALLBACK_PRICING_RULE_NAME,
 } from "./constants/pricing-rules.constant";
 import type { AutoRepriceRun, CardSellRule, SellPriceConfig } from "./interfaces/business.interface";
-import type { PricingRule } from "./interfaces/pricing-rules.interface";
+import type { PricingRule, PricingRuleMatch } from "./interfaces/pricing-rules.interface";
 import { roundPriceUp } from "./price-labels";
-import { marketOnlyPricingCard, pricingRulePrice, toPricingRules } from "./pricing-rules";
+import { toMarketplacePricing } from "./marketplace-pricing";
+import { toPriceWarningSettings } from "./price-warnings";
+import {
+  marketOnlyPricingCard,
+  pricingRulePrice,
+  toPricingRules,
+  withPricingRuleMatchDefaults,
+} from "./pricing-rules";
 import { pricingRuleSchema } from "./schemas/pricing-rules.schema";
 
 export const EMPTY_CARD_SELL_RULE: CardSellRule = {
@@ -103,6 +110,8 @@ export function toSellPriceConfig(value: unknown): SellPriceConfig {
     rules: toPricingRules(input.rules).filter((rule) => rule.id !== FALLBACK_PRICING_RULE_ID),
     fallbackRule: toFallbackPricingRule(input.fallbackRule, input),
     autoRepriceAfterPriceSync: input.autoRepriceAfterPriceSync === true,
+    priceWarnings: toPriceWarningSettings(input.priceWarnings),
+    marketplaces: toMarketplacePricing(input.marketplaces),
     rulesUpdatedAt: toIsoTimestampOrNull(input.rulesUpdatedAt),
     lastRepricedAt: toIsoTimestampOrNull(input.lastRepricedAt),
     lastAutoReprice: toAutoRepriceRun(input.lastAutoReprice),
@@ -113,16 +122,10 @@ export function sellPricingRules(config: SellPriceConfig): PricingRule[] {
   return [...config.rules, config.fallbackRule];
 }
 
-function withStoredRuleLanguages(rules: unknown, storedRules: PricingRule[]): unknown {
+function withStoredRuleMatchFields(rules: unknown, storedRules: PricingRule[]): unknown {
   if (!Array.isArray(rules)) return rules;
-  const storedLanguagesById = new Map(storedRules.map((rule) => [rule.id, rule.match.languages]));
-  return rules.map((rule) => {
-    if (!rule || typeof rule !== "object") return rule;
-    const { id, match } = rule as { id?: unknown; match?: unknown };
-    if (!match || typeof match !== "object" || "languages" in match) return rule;
-    const languages = typeof id === "string" ? storedLanguagesById.get(id) : undefined;
-    return { ...rule, match: { ...match, languages: languages ?? [] } };
-  });
+  const storedMatchById = new Map<unknown, PricingRuleMatch>(storedRules.map((rule) => [rule.id, rule.match]));
+  return rules.map((rule) => withPricingRuleMatchDefaults(rule, storedMatchById.get(rule?.id)));
 }
 
 export function mergeSellPriceConfigUpdate(
@@ -132,12 +135,17 @@ export function mergeSellPriceConfigUpdate(
 ): SellPriceConfig {
   const input = update && typeof update === "object" ? (update as Record<string, unknown>) : {};
   const next = toSellPriceConfig({
-    rules: "rules" in input ? withStoredRuleLanguages(input.rules, stored.rules) : stored.rules,
+    rules: "rules" in input ? withStoredRuleMatchFields(input.rules, stored.rules) : stored.rules,
     fallbackRule: "fallbackRule" in input ? input.fallbackRule : stored.fallbackRule,
     autoRepriceAfterPriceSync:
       "autoRepriceAfterPriceSync" in input
         ? input.autoRepriceAfterPriceSync
         : stored.autoRepriceAfterPriceSync,
+    priceWarnings:
+      "priceWarnings" in input
+        ? toPriceWarningSettings(input.priceWarnings, stored.priceWarnings.holdsLargeChanges)
+        : stored.priceWarnings,
+    marketplaces: toMarketplacePricing(input.marketplaces, stored.marketplaces),
     rulesUpdatedAt: stored.rulesUpdatedAt,
     lastRepricedAt: stored.lastRepricedAt,
     lastAutoReprice: stored.lastAutoReprice,

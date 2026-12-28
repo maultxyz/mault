@@ -19,6 +19,7 @@ const catalogClaims: ShopCatalogClaims = {
   acceptsTradeOffers: true,
   isKiosk: false,
   reservationHoldDays: 3,
+  reservationPolicy: "",
   hidesMarketplaceListedCards: false,
 };
 

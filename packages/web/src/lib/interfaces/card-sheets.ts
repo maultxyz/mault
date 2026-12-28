@@ -1,20 +1,9 @@
-export interface CardSheetGrid {
-  pageWidth: number;
-  pageHeight: number;
-  columns: number;
-  rows: number;
-  tileWidth: number;
-  tileHeight: number;
-  bleed: number;
-}
+import type { CardCornerMark, CardSheetGeometry, CardSheetGrid } from "@magic-vault/shared";
 
-export interface CardSheetGeometry {
-  gridLeft: number;
-  gridTop: number;
-  gridWidth: number;
-  gridHeight: number;
-  trimXs: number[];
-  trimYs: number[];
+export interface CardCornerMarksProps {
+  cardWidth: number;
+  cardHeight: number;
+  mark: CardCornerMark;
 }
 
 export interface CardSheetCutLinesProps {

@@ -1,58 +1,124 @@
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
-import { ShareLinkQr } from "@/components/share-link-qr";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ShareLinkDetails } from "@/components/share-link-details";
+import { ShareLinkForm } from "@/components/share-link-form";
+import { DynamicDialog } from "@/components/ui/responsive-dialog";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useShareLinkEditor } from "@/features/share-links/api/use-share-link-editor";
 import { useTradeShareLinks } from "@/features/share-links/api/use-share-links";
+import { ShareLinkBackButton } from "@/features/share-links/components/share-link-back-button";
+import { ShareLinkDetailsFooter } from "@/features/share-links/components/share-link-details-footer";
+import { ShareLinkEditFooter } from "@/features/share-links/components/share-link-edit-footer";
+import { ShareLinkList } from "@/features/share-links/components/share-link-list";
 import { ShareLinkListSkeleton } from "@/features/share-links/components/share-link-list-skeleton";
-import { ShareLinkRow } from "@/features/share-links/components/share-link-row";
-import { shareLinkUrl } from "@/features/share-links/lib/share-link-paths";
-import { SHARE_LINK_LIST_MAX_HEIGHT_CLASS } from "@/lib/constants/share-links";
-import type { TradeLinksDialogProps } from "@/lib/interfaces/share-links";
-import { cn } from "@/lib/utils";
+import { SHARE_LINK_DIALOG_CLASS } from "@/lib/constants/share-links";
+import type { TradeLinksDialogProps, TradeLinksDialogView } from "@/lib/interfaces/share-links";
 import type { OrgShareLink } from "@magic-vault/shared";
-import { IconArrowLeft, IconLink } from "@tabler/icons-react";
-import { useState } from "react";
+import { IconLink } from "@tabler/icons-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function TradeLinksDialog({ open, onOpenChange }: TradeLinksDialogProps) {
   const { t } = useTranslation("common");
+  const { t: tShareLinks } = useTranslation("share-links");
+  const editFormId = useId();
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const viewChangedRef = useRef(false);
+  const canEditLinks = useFeatureFlag("shareLinkEditing");
   const { links, isLoading, isError, retry, revoke } = useTradeShareLinks(open);
-  const [shownLink, setShownLink] = useState<OrgShareLink | null>(null);
+  const [chosenView, setChosenView] = useState<TradeLinksDialogView>({ name: "links" });
+  const chosenGuid = "guid" in chosenView ? chosenView.guid : null;
+  const shownLink = links.find((link) => link.guid === chosenGuid) ?? null;
+  const view: TradeLinksDialogView = shownLink ? chosenView : { name: "links" };
+
+  const showView = (nextView: TradeLinksDialogView) => {
+    viewChangedRef.current = true;
+    setChosenView(nextView);
+  };
+  const leaveEditing = () =>
+    showView(
+      chosenView.name === "edit" && chosenView.returnsTo === "link"
+        ? { name: "link", guid: chosenView.guid }
+        : { name: "links" },
+    );
+  const editor = useShareLinkEditor(shownLink, leaveEditing);
+  const startEditing = (link: OrgShareLink, returnsTo: "links" | "link") => {
+    editor.load(link);
+    showView({ name: "edit", guid: link.guid, returnsTo });
+  };
+
+  useEffect(() => {
+    if (viewChangedRef.current) titleRef.current?.focus();
+  }, [view.name]);
+
   const changeOpen = (next: boolean) => {
-    if (!next) setShownLink(null);
+    if (!next) {
+      viewChangedRef.current = false;
+      setChosenView({ name: "links" });
+    }
     onOpenChange(next);
   };
 
+  const header = {
+    links: {
+      title: t("tradeOffers.tradeLinks.title"),
+      description: t("tradeOffers.tradeLinks.description"),
+    },
+    link: {
+      title: [shownLink?.label, shownLink?.subjectName].filter(Boolean).join(" · "),
+      description: t("tradeOffers.tradeLinks.qrDescription"),
+    },
+    edit: { title: tShareLinks("edit"), description: tShareLinks("editDescription") },
+  }[view.name];
+
   return (
-    <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {shownLink ? [shownLink.label, shownLink.subjectName].filter(Boolean).join(" · ") : t("tradeOffers.tradeLinks.title")}
-          </DialogTitle>
-          <DialogDescription>
-            {shownLink ? t("tradeOffers.tradeLinks.qrDescription") : t("tradeOffers.tradeLinks.description")}
-          </DialogDescription>
-        </DialogHeader>
-        {shownLink ? (
-          <div className="flex flex-col gap-3">
-            <Button variant="ghost" className="self-start" onClick={() => setShownLink(null)}>
-              <IconArrowLeft />
-              {t("tradeOffers.tradeLinks.back")}
-            </Button>
-            <ShareLinkQr url={shareLinkUrl(shownLink)} expiresAt={shownLink.expiresAt} />
-          </div>
+    <DynamicDialog
+      open={open}
+      onOpenChange={changeOpen}
+      className={SHARE_LINK_DIALOG_CLASS}
+      title={
+        <span ref={titleRef} tabIndex={-1} className="outline-none">
+          {header.title}
+        </span>
+      }
+      headerLeading={
+        view.name === "links" ? undefined : (
+          <ShareLinkBackButton
+            onBack={view.name === "edit" ? leaveEditing : () => showView({ name: "links" })}
+          />
+        )
+      }
+      description={header.description}
+      footerClassName="flex-col-reverse md:flex-row"
+      footer={
+        !shownLink || view.name === "links" ? undefined : view.name === "link" ? (
+          <ShareLinkDetailsFooter
+            isRevoking={revoke.isPending && revoke.variables === shownLink.guid}
+            onRevoke={() =>
+              revoke.mutate(shownLink.guid, { onSuccess: () => showView({ name: "links" }) })
+            }
+            onEdit={canEditLinks ? () => startEditing(shownLink, "link") : undefined}
+          />
+        ) : (
+          <ShareLinkEditFooter formId={editFormId} form={editor.form} onCancel={leaveEditing} />
+        )
+      }
+    >
+      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
+        {shownLink && view.name === "link" ? (
+          <ShareLinkDetails link={shownLink} />
+        ) : shownLink && view.name === "edit" ? (
+          <ShareLinkForm
+            formId={editFormId}
+            form={editor.form}
+            onSubmit={editor.save}
+            canHideStats={shownLink.kind === "collection"}
+            isEditing
+          />
         ) : isError ? (
           <LoadErrorCallout message={t("tradeOffers.tradeLinks.loadFailed")} onRetry={retry} />
         ) : isLoading ? (
-          <ShareLinkListSkeleton leadsWithBadges />
+          <ShareLinkListSkeleton />
         ) : links.length === 0 ? (
           <EmptyState
             size="compact"
@@ -61,25 +127,15 @@ export function TradeLinksDialog({ open, onOpenChange }: TradeLinksDialogProps) 
             description={t("tradeOffers.tradeLinks.emptyDescription")}
           />
         ) : (
-          <div
-            className={cn(
-              "flex flex-col divide-y divide-border rounded-lg bg-foreground/6",
-              SHARE_LINK_LIST_MAX_HEIGHT_CLASS,
-            )}
-          >
-            {links.map((link) => (
-              <ShareLinkRow
-                key={link.guid}
-                link={link}
-                showsSubject
-                isRevoking={revoke.isPending && revoke.variables === link.guid}
-                onShowQr={setShownLink}
-                onRevoke={() => revoke.mutate(link.guid)}
-              />
-            ))}
-          </div>
+          <ShareLinkList
+            links={links}
+            label={t("tradeOffers.tradeLinks.title")}
+            showsSubject
+            onOpen={(link) => showView({ name: "link", guid: link.guid })}
+            onEdit={canEditLinks ? (link) => startEditing(link, "links") : undefined}
+          />
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </DynamicDialog>
   );
 }

@@ -3,7 +3,7 @@
     "start": "Nettoyer les rouleaux",
     "stop": "Arrêter les rouleaux",
     "activeTitle": "Les rouleaux tournent",
-    "activeDescription": "Tenez un chiffon humide et non pelucheux contre les rouleaux. Appuyez sur Arrêter les rouleaux quand ils sont propres."
+    "activeDescription": "Tenez un chiffon humide et non pelucheux contre eux. Appuyez sur Arrêter les rouleaux une fois propres."
   },
   "page": {
     "title": "Réglage du trieur",
@@ -24,10 +24,10 @@
     "label": "Modules de tri",
     "value": "{{count}} module",
     "value_other": "{{count}} modules",
-    "description": "Nombre de modules de tri physiques câblés. Modifie le nombre de bacs disponibles et les sections ci-dessous.",
+    "description": "Nombre de modules de tri câblés. Détermine le nombre de bacs.",
     "reduceConfirm": {
       "title": "Réduire le nombre de modules ?",
-      "description": "Passer à {{count}} modules retirera les règles de tri et les données de calibration pour les modules et bacs au-delà de ce nombre, dans tous les préréglages de bacs.",
+      "description": "Retire les règles de tri et la calibration des modules et bacs au-delà de {{count}} modules, dans tous les préréglages.",
       "confirm": "Modifier le nombre de modules"
     },
     "detect": {
@@ -42,7 +42,7 @@
     "banner": "Ce trieur utilise l'ancien agencement de canaux (legacy), obsolète et limité à 3 modules. Recâble le module 1 pour qu'il commence au canal 0, puis passe à l'agencement standard pour prendre en charge jusqu'à 5 modules.",
     "bannerAction": "Passer au standard",
     "confirmTitle": "Passer à l'agencement standard ?",
-    "confirmDescription": "Fais-le seulement après avoir recâblé le module 1 pour qu'il commence au canal 0 du PCA9685 (module 2 au 3, module 3 au 6, le chargeur juste après le dernier module). D'ici là, les servos bougeront sur les mauvais canaux. L'agencement legacy ne pourra plus être sélectionné ensuite.",
+    "confirmDescription": "Recâble d'abord : module 1 au canal 0 du PCA9685, module 2 au 3, module 3 au 6, puis le chargeur. Sinon, les mauvais servos bougent. Retour en arrière impossible.",
     "confirm": "C'est recâblé, changer",
     "cancel": "Annuler",
     "done": "Passé à l'agencement de canaux standard.",
@@ -52,7 +52,12 @@
     "title": "Fonctions en aperçu",
     "badge": "Aperçu",
     "pipelinedFeedLabel": "Scanner la carte suivante pendant le tri",
-    "pipelinedFeedDescription": "Alimente et scanne la carte suivante dès que la précédente a quitté le module 1, au lieu d'attendre qu'elle atteigne son bac. Nécessite le firmware 2.1.0 ou plus récent et l'alimentation automatique activée. Désactive cette option si des cartes se coincent ou si les scans captent la carte en mouvement."
+    "pipelinedFeedDescription": "Accélère le tri. Nécessite le firmware 2.1.0 ou plus récent et l'alimentation automatique. Désactive si des cartes se coincent.",
+    "overlappingRoutesLabel": "Vitesse démentielle",
+    "overlappingRoutesConfirmTitle": "Activer la vitesse démentielle ?",
+    "overlappingRoutesConfirmDescription": "Les cartes peuvent se percuter, se coincer, s'abîmer ou tomber dans le mauvais bac. Essaie avec des cartes que tu peux abîmer et reste près de la trieuse.",
+    "overlappingRoutesConfirm": "Activer",
+    "overlappingRoutesDescription": "Trie plusieurs cartes à la fois. Nécessite « Scanner la carte suivante pendant le tri ». Désactive si des cartes se coincent."
   },
   "sections": {
     "scanRegion": "Caméra",
@@ -101,29 +106,29 @@
     "hideAdvanced": "Masquer les valeurs brutes",
     "speedLabel": "Vitesse d'alimentation",
     "stopPulseLabel": "Point d'arrêt",
-    "stopPulseDescription": "L'impulsion à laquelle ce moteur du chargeur reste immobile. Elle varie un peu d'un servo à l'autre. Ajuste-la jusqu'à ce que le chargeur ne bouge plus pendant le court aperçu ; les pourcentages de vitesse sont alors mesurés à partir de ce point.",
+    "stopPulseDescription": "L'impulsion à laquelle le moteur du chargeur reste immobile. Ajuste-la jusqu'à l'arrêt pendant l'aperçu.",
     "stopPulseDefault": "Par défaut ({{pulse}})",
     "resetStopPulse": "Réinitialiser le point d'arrêt",
-    "speedTooltip": "À quelle vitesse et dans quel sens tourne le moteur du chargeur. 0 % est à l'arrêt ; fais glisser d'un côté ou de l'autre pour accélérer dans ce sens.",
+    "speedTooltip": "À quelle vitesse et dans quel sens tourne le moteur du chargeur. 0 % est à l'arrêt.",
     "forward": "Avant",
     "reverse": "Inverse",
     "timeoutLabel": "Délai d'expiration (ms)",
     "feedRetryCountLabel": "Nouvelles tentatives d'alimentation",
-    "feedRetryCountDescription": "Quand une alimentation expire sans livrer de carte, renvoyer la commande d'alimentation jusqu'à ce nombre de fois avant la pause. 0 désactive les nouvelles tentatives.",
+    "feedRetryCountDescription": "Nombre de tentatives sans carte livrée avant la pause. 0 désactive les nouvelles tentatives.",
     "pulseDurationLabel": "Durée de l'impulsion (ms)",
     "continuousFeedButton": "Alimentation continue",
     "pauseDurationLabel": "Durée de la pause (ms)",
     "settleDurationLabel": "Délai de détection de la dernière carte (ms)",
-    "settleDurationDescription": "Temps supplémentaire à continuer d'alimenter une fois que le capteur du module 1 détecte la dernière carte de la trémie, afin qu'elle parcoure tout le mécanisme avant l'arrêt du moteur.",
+    "settleDurationDescription": "Temps d'alimentation supplémentaire pour que la dernière carte entre entièrement.",
     "reverseDurationLabel": "Recul après l'alimentation (ms)",
-    "reverseDurationDescription": "Quand une carte atteint le module 1, le rouleau tourne en arrière pendant cette durée pour retirer la carte suivante du chargeur au lieu de la laisser avancer et provoquer une double alimentation. 0 le désactive.",
+    "reverseDurationDescription": "Fait tourner le rouleau en arrière après chaque carte pour éviter les doubles alimentations. 0 le désactive.",
     "reverseSpeedLabel": "Vitesse de recul",
     "off": "Désactivé",
     "stopPulseDefaultNote": "Par défaut"
   },
   "feederTest": {
     "heading": "Test du chargeur",
-    "description": "Envoyez des cartes directement dans le bac du bas sans les scanner. Laissez le test tourner et réglez le chargeur sur la page « Servos et chargeur » : les changements s'appliquent dès la carte suivante et restent non enregistrés tant que vous n'enregistrez pas.",
+    "description": "Envoie des cartes dans le bac du bas sans les scanner, pour régler le chargeur en direct.",
     "runUntilStoppedLabel": "Alimenter jusqu'à l'arrêt",
     "cardsToSendLabel": "Cartes à envoyer",
     "start": "Démarrer l'alimentation",
@@ -156,7 +161,7 @@
     "positionLabel": "Position",
     "editingPosition": "Modification : {{position}}",
     "noPositionSelected": "Sélectionne une position ci-dessus pour la modifier",
-    "percentSliderTooltip": "À quel point ce servo est poussé, en pourcentage de sa course totale. Sélectionne une position ci-dessus, puis fais glisser ce curseur pour la modifier - elle est enregistrée avec le reste quand tu cliques sur Enregistrer.",
+    "percentSliderTooltip": "À quel point ce servo est poussé. Sélectionne une position ci-dessus, puis fais glisser pour la modifier.",
     "rawPulseTooltip": "Position brute de l'impulsion du servo (120-490), la valeur exacte envoyée à l'appareil.",
     "rawPulseToggleLabel": "Valeurs brutes de l'impulsion",
     "testServoTooltipGate": "Test : ouvre brièvement la trappe, puis la referme, pour que tu puisses observer le mouvement.",
@@ -170,17 +175,17 @@
     },
     "pusherOffsetWarning": "Plus de {{percent}} % par rapport au neutre. Le bras ne doit pas toucher la paroi intérieure, et plus vous poussez loin, plus le risque de sauter des dents d'engrenage ou de faire glisser le palonnier sur l'axe augmente.",
     "paddleOpenDelayLabel": "Délai d'ouverture de la palette (ms)",
-    "paddleOpenDelayDescription": "Temps laissé à la palette pour s'abaisser avant le déclenchement du poussoir. Augmente-le si le poussoir touche la carte avant que la palette soit complètement baissée ; réduis-le pour trier plus vite.",
+    "paddleOpenDelayDescription": "Temps laissé à la palette pour s'abaisser avant le poussoir. Augmente-le si la carte est touchée trop tôt.",
     "pusherHoldDurationLabel": "Durée de maintien du poussoir (ms)",
-    "pusherHoldDurationDescription": "Durée pendant laquelle le poussoir reste déployé avant de revenir en position neutre. Augmente-la si les cartes ne sont pas entièrement poussées avant qu'il se rétracte ; garde-la courte, car le maintien contre la butée fatigue le palonnier du servo.",
+    "pusherHoldDurationDescription": "Durée pendant laquelle le poussoir reste déployé. Garde-la courte, car le maintien fatigue le palonnier du servo.",
     "paddleCloseDelayLabel": "Délai de fermeture de la palette (ms)",
-    "paddleCloseDelayDescription": "Temps après le déclenchement du poussoir avant que la palette de ce module se referme, indépendamment du moment où le poussoir lui-même revient en position neutre. Augmente ce délai si les cartes ne sont pas totalement dégagées avant la fermeture.",
+    "paddleCloseDelayDescription": "Attente après le poussoir avant que la palette se referme. Augmente-la si les cartes ne sont pas dégagées.",
     "pushTestLabel": "Tester le timing de poussée",
-    "pushTestTooltip": "Exécute la poussée de ce module exactement comme lors d'un tri, avec la durée de maintien et le délai de fermeture de la palette ci-dessus (même non enregistrés). Aucune carte n'est alimentée ; place d'abord une carte dans le module pour la voir éjectée."
+    "pushTestTooltip": "Exécute la poussée de ce module avec les délais ci-dessus. Place d'abord une carte pour tester."
   },
   "scanRegionCalibrationPanel": {
     "instructions": "Fais glisser le cadre pour le déplacer, ou fais glisser la poignée pour le redimensionner. Aligne-le avec une carte posée au module 1.",
-    "liveDetectionHint": "Le cadre en pointillés est le recadrage de secours utilisé quand la détection en direct ne trouve pas la carte - c'est ce que tu modifies ici. Le contour plein est un aperçu en direct de ce que la détection voit.",
+    "liveDetectionHint": "Tu modifies le recadrage de secours en pointillés. Le contour plein montre ce que la détection en direct voit.",
     "connecting": "Connexion…",
     "reconnectWebcam": "Reconnecter la webcam",
     "connectWebcam": "Connecter la webcam",
@@ -188,20 +193,20 @@
     "resetToDefault": "Réinitialiser par défaut",
     "currentSummary": "{{coverage}} % de couverture, décalage {{offsetX}} % / {{offsetY}} %",
     "captureSettleLabel": "Délai avant capture (ms)",
-    "captureSettleDescription": "Temps d'attente après que le chargeur confirme l'arrivée d'une carte avant de capturer une image, pour qu'elle soit parfaitement immobile et nette.",
+    "captureSettleDescription": "Temps d'attente après l'arrivée d'une carte, pour qu'elle soit immobile et nette.",
     "stillCardTimeoutLabel": "Délai max. carte immobile (ms)",
-    "stillCardTimeoutDescription": "Après le délai avant capture, durée pendant laquelle on attend encore que la carte soit immobile avant de capturer quand même. L'image est prise dès que la carte est immobile. Réglez le délai avant capture sur 0 pour capturer dès que la carte cesse de bouger.",
+    "stillCardTimeoutDescription": "Attente maximale d'une carte immobile après le délai avant capture, avant de capturer quand même.",
     "matchesNeededLabel": "Correspondances requises",
-    "matchesNeededDescription": "Nombre d'images consécutives devant s'accorder sur la même carte avant qu'un scan soit accepté. 1 est le plus rapide ; des valeurs plus élevées sont plus fiables mais plus lentes.",
+    "matchesNeededDescription": "Images consécutives devant s'accorder sur une carte. Plus élevé est plus fiable mais plus lent.",
     "flipCameraLabel": "Retourner la caméra à 180°",
-    "flipCameraDescription": "Retourne l'image de la caméra, pour une caméra montée à l'envers. S'applique aux scans et à chaque aperçu de la caméra connectée à ce trieur, pas aux photos du téléphone.",
+    "flipCameraDescription": "Pour une caméra montée à l'envers. Ne s'applique pas aux photos du téléphone.",
     "checkBothOrientationsLabel": "Vérifier les deux sens",
-    "checkBothOrientationsDescription": "Compare aussi la carte tournée de 180°, afin que les cartes insérées à l'envers soient quand même identifiées. Désactivez cette option si toutes vos cartes sont insérées dans le même sens pour accélérer chaque scan.",
+    "checkBothOrientationsDescription": "Identifie aussi les cartes à l'envers. Désactivez pour accélérer si toutes sont dans le même sens.",
     "executionProviderLabel": "Moteur de détection IA",
-    "executionProviderDescription": "Le moteur qui exécute le modèle de correspondance des cartes dans ton navigateur (la détection des cartes tourne toujours sur WASM, où elle est plus rapide). WASM est l'option par défaut et fonctionne partout, mais ne gère qu'une trieuse à la fois. WebGPU peut être plus rapide sur certains GPU, gère plusieurs trieuses à la fois, et bascule sur WASM s'il ne démarre pas.",
+    "executionProviderDescription": "WASM fonctionne partout mais ne gère qu'une trieuse à la fois. WebGPU en gère plusieurs.",
     "executionProviderWebGpu": "WebGPU",
     "regionLabel": "Zone de scan",
-    "regionKeyboardHint": "Fais glisser le cadre en pointillés, ou place le focus dessus, déplace-le avec les touches fléchées et redimensionne-le avec les touches plus et moins. Maintiens Maj pour des pas plus grands.",
+    "regionKeyboardHint": "Fais glisser le cadre, ou utilise les flèches pour déplacer et plus ou moins pour redimensionner.",
     "executionProviderWasm": "WASM (par défaut)",
     "executionProviderNative": "Mault Desktop exécute la détection et la reconnaissance des cartes directement sur cet ordinateur, plus rapidement que les deux moteurs du navigateur. Ce réglage ne s’applique donc pas ici.",
     "usePhoneAsCamera": "Utiliser le téléphone comme caméra",
@@ -223,14 +228,14 @@
     "backToCameraSettings": "Retour aux réglages de la caméra",
     "setup": {
       "heading": "Caméra et zone de scan",
-      "description": "Choisissez la caméra et réglez son image, puis alignez la zone de scan sur une carte posée au module 1.",
+      "description": "Réglez la caméra, puis alignez la zone de scan sur une carte au module 1.",
       "sourceHeading": "Source de la caméra",
       "scanAreaHeading": "Zone de scan",
       "pictureHeading": "Image"
     },
     "timing": {
       "heading": "Moment de la capture",
-      "description": "Quand la photo est prise après l'arrivée d'une carte, et combien d'images doivent concorder."
+      "description": "Quand la photo est prise, et combien d'images doivent concorder."
     },
     "recognition": {
       "heading": "Reconnaissance",
@@ -241,30 +246,30 @@
       "description": "Des outils en plein écran pour vérifier les scans ou régler la détection de ce trieur.",
       "printingCheck": {
         "title": "Vérification de scan",
-        "description": "Posez une carte connue au module 1 et voyez comment un scan l'identifierait."
+        "description": "Posez une carte connue au module 1 pour voir comment un scan l'identifie."
       },
       "foilCalibration": {
         "title": "Calibrage de la détection foil",
-        "description": "Faites passer une pile de cartes foil et une pile de cartes non foil pour régler la vérification de variation de couleur LED de ce trieur."
+        "description": "Faites passer une pile foil et une pile non foil pour régler la détection foil de ce trieur."
       }
     }
   },
   "foilLightingCalibration": {
     "heading": "Calibrage de la détection foil",
-    "description": "Fait passer une pile de cartes foil puis une pile de cartes non foil dans le trieur, photographie chaque carte sous chaque LED de la bande aux expositions de caméra choisies et cherche l'exposition, les LED et le seuil de variation de couleur qui séparent le mieux les deux piles. Les cartes mesurées sont conservées pour ce trieur, vous pouvez donc ajouter plus tard les cartes mal lues. Les réglages appliqués sont enregistrés quand vous appuyez sur Enregistrer.",
+    "description": "Mesure une pile foil et une pile non foil pour trouver les meilleurs réglages de ce trieur.",
     "exposureNotLocked": "Verrouillez d'abord l'exposition de la caméra. La vérification foil ne fonctionne qu'avec une exposition verrouillée, le calibrage en a donc aussi besoin.",
     "measuredCount_one": "{{count}} carte mesurée",
     "measuredCount_other": "{{count}} cartes mesurées",
     "stacks": {
       "foil": {
         "heading": "1. Cartes foil",
-        "help": "Ne chargez que des cartes foil dans le chargeur. Chaque carte est mesurée puis déposée dans le bac du bas, jusqu'à ce que le chargeur soit vide.",
+        "help": "Ne chargez que des cartes foil. Chacune est mesurée puis déposée dans le bac du bas.",
         "run": "Lancer la pile foil",
         "runMore": "Mesurer plus de cartes foil"
       },
       "nonFoil": {
         "heading": "2. Cartes non foil",
-        "help": "Ne chargez que des cartes non foil. Les cartes brillantes et claires sont les plus utiles, car ce sont elles qui peuvent ressembler à du foil.",
+        "help": "Ne chargez que des cartes non foil. Les brillantes et claires sont les plus utiles.",
         "run": "Lancer la pile non foil",
         "runMore": "Mesurer plus de cartes non foil"
       }
@@ -309,7 +314,7 @@
     "unsavedNotice": "Les réglages de détection foil ont changé. Appuyez sur Enregistrer sur la page Caméra pour les utiliser pendant le scan.",
     "log": {
       "heading": "Cartes mesurées",
-      "help": "Les plus récentes en premier. Retirez une carte qui était dans la mauvaise pile, et les résultats sont recalculés sans elle. Gardez les vraies cartes foil manquées, sinon les résultats sembleront meilleurs qu'ils ne le sont.",
+      "help": "Retirez seulement les cartes de la mauvaise pile. Gardez les foils manquées, sinon les résultats semblent trop bons.",
       "removedCount_one": "{{count}} carte retirée",
       "removedCount_other": "{{count}} cartes retirées",
       "photo": "Photo de la carte {{number}}",
@@ -348,12 +353,12 @@
       "noLeds": "LED éteintes"
     },
     "exposuresHeading": "Expositions de caméra à mesurer",
-    "exposuresHelp": "Moins d'expositions accélèrent chaque carte. Seules les expositions auxquelles chaque carte conservée a été mesurée peuvent être recommandées.",
+    "exposuresHelp": "Moins, c'est plus rapide. Seules les expositions mesurées pour chaque carte conservée peuvent être recommandées.",
     "noExposureChosen": "Choisissez au moins une exposition de caméra.",
     "noSharedExposure": "Les cartes conservées n'ont aucune exposition de caméra en commun et ne peuvent donc pas être comparées. Retirez celles mesurées à d'autres expositions, ou recommencez.",
     "keptNotice": "Comprend aussi les cartes des passages précédents. Recommencez si l'éclairage autour de la caméra a changé, par exemple après avoir ajouté ou retiré un cache.",
     "startOverTitle": "Recommencer ?",
-    "startOverDescription": "Cela supprime toutes les cartes mesurées conservées pour ce trieur. Les réglages de détection foil utilisés ne changent pas.",
+    "startOverDescription": "Supprime toutes les cartes mesurées de ce trieur. Les réglages actuels de détection foil restent.",
     "startOverConfirm": "Supprimer les cartes mesurées",
     "cancel": "Annuler",
     "loading": "Chargement des cartes conservées",
@@ -363,7 +368,7 @@
     "download": "Télécharger les mesures",
     "strictness": {
       "label": "Sévérité",
-      "help": "Plus de sévérité exige une plus grande variation de couleur entre les LED pour qu'une carte compte comme foil : moins de cartes non foil sont marquées foil, mais plus de cartes foil sont manquées.",
+      "help": "Plus sévère marque moins de cartes non foil comme foil, mais manque plus de cartes foil.",
       "value": "Variation de couleur {{threshold}}",
       "counts": "Sur les cartes conservées : {{missed}} cartes foil manquées sur {{foilTotal}}, {{falseFoils}} cartes non foil marquées foil sur {{nonFoilTotal}}.",
       "notMeasured": "Mesurez des cartes à l'exposition de caméra utilisée pour voir combien d'erreurs fait cette sévérité."
@@ -388,7 +393,7 @@
       "showDetails": "Afficher tous les réglages",
       "showWizard": "Guide pas à pas",
       "prepare": {
-        "intro": "La trieuse éclaire chaque carte avec ses LED une à une et mesure à quel point les couleurs changent. Le foil change de couleur d'une LED à l'autre, les cartes normales à peine. Ces étapes trouvent les réglages qui les distinguent sur cette trieuse.",
+        "intro": "Le foil change de couleur d'une LED à l'autre, les cartes normales à peine. Ces étapes règlent la trieuse en conséquence.",
         "met": "prêt",
         "notMet": "pas prêt",
         "checks": {
@@ -477,7 +482,7 @@
     "noCards": "Aucune carte correspondante.",
     "rate": "Noter",
     "rating": "Notation…",
-    "description": "Choisissez l'extension, puis la carte sur le scanner, et évaluez une image de la caméra. Zoomez jusqu'à ce que la carte remplisse la zone de scan, réglez la mise au point pour que le texte soit net, puis évaluez à nouveau. Le score de correspondance va de 0 à 100 : plus il est élevé, plus l'image est proche de l'image enregistrée de cette impression, et 0 signifie que l'image atteint ou dépasse la limite de distance de {{threshold}}. Un scan accepte la carte seulement si elle est la correspondance la plus proche et nettement plus proche que toute autre carte. Le score n'est pas une note d'état et peut changer d'un essai à l'autre. L'évaluation n'enregistre rien.",
+    "description": "Évaluez une image de la carte choisie. 0 signifie que la limite de distance de {{threshold}} est atteinte.",
     "fieldsRequired": "Choisis un set et une carte.",
     "noCollection": "Choisis une collection avant de noter. La note utilise le jeu de cette collection.",
     "noCamera": "Connecte une caméra, ou prends une photo avec le téléphone, avant de noter.",
@@ -485,7 +490,7 @@
     "distanceLabel": "Distance",
     "matchScoreLabel": "Score de correspondance",
     "matchScoreValue": "{{score}} / 100",
-    "matchScoreHelp": "La plupart des bons scans par caméra obtiennent 50 ou plus. Un score plus bas correspond encore, avec moins de marge sous un autre éclairage. En dessous de 20, vérifie le zoom, la mise au point et les reflets.",
+    "matchScoreHelp": "La plupart des bons scans obtiennent 50 ou plus. En dessous de 20, vérifie zoom, mise au point et reflets.",
     "nearestDifferent": "La carte la plus proche du catalogue est {{name}} ({{set}} {{number}}) à {{distance}}.",
     "cardLine": "{{name}}, {{set}} {{number}}",
     "failed": "Impossible de noter cette image.",
@@ -550,13 +555,13 @@
   "storedCalibration": {
     "dialog": {
       "title": "L'étalonnage diffère de celui du trieur",
-      "description": "{{name}} contient un étalonnage enregistré qui ne correspond pas à celui enregistré dans l'application. Choisissez lequel conserver.",
+      "description": "L'étalonnage de {{name}} ne correspond pas à celui de l'application. Choisissez lequel conserver.",
       "setting": "Réglage",
       "app": "Application",
       "sorter": "Trieur",
       "module": "Module {{module}}",
       "feeder": "Chargeur",
-      "hint": "Utiliser l'étalonnage de l'application remplace celui du trieur. Utiliser celui du trieur enregistre ses valeurs dans l'application, où vous pouvez toujours les annuler depuis l'historique d'étalonnage.",
+      "hint": "Celui de l'application remplace celui du trieur. Celui du trieur peut être annulé depuis l'historique d'étalonnage.",
       "useSorter": "Celui du trieur",
       "useApp": "Celui de l'application"
     },
@@ -603,15 +608,15 @@
     }
   },
   "offlineCalibration": {
-    "wizardBody": "Rien ne bouge pendant les réglages, tu ne peux donc pas vérifier ces positions. La vérification des capteurs et l'autotest sont ignorés, et les valeurs enregistrées sont envoyées au trieur à sa prochaine connexion.",
+    "wizardBody": "Rien ne bouge, donc positions et capteurs ne sont pas vérifiés. Les valeurs sont envoyées à la prochaine connexion.",
     "notConnectedTitle": "Aucun trieur connecté",
     "notConnectedBody": "Connecte un trieur pour le calibrer en direct, ou modifie sa calibration enregistrée sans lui.",
     "start": "Calibrer sans trieur",
     "activeTitle": "Calibration sans trieur",
-    "activeBody": "Rien ne bouge pendant les réglages, tu ne peux donc pas vérifier ces positions. Les valeurs enregistrées sont envoyées au trieur à sa prochaine connexion.",
+    "activeBody": "Rien ne bouge, donc les positions ne sont pas vérifiables. Les valeurs enregistrées sont envoyées à la prochaine connexion.",
     "stop": "Arrêter",
     "warningTitle": "Calibrer sans trieur ?",
-    "warningDescription": "Tu peux modifier et enregistrer la calibration de ce trieur sans qu'il soit connecté, mais lis ceci d'abord.",
+    "warningDescription": "Tu peux calibrer ce trieur sans qu'il soit connecté, mais lis ceci d'abord.",
     "warningNoPreview": "Les servos ne bougent pas pendant les réglages, tu ne peux donc pas voir si une position est correcte.",
     "warningDamage": "Une mauvaise position peut pousser un servo contre sa butée au prochain fonctionnement du trieur, ce qui le fatigue ou l'abîme et peut coincer des cartes.",
     "warningSync": "Les valeurs enregistrées sont envoyées au trieur à sa prochaine connexion. Si elles diffèrent de celles stockées dans le trieur, on te demandera lesquelles garder.",
@@ -688,23 +693,23 @@
     "nudgeUp": "Avancer un peu",
     "intro": {
       "heading": "Calibrons ce trieur",
-      "body": "Chaque servo s'arrête à un endroit légèrement différent, donc chaque position doit être réglée une fois avant que ce trieur puisse fonctionner. Tu vas les parcourir une par une. Chaque curseur déplace le vrai servo pendant que tu le fais glisser, alors garde un œil sur le trieur pendant les réglages.",
+      "body": "Règle chaque position de servo une fois avant de trier. Les curseurs déplacent les vrais servos, surveille le trieur.",
       "parts": {
         "feeder": {
           "name": "Alimentation",
-          "desc": "Le rouleau sous la trémie qui amène une carte à la fois dans le module 1."
+          "desc": "Le rouleau qui amène une carte à la fois dans le module 1."
         },
         "module": {
           "name": "Modules",
-          "desc": "Les étages de tri empilés. Chacun reçoit la carte, puis la pousse dans l'un de ses deux bacs ou la laisse tomber dans le module du dessous."
+          "desc": "Chaque étage pousse la carte dans l'un de ses deux bacs ou la laisse tomber en dessous."
         },
         "bottom": {
           "name": "Trappe inférieure",
-          "desc": "La trappe au fond de chaque module. Fermée, elle retient la carte ; ouverte, elle la laisse tomber dans le module suivant."
+          "desc": "Le fond de chaque module. Fermé, il retient la carte ; ouvert, il la laisse tomber."
         },
         "paddle": {
           "name": "Palettes",
-          "desc": "Les portes latérales. Elles maintiennent la carte et s'ouvrent pour qu'elle soit poussée dehors."
+          "desc": "Portes latérales qui maintiennent la carte et s'ouvrent pour la laisser sortir."
         },
         "pusher": {
           "name": "Poussoir",
@@ -715,7 +720,7 @@
     },
     "moduleCount": {
       "heading": "Combien de modules a ce trieur ?",
-      "body": "Compte les modules de tri empilés, sans l'alimentation. Chaque module ajoute deux bacs."
+      "body": "Compte les modules de tri empilés, sans l'alimentation. Chacun ajoute deux bacs."
     },
     "servos": {
       "bottom": "La trappe inférieure est le fond du module. Elle retient la carte pendant que le module décide où elle va.",
@@ -725,15 +730,15 @@
     "positions": {
       "bottomClosed": {
         "title": "Trappe inférieure : fermée",
-        "body": "Fais glisser jusqu'à ce que la trappe ferme le fond du module, pour qu'une carte posée dessus ne puisse pas tomber. Elle n'a pas besoin d'être parfaitement à l'horizontale. Arrête dès qu'elle est fermée ; forcer davantage fatigue le servo."
+        "body": "Fais glisser jusqu'à ce que la trappe ferme le fond, puis arrête. Forcer davantage fatigue le servo."
       },
       "bottomOpen": {
         "title": "Trappe inférieure : ouverte",
-        "body": "Fais glisser jusqu'à ce que la trappe s'ouvre entièrement et qu'une carte tombe proprement dans le module du dessous. Arrête là où elle ne bouge plus."
+        "body": "Fais glisser jusqu'à ce que la trappe soit entièrement ouverte. Arrête là où elle ne bouge plus."
       },
       "paddleClosed": {
         "title": "Palettes : fermées",
-        "body": "Fais glisser jusqu'à ce que les palettes se referment et maintiennent une carte sans la pincer."
+        "body": "Fais glisser jusqu'à ce que les palettes maintiennent une carte sans la pincer."
       },
       "paddleOpen": {
         "title": "Palettes : ouvertes",
@@ -741,20 +746,20 @@
       },
       "pusherNeutral": {
         "title": "Poussoir : neutre",
-        "body": "Fais glisser jusqu'à ce que le bras soit centré et hors du trajet des cartes, pour qu'elles tombent sans le toucher."
+        "body": "Fais glisser jusqu'à ce que le bras soit centré et hors du trajet des cartes."
       },
       "pusherLeft": {
         "title": "Poussoir : gauche",
-        "body": "Fais glisser jusqu'à ce que le bras pivote vers la paroi intérieure du module, poussant une carte vers la droite quand tu fais face au trieur. Arrête-toi avant que le bras ne touche la paroi, à environ {{min}}-{{max}} % du neutre. Le poussoir n'a pas besoin de toucher la paroi pour éjecter la carte, et appuyer dessus force le servo."
+        "body": "Fais glisser jusqu'à ce que le bras pousse une carte vers la droite, face au trieur. Arrête à {{min}}-{{max}} % du neutre : appuyer sur la paroi force le servo."
       },
       "pusherRight": {
         "title": "Poussoir : droite",
-        "body": "Maintenant dans l'autre sens : fais glisser jusqu'à ce que le bras pivote vers la paroi intérieure de l'autre côté, poussant une carte vers la gauche quand tu fais face au trieur. Là encore, arrête-toi avant qu'il ne touche la paroi, à environ {{min}}-{{max}} % du neutre."
+        "body": "Fais glisser jusqu'à ce que le bras pousse une carte vers la gauche, face au trieur. Arrête-toi avant la paroi, à environ {{min}}-{{max}} % du neutre."
       }
     },
     "irSensors": {
       "heading": "Vérifier les capteurs",
-      "body": "Chaque module a un capteur infrarouge à sa porte qui voit quand une carte arrive, et un autre dans la trémie voit quand des cartes attendent. Tiens une carte devant chaque capteur, un par un, et regarde sa ligne s'allumer. Chaque capteur est coché dès qu'il a vu une carte.",
+      "body": "Tiens une carte devant chaque capteur, un par un, jusqu'à ce que sa ligne soit cochée.",
       "moduleSensor": "Porte du module {{module}}",
       "moduleHint": "Tiens une carte là où la carte repose dans ce module.",
       "hopperSensor": "Trémie",
@@ -763,11 +768,11 @@
       "clear": "Libre",
       "verified": "Capteur vérifié",
       "waiting": "En attente de la première lecture du trieur…",
-      "footnote": "Un capteur qui ne s'allume jamais est souvent débranché, câblé sur la mauvaise broche ou mal orienté par rapport au trajet des cartes. Tu peux continuer et corriger ça plus tard. Si un capteur s'allume sans rien devant lui, ou ne voit une carte que collée contre lui, tourne la vis de son boîtier bleu (le potentiomètre) jusqu'à ce qu'il détecte une carte à 2,5 cm."
+      "footnote": "Ne s'allume jamais : vérifie le branchement, la broche et l'orientation. Sinon, tourne la vis du boîtier bleu jusqu'à ce qu'il détecte une carte à 2,5 cm."
     },
     "feederStop": {
       "heading": "Point d'arrêt du chargeur",
-      "body": "Chaque moteur de chargeur a un point d'immobilité légèrement différent. À chaque changement, le rouleau tourne brièvement à 0 % de vitesse : au bon point d'arrêt, il ne bouge pas du tout.",
+      "body": "Ajuste jusqu'à ce que le rouleau ne bouge plus du tout. Chaque changement le lance brièvement à 0 %.",
       "pulseLabel": "Impulsion d'arrêt",
       "hint": "Utilise les boutons pour avancer d'une impulsion à la fois.",
       "saveFailed": "Impossible d'enregistrer le point d'arrêt du chargeur.",
@@ -780,18 +785,18 @@
     },
     "feeder": {
       "heading": "Vitesse d'alimentation",
-      "body": "Le rouleau d'alimentation tire la carte du dessous de la trémie jusque dans le module 1. Fais glisser jusqu'à ce qu'il tourne dans le sens qui fait entrer les cartes, à vitesse régulière.",
+      "body": "Fais glisser jusqu'à ce que le rouleau fasse entrer les cartes à vitesse régulière.",
       "speedLabel": "Vitesse",
-      "hint": "0 % correspond à l'arrêt. Fais glisser dans un sens pour le faire tourner dans ce sens. Il s'arrête tout seul quelques secondes après que tu relâches."
+      "hint": "0 % correspond à l'arrêt. Il s'arrête tout seul quelques secondes après que tu relâches."
     },
     "test": {
       "heading": "Lancer l'autotest",
-      "body": "Le trieur ouvre chaque trappe inférieure et chaque palette, fait balayer chaque poussoir dans les deux sens, puis fait tourner brièvement l'alimentation. Vérifie qu'il n'y a aucune carte dans les modules, puis lance-le.",
+      "body": "Fait bouger chaque trappe, palette et poussoir, puis l'alimentation. Retire d'abord toutes les cartes des modules.",
       "run": "Lancer le test",
       "running": "Test en cours…",
       "passed": "Test réussi. Ce trieur est prêt à l'emploi.",
       "failed": "Échec du test",
-      "failedHint": "Reviens en arrière, ajuste chaque position qui ne bougeait pas proprement, puis relance le test."
+      "failedHint": "Ajuste chaque position qui ne bougeait pas proprement, puis relance le test."
     },
     "sections": {
       "intro": "Pour commencer",
@@ -809,34 +814,34 @@
     "howToSet": "Comment le régler",
     "moduleDelays": {
       "heading": "Délais",
-      "body": "Ces délais contrôlent la façon dont une carte est poussée hors de ce module. Les valeurs par défaut conviennent à la plupart des trieuses : ne les modifiez que si les cartes sont poussées avant que la palette soit baissée ou si le poussoir recule trop tôt. Survolez les icônes d'info pour le rôle de chacun.",
-      "testHint": "Utilisez le test de poussée pour voir une poussée complète avec ces valeurs. Il se fait sur un module vide.",
+      "body": "À modifier seulement si les cartes sont poussées trop tôt ou si le poussoir recule trop tôt.",
+      "testHint": "Montre une poussée complète avec ces valeurs. Se fait sur un module vide.",
       "offlineHint": "Les tests de poussée nécessitent une trieuse connectée. Vous pourrez ajuster ces valeurs plus tard depuis Réglage du trieur."
     },
     "finished": {
       "title": "Trieur configuré",
-      "description": "Ensuite, cadrez la caméra sur la carte, puis choisissez quelles cartes vont dans quel bac.",
+      "description": "Ensuite, cadrez la caméra, puis choisissez quelles cartes vont dans quel bac.",
       "cameraSettings": "Réglages de la caméra",
       "sortingRules": "Règles de tri"
     },
     "sorter": {
       "heading": "Nommer cette trieuse",
-      "body": "Donnez-lui un nom que vous reconnaîtrez dans la liste des trieuses, puis choisissez si elle se reconnecte toute seule.",
+      "body": "Donnez-lui un nom reconnaissable et choisissez si elle se reconnecte toute seule.",
       "name": "Nom de la trieuse",
       "autoConnect": "Reconnecter automatiquement",
-      "autoConnectDescription": "Connecte cette trieuse à l'ouverture de l'app ou quand la trieuse est branchée ou allumée. Vous pouvez changer cela dans le menu des trieuses.",
+      "autoConnectDescription": "Connecte la trieuse à l'ouverture de l'app ou quand elle est branchée ou allumée.",
       "firmwareCurrent": "Firmware v{{version}}, à jour.",
       "firmwareOutdatedTitle": "Le firmware v{{version}} est plus ancien que v{{latest}}",
-      "firmwareOutdatedBody": "Vous pouvez continuer. Mettez-le à jour plus tard depuis la bannière en haut de la page.",
+      "firmwareOutdatedBody": "Vous pourrez le mettre à jour plus tard depuis la bannière en haut.",
       "saveFailed": "Impossible d'enregistrer le nom de la trieuse"
     }
   },
   "connectionSettings": {
     "title": "Connexion",
     "autoConnectLabel": "Connexion automatique au branchement",
-    "autoConnectDescription": "Quand ce trieur est branché en USB pendant que l'application est ouverte (ou qu'il est déjà branché au chargement de l'application), il se connecte tout seul et lance son autotest pour être prêt à scanner. En Bluetooth, s'il se déconnecte ou redémarre, l'application tente de se reconnecter jusqu'à la fermeture de l'onglet. Connecte-le d'abord une fois manuellement dans ce navigateur, pour que le navigateur l'autorise.",
+    "autoConnectDescription": "Se reconnecte aussi en Bluetooth. Connecte-le d'abord une fois manuellement dans ce navigateur.",
     "testOnConnectLabel": "Autotest à la connexion",
-    "testOnConnectDescription": "Activé, le trieur fait bouger chaque servo et vérifie ses capteurs à chaque connexion. Désactivé, il charge seulement sa calibration enregistrée et est prêt tout de suite. Tu peux toujours lancer le test depuis Réglage du trieur."
+    "testOnConnectDescription": "Fait bouger chaque servo et vérifie les capteurs à chaque connexion."
   },
   "firmware": {
     "title": "Firmware",
@@ -849,24 +854,24 @@
     "flashConnected": "Flasher le firmware",
     "flashBoard": "Flasher une carte",
     "getRelease": "Télécharger le firmware",
-    "bluetoothNote": "Le flashage ne fonctionne pas en Bluetooth. Connectez le trieur avec un câble USB pour le flasher.",
-    "unoNote": "Les cartes Arduino Uno R4 ne peuvent pas être flashées depuis le navigateur. Téléchargez le firmware et téléversez-le avec l'IDE Arduino.",
-    "notConnectedHint": "Connectez un trieur pour voir sa version, ou flashez un ESP32-S3 en USB sans le connecter d'abord.",
+    "bluetoothNote": "Le flashage ne fonctionne pas en Bluetooth. Connectez le trieur avec un câble USB.",
+    "unoNote": "L'Arduino Uno R4 ne peut pas être flashée depuis le navigateur. Téléversez le firmware avec l'IDE Arduino.",
+    "notConnectedHint": "Connectez un trieur pour voir sa version, ou flashez un ESP32-S3 directement en USB.",
     "unsupported": "Ce navigateur ne peut pas flasher de cartes. Utilisez Chrome ou Edge sur un ordinateur.",
-    "cloudNote": "Le flashage ne fonctionne pas en Wi-Fi. Branche la trieuse avec un câble USB pour la flasher.",
+    "cloudNote": "Le flashage ne fonctionne pas en Wi-Fi. Branche la trieuse avec un câble USB.",
     "bundled": "Inclus avec Mault",
     "piDescription": "Le contrôleur GPIO intégré est mis à jour avec Mault sur ce Pi."
   },
   "sectionIntros": {
-    "connection": "Connecte le trieur en USB ou Bluetooth, garde son firmware à jour et choisis ce qui se passe à la connexion.",
-    "layout": "Indique à l'application combien de modules sont installés, où se trouve chaque bac et quelle est sa taille.",
+    "connection": "Connecte le trieur, mets à jour son firmware et choisis ce qui se passe à la connexion.",
+    "layout": "Indique le nombre de modules installés, ainsi que la place et la taille de chaque bac.",
     "calibration": "Ajuste le chargeur et les servos de chaque module jusqu'à ce que les cartes passent proprement, puis enregistre.",
-    "scanRegion": "Cadre la partie de l'image de la caméra où se trouve la carte, et choisis avec quelle précision chaque scan est comparé.",
-    "test": "Vérifie que les capteurs détectent les cartes et que chaque bac les reçoit avant de commencer à trier."
+    "scanRegion": "Cadre l'emplacement de la carte et choisis avec quelle précision les scans sont comparés.",
+    "test": "Vérifie que les capteurs détectent les cartes et que chaque bac les reçoit."
   },
   "sorterModel": {
     "heading": "Calibrage 3D",
-    "description": "Cliquez sur un repère pour calibrer cette pièce. La pièce que vous ajustez s'illumine et la vue zoome sur son module. Vos positions enregistrées sont affichées comme les positions prévues pour les pièces.",
+    "description": "Cliquez sur un repère pour calibrer cette pièce.",
     "label": "Modèle 3D du trieur de cartes",
     "hint": "Faites glisser pour pivoter, faites défiler pour zoomer, clic droit pour déplacer.",
     "resetView": "Réinitialiser la vue",
@@ -883,12 +888,12 @@
       "feeder": "Chargeur",
       "frame": "Châssis et bacs"
     },
-    "betaDescription": "Activez pour calibrer à partir d'un modèle 3D du trieur : cliquez sur un repère sur une pièce pour la régler et la voir bouger.",
+    "betaDescription": "Calibrez en cliquant sur les pièces d'un modèle 3D du trieur.",
     "betaToggle": "Utiliser le calibrage 3D",
     "hotspotLabel": "Module {{module}} : {{part}}",
     "closeDrawer": "Fermer",
     "drawerDescriptions": {
-      "paddle": "Abaisse les volets latéraux pour que le poussoir puisse pousser une carte dans un bac latéral.",
+      "paddle": "Abaisse les volets latéraux pour que le poussoir envoie une carte dans un bac latéral.",
       "bottom": "S'ouvre pour laisser la carte glisser vers le module suivant.",
       "pusher": "Pousse la carte à gauche ou à droite hors de la plateforme.",
       "feeder": "Fait entrer une carte du chargeur sur le module 1."
@@ -898,7 +903,7 @@
   },
   "systemBenchmark": {
     "heading": "Test de performance du système",
-    "description": "Mesure la vitesse à laquelle cet appareil et le serveur traitent chaque étape d'une numérisation pour voir ce qui la rend lente ou rapide. Cela prend moins d'une minute et met en pause la détection en direct ci-dessus pendant le test.",
+    "description": "Découvre ce qui ralentit la numérisation. Prend moins d'une minute et met en pause la détection en direct.",
     "run": "Lancer le test",
     "runAgain": "Relancer",
     "running": "Test en cours…",
@@ -976,73 +981,73 @@
     "findings": {
       "allFast": {
         "title": "Ce système est assez rapide pour numériser",
-        "description": "La détection et la reconnaissance sont rapides : c'est la caméra et le trieur qui donnent le rythme, pas ce système."
+        "description": "C'est la caméra et le trieur qui donnent le rythme, pas ce système."
       },
       "webGpuActive": {
         "title": "Carte graphique utilisée",
-        "description": "La reconnaissance des cartes s'exécute sur la carte graphique via WebGPU, généralement l'option la plus rapide."
+        "description": "La reconnaissance des cartes utilise WebGPU, généralement l'option la plus rapide."
       },
       "webGpuAvailable": {
         "title": "La carte graphique pourrait aider",
-        "description": "Ce navigateur peut utiliser la carte graphique. Choisis WebGPU comme moteur de détection IA ci-dessus, puis relance le test pour comparer."
+        "description": "Choisis WebGPU comme moteur de détection IA ci-dessus, puis relance le test."
       },
       "singleThreadedWasm": {
         "title": "Un seul thread du processeur",
-        "description": "La page n'est pas isolée (cross-origin), le navigateur ne peut donc utiliser qu'un thread pour la reconnaissance. Ouvre Mault directement dans une version récente de Chrome, Edge, Firefox ou Safari, pas dans un autre site ou une autre application."
+        "description": "Ouvre Mault directement dans une version récente de Chrome, Edge, Firefox ou Safari, pas dans un autre site."
       },
       "fewCores": {
         "title": "Peu de cœurs de processeur",
-        "description": "Cet appareil a moins de 4 cœurs, la reconnaissance entre donc en concurrence avec la caméra et le reste de la page. Ferme les autres onglets et applications pendant la numérisation."
+        "description": "Cet appareil a moins de 4 cœurs. Ferme les autres onglets et applications pendant la numérisation."
       },
       "lowMemory": {
         "title": "Peu de mémoire",
-        "description": "Cet appareil indique moins de 4 Go de mémoire. Le navigateur peut ralentir ou recharger la page pendant les longues sessions de numérisation."
+        "description": "Avec moins de 4 Go, les longues sessions peuvent ralentir ou recharger la page."
       },
       "slowDetector": {
         "title": "La détection des cartes est lente",
-        "description": "Trouver la carte dans chaque image de la caméra prend du temps ici, chaque carte attend donc plus longtemps avant d'être capturée."
+        "description": "Chaque carte attend plus longtemps avant d'être capturée."
       },
       "slowEmbedding": {
         "title": "La reconnaissance des cartes est lente",
-        "description": "Créer l'empreinte d'image utilisée pour identifier chaque carte est lent sur cet appareil et allonge chaque numérisation."
+        "description": "La comparaison d'images est lente sur cet appareil et allonge chaque numérisation."
       },
       "slowNetwork": {
         "title": "Connexion lente au serveur",
-        "description": "Chaque numérisation échange plusieurs fois avec le serveur, une connexion lente ou lointaine allonge donc chaque carte. Une connexion filaire ou plus proche aide."
+        "description": "Cela allonge chaque carte. Une connexion filaire ou plus proche aide."
       },
       "slowServerEmbedding": {
         "title": "La reconnaissance sur le serveur est lente",
-        "description": "Le Raspberry Pi met du temps à créer les empreintes d'image. Un Raspberry Pi 5, un refroidissement actif et une bonne alimentation aident le plus."
+        "description": "Un Raspberry Pi 5, un refroidissement actif et une bonne alimentation aident le plus."
       },
       "slowServerMatch": {
         "title": "La correspondance sur le serveur est lente",
-        "description": "Chercher dans le catalogue prend du temps sur ce Raspberry Pi. Moins de jeux ou de langues dans le catalogue, ou plus de mémoire libre, aident."
+        "description": "Moins de jeux ou de langues dans le catalogue, ou plus de mémoire libre, aident."
       },
       "slowServerOcr": {
         "title": "La lecture du texte sur le serveur est lente",
-        "description": "Lire le texte des cartes prend du temps sur ce Raspberry Pi. Ne lire le texte que lorsque la correspondance d'image est incertaine garde les numérisations rapides."
+        "description": "Ne lire le texte que si la correspondance d'image est incertaine garde les numérisations rapides."
       },
       "serverIndexNotLoaded": {
         "title": "Catalogue de cartes pas encore chargé",
-        "description": "Le Raspberry Pi n'a pas encore chargé le catalogue en mémoire, la correspondance n'a donc pas été mesurée. Numérise une carte, puis relance le test."
+        "description": "La correspondance n'a pas été mesurée. Numérise une carte, puis relance le test."
       },
       "slowFirstRun": {
         "title": "La première numérisation est plus lente",
-        "description": "Le premier passage charge et prépare les modèles, ce qui peut prendre plusieurs secondes et nécessite un téléchargement la première fois. Les numérisations suivantes sont plus rapides."
+        "description": "Il charge les modèles, ce qui peut prendre plusieurs secondes. Les numérisations suivantes sont plus rapides."
       },
       "serverSkippedWhileScanning": {
         "title": "Serveur non mesuré pendant la numérisation",
-        "description": "Une numérisation est en cours sur ce Raspberry Pi, ses mesures ont donc été ignorées pour ne pas la ralentir. Arrête la numérisation, puis relance le test."
+        "description": "Arrête la numérisation, puis relance le test."
       }
     }
   },
   "sorterLeds": {
     "heading": "Éclairage",
-    "description": "La bande LED du trieur éclaire la carte pour la caméra. Elle s'allume uniquement pendant un scan et s'éteint quand il est en pause ou arrêté.",
+    "description": "La bande LED éclaire la carte pour la caméra, uniquement pendant un scan.",
     "brightnessLabel": "Luminosité des LED",
     "percent": "{{value}} %",
-    "previewHint": "L'éclairage reste allumé tant que cette page est ouverte, pour vérifier l'image de la caméra pendant que tu règles la luminosité.",
-    "offlineHint": "Connecte le trieur pour tester l'éclairage. Tu peux quand même modifier et enregistrer la luminosité.",
+    "previewHint": "L'éclairage reste allumé tant que cette page est ouverte, pour vérifier l'image.",
+    "offlineHint": "Connecte le trieur pour tester l'éclairage. Tu peux quand même enregistrer la luminosité.",
     "previewFailed": "Le trieur n'a pas confirmé l'éclairage. Vérifie que la bande LED est branchée sur GPIO 14 et mets à jour le firmware du trieur.",
     "unsupported": "Ce trieur ne peut pas piloter de bande LED. L'éclairage nécessite le firmware {{version}} ou plus récent sur une carte Arduino ou ESP32."
   },

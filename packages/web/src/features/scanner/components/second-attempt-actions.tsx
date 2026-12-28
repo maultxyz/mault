@@ -7,15 +7,16 @@ export function SecondAttemptActions({
   onTryAgain,
   onSortAnyway,
   disabled = false,
+  actionClassName,
 }: SecondAttemptActionsProps) {
   const { t } = useTranslation("scanner");
   return (
     <>
-      <Button variant="secondary" disabled={disabled} onClick={onTryAgain}>
+      <Button variant="secondary" className={actionClassName} disabled={disabled} onClick={onTryAgain}>
         <IconRefresh />
         {t("secondAttempt.tryAgain")}
       </Button>
-      <Button variant="outline" disabled={disabled} onClick={onSortAnyway}>
+      <Button variant="outline" className={actionClassName} disabled={disabled} onClick={onSortAnyway}>
         <IconPlayerTrackNext />
         {t("secondAttempt.sortAnyway")}
       </Button>

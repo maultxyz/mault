@@ -4,11 +4,13 @@ import { logActivity } from "./activity-log";
 import { withCardAudit } from "./audit/card-changes";
 import { BULK_JOB_CHUNK_SIZE } from "./constants/bulk-jobs";
 import { retireIntakeCollection } from "./intake";
+import { takeCardsOutOfPublicLocationsForCollection } from "./private-inventory";
 import type {
   BulkJobHandler,
   IntakeCancelJobPlan,
   IntakeTransferJobPlan,
 } from "./interfaces/bulk-jobs";
+import { keepRemovedCards } from "./removed-cards";
 import { deleteScanImages } from "./scan-images";
 import { emitToOrg, emitToSession } from "./session-stream";
 import { integerArraySql } from "./sql-arrays";
@@ -23,13 +25,18 @@ export const intakeTransferJobHandler: BulkJobHandler<IntakeTransferJobPlan> = {
       eq(collectionCards.collectionId, plan.sourceCollectionId),
       eq(collectionCards.orgId, job.orgId),
     )!;
-    const moved = await withCardAudit(tx, audit, { where: transferredCardsWhere }, () =>
-      tx
+    const moved = await withCardAudit(tx, audit, { where: transferredCardsWhere }, async () => {
+      await takeCardsOutOfPublicLocationsForCollection(
+        tx,
+        plan.targetCollectionId,
+        sql`cc.org_id = ${job.orgId} AND cc.collection_id = ${plan.sourceCollectionId} AND cc.id = ANY(${integerArraySql(items)})`,
+      );
+      return tx
         .update(collectionCards)
         .set({ collectionId: plan.targetCollectionId, binNumber: null, updatedAt: new Date() })
         .where(transferredCardsWhere)
-        .returning({ guid: collectionCards.guid }),
-    );
+        .returning({ guid: collectionCards.guid });
+    });
     const scanIds = moved.map((row) => row.guid!);
     return () => {
       if (scanIds.length > 0) {
@@ -54,7 +61,7 @@ export const intakeTransferJobHandler: BulkJobHandler<IntakeTransferJobPlan> = {
       await retireIntakeCollection(tx, job.orgId, plan.sourceCollectionId);
     }
     await logActivity(audit, {
-      action: "intake.transferred",
+      action: plan.changesOpenIntake ? "intake.collectionChanged" : "intake.transferred",
       summary: job.subjectName,
       details: {
         lotGuid: job.subjectGuid,
@@ -69,7 +76,13 @@ export const intakeTransferJobHandler: BulkJobHandler<IntakeTransferJobPlan> = {
 export const intakeCancelJobHandler: BulkJobHandler<IntakeCancelJobPlan> = {
   chunkSize: BULK_JOB_CHUNK_SIZE,
   finishChangesNonCardData: true,
-  async runChunk(tx, _audit, { job, items }) {
+  async runChunk(tx, audit, { job, items }) {
+    await keepRemovedCards(
+      tx,
+      audit,
+      { entityType: "intakeLot", entityId: sql`${String(job.plan.lotId)}` },
+      sql`cc.id = ANY(${integerArraySql(items)}) AND cc.intake_lot_id = ${job.plan.lotId}`,
+    );
     const deleted = await tx
       .delete(collectionCards)
       .where(

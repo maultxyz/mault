@@ -6,14 +6,14 @@ import { CONTROL_RADIUS, SPACING } from "@/lib/constants/theme";
 import { DISABLED_OPACITY, PRESSED_OPACITY } from "@/lib/constants/ui";
 import type { CameraNoticeActionProps } from "@/lib/interfaces/scanner";
 
-export function CameraNoticeAction({ label, accessibilityHint, disabled = false, onPress }: CameraNoticeActionProps) {
+export function CameraNoticeAction({ label, accessibilityHint, disabled = false, isExpanded, onPress }: CameraNoticeActionProps) {
   const colors = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, expanded: isExpanded }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({

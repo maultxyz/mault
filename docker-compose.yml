@@ -139,7 +139,7 @@ services:
       context: .
       dockerfile: Dockerfile.api-docs
       args:
-        # Empty for the same reason as the web service: nginx.conf proxies
+        # Empty for the same reason as the web service: docker/api-docs-nginx.conf proxies
         # /api to the server container.
         VITE_API_URL: ${VITE_API_URL:-}
     depends_on:

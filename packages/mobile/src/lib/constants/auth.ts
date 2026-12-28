@@ -26,3 +26,5 @@ export const NEON_AUTH_SESSION_TOKEN_COOKIE_NAME = "__Secure-neon-auth.session_t
 export const NEON_AUTH_SESSION_TOKEN_COOKIE_PATTERN = /__Secure-neon-auth\.session_token=([^;,\s]+)/;
 export const SOCIAL_SIGN_IN_CANCELLED_ERROR = "cancelled";
 export const SIGN_IN_BRAND_ICON_SIZE = 48;
+export const EMAIL_VERIFICATION_OTP_TYPE = "email-verification";
+export const VERIFY_EMAIL_PATHNAME = "/verify-email";

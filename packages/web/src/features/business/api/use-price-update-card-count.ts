@@ -15,7 +15,7 @@ export function usePriceUpdateCardCount(): number {
     enabled: loadsBusinessData,
   });
   const { data } = useQuery(
-    marketplacePriceUpdatesQueryOptions(orgId, loadsBusinessData && business?.access.canManageSettings === true),
+    marketplacePriceUpdatesQueryOptions(orgId, loadsBusinessData && business?.access.canManageListings === true),
   );
   return data?.totalUpdateCount ?? 0;
 }

@@ -4,6 +4,7 @@ import {
   TCGPLAYER_NON_FOIL_PRINTING_WORD_PATTERN,
   TCGPLAYER_PRODUCT_LINES,
 } from "../constants/card-export.constant";
+import { DEFAULT_CARD_CONDITION } from "../constants/card-condition.constant";
 import { cardPriceFor } from "../price-source";
 import { TCGPLAYER_IMPORT_HEADERS } from "../constants/tcgplayer-listings.constant";
 import type {
@@ -30,7 +31,7 @@ export function skuMatchFor(entry: GroupedEntry, ctx: ExportContext): TcgplayerS
   return ctx.tcgplayerSkusByEntryKey?.[exportEntryKey(entry)];
 }
 
-function tcgplayerIdForEntry(entry: GroupedEntry, ctx: ExportContext): string {
+export function tcgplayerIdForEntry(entry: GroupedEntry, ctx: ExportContext): string {
   return skuMatchFor(entry, ctx)?.skuId ?? "";
 }
 
@@ -55,8 +56,8 @@ export function tcgplayerCondition(entry: GroupedEntry, ctx: ExportContext): str
     : label;
 }
 
-export function marketPrice({ card, isFoil, foilType }: GroupedEntry): string {
-  const price = cardPriceFor(card, { isFoil, foilType }, "tcgplayer");
+export function marketPrice({ card, isFoil, foilType, stamp }: GroupedEntry): string {
+  const price = cardPriceFor(card, { isFoil, foilType, stamp }, "tcgplayer");
   return price != null ? price.toFixed(2) : "";
 }
 
@@ -66,7 +67,8 @@ export function tcgplayerPrinting(entry: GroupedEntry, ctx: ExportContext): stri
 
 export function tcgplayerMarketPrice(entry: GroupedEntry, ctx: ExportContext): string {
   const skuPrice = skuMatchFor(entry, ctx)?.marketPrice;
-  return skuPrice != null ? skuPrice.toFixed(2) : marketPrice(entry);
+  if (skuPrice != null) return skuPrice.toFixed(2);
+  return entry.condition === DEFAULT_CARD_CONDITION ? marketPrice(entry) : "";
 }
 
 export const tcgplayerAdapter: ExportAdapter = {
@@ -75,7 +77,9 @@ export const tcgplayerAdapter: ExportAdapter = {
   filenameSlug: "tcgplayer",
   groupBy: "card-foil",
   games: "all",
+  marketplace: "tcgplayer",
   usesTcgplayerSkus: true,
+  productMatch: { source: "tcgplayer", productId: tcgplayerIdForEntry },
   listingPriceCurrency: "USD",
   rowKey: (entry, ctx) => tcgplayerIdForEntry(entry, ctx) || exportEntryKey(entry),
   headers: () => [...TCGPLAYER_IMPORT_HEADERS],
@@ -89,7 +93,7 @@ export const tcgplayerAdapter: ExportAdapter = {
       csvEscape(product ? (product.number ?? "") : (entry.card.collectorNumber ?? "")),
       csvEscape(product?.rarity ?? entry.card.rarity ?? ""),
       csvEscape(tcgplayerCondition(entry, ctx)),
-      String(entry.quantity),
+      ctx.addsNoCopies ? "0" : String(entry.quantity),
       listingPriceOr(entry, ctx, tcgplayerMarketPrice(entry, ctx)),
     ];
   },

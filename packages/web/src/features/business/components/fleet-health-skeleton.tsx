@@ -14,7 +14,7 @@ export function FleetHealthSkeleton() {
       </div>
       <div className="grid gap-3 md:grid-cols-2 md:gap-2 xl:grid-cols-3">
         {Array.from({ length: FLEET_DEVICE_SKELETON_COUNT }).map((_, index) => (
-          <div key={index} className="flex flex-col gap-3 rounded-card bg-card p-4 md:gap-2 md:p-2.5">
+          <div key={index} className="flex flex-col gap-3 rounded-card border bg-card p-4 md:gap-2 md:p-2.5">
             <div className="flex items-center gap-2">
               <Skeleton className="h-3.5 w-32" />
               <Skeleton className="ml-auto h-5 w-16 rounded-sm" />
@@ -41,7 +41,7 @@ export function FleetHealthSkeleton() {
       </div>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-3.5 w-20" />
-        <div className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+        <div className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
           {Array.from({ length: FLEET_ALERT_SKELETON_ROWS }).map((_, index) => (
             <div key={index} className="flex flex-col gap-1.5 px-3 py-2">
               <div className="flex items-center gap-2">

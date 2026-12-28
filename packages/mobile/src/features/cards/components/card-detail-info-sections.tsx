@@ -40,6 +40,8 @@ export function CardDetailInfoSections({
               gameKey={card.gameKey ?? gameKey}
               lang={card.lang ?? lang ?? DEFAULT_CARD_LANGUAGE}
               isFoil={isFoil}
+              foilType={foilType}
+              stamp={stamp}
             />
           ) : null}
           <CardPurchaseLinks card={card} />

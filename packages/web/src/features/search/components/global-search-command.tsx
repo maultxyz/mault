@@ -1,4 +1,4 @@
-import { ownedCardSearchPlacementOf } from "@magic-vault/shared";
+import { ownedCardSearchPlacementOf, savedCardFinish } from "@magic-vault/shared";
 import { CardImage } from "@/components/card-image";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { Command, CommandDialog, CommandGroup, CommandInput, CommandList } from "@/components/ui/command";
@@ -32,6 +32,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function GlobalSearchCommand() {
   const { t } = useTranslation(["search", "settings"]);
@@ -179,7 +180,7 @@ export function GlobalSearchCommand() {
                     {!collapsedSections.includes("catalog") && (
                       <>
                         {results.catalogResults.map(({ game, card, printingCount }) => {
-                          const price = priceOf(card, false);
+                          const price = priceOf(card, savedCardFinish(card));
                           return (
                             <GlobalSearchResultItem
                               key={`${game.gameKey}-${card.id}`}
@@ -244,6 +245,7 @@ export function GlobalSearchCommand() {
                           value={`collection-${collection.guid}`}
                           onSelect={() => openPath(collectionPath(collection.guid))}
                           title={collection.name}
+                          titleAccessory={<PrivateLockIcon isPrivate={collection.isPrivate} />}
                           subtitle={t("cardsCount", { count: collection.cardCount })}
                           leading={<SearchResultIcon icon={IconAlbum} />}
                         />
@@ -274,6 +276,7 @@ export function GlobalSearchCommand() {
                             )
                           }
                           title={location.name}
+                          titleAccessory={<PrivateLockIcon isPrivate={location.isPrivate} />}
                           subtitle={t("cardsCount", { count: location.cardCount })}
                           leading={<SearchResultIcon icon={IconArchive} />}
                         />

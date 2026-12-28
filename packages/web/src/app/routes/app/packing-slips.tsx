@@ -1,8 +1,8 @@
-import { PAGE_TITLE_CLASS } from "@/lib/constants/nav";
 import { BaseProviders } from "@/app/providers";
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { MobilePageHeader } from "@/components/mobile-page-header";
+import { PageHeader } from "@/components/page-header";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ import { buildPackingSlips, type PackingSlipPrintOptions } from "@magic-vault/sh
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
-import { ORDER_PARAM, PICKS_PATH } from "@/lib/constants/business";
+import { ORDER_PARAM, PICKS_PATH, picksPath } from "@/lib/constants/business";
 import {
   PACKING_SLIP_SKELETON_COLUMNS,
   PACKING_SLIP_SKELETON_ROWS,
@@ -49,8 +49,9 @@ function PackingSlips() {
     staleTime: Infinity,
   });
   const logoUrl = shopPhoto.data?.url ?? null;
+  const orderGuids = searchParams.getAll(ORDER_PARAM);
   const orderQueries = useQueries({
-    queries: searchParams.getAll(ORDER_PARAM).map((orderGuid) => orderQueryOptions(orderGuid)),
+    queries: orderGuids.map((orderGuid) => orderQueryOptions(orderGuid)),
   });
   const isPending = orderQueries.some((query) => query.isPending);
   const failedQuery = orderQueries.find((query) => query.isError);
@@ -92,14 +93,14 @@ function PackingSlips() {
 
   const printOptions = (
     <>
-      <Label className="flex items-center gap-2 text-sm font-normal">
+      <Label className="flex items-center gap-2 text-control font-normal">
         <Switch
           checked={options.showsImages}
           onCheckedChange={(checked) => changeOption("showsImages", checked)}
         />
         {t("orders.packingSlips.showImages")}
       </Label>
-      <Label className="flex items-center gap-2 text-sm font-normal">
+      <Label className="flex items-center gap-2 text-control font-normal">
         <Switch
           checked={options.showsPrices}
           onCheckedChange={(checked) => changeOption("showsPrices", checked)}
@@ -135,27 +136,30 @@ function PackingSlips() {
           </MobilePageHeader>
         </div>
       )}
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:gap-2 md:p-6 print:max-w-none print:gap-0 print:p-0">
-        {!isMobile && (
-          <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
-            <div>
-              <h1 className={PAGE_TITLE_CLASS}>{t("orders.packingSlips.pageTitle")}</h1>
-              <p className="text-sm text-foreground/70">
-                {t("orders.packingSlips.count", { count: slips.length })}
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5">
-              {printOptions}
-              {printButton}
-            </div>
-          </div>
-        )}
+      {!isMobile && (
+        <div className="contents print:hidden">
+          <PageHeader
+            title={t("orders.packingSlips.pageTitle")}
+            description={t("orders.packingSlips.count", { count: slips.length })}
+            backTo={orderGuids.length === 1 ? picksPath(orderGuids[0]) : PICKS_PATH}
+            backLabel={t("orders.batch.back")}
+            maxWidthClassName="max-w-4xl"
+            actions={
+              <>
+                <div className="mr-2 flex items-center gap-4">{printOptions}</div>
+                {printButton}
+              </>
+            }
+          />
+        </div>
+      )}
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-3 md:px-3 md:py-3 print:max-w-none print:gap-0 print:p-0">
         {isPending ? (
-          <SkeletonStatus className="flex flex-col gap-4 md:gap-2">
+          <SkeletonStatus className="flex flex-col gap-4 md:gap-3">
             {Array.from({
               length: Math.min(orderQueries.length, PACKING_SLIPS_SKELETON_COUNT),
             }).map((_, index) => (
-              <div key={index} className="flex flex-col gap-4 rounded-card bg-card p-6">
+              <div key={index} className="flex flex-col gap-4 rounded-card border bg-card p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-2.5">
                     <Skeleton className="size-8 shrink-0 rounded-md" />

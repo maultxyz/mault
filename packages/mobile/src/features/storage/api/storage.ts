@@ -1,18 +1,24 @@
+import { privateInventoryError } from "@/lib/private-inventory-errors";
 import { infiniteQueryOptions, queryOptions, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import type {
+  BulkJobQueued,
   CardStorageLocation,
   CollectionCardsQuery,
+  MoveByRulesRequest,
+  MoveByRulesResult,
   PagedList,
   PickListEntryInput,
   StoragePickList,
   StorageRemoveCardsResult,
   Result,
+  StorageLabelLink,
   StorageLocation,
   StorageLocationCard,
   StorageLocationCardContext,
   StorageLocationCardPage,
   StorageLocationCardReference,
   StorageLocationCardsSummary,
+  CardExportFile,
   StorageLocationCsvExportRequest,
   StorageLocationExportSummary,
   StorageLocationBulkResult,
@@ -23,6 +29,7 @@ import type {
   StorageLocationSettingsInput,
 } from "@magic-vault/shared";
 import {
+  MOVE_BY_RULES_PATH,
   STORAGE_LOCATION_SORT_PARAM,
   STORAGE_LOCATION_SORTS,
   STORAGE_LOCATION_SUMMARY_PARAM,
@@ -33,14 +40,17 @@ import {
 } from "@magic-vault/shared";
 import { collectionCardsQueryParams } from "@/features/collections/api/collection-cards";
 import { collectionCardDetailKeys, loadThroughCardDetails } from "@/features/collections/api/card-details";
-import { apiDelete, apiGet, apiPost, apiPostText, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
+import { downloadCardCsv } from "@/features/cards/lib/download-card-csv";
+import { apiDelete, apiGet, apiPost, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
 import { STORAGE_LOCATIONS_PAGE_SIZE } from "@/lib/constants/storage";
 import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { ApiResultError } from "@/lib/api/api-result-error";
 import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
-function check(result: { success: boolean; message?: string }): void {
-  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
+function check(result: { success: boolean; message?: string; errorCode?: string }): void {
+  if (!result.success) {
+    throw privateInventoryError(result) ?? new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
+  }
 }
 
 export const storageLocationsPageQueryOptions = (orgId: string | null, sort: StorageLocationSort = "name") =>
@@ -128,7 +138,14 @@ export const storageVerifyCardsQueryOptions = (guid: string | undefined) =>
   });
 
 export function removeCardsFromStorageLocations(scanIds: string[]): Promise<StorageRemoveCardsResult> {
-  return unwrap(apiPost<Result<StorageRemoveCardsResult>>("/api/storage-locations/remove-cards", { scanIds }));
+  return unwrap(
+    withQueuedBulkJob(
+      apiPost<Result<StorageRemoveCardsResult>>("/api/storage-locations/remove-cards", {
+        scanIds,
+        canRunInBackground: true,
+      }),
+    ),
+  );
 }
 
 export const storageLocationCardsSummaryQueryOptions = (guid: string) =>
@@ -168,8 +185,8 @@ export const storageLocationExportSummaryQueryOptions = (guid: string, enabled: 
     enabled,
   });
 
-export function downloadStorageLocationCsv(guid: string, request: StorageLocationCsvExportRequest): Promise<string> {
-  return apiPostText(`/api/storage-locations/${guid}/cards/csv-export`, request);
+export function downloadStorageLocationCsv(guid: string, request: StorageLocationCsvExportRequest): Promise<CardExportFile> {
+  return downloadCardCsv(`/api/storage-locations/${guid}/cards/csv-export`, request);
 }
 
 export const storageSearchQueryOptions = (query: string) =>
@@ -201,10 +218,23 @@ export const cardStorageLocationQueryOptions = (collectionGuid: string, scanId: 
       ),
   });
 
-export async function createStorageLocation(input: StorageLocationSettingsInput): Promise<void> {
-  const result = await apiPost<StorageLocationCreateResult<unknown>>("/api/storage-locations", input);
+export async function createStorageLocation(input: StorageLocationSettingsInput): Promise<{ guid: string }> {
+  const result = await apiPost<StorageLocationCreateResult<{ guid: string }>>("/api/storage-locations", input);
   throwIfStorageLocationLimitReached(result);
-  check(result);
+  return unwrap(Promise.resolve(result));
+}
+
+export function moveCollectionToStorageLocation(
+  guid: string,
+  collectionGuid: string,
+): Promise<{ moved: number } & BulkJobQueued> {
+  return unwrap(
+    withQueuedBulkJob(
+      apiPost<Result<{ moved: number } & BulkJobQueued>>(`/api/storage-locations/${guid}/cards/from-collection`, {
+        collectionGuid,
+      }),
+    ),
+  );
 }
 
 export async function updateStorageLocation(guid: string, input: StorageLocationSettingsInput): Promise<void> {
@@ -238,6 +268,15 @@ export async function moveCardsToStorageLocation(guid: string, scanIds: string[]
   check(await withQueuedBulkJob(apiPost<Result<unknown>>(`/api/storage-locations/${guid}/cards`, { scanIds })));
 }
 
+export function moveCardsByRules(request: MoveByRulesRequest): Promise<MoveByRulesResult> {
+  return unwrap(
+    withQueuedBulkJob(apiPost<Result<MoveByRulesResult>>(`/api/collections${MOVE_BY_RULES_PATH}`, request)),
+  );
+}
+
 export async function markStorageLocationCardsDownloaded(guid: string, scanIds: string[]): Promise<void> {
   check(await apiPost<Result<unknown>>(`/api/storage-locations/${guid}/cards/mark-downloaded`, { scanIds }));
 }
+
+export const ensureStorageLabelLinks = (locationGuids: string[]) =>
+  unwrap(apiPost<Result<StorageLabelLink[]>>("/api/storage-locations/label-links", { locationGuids }));

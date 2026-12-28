@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   FEEDER_RESPONSE_TIMEOUT_MS,
+  routeOptionsForFirmware,
   routeResponseTimeoutMs,
   SerialSession,
   type SerialSessionTransport,
@@ -188,4 +189,105 @@ test("a route asks firmware to announce module 1 clearing only without a pipelin
   assert.equal(routes[1].announceClear, undefined);
   assert.equal(routes[1].feedNext, true);
   assert.equal(routes[2].announceClear, undefined);
+});
+
+function manualSession() {
+  const sent: Record<string, unknown>[] = [];
+  let deliver: (chunk: Uint8Array) => void = () => {};
+  const session = new SerialSession<SerialSessionTransport>({
+    createDecoder: () => new TextDecoder(),
+    encodeText: (text) => new TextEncoder().encode(text),
+    maxCommLogEntries: 10,
+  });
+  session.attach({
+    write: async (data) => {
+      sent.push(JSON.parse(new TextDecoder().decode(data)) as Record<string, unknown>);
+    },
+    onData: (listener) => {
+      deliver = listener;
+    },
+  });
+  const receive = async (payload: object) => {
+    deliver(new TextEncoder().encode(`${JSON.stringify(payload)}\n`));
+    await settle();
+  };
+  return { session, sent, receive };
+}
+
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+const fedEvent = { event: "fed", status: "ok", detected: true, empty: false };
+const overlapping = routeOptionsForFirmware(
+  { feedNext: true, requireLoadedCard: true, overlap: true },
+  "2.17.0",
+);
+
+test("an overlapping route lets the next one start at the fed event and keeps each reply apart", async () => {
+  const { session, sent, receive } = manualSession();
+  const first = session.sendRoute(route, overlapping);
+  const second = session.sendRoute({ ...route, module: 3 }, overlapping);
+  await settle();
+  assert.equal(sent.length, 1);
+  assert.equal((sent[0].route as Record<string, unknown>).overlap, true);
+  await receive(fedEvent);
+  assert.equal(sent.length, 2);
+  await receive({ seq: sent[1].seq, status: "routed", module: 3 });
+  await receive({ seq: sent[0].seq, status: "routed", module: 2 });
+  assert.equal((await first as Record<string, unknown>).module, 2);
+  assert.equal((await second as Record<string, unknown>).module, 3);
+});
+
+test("a neutral reset waits until every overlapping route has answered", async () => {
+  const { session, sent, receive } = manualSession();
+  const first = session.sendRoute(route, overlapping);
+  await settle();
+  await receive(fedEvent);
+  const neutral = session.sendNeutral();
+  await settle();
+  assert.equal(sent.length, 1);
+  await receive({ seq: sent[0].seq, status: "routed" });
+  await first;
+  assert.equal(sent.length, 2);
+  await receive({ seq: sent[1].seq, status: "ok" });
+  assert.equal(await neutral, true);
+});
+
+test("a route queued behind a failed overlapping route is skipped, and a later one runs", async () => {
+  const { session, sent, receive } = manualSession();
+  const first = session.sendRoute(route, overlapping);
+  const second = session.sendRoute(route, overlapping);
+  await settle();
+  await receive({ seq: sent[0].seq, error: "timeout: no card detected at module 2" });
+  await first;
+  assert.deepEqual(await second, { skipped: true });
+  const later = session.sendRoute(route, overlapping);
+  await settle();
+  assert.equal(sent.length, 2);
+  await receive({ seq: sent[1].seq, status: "routed" });
+  await later;
+});
+
+test("a plain route still holds the next one back until its final reply", async () => {
+  const { session, sent, receive } = manualSession();
+  const first = session.sendRoute(route, { feedNext: true });
+  const second = session.sendRoute(route, { feedNext: true });
+  await settle();
+  await receive(fedEvent);
+  assert.equal(sent.length, 1);
+  await receive({ seq: sent[0].seq, status: "routed" });
+  assert.equal(sent.length, 2);
+  await receive({ seq: sent[1].seq, status: "routed" });
+  await Promise.all([first, second]);
+});
+
+test("only capable firmware overlaps routes, and the Pi controller takes one at a time", () => {
+  const overlapOf = (version: string | null) => {
+    const options = routeOptionsForFirmware({ overlap: true }, version);
+    return [options.overlap, options.acceptsNextRouteAfterFeed];
+  };
+  assert.deepEqual(overlapOf("2.17.0"), [true, true]);
+  assert.deepEqual(overlapOf("2.16.2"), [false, false]);
+  assert.deepEqual(overlapOf("pi-0.5.0"), [true, false]);
+  assert.deepEqual(overlapOf("pi-0.4.0"), [false, false]);
+  assert.deepEqual(overlapOf(null), [false, false]);
+  assert.equal(routeOptionsForFirmware({}, "2.17.0").overlap, false);
 });

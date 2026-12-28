@@ -6,10 +6,11 @@ import {
   exportFilename,
   type CardCondition,
   type CardTag,
-  type ExportAdapter,
 } from "@magic-vault/shared";
 import { useToast } from "@/components/ui/toast-provider";
+import { subscribeToQueuedBulkJobs } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { shareCsv } from "@/features/cards/lib/share-csv";
+import { warnAboutUnmatchedExportCards } from "@/features/cards/lib/warn-about-unmatched-export-cards";
 import {
   downloadCollectionCsv,
   invalidateCollectionCards,
@@ -28,15 +29,20 @@ import {
   moveCardsToStorageLocation,
   removeCardsFromStorageLocations,
 } from "@/features/storage/api/storage";
+import { usePrivateMoveConfirmation } from "@/features/storage/api/use-private-move-confirmation";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
-import type { CardBulkActionRun, CardBulkActionsOptions } from "@/lib/interfaces/cards";
+import { BUSINESS_QUERY_KEY } from "@/lib/constants/business";
+import type { CardBulkActionRun, CardBulkActionsOptions, CardExportRun } from "@/lib/interfaces/cards";
 import { errorMessageWithReason } from "@/lib/error-reason";
 
-export function useCardBulkActions({ references, storageLocationGuid, exportName, onFinished }: CardBulkActionsOptions) {
+export function useCardBulkActions({ references, storageLocationGuid, exportName, onFinished, onExported }: CardBulkActionsOptions) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const orgId = useActiveOrgId();
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const { confirmMoveToLocation, confirmMoveToCollection } = usePrivateMoveConfirmation();
   const collections = useQuery(collectionsQueryOptions(orgId));
   const count = references.length;
   const scanIds = useMemo(() => references.map((reference) => reference.scanId), [references]);
@@ -78,13 +84,25 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
     for (const collectionGuid of scanIdsByCollection.keys()) invalidateCollectionCards(queryClient, collectionGuid);
     void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
     void queryClient.invalidateQueries({ queryKey: ["collections"] });
+    void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
   };
 
   const run = useMutation({
-    mutationFn: ({ work }: CardBulkActionRun) => work(),
-    onSuccess: (_result, { successMessage }) => {
+    mutationFn: async ({ work }: CardBulkActionRun) => {
+      let isQueued = false;
+      const unsubscribe = subscribeToQueuedBulkJobs(() => {
+        isQueued = true;
+      });
+      try {
+        await work();
+      } finally {
+        unsubscribe();
+      }
+      return { isQueued };
+    },
+    onSuccess: ({ isQueued }, { successMessage }) => {
       onFinished();
-      showToast({ message: successMessage, tone: "success" });
+      if (!isQueued) showToast({ message: successMessage, tone: "success" });
     },
     onError: (error) => showToast({ message: errorMessageWithReason(t("cardBulk.failed"), error, t), tone: "destructive" }),
     onSettled: refresh,
@@ -97,20 +115,23 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
       );
 
   const exportCsv = useMutation({
-    mutationFn: async (adapter: ExportAdapter) => {
-      const request = { format: adapter.key, combineDuplicates: true, scanIds };
+    mutationFn: async ({ adapter, listedOn }: CardExportRun) => {
+      const includesUnmatchedCards = billing?.featureFlags?.unmatchedExportCardsWarning === true;
+      const request = { format: adapter.key, combineDuplicates: true, scanIds, listedOn, includesUnmatchedCards };
       const [onlyCollectionGuid] = scanIdsByCollection.keys();
-      const csv = storageLocationGuid
+      const { csv, unmatchedCards } = storageLocationGuid
         ? await downloadStorageLocationCsv(storageLocationGuid, request)
         : await downloadCollectionCsv(onlyCollectionGuid, request);
-      await shareCsv(csv, exportFilename(adapter, exportName.replace(/\s+/g, "-").toLowerCase()));
+      const slug = exportName.replace(/\s+/g, "-").toLowerCase();
+      await shareCsv(csv, exportFilename(adapter, slug));
       await (
         storageLocationGuid
           ? markStorageLocationCardsDownloaded(storageLocationGuid, scanIds)
           : markCollectionCardsDownloaded(onlyCollectionGuid, scanIds)
       ).catch((error) => console.error("Failed to mark cards downloaded:", error));
+      await warnAboutUnmatchedExportCards(adapter, unmatchedCards, slug, t);
     },
-    onSuccess: onFinished,
+    onSuccess: onExported ?? onFinished,
     onError: (error) => showToast({ message: errorMessageWithReason(t("export.failed"), error, t), tone: "destructive" }),
     onSettled: refresh,
   });
@@ -120,7 +141,8 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
     foilOptions,
     exportAdapters,
     targetCollections,
-    exportCsv: (adapter: ExportAdapter) => exportCsv.mutate(adapter),
+    ruleGameGuid: hasSingleGame ? selectedGameGuids[0] : null,
+    exportCsv: (exportRun: CardExportRun) => exportCsv.mutate(exportRun),
     setFoilType: (foilType: string | null) =>
       run.mutate({
         work: perCollection((collectionGuid, ids) => setCollectionCardsFoilType(collectionGuid, ids, foilType)),
@@ -138,12 +160,26 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
         ),
         successMessage: t("cardBulk.updated", { count }),
       }),
-    moveToLocation: (locationGuid: string, locationName: string) =>
+    moveToLocation: async (locationGuid: string, locationName: string) => {
+      const confirmed = await confirmMoveToLocation({
+        locationGuid,
+        sourceLocationGuid: storageLocationGuid,
+        sourceCollectionGuids: [...scanIdsByCollection.keys()],
+      });
+      if (!confirmed) return;
       run.mutate({
         work: () => moveCardsToStorageLocation(locationGuid, scanIds),
         successMessage: t("cardBulk.movedTo", { count, name: locationName }),
-      }),
-    moveToCollection: (targetCollectionGuid: string, targetName: string) =>
+      });
+    },
+    moveToCollection: async (targetCollectionGuid: string, targetName: string) => {
+      const confirmed = await confirmMoveToCollection({
+        targetCollectionGuid,
+        sourceCollectionGuids: [...scanIdsByCollection.keys()].filter(
+          (collectionGuid) => collectionGuid !== targetCollectionGuid,
+        ),
+      });
+      if (!confirmed) return;
       run.mutate({
         work: () =>
           Promise.all(
@@ -152,7 +188,8 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
               .map(([collectionGuid, ids]) => moveCollectionCardsToCollection(collectionGuid, ids, targetCollectionGuid)),
           ),
         successMessage: t("cardBulk.movedTo", { count, name: targetName }),
-      }),
+      });
+    },
     confirmRemoveFromLocation: () =>
       Alert.alert(t("cardBulk.removeFromLocationTitle", { count }), t("cardBulk.removeFromLocationDescription"), [
         { text: t("common.cancel"), style: "cancel" },

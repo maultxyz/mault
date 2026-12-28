@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
+import { CollectionValueCard } from "@/features/library/components/collection-value-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CardGrid } from "@/features/cards/components/card-grid";
@@ -11,6 +12,7 @@ import {
 import { useCollections } from "@/features/collections/api/use-collections";
 import { ViewedCollectionContext } from "@/features/collections/api/use-viewed-collection";
 import { RarityGameKeyContext } from "@/lib/rarity-game-key-context";
+import { CollectionLanguages } from "@/features/collections/components/collection-languages";
 import { ShareMonitorLinkDialog } from "@/features/collections/components/share-monitor-link-dialog";
 import { useUnmatchedView } from "@/features/scanner/api/use-unmatched-view";
 import { UnmatchedCardsBrowser } from "@/features/scanner/components/unmatched-cards-browser";
@@ -38,6 +40,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "@/lib/toast";
 import { useState } from "react";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export default function CollectionViewPage() {
   const isMobile = useIsMobile();
@@ -190,6 +193,12 @@ function DesktopCollectionPage() {
     <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
       <PageHeader
         title={collection.name}
+        titleAccessory={
+          <>
+            <PrivateLockIcon isPrivate={collection.isPrivate} className="size-4" />
+            <CollectionLanguages collection={collection} />
+          </>
+        }
         description={t("view.subtitle")}
         backTo={COLLECTIONS_PATH}
         backLabel={t("view.back")}
@@ -239,6 +248,9 @@ function DesktopCollectionPage() {
                 {t("page.setActiveCollection")}
               </Button>
             )}
+            {!isActive && (
+              <CollectionValueCard collectionGuid={collection.guid} />
+            )}
           </>
         }
       />
@@ -247,7 +259,7 @@ function DesktopCollectionPage() {
           <SessionErrorsPanel errors={session.errors} />
         </div>
       )}
-      <section className="flex flex-1 min-h-0 flex-col overflow-y-auto @container">
+      <section className="flex flex-1 min-h-0 flex-col overflow-y-auto [container-type:size]">
         <ViewedCollectionContext value={collection}>
           {unmatchedView.isOpen ? (
             <UnmatchedCardsBrowser
@@ -269,7 +281,7 @@ function DesktopCollectionPage() {
             />
           ) : (
             <RarityGameKeyContext value={collection.game?.key ?? null}>
-              <CardGrid />
+              <CardGrid offersFilterSidebar />
             </RarityGameKeyContext>
           )}
         </ViewedCollectionContext>

@@ -9,6 +9,14 @@ import {
 } from "@/features/business/api/business";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
+import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tools-enabled";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { OrderBulkAssignButton } from "@/features/business/components/order-bulk-assign-button";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
@@ -23,6 +31,7 @@ import { packingSlipsPath, pickBatchPath } from "@/lib/constants/business";
 import {
   IconBan,
   IconCircleCheck,
+  IconDots,
   IconListCheck,
   IconPrinter,
   IconRoute,
@@ -38,6 +47,7 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
   const run = useBusinessAction();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const hasSellingTools = useSellingToolsEnabled();
   const tracksPickAssignment = useFeatureFlag("pickAssignment");
   const [pendingAction, setPendingAction] = useState<OrderBulkAction | null>(null);
   const [confirmAction, setConfirmAction] = useState<OrderBulkAction | null>(null);
@@ -49,9 +59,17 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
   const closedOrders = checkedOrders.filter((order) => order.status !== "open");
   const printableOrders = checkedOrders.filter((order) => order.status !== "cancelled");
   const canAct = access?.canFulfilOrders ?? false;
+  const canComplete = access?.canCompletePicks ?? false;
+  const canCancel = access?.canCancelPicks ?? false;
   const readyOrders = openOrders.filter(
     (order) => order.allocated > 0 && order.picked >= order.allocated,
   );
+
+  const openPackingSlips = () => {
+    const path = packingSlipsPath(printableOrders.map((order) => order.guid));
+    if (isMobile) void navigate(path);
+    else window.open(path, "_blank");
+  };
 
   const completeReadyOrders = async () => {
     setIsCompleting(true);
@@ -110,24 +128,65 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
         <Button
           variant="ghost"
           className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-          disabled={!canAct || readyOrders.length === 0 || isCompleting}
+          disabled={!canComplete || readyOrders.length === 0 || isCompleting}
           onClick={() => setCompleteOpen(true)}
         >
           <IconCircleCheck />
           {t("orders.bulk.complete", { count: readyOrders.length })}
         </Button>
+        {hasSellingTools && tracksPickAssignment && canAct && (
+          <OrderBulkAssignButton openOrders={openOrders} onAssigned={onClear} />
+        )}
+        {isMobile && hasSellingTools && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button variant="ghost" className={SELECTION_ACTION_BAR_BUTTON_CLASS} disabled={pendingAction !== null} />}
+            >
+              <IconDots />
+              {t("orders.bulk.more")}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" side="top">
+              <DropdownMenuItem disabled={printableOrders.length === 0} onClick={openPackingSlips}>
+                <IconPrinter />
+                {t("orders.bulk.packingSlips", { count: printableOrders.length })}
+              </DropdownMenuItem>
+              {canAct && (
+                <DropdownMenuItem disabled={openOrders.length === 0} onClick={() => void runBulkAction("allocate")}>
+                  <IconListCheck />
+                  {t("orders.bulk.allocate", { count: openOrders.length })}
+                </DropdownMenuItem>
+              )}
+              {canCancel && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    disabled={openOrders.length === 0}
+                    onClick={() => setConfirmAction("cancel")}
+                  >
+                    <IconBan />
+                    {t("orders.bulk.cancel", { count: openOrders.length })}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    disabled={closedOrders.length === 0}
+                    onClick={() => setConfirmAction("delete")}
+                  >
+                    <IconTrash />
+                    {t("orders.bulk.delete", { count: closedOrders.length })}
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
         {!isMobile && (
           <>
-            {tracksPickAssignment && canAct && (
-              <OrderBulkAssignButton openOrders={openOrders} onAssigned={onClear} />
-            )}
             <Button
               variant="ghost"
               className={SELECTION_ACTION_BAR_BUTTON_CLASS}
               disabled={printableOrders.length === 0}
-              onClick={() =>
-                window.open(packingSlipsPath(printableOrders.map((order) => order.guid)), "_blank")
-              }
+              onClick={openPackingSlips}
             >
               <IconPrinter />
               {t("orders.bulk.packingSlips", { count: printableOrders.length })}
@@ -144,7 +203,7 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
             <Button
               variant="ghost"
               className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-              disabled={!canAct || openOrders.length === 0 || pendingAction !== null}
+              disabled={!canCancel || openOrders.length === 0 || pendingAction !== null}
               onClick={() => setConfirmAction("cancel")}
             >
               <IconBan />
@@ -152,7 +211,7 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
             </Button>
             <Button
               className={SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS}
-              disabled={!canAct || closedOrders.length === 0 || pendingAction !== null}
+              disabled={!canCancel || closedOrders.length === 0 || pendingAction !== null}
               onClick={() => setConfirmAction("delete")}
             >
               <IconTrash />

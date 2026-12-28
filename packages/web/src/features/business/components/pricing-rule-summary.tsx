@@ -1,10 +1,9 @@
 import { MissingPrice } from "@/components/missing-price";
 import { usePricingRuleDescription } from "@/features/business/api/use-pricing-rule-description";
 import { usePriceSource } from "@/hooks/use-price-source";
-import { PRICING_RULE_EXAMPLE_MARKET_PRICES } from "@/lib/constants/business";
 import type { PricingRuleSummaryProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
-import { PRICE_SOURCE_FIELDS, pricingRuleExamplePrice } from "@magic-vault/shared";
+import { PRICE_SOURCE_FIELDS, PRICING_RULE_EXAMPLE_MARKET_PRICES, pricingRuleExamplePrice } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PricingRuleSummaryText({ rule, className }: PricingRuleSummaryProps) {
@@ -41,7 +40,7 @@ export function PricingRuleSummaryCard({ rule, className }: PricingRuleSummaryPr
     <aside
       aria-label={t("pricingRules.summary.heading")}
       data-tour="pricing-rule-summary"
-      className={cn("flex flex-col gap-4 rounded-card bg-card p-4", className)}
+      className={cn("flex flex-col gap-4 rounded-card border bg-card p-4", className)}
     >
       <h2 className="text-base font-semibold">{t("pricingRules.summary.heading")}</h2>
       {sections.map((section) => (

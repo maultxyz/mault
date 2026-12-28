@@ -1,6 +1,10 @@
 export const MACHINES_ROUTE_PATH = "/app/machines";
 export const MACHINES_SELECTED_MACHINE_PARAM = "machine";
 
+export const MACHINES_VIEW_PARAM = "view";
+export const MACHINES_OVERVIEW_VIEW = "overview";
+export const MACHINES_OVERVIEW_PATH = `${MACHINES_ROUTE_PATH}?${MACHINES_VIEW_PARAM}=${MACHINES_OVERVIEW_VIEW}`;
+
 export function machinesPagePath(machineId: string): string {
   return `${MACHINES_ROUTE_PATH}?${MACHINES_SELECTED_MACHINE_PARAM}=${encodeURIComponent(machineId)}`;
 }

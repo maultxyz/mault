@@ -32,8 +32,13 @@ export function StorageLocationPlanUses({ locationGuid }: StorageLocationPlanUse
               subtitle={[
                 ...(use.gameName ? [use.gameName] : []),
                 t("storage.planUses.position", { position: use.planPosition, total: use.planLength }),
-                ...(use.fillingBinNumber != null
-                  ? [t("storage.planUses.filling", { bin: use.fillingBinNumber })]
+                ...(use.fillingBinNumbers.length > 0
+                  ? [
+                      t("storage.planUses.filling", {
+                        count: use.fillingBinNumbers.length,
+                        bins: use.fillingBinNumbers.join(", "),
+                      }),
+                    ]
                   : []),
               ].join(" · ")}
               value={use.isActive ? t("storage.planUses.active") : undefined}

@@ -31,7 +31,7 @@ import type {
   RecordInPersonTradeInput,
   RecordInPersonTradeResult,
 } from "./interfaces/in-person-trades";
-import { inventoryCardSql } from "./inventory-sql";
+import { businessCardSql, inventoryCardSql } from "./inventory-sql";
 import { notHeldForPickingSql } from "./order-reservations";
 import { lockOrgCardHolds, notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { loadOrgPricing } from "./price-source";
@@ -52,6 +52,7 @@ export async function loadGivenStoredCards(tx: Transaction, orgId: string, scanI
       eq(collections.orgId, orgId),
       eq(collections.isDeleted, false),
       inventoryCardSql(),
+      businessCardSql(),
       notHeldForPickingSql(orgId, sql`${collectionCards.guid}`),
       notHeldByCardReservationsSql(orgId, sql`${collectionCards.id}`),
     ),

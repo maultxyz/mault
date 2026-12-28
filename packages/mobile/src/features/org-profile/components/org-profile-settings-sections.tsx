@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
 import { SwitchRow } from "@/components/ui/switch-row";
+import { OrgProfileContactSection } from "@/features/org-profile/components/org-profile-contact-section";
 import { OrgProfileDetailsSection } from "@/features/org-profile/components/org-profile-details-section";
 import { OrgProfileLinkSection } from "@/features/org-profile/components/org-profile-link-section";
 import { OrgProfileLinksSection } from "@/features/org-profile/components/org-profile-links-section";
@@ -37,6 +38,7 @@ export function OrgProfileSettingsSections({ draft }: OrgProfileSettingsSections
       </SettingsSection>
       <OrgProfileLinkSection control={draft.control} disabled={disabled} savedProfile={draft.savedProfile} />
       <OrgProfileDetailsSection control={draft.control} disabled={disabled} />
+      <OrgProfileContactSection control={draft.control} disabled={disabled} />
       <OrgProfileLinksSection control={draft.control} disabled={disabled} />
       <OrgProfileShopCatalogsSection
         control={draft.control}

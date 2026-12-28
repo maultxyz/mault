@@ -7,10 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   applyReprice,
   repricePreviewQueryOptions,
-  revertReprice,
 } from "@/features/business/api/business";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useUndoReprice } from "@/features/bulk-jobs/api/use-undo-reprice";
 import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { RepricePreviewProps } from "@/lib/interfaces/business";
@@ -52,6 +52,7 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
   const query = useQuery(repricePreviewQueryOptions(orgId, scope));
   const summary = query.data;
   const run = useBusinessAction();
+  const { mutate: undoReprice } = useUndoReprice();
   const [isApplying, setIsApplying] = useState(false);
   const isReviewEnabled = useFeatureFlag("repriceReview");
   const [keptScanIds, setKeptScanIds] = useState<ReadonlySet<string>>(new Set());
@@ -98,6 +99,10 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
     );
     setIsApplying(false);
     if (!result?.data) return;
+    if (result.data.queuedJob) {
+      onDone();
+      return;
+    }
     const { changedCount, runId } = result.data;
     const seeChanges = {
       label: t("reprice.seeChanges"),
@@ -109,10 +114,7 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
             duration: REPRICE_UNDO_TOAST_DURATION_MS,
             action: {
               label: t("reprice.undo"),
-              onClick: () =>
-                void run(() => revertReprice(runId), t("reprice.undone", { count: changedCount }), {
-                  refreshes: ["pricing", "cards"],
-                }),
+              onClick: () => undoReprice({ runId, changedCount }),
             },
             cancel: seeChanges,
           }
@@ -144,10 +146,10 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
             </div>
             <div className="rounded-lg bg-foreground/6 px-3 py-2">
               <dt className="text-xs text-foreground/70">{t("reprice.listedValue")}</dt>
-              <dd className="flex items-center gap-1 text-sm font-semibold tabular-nums">
-                {format(summary.totalBefore)}
-                <IconArrowRight aria-label={t("reprice.becomes")} className="size-3.5" />
-                {format(summary.totalAfter)}
+              <dd className="flex flex-wrap items-center gap-x-1 text-sm font-semibold tabular-nums">
+                <span className="whitespace-nowrap">{format(summary.totalBefore)}</span>
+                <IconArrowRight aria-label={t("reprice.becomes")} className="size-3.5 shrink-0" />
+                <span className="whitespace-nowrap">{format(summary.totalAfter)}</span>
               </dd>
             </div>
           </dl>

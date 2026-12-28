@@ -39,7 +39,6 @@ export const PAGE_HEADER_ICON_BUTTON_SIZE = 40;
 export const IOS_HEADER_BAR_ICON_BUTTON_SIZE = 36;
 export const SKELETON_PULSE_MS = 900;
 export const DISABLED_OPACITY = 0.5;
-export const PILL_STATUS_LETTER_SPACING = 0.3;
 export const SLIDER_THUMB_SIZE = 24;
 export const SLIDER_TRACK_HEIGHT = 4;
 export const SLIDER_HIT_HEIGHT = 40;
@@ -75,6 +74,8 @@ export const IOS_SHEET_TOP_PADDING = 24;
 
 export const SHEET_HEADER_SIDE_MIN_WIDTH = 36;
 export const ANDROID_SHEET_TOP_PADDING = 0;
+export const ANDROID_SHEET_DRAG_HANDLE_HEIGHT = 48;
+export const SHEET_KEYBOARD_TOP_MARGIN = 16;
 export const SHEET_DISMISS_FALLBACK_MS = 1000;
 
 export const CALLOUT_ERROR_FADE_IN_MS = 200;

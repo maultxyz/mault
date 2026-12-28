@@ -1,6 +1,6 @@
 {
   "name": "@magic-vault/shared",
-  "version": "1.0.243",
+  "version": "1.0.250",
   "private": true,
   "exports": {
     ".": "./src/index.ts"
@@ -11,6 +11,7 @@
     "./src/schemas/public-api.schema.ts"
   ],
   "dependencies": {
+    "libphonenumber-js": "^1.13.19",
     "zod": "^4.6.5"
   }
 }

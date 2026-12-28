@@ -3,12 +3,18 @@ import { useBinHeights } from "@/features/calibration/api/use-bin-heights";
 import { useBinCardCounts } from "@/features/collections/api/use-collection-cards";
 import { useCollections } from "@/features/collections/api/use-collections";
 import type {
-  BinFillLevel,
   ComputedBinFillLevels,
   SessionStorageBatchStart,
 } from "@/lib/interfaces/scanner";
 import { NO_SESSION_STORAGE_BATCH_STARTS } from "@/lib/constants/scanner";
-import { scanBinCapacity } from "@magic-vault/shared";
+import {
+  binFillPercent,
+  claimedLocationBesideOtherBins,
+  scanBinCapacity,
+  sharedStorageRoomOf,
+  type BinConfig,
+  type BinFillLevel,
+} from "@magic-vault/shared";
 import { useMemo } from "react";
 
 export function useComputedBinFillLevels(
@@ -32,37 +38,49 @@ export function useComputedBinFillLevels(
   const { activeCollection } = useCollections();
   const cardThickness = activeCollection?.game?.cardThickness ?? null;
 
-  const levels = useMemo(
-    () =>
-      configs
+  const levels = useMemo(() => {
+    const batchStartsOf = (bin: BinConfig) => [
+      ...(storageBatchStarts.get(bin.binNumber) ?? []),
+      ...sessionStorageBatchStarts
+        .filter(
+          (start) =>
+            start.binNumber === bin.binNumber &&
+            start.lastEmptiedAt === (bin.lastEmptiedAt ?? null),
+        )
+        .map((start) => start.cardIndex),
+    ];
+    const stackOf = (binNumber: number) => {
+      const bin = configs.find((config) => config.binNumber === binNumber);
+      return {
+        cardCount: matchedCounts.get(binNumber) ?? 0,
+        storageBatchStarts: bin ? batchStartsOf(bin) : [],
+      };
+    };
+    return configs
         .map((bin): BinFillLevel => {
           const height = savedHeights.find(
             (h) => h.binNumber === bin.binNumber,
           )?.height;
+          const batchStarts = batchStartsOf(bin);
+          const claimedStorageLocation = claimedLocationBesideOtherBins(bin, configs, stackOf);
           const capacity = scanBinCapacity(
             height,
             cardThickness,
             selectedSet,
-            bin,
-            [
-              ...(storageBatchStarts.get(bin.binNumber) ?? []),
-              ...sessionStorageBatchStarts
-                .filter(
-                  (start) =>
-                    start.binNumber === bin.binNumber &&
-                    start.lastEmptiedAt === (bin.lastEmptiedAt ?? null),
-                )
-                .map((start) => start.cardIndex),
-            ],
+            { ...bin, claimedStorageLocation },
+            batchStarts,
           );
           const count = matchedCounts.get(bin.binNumber) ?? 0;
-          const percent = capacity
-            ? Math.min(100, Math.round((count / capacity) * 100))
-            : 0;
-          return { binNumber: bin.binNumber, count, capacity, percent };
+          return {
+            binNumber: bin.binNumber,
+            count,
+            capacity,
+            percent: binFillPercent(count, capacity),
+            sharedStorage: sharedStorageRoomOf(bin, configs, claimedStorageLocation, batchStarts),
+          };
         })
-        .sort((a, b) => a.binNumber - b.binNumber),
-    [
+        .sort((a, b) => a.binNumber - b.binNumber);
+  }, [
       configs,
       savedHeights,
       matchedCounts,
@@ -70,7 +88,6 @@ export function useComputedBinFillLevels(
       sessionStorageBatchStarts,
       cardThickness,
       selectedSet,
-    ],
-  );
+  ]);
   return { levels, countsUpdatedAt };
 }

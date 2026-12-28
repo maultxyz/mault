@@ -1,6 +1,7 @@
 import { MissingPrice } from "@/components/missing-price";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
+import { CardImagePreview } from "@/components/card-image-preview";
 import { Badge } from "@/components/ui/badge";
 import type { TradeOfferCardListProps } from "@/lib/interfaces/trade-offers";
 import { formatPrice } from "@magic-vault/shared";
@@ -13,11 +14,13 @@ export function TradeOfferCardList({ cards, prices, priceSource }: TradeOfferCar
           key={"scanId" in card ? card.scanId : `${card.gameKey}-${card.cardId}-${index}`}
           className="flex items-center gap-2 p-2 max-md:flex-wrap"
         >
-          <CardImage
-            src={card.imageUrl ?? undefined}
-            alt=""
-            className="aspect-[2.5/3.5] w-8 shrink-0 rounded-sm"
-          />
+          <CardImagePreview image={{ small: card.imageUrl }} name={card.name}>
+            <CardImage
+              src={card.imageUrl ?? undefined}
+              alt=""
+              className="aspect-[2.5/3.5] w-8 shrink-0 rounded-sm"
+            />
+          </CardImagePreview>
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-control font-medium">{card.name}</span>
             <span className="truncate text-xs text-foreground/70">

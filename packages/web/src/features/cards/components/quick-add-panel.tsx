@@ -7,11 +7,9 @@ import { QuickAddLog } from "@/features/cards/components/quick-add-log";
 import { QuickAddOptions } from "@/features/cards/components/quick-add-options";
 import { QuickAddResultItem } from "@/features/cards/components/quick-add-result-item";
 import {
-  matchesQuickAddCollectorNumber,
-  parseQuickAddLine,
   storedLocationOrNone,
   storedTextOrEmpty,
-} from "@/features/cards/lib/quick-add-line";
+} from "@/features/cards/lib/quick-add-stored-choices";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
 import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
@@ -33,6 +31,8 @@ import type { QuickAddPanelProps } from "@/lib/interfaces/cards";
 import {
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
   cardSearchResultKey,
+  matchesQuickAddCollectorNumber,
+  parseQuickAddLine,
   toCardCondition,
   type PlayingCard,
 } from "@magic-vault/shared";
@@ -49,6 +49,7 @@ import { useTranslation } from "react-i18next";
 export function QuickAddPanel({
   initialCollectionGuid,
   initialLocationGuid,
+  addsToIntakeLot = false,
   searchInputRef,
 }: QuickAddPanelProps) {
   const { t } = useTranslation("cards");
@@ -81,7 +82,8 @@ export function QuickAddPanel({
     collections.find((c) => c.guid === pickedCollectionGuid) ??
     activeCollection ??
     collections[0];
-  const location = isStorageLocked
+  const canChooseLocation = !isStorageLocked && !addsToIntakeLot;
+  const location = !canChooseLocation
     ? undefined
     : locations.find((l) => l.guid === pickedLocationGuid);
   const collectionLanguage = useCollectionCardSearchLanguage(collection?.guid);
@@ -118,7 +120,7 @@ export function QuickAddPanel({
       ? cardSearchResultKey(matchingResults[0])
       : "";
   const searchHasSettled = debouncedLine === line && !loading;
-  const { entries, announcement, addCards, undoEntry } = useQuickAddCards();
+  const { entries, announcement, addCards, undoEntry } = useQuickAddCards({ addsToIntakeLot });
 
   const addResult = (card: PlayingCard) => {
     if (!collection) return;
@@ -182,7 +184,8 @@ export function QuickAddPanel({
             setPickedLocationGuid(guid);
             storeLocationGuid(guid);
           }}
-          showsLocations={!isStorageLocked}
+          showsCollections={!addsToIntakeLot}
+          showsLocations={canChooseLocation}
           condition={condition}
           onConditionChange={setCondition}
           isFoilByDefault={isFoilByDefault}

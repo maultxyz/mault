@@ -11,6 +11,11 @@ export function ListGroupItem({ index, count, children }: ListGroupItemProps) {
     <View
       style={{
         backgroundColor: colors.card,
+        borderColor: colors.border,
+        borderLeftWidth: 1,
+        borderRightWidth: 1,
+        borderTopWidth: isFirst ? 1 : 0,
+        borderBottomWidth: isLast ? 1 : 0,
         borderCurve: "continuous",
         overflow: "hidden",
         borderTopLeftRadius: isFirst ? SURFACE_RADIUS : 0,

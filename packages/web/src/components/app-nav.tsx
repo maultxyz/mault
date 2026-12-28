@@ -31,11 +31,13 @@ import {
   SIDEBAR_TOGGLE_ARIA_KEYSHORTCUTS,
 } from "@/lib/constants/nav";
 import { sidebarItemClassName, useSidebarExpanded } from "@/lib/sidebar-item";
+import { useSlidingSidebarSelection } from "@/hooks/use-sliding-sidebar-selection";
 import type {
   NavItemDef,
   NavItemWithSubItemsProps,
   NavSubItemProps,
 } from "@/lib/interfaces/nav";
+import { LOOKING_FOR_PATH } from "@/lib/constants/looking-for-list";
 import { STORAGE_PATH } from "@/lib/constants/storage";
 import { TRADES_PATH, tradeOfferPath } from "@/lib/constants/trade-offers";
 import { recentStorageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
@@ -45,8 +47,8 @@ import { useOrg } from "@/features/companies/api/use-organization";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { STATS_PATH } from "@/lib/constants/stats";
 import {
-  BUSINESS_SECTION_VIEWS,
-  BUSINESS_VIEW_PATHS,
+  BUSINESS_PAGE_VIEW_PATHS,
+  BUSINESS_STAGE_ICONS,
   ORDERS_PATH,
   reservationRequestsPath,
 } from "@/lib/constants/business";
@@ -82,6 +84,7 @@ import { useTranslation } from "react-i18next";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { PlanLockTag } from "@/components/plan-lock-tag";
 import { HotkeyHint } from "@/components/hotkey-hint";
+import { useBusinessStages } from "@/features/business/api/use-business-stages";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
 import { useCollectionLocks, useLiveSessionCounts } from "@/lib/app-stream";
 import { SEARCH_PATH } from "@/lib/constants/search";
@@ -340,6 +343,7 @@ function ExpandedNavItem({
 
 function SubItem({
   to,
+  activePaths,
   label,
   icon,
   groupLabel,
@@ -347,6 +351,8 @@ function SubItem({
   onClick,
 }: NavSubItemProps) {
   const { t } = useTranslation("common");
+  const { pathname } = useLocation();
+  const isAlsoActive = !!activePaths?.some((path) => pathname.startsWith(path));
   return (
     <NavLink
       to={to}
@@ -354,7 +360,7 @@ function SubItem({
       className={({ isActive }) =>
         cn(
           "flex items-center gap-2 pl-9 pr-2 py-1 rounded-lg text-xs transition-colors",
-          isActive
+          isActive || isAlsoActive
             ? "bg-sidebar-selected font-medium text-primary"
             : "text-sidebar-foreground hover:bg-sidebar-accent",
         )
@@ -376,6 +382,7 @@ function SubItem({
 export function AppNav() {
   const { t, i18n } = useTranslation("common");
   const { t: tBusiness } = useTranslation("business");
+  const businessStages = useBusinessStages();
   const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
   const { data: githubStars } = useQuery(
     githubStarsQueryOptions(areSecondaryRequestsEnabled),
@@ -398,6 +405,7 @@ export function AppNav() {
       : {};
   };
   const { collections, activeCollection } = useCollections();
+  const navRef = useSlidingSidebarSelection<HTMLElement>();
   const { activeOrg } = useOrg();
   const storageLock = planLockFor(STORAGE_PATH);
   const showsStorageLocations = !storageLock?.isDisabled;
@@ -465,7 +473,7 @@ export function AppNav() {
       : []),
     {
       to: COLLECTIONS_PATH,
-      activePaths: [STORAGE_PATH, TRADES_PATH],
+      activePaths: [STORAGE_PATH, TRADES_PATH, LOOKING_FOR_PATH],
       icon: <IconAlbum size={16} />,
       label: t("nav.library"),
       badge: hasLiveSessions,
@@ -521,14 +529,17 @@ export function AppNav() {
       ...planGated(ORDERS_PATH),
       subItems: planLockFor(ORDERS_PATH)
         ? undefined
-        : BUSINESS_SECTION_VIEWS.map((view) => ({
-            key: view,
-            to: BUSINESS_VIEW_PATHS[view],
-            label: tBusiness(`views.${view}`),
-          })),
+        : businessStages.map(({ stage, path, views }) => {
+            const StageIcon = BUSINESS_STAGE_ICONS[stage];
+            return {
+              key: stage,
+              to: path,
+              activePaths: views.map((view) => BUSINESS_PAGE_VIEW_PATHS[view]),
+              label: tBusiness(`stages.${stage}`),
+              icon: <StageIcon aria-hidden />,
+            };
+          }),
     },
-
-
     {
       to: "/app/calibrate",
       icon: <IconAdjustments size={16} />,
@@ -558,6 +569,7 @@ export function AppNav() {
       )}
     >
       <nav
+        ref={navRef}
         aria-label={t("a11y.mainNavigation")}
         className={cn(
           "flex flex-col flex-1 gap-0.5 min-h-0 overflow-y-auto",
@@ -591,6 +603,7 @@ export function AppNav() {
                     <SubItem
                       key={sub.key}
                       to={sub.to}
+                      activePaths={sub.activePaths}
                       label={sub.label}
                       icon={sub.icon}
                       groupLabel={sub.groupLabel}

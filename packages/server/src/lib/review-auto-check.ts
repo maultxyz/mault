@@ -61,6 +61,7 @@ async function loadUnreviewedRows(
       gameKey: games.key,
       lang: collections.lang,
       matchAllLanguages: collections.matchAllLanguages,
+      matchLanguages: collections.matchLanguages,
       capturedImageKey: collectionCards.capturedImageKey,
       capturedImageDataUrl: sql<
         string | null
@@ -129,6 +130,7 @@ async function reidentifyStoredScan(
     gameKey: row.gameKey,
     lang: row.lang,
     matchAllLanguages: row.matchAllLanguages,
+    matchLanguages: row.matchLanguages,
   };
   const [imageResult, textResult] = await Promise.all([
     findCardMatches({

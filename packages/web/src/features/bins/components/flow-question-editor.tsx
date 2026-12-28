@@ -86,7 +86,7 @@ export function FlowQuestionEditor() {
       {drawsQuestion && config && (
         <section
           aria-labelledby="flow-question-title"
-          className="flex flex-col gap-2 rounded-card bg-card p-3"
+          className="flex flex-col gap-2 rounded-card border bg-card p-3"
         >
           <div className="flex items-center gap-1.5">
             <h2

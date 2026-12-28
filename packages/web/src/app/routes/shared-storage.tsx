@@ -3,7 +3,7 @@ import { verifyStorageShareLink } from "@/features/storage/api/storage-share-lin
 import { StorageCardBrowser } from "@/features/public-cards/components/storage-card-browser";
 import { PriceSourceProvider } from "@/hooks/use-price-source";
 import { ShareLinkStatusScreen } from "@/features/public-cards/components/share-link-status-screen";
-import type { SharedStorageLinkState } from "@/lib/interfaces/share-links";
+import type { ShareLinkPageProps, SharedStorageLinkState } from "@/lib/interfaces/share-links";
 import { publicQueryClient } from "@/lib/query-client";
 import {
   toConditionMultipliers,
@@ -14,9 +14,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
-function SharedStoragePageContent() {
+function SharedStoragePageContent({ subjectParam: givenSubjectParam }: ShareLinkPageProps) {
   const { t } = useTranslation("storage");
-  const { locationGuid: subjectParam } = useParams<{ locationGuid: string }>();
+  const params = useParams<{ locationGuid: string }>();
+  const subjectParam = givenSubjectParam ?? params.locationGuid;
   const credentials = usePublicShareLinkCredentials("storage", subjectParam);
   const locationGuid = credentials.status === "ready" ? credentials.subjectGuid : undefined;
   const token = credentials.status === "ready" ? credentials.token : null;
@@ -98,10 +99,10 @@ function SharedStoragePageContent() {
   );
 }
 
-export default function SharedStoragePage() {
+export default function SharedStoragePage(props: ShareLinkPageProps) {
   return (
     <QueryClientProvider client={publicQueryClient}>
-      <SharedStoragePageContent />
+      <SharedStoragePageContent {...props} />
     </QueryClientProvider>
   );
 }

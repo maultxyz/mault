@@ -5,6 +5,15 @@ import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { SettingsSection } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   SHORT_LINK_SKELETON_LINES,
   SHORT_LINK_SKELETON_TRAILING,
@@ -13,9 +22,14 @@ import { useCustomShortLinks } from "@/features/admin/api/use-custom-short-links
 import { CustomShortLinkDialog } from "@/features/admin/components/custom-short-link-dialog";
 import { copyWithToast } from "@/lib/clipboard";
 import { formatShortDate } from "@/lib/format";
-import type { CustomShortLink } from "@magic-vault/shared";
+import {
+  buildShortenerUrl,
+  resolveShortLinkBaseUrl,
+  shortLinkDomainName,
+  type CustomShortLink,
+} from "@magic-vault/shared";
 import { IconCopy, IconInfoCircle, IconLink, IconPlus } from "@tabler/icons-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function CustomShortLinksManager() {
@@ -25,8 +39,16 @@ export function CustomShortLinksManager() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogSession, setDialogSession] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState<CustomShortLink | null>(null);
-  const links = overview?.links ?? [];
-  const shortLinkBaseUrl = overview?.shortLinkBaseUrl ?? null;
+  const domainSelectId = useId();
+  const [chosenBaseUrl, setChosenBaseUrl] = useState<string | null>(null);
+  const canChooseDomain = useFeatureFlag("shortLinkDomainChoice");
+  const shortLinkBaseUrls = overview?.shortLinkBaseUrls ?? [];
+  const shortLinkBaseUrl =
+    resolveShortLinkBaseUrl(shortLinkBaseUrls, chosenBaseUrl) ?? overview?.shortLinkBaseUrl ?? null;
+  const links = (overview?.links ?? []).map((link) => ({
+    ...link,
+    shortUrl: shortLinkBaseUrl ? buildShortenerUrl(shortLinkBaseUrl, link.code) : link.shortUrl,
+  }));
 
   function openDialog(link: CustomShortLink | null) {
     setDialogLink(link);
@@ -69,6 +91,24 @@ export function CustomShortLinksManager() {
 
       {overview?.enabled && links.length === 0 && (
         <EmptyState size="compact" icon={IconLink} title={t("shortLinks.empty")} />
+      )}
+
+      {canChooseDomain && shortLinkBaseUrl && shortLinkBaseUrls.length > 1 && (
+        <Field>
+          <FieldLabel htmlFor={domainSelectId}>{t("shortLinks.domainLabel")}</FieldLabel>
+          <Select value={shortLinkBaseUrl} onValueChange={setChosenBaseUrl}>
+            <SelectTrigger id={domainSelectId}>
+              <SelectValue>{shortLinkDomainName(shortLinkBaseUrl)}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {shortLinkBaseUrls.map((baseUrl) => (
+                <SelectItem key={baseUrl} value={baseUrl}>
+                  {shortLinkDomainName(baseUrl)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
       )}
 
       {links.length > 0 && (

@@ -19,6 +19,7 @@ import {
 import { useFoilOptions } from "@/features/cards/api/use-foil-options";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { ForcedSetSubmenu } from "@/features/scanner/components/forced-set-submenu";
+import { ScanLanguageSubmenu } from "@/features/scanner/components/scan-language-submenu";
 import { ScanOptionsSubmenuTrigger } from "@/features/scanner/components/scan-options-submenu-trigger";
 import { forcedSetSummary } from "@/features/scanner/lib/forced-set-summary";
 import { FOIL_NONE_VALUE } from "@/lib/constants/scanner";
@@ -147,6 +148,7 @@ export function ScanOptionsMenu({
             </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
+        <ScanLanguageSubmenu />
         <ForcedSetSubmenu
           open={setSubmenuOpen}
           onOpenChange={onSetSubmenuOpenChange}

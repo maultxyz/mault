@@ -33,7 +33,10 @@ import IconBoltOff from "@tabler/icons-react-native/IconBoltOff";
 import IconSun from "@tabler/icons-react-native/IconSun";
 import IconSunOff from "@tabler/icons-react-native/IconSunOff";
 import IconStar from "@tabler/icons-react-native/IconStar";
+import IconStarFilled from "@tabler/icons-react-native/IconStarFilled";
+import IconCalendarEvent from "@tabler/icons-react-native/IconCalendarEvent";
 import IconClock from "@tabler/icons-react-native/IconClock";
+import IconLock from "@tabler/icons-react-native/IconLock";
 import IconArrowsShuffle from "@tabler/icons-react-native/IconArrowsShuffle";
 import IconSwitchHorizontal from "@tabler/icons-react-native/IconSwitchHorizontal";
 import IconLanguage from "@tabler/icons-react-native/IconLanguage";
@@ -86,6 +89,7 @@ import IconPencil from "@tabler/icons-react-native/IconPencil";
 import IconPlayerPause from "@tabler/icons-react-native/IconPlayerPause";
 import IconPlayerPlay from "@tabler/icons-react-native/IconPlayerPlay";
 import IconPlugConnected from "@tabler/icons-react-native/IconPlugConnected";
+import IconMinus from "@tabler/icons-react-native/IconMinus";
 import IconPlus from "@tabler/icons-react-native/IconPlus";
 import IconRefresh from "@tabler/icons-react-native/IconRefresh";
 import IconScan from "@tabler/icons-react-native/IconScan";
@@ -109,6 +113,8 @@ import IconX from "@tabler/icons-react-native/IconX";
 export const ICONS = {
   account: IconUserCircle,
   clock: IconClock,
+  calendar: IconCalendarEvent,
+  lock: IconLock,
   adjust: IconAdjustments,
   connection: IconPlugConnected,
   layout: IconLayoutGrid,
@@ -174,6 +180,7 @@ export const ICONS = {
   photoOff: IconPhotoOff,
   play: IconPlayerPlay,
   plus: IconPlus,
+  minus: IconMinus,
   refresh: IconRefresh,
   rules: IconArrowsSplit2,
   scan: IconScan,
@@ -184,6 +191,8 @@ export const ICONS = {
   spray: IconSpray,
   gift: IconGift,
   stamp: IconStar,
+  star: IconStar,
+  starFilled: IconStarFilled,
   selfTest: IconChecks,
   sorter: IconCpu,
   stats: IconChartBar,

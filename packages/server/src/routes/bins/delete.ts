@@ -3,7 +3,8 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { binSets } from "../../db/schema";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
-import { loadSets } from "./shared";
+import { activateScanPreset } from "../../lib/scan-targets";
+import { loadSets, shownBinSetQuery } from "./shared";
 
 export const deleteBinSetRoute = new Hono<AppEnv>().delete(
   "/:guid",
@@ -20,13 +21,20 @@ export const deleteBinSetRoute = new Hono<AppEnv>().delete(
             eq(binSets.orgId, orgId),
             eq(binSets.isDeleted, false),
           ),
-        columns: { id: true },
+        columns: { id: true, gameId: true, isActive: true },
       });
       if (!target) return { message: "Set not found.", success: false };
       await tx
         .update(binSets)
         .set({ isDeleted: true, isActive: false })
         .where(eq(binSets.id, target.id));
+      if (target.isActive) {
+        const nextPreset = await tx.query.binSets.findFirst({
+          ...shownBinSetQuery(orgId, target.gameId),
+          columns: { guid: true },
+        });
+        if (nextPreset?.guid) await activateScanPreset(tx, orgId, nextPreset.guid);
+      }
       return loadSets(tx, orgId);
     });
     return c.json(result);

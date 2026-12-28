@@ -16,6 +16,7 @@ import { InitialBadge } from "@/components/ui/initial-badge";
 import { Surface } from "@/components/ui/surface";
 import { useRole } from "@/hooks/use-role";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useQueuedOperationsEnabled } from "@/features/bulk-jobs/api/use-queued-operations-enabled";
 import { useSetupGuideEnabled } from "@/features/onboarding/api/use-setup-guide-enabled";
 import { usePublishedOrgProfileUrl } from "@/features/org-profile/api/use-published-org-profile-url";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
@@ -27,6 +28,7 @@ import { signOutAndForgetPushDevice } from "@/features/push-notifications/lib/si
 import { useSession } from "@/lib/auth/session";
 import { WEB_PRIVACY_POLICY_PATH, WEB_TERMS_OF_USE_PATH } from "@/lib/constants/auth";
 import { API_BASE, WEB_URL } from "@/lib/constants/config";
+import { BACKGROUND_TASKS_PATHNAME } from "@/lib/constants/bulk-jobs";
 import { SETUP_GUIDE_PATH } from "@/lib/constants/onboarding";
 import { PROFILE_INITIAL_BADGE_SIZE } from "@/lib/constants/account";
 import { SPACING } from "@/lib/constants/theme";
@@ -42,6 +44,7 @@ export default function MenuScreen() {
   const sorter = useSorter();
   const hasBusinessTools = useHasBusinessTools();
   const isSetupGuideEnabled = useSetupGuideEnabled();
+  const showsBackgroundTasks = useQueuedOperationsEnabled();
   const publicProfileUrl = usePublishedOrgProfileUrl();
   const confirmSignOut = () =>
     Alert.alert(
@@ -152,6 +155,14 @@ export default function MenuScreen() {
           />
           {publicProfileUrl ? (
             <ListRow icon="external" title={t("account.viewPublicProfile")} onPress={() => void Linking.openURL(publicProfileUrl)} />
+          ) : null}
+          {showsBackgroundTasks ? (
+            <ListRow
+              icon="clock"
+              title={t("bulkJobs.page.title")}
+              subtitle={t("bulkJobs.page.description")}
+              onPress={() => router.push(BACKGROUND_TASKS_PATHNAME)}
+            />
           ) : null}
           <ListRow icon="health" title={t("health.title")} subtitle={t("health.subtitle")} onPress={() => router.push("/health")} />
           {isStaff ? (

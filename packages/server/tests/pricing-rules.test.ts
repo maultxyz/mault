@@ -2,16 +2,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   cardSellPrice,
+  DEFAULT_CONDITION_MULTIPLIERS,
   DEFAULT_SELL_PRICE_CONFIG,
   describePricingRule,
   EMPTY_CARD_SELL_RULE,
   FALLBACK_PRICING_RULE_ID,
   sellPricingRules,
   evaluatePricingRules,
+  formValuesToPricingRule,
   mergeSellPriceConfigUpdate,
+  pricedCollectionOptions,
   pricingInputsForCurrency,
+  pricingRuleToFormValues,
   toAutoRepriceRun,
   toSellPriceConfig,
+  type Game,
   type PricingRule,
   type RepriceCardInputs,
   type SellPriceConfig,
@@ -21,6 +26,8 @@ import type { RepriceCardRow } from "../src/lib/interfaces/reprice";
 
 const RULE_A = "11111111-1111-4111-8111-111111111111";
 const RULE_B = "22222222-2222-4222-8222-222222222222";
+const COLLECTION_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const COLLECTION_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
 function rule(overrides: {
   id?: string;
@@ -34,6 +41,7 @@ function rule(overrides: {
     isEnabled: overrides.isEnabled ?? true,
     match: {
       gameKeys: [],
+      collectionGuids: [],
       setCodes: [],
       rarities: [],
       finish: "any",
@@ -65,6 +73,7 @@ function rule(overrides: {
 function card(overrides: Partial<RepriceCardInputs> = {}): RepriceCardInputs {
   return {
     gameKey: "mtg",
+    collectionGuid: COLLECTION_A,
     setCode: "neo",
     rarity: "rare",
     isFoil: false,
@@ -94,7 +103,7 @@ test("the first enabled matching rule wins", () => {
     rule({ id: RULE_B, match: { setCodes: ["NEO"] }, price: { inputs: ["tcgLow"] } }),
     rule({ id: RULE_A, price: { inputs: ["ckRetail"] } }),
   ];
-  assert.deepEqual(evaluatePricingRules(card(), rules, "USD"), { price: 8, ruleId: RULE_B });
+  assert.deepEqual(evaluatePricingRules(card(), rules, "USD"), { price: 8, ruleId: RULE_B, limit: null });
 });
 
 test("a language filter matches the copy's language", () => {
@@ -118,6 +127,47 @@ test("stored rules without languages match every language and old app saves keep
   assert.deepEqual(fromOldApp.rules[0]?.match.languages, ["ja"]);
 });
 
+test("a collection filter only prices cards in those collections", () => {
+  const showcaseOnly = [rule({ match: { collectionGuids: [COLLECTION_A] } })];
+  assert.equal(evaluatePricingRules(card(), showcaseOnly, "USD")?.price, 8);
+  assert.equal(evaluatePricingRules(card({ collectionGuid: COLLECTION_B }), showcaseOnly, "USD"), null);
+  assert.equal(evaluatePricingRules(card({ collectionGuid: null }), showcaseOnly, "USD"), null);
+  const values = pricingRuleToFormValues(showcaseOnly[0]);
+  assert.equal(values.coversAllCards, false);
+  assert.deepEqual(formValuesToPricingRule(RULE_A, values).match.collectionGuids, [COLLECTION_A]);
+  assert.deepEqual(
+    formValuesToPricingRule(RULE_A, { ...values, coversAllCards: true }).match.collectionGuids,
+    [],
+  );
+});
+
+test("saves from apps that don't know the collection filter keep it", () => {
+  const { collectionGuids: _collectionGuids, ...oldMatch } = rule({}).match;
+  assert.deepEqual(toSellPriceConfig({ rules: [{ ...rule({}), match: oldMatch }] }).rules[0]?.match.collectionGuids, []);
+  const stored = toSellPriceConfig({ rules: [rule({ match: { collectionGuids: [COLLECTION_A] } })] });
+  const fromOldApp = mergeSellPriceConfigUpdate(stored, { rules: [{ ...rule({}), match: oldMatch }] }, new Date());
+  assert.deepEqual(fromOldApp.rules[0]?.match.collectionGuids, [COLLECTION_A]);
+  const cleared = mergeSellPriceConfigUpdate(stored, { rules: [rule({})] }, new Date());
+  assert.deepEqual(cleared.rules[0]?.match.collectionGuids, []);
+});
+
+test("collection options follow the chosen game and keep selected and deleted collections", () => {
+  const magic = { key: "mtg" } as Game;
+  const pokemon = { key: "pokemon" } as Game;
+  const collections = [
+    { guid: COLLECTION_A, name: "Magic stock", game: magic },
+    { guid: COLLECTION_B, name: "Pokemon stock", game: pokemon },
+    { guid: "c", name: "My own", game: magic, isPrivate: true },
+    { guid: "d", name: "All games", game: null },
+  ];
+  const guids = (gameKey: string, selected: string[] = []) =>
+    pricedCollectionOptions(collections, gameKey, selected).map((option) => option.guid);
+  assert.deepEqual(guids(""), [COLLECTION_A, COLLECTION_B]);
+  assert.deepEqual(guids("mtg"), [COLLECTION_A]);
+  assert.deepEqual(guids("mtg", [COLLECTION_B]), [COLLECTION_A, COLLECTION_B]);
+  assert.deepEqual(pricedCollectionOptions(collections, "mtg", ["gone"]).at(-1), { guid: "gone", name: null });
+});
+
 test("inputs fall back in order and a rule without any input falls through", () => {
   const noLow = card({ prices: { ...card().prices, tcgLow: null } });
   assert.equal(
@@ -125,7 +175,7 @@ test("inputs fall back in order and a rule without any input falls through", () 
     10,
   );
   const rules = [rule({ id: RULE_A, price: { inputs: ["tcgLow"] } }), rule({ id: RULE_B, price: { inputs: ["ckRetail"] } })];
-  assert.deepEqual(evaluatePricingRules(noLow, rules, "USD"), { price: 12, ruleId: RULE_B });
+  assert.deepEqual(evaluatePricingRules(noLow, rules, "USD"), { price: 12, ruleId: RULE_B, limit: null });
 });
 
 test("inputs in another currency are never used", () => {
@@ -140,9 +190,53 @@ test("adjustments, floors, cost margin, bounds and rounding apply in order", () 
   const withCost = rule({ price: { inputs: ["tcgLow"], minMarginOverCostPercent: 50 } });
   assert.equal(evaluatePricingRules(card({ cost: 6 }), [withCost], "USD")?.price, 9);
   const capped = rule({ price: { inputs: ["ckRetail"], maxPrice: 11, rounding: "ninetyNine" } });
-  assert.equal(evaluatePricingRules(card(), [capped], "USD")?.price, 11.99);
+  assert.equal(evaluatePricingRules(card(), [capped], "USD")?.price, 11);
   const minimum = rule({ price: { inputs: ["tcgLow"], adjustAmount: -10, minPrice: 0.25 } });
   assert.equal(evaluatePricingRules(card(), [minimum], "USD")?.price, 0.25);
+});
+
+test("the cost margin wins over the highest price", () => {
+  const capped = rule({ price: { inputs: ["tcgLow"], maxPrice: 7, minMarginOverCostPercent: 50 } });
+  assert.equal(evaluatePricingRules(card({ cost: 6 }), [capped], "USD")?.price, 9);
+  assert.equal(evaluatePricingRules(card({ cost: null }), [capped], "USD")?.price, 7);
+});
+
+test("a price between two value bands counts as its rounded price", () => {
+  const upTo499 = rule({ match: { maxBasePrice: 4.99 } });
+  const from5 = rule({ match: { minBasePrice: 5 } });
+  const between = card();
+  const halfCent = { ...between, prices: { ...between.prices, orgMarket: 4.995 } };
+  assert.equal(evaluatePricingRules(halfCent, [upTo499], "USD"), null);
+  assert.ok(evaluatePricingRules(halfCent, [from5], "USD"));
+});
+
+test("stamped and special finish copies use their own TCGplayer prices", () => {
+  const row: RepriceCardRow = {
+    id: 1, guid: "g", game_key: "pokemon", card_name: "Charizard", card_set: "base1", card_rarity: "Rare",
+    card_collector_number: "4", is_foil: false, condition: "NM", copy_language: "en",
+    sell_markup_percent: null, sell_price_fixed: null, sell_price_currency: null,
+    rule_sell_price: null, rule_sell_currency: null, rule_sell_rule_id: null, rule_priced_at: null,
+    acquisition_cost: null, acquisition_currency: null,
+    org_market: 10, current_source_price: 10, source_price_7_days_ago: null, source_price_30_days_ago: null,
+    tcg_price: 10, tcg_price_foil: 20, ck_price: null, ck_price_foil: null,
+    details: {
+      priceRange: { low: 8, mid: null, high: null, market: 10, directLow: null },
+      priceRangeFoil: { low: 15, mid: null, high: null, market: 20, directLow: null },
+      finishPrices: { "Reverse Holo": { priceFoil: 3, lowPriceFoil: 2 }, Older: { priceFoil: 4 } },
+      stampPrices: { "1st Edition": { price: 900, lowPrice: 700 } },
+    },
+  };
+  const inputsOf = (overrides: Partial<RepriceCardRow>) =>
+    repriceInputsFromRow({ ...row, ...overrides }, { source: "tcgplayer", conditionMultipliers: DEFAULT_CONDITION_MULTIPLIERS }, "USD").prices;
+  assert.deepEqual([inputsOf({}).tcgMarket, inputsOf({}).tcgLow], [10, 8]);
+  const stamped = inputsOf({ stamp: "1st Edition" });
+  assert.deepEqual([stamped.tcgMarket, stamped.tcgLow], [900, 700]);
+  const reverseHolo = inputsOf({ is_foil: true, foil_type: "Reverse Holo" });
+  assert.deepEqual([reverseHolo.tcgMarket, reverseHolo.tcgLow], [3, 2]);
+  const unlistedFinish = inputsOf({ is_foil: true, foil_type: "Cosmos" });
+  assert.deepEqual([unlistedFinish.tcgMarket, unlistedFinish.tcgLow], [null, null]);
+  const storedBeforeLowPrices = inputsOf({ is_foil: true, foil_type: "Older" });
+  assert.deepEqual([storedBeforeLowPrices.tcgMarket, storedBeforeLowPrices.tcgLow], [4, null]);
 });
 
 test("match conditions cover finish, condition, price band, listings and trend", () => {
@@ -208,8 +302,8 @@ test("the everything-else rule prices cards no other rule fits", () => {
   const config = toSellPriceConfig({ defaultMarkupPercent: 10, rounding: "none" });
   const foilOnly = rule({ match: { finish: "foil" }, price: { inputs: ["tcgLow"] } });
   const rules = sellPricingRules({ ...config, rules: [foilOnly] });
-  assert.deepEqual(evaluatePricingRules(card({ isFoil: true }), rules, "USD"), { price: 8, ruleId: RULE_A });
-  assert.deepEqual(evaluatePricingRules(card(), rules, "USD"), { price: 11, ruleId: FALLBACK_PRICING_RULE_ID });
+  assert.deepEqual(evaluatePricingRules(card({ isFoil: true }), rules, "USD"), { price: 8, ruleId: RULE_A, limit: null });
+  assert.deepEqual(evaluatePricingRules(card(), rules, "USD"), { price: 11, ruleId: FALLBACK_PRICING_RULE_ID, limit: null });
   const fallbackWithFilters = toSellPriceConfig({ fallbackRule: { ...rule({ match: { finish: "foil" } }) } });
   assert.equal(fallbackWithFilters.fallbackRule.match.finish, "any");
   assert.equal(fallbackWithFilters.fallbackRule.id, FALLBACK_PRICING_RULE_ID);
@@ -275,6 +369,7 @@ test("rules are described in plain language for both apps", () => {
       values ? `${key}:${JSON.stringify(values)}` : key,
     formatPrice: (value: number) => `$${value.toFixed(2)}`,
     gameName: () => "Magic",
+    collectionName: () => "Show case",
   };
   const description = describePricingRule(
     rule({

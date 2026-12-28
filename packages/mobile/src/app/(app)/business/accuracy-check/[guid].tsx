@@ -25,9 +25,11 @@ import {
   completeAccuracyCheck,
   recordAccuracySample,
 } from "@/features/business/api/accuracy";
+import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { AccuracyVerdictButton } from "@/features/business/components/accuracy-verdict-button";
 import { SpotCheckSkeleton } from "@/features/business/components/accuracy-skeletons";
 import { formatAccuracyPercent, formatAccuracyRange } from "@/features/business/lib/accuracy-format";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { ACCURACY_STATUS_TONES, BUSINESS_ACCURACY_QUERY_KEY } from "@/lib/constants/business";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
@@ -38,6 +40,7 @@ export default function SpotCheckScreen() {
   const locale = i18n.language;
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const access = useQuery(businessAccessQueryOptions(useActiveOrgId()));
   const checkQuery = useQuery(accuracyCheckQueryOptions(guid));
   const check = checkQuery.data;
   const [index, setIndex] = useState<number | null>(null);
@@ -117,6 +120,7 @@ export default function SpotCheckScreen() {
   const current = Math.max(0, Math.min(index ?? (firstOpen === -1 ? 0 : firstOpen), total - 1));
   const sample = check.samples[current];
   const isOpen = check.status === "open";
+  const canRecord = isOpen && !!access.data?.canRunSpotChecks;
   const wrong = check.samples.filter((entry) => entry.result === "incorrect");
 
   const markSample = (result: AccuracySampleResult) => {
@@ -145,7 +149,7 @@ export default function SpotCheckScreen() {
         />
       }
       footer={
-        isOpen && sample?.card ? (
+        canRecord && sample?.card ? (
           <View style={{ flexDirection: "row", gap: SPACING.sm }}>
             <AccuracyVerdictButton
               label={t("business.accuracy.markWrong")}
@@ -169,7 +173,7 @@ export default function SpotCheckScreen() {
     >
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACING.sm }}>
         <Pill label={t(`business.accuracy.status.${check.status}`)} tone={ACCURACY_STATUS_TONES[check.status]} />
-        {isOpen ? (
+        {canRecord ? (
           <Button
             size="sm"
             variant="secondary"

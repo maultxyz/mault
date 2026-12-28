@@ -8,6 +8,7 @@ export interface StorageLocationRow {
   label_short_code: string | null;
   capacity: number | null;
   batch_size: number | null;
+  is_private: boolean;
   used_slots: number;
 }
 
@@ -82,4 +83,17 @@ export interface StoredCardNavigationRow {
 export interface StorageLocationSizes {
   capacity: number | null | undefined;
   batchSize: number | null | undefined;
+}
+
+export interface FillClaimBin {
+  id: number;
+  binNumber: number;
+  claimedStorageLocationId: number | null;
+  canClaim: boolean;
+  cardCount?: number;
+}
+
+export interface BinCardCountRow {
+  bin_number: number;
+  card_count: number;
 }

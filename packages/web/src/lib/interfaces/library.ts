@@ -2,7 +2,7 @@ import type { ValueChange } from "@magic-vault/shared";
 import type { LIBRARY_COLLECTION_SORTS } from "@/lib/constants/library";
 import type { ReactNode } from "react";
 
-export type LibraryView = "collections" | "storage" | "trades";
+export type LibraryView = "collections" | "storage" | "trades" | "lookingFor";
 
 export interface LibraryViewTabsProps {
   value: LibraryView;
@@ -15,14 +15,7 @@ export interface LibraryPageHeaderProps {
   children?: ReactNode;
 }
 
-export type LibraryValueMode = "value" | "change";
-
 export type LibraryCollectionSort = (typeof LIBRARY_COLLECTION_SORTS)[number];
-
-export interface LibraryValueModeSwitchProps {
-  value: LibraryValueMode;
-  onChange: (value: LibraryValueMode) => void;
-}
 
 export interface CollectionChangeTrendProps {
   values: number[];
@@ -58,4 +51,8 @@ export interface LibraryCollectionSelectionBarProps {
   allSelected: boolean;
   onToggleAll: () => void;
   onFinished: () => void;
+}
+
+export interface CollectionValueCardProps {
+  collectionGuid: string;
 }

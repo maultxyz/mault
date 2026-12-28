@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CONTROL_CARD_UNCHANGED } from "@/lib/constants/control-cards";
+import { CONTROL_CARD_UNCHANGED } from "@magic-vault/shared";
 import type {
   ControlCardOption,
   ControlCardSelectFieldProps,

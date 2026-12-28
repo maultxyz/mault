@@ -57,7 +57,7 @@ export function CardScanTimeline({
             className="flex flex-col gap-2"
           >
             <div
-              className="sticky z-40 flex items-center gap-3 bg-background/80 py-1.5 backdrop-blur-2xl"
+              className="sticky z-40 flex items-center gap-3 bg-background/95 py-1.5"
               style={{ top: stickyHeaderTopOffset }}
             >
               <div aria-hidden className="h-px flex-1 bg-border" />

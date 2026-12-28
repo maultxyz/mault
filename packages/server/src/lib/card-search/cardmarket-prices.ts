@@ -1,6 +1,8 @@
-import type {
-  PlayingCard,
-  PlayingCardCardmarketPrice,
+import {
+  FIRST_EDITION_STAMP,
+  UNLIMITED_EDITION_STAMP,
+  type PlayingCard,
+  type PlayingCardCardmarketPrice,
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../db";
@@ -72,6 +74,70 @@ function hasPrice(price: PlayingCardCardmarketPrice): boolean {
   return price.avg != null || price.trend != null || price.low != null;
 }
 
+function cardmarketMarketPrice(
+  price: PlayingCardCardmarketPrice | null | undefined,
+): number | null {
+  return price?.avg ?? price?.trend ?? null;
+}
+
+export function foilOnlyCardmarketPrice(
+  pricing: Pick<CardmarketPricing, "listsFoilOnlyCardsAsRegular"> | undefined,
+  { hasSeveralFoilTypes }: Pick<PlayingCard, "hasSeveralFoilTypes">,
+  regular: PlayingCardCardmarketPrice | undefined,
+  foil: PlayingCardCardmarketPrice | undefined,
+): PlayingCardCardmarketPrice | undefined {
+  if (pricing?.listsFoilOnlyCardsAsRegular === "always") return regular;
+  if (hasSeveralFoilTypes) return undefined;
+  return pricing?.listsFoilOnlyCardsAsRegular === "whenSoleFinish" ? regular : foil;
+}
+
+function isPricedByEdition(card: PlayingCard): boolean {
+  return !!card.stampPrices?.[FIRST_EDITION_STAMP] && !!card.stampPrices[UNLIMITED_EDITION_STAMP];
+}
+
+function knownFoilTypes(card: PlayingCard): Set<string> {
+  return new Set([
+    ...(card.foilTypes ?? []),
+    ...(card.mainFoilTypes ?? []),
+    ...Object.keys(card.finishPrices ?? {}),
+    ...(card.foilOnlyFoilType ? [card.foilOnlyFoilType] : []),
+  ]);
+}
+
+function withFoilTypePriceEur(
+  card: PlayingCard,
+  foilType: string,
+  priceEurFoil: number,
+): PlayingCard["finishPrices"] {
+  return {
+    ...card.finishPrices,
+    [foilType]: { ...card.finishPrices?.[foilType], priceEurFoil },
+  };
+}
+
+function withFoilColumnPrices<T extends PlayingCard>(
+  card: T,
+  foilType: string,
+  regular: PlayingCardCardmarketPrice | undefined,
+  foil: PlayingCardCardmarketPrice | undefined,
+): T {
+  const foilTypes = knownFoilTypes(card);
+  const comesInFoilType = foilTypes.has(foilType) && card.foilOnlyFoilType !== foilType;
+  const cardmarketPriceFoil = comesInFoilType ? foil : undefined;
+  const priceEurFoil = cardmarketMarketPrice(cardmarketPriceFoil);
+  return {
+    ...card,
+    priceEur: cardmarketMarketPrice(regular),
+    priceEurFoil: foilTypes.size === 1 ? priceEurFoil : null,
+    finishPrices:
+      priceEurFoil == null
+        ? card.finishPrices
+        : withFoilTypePriceEur(card, foilType, priceEurFoil),
+    cardmarketPrice: regular ?? card.cardmarketPrice,
+    cardmarketPriceFoil,
+  };
+}
+
 export async function applyCardmarketPrices<T extends PlayingCard>(
   adapter: CardSearchAdapter,
   cards: T[],
@@ -90,42 +156,48 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
   const byProduct = new Map(rows.map((row) => [row.productId, row]));
 
   return cards.map((card, i) => {
-    const products = productIdsByCard[i].flatMap((productId) => {
-      const row = byProduct.get(productId);
-      return row ? [row] : [];
-    });
-    if (products.length === 0) return card;
+    const row = byProduct.get(onlyPriceRecord(productIdsByCard[i]) ?? -1);
+    if (!row) return card;
+    if (pricing.hasOneProductForAllEditions && isPricedByEdition(card)) return card;
 
-    const regular = onlyPriceRecord(
-      products
-        .map((row) => ({
-          productId: row.productId,
-          low: row.low,
-          trend: row.trend,
-          avg: row.avg,
-          avg7: row.avg7,
-          avg30: row.avg30,
-        }))
-        .filter(hasPrice),
-    );
-    const foil = onlyPriceRecord(
-      products
-        .map((row) => ({
-          productId: row.productId,
-          low: row.lowFoil,
-          trend: row.trendFoil,
-          avg: row.avgFoil,
-          avg7: row.avg7Foil,
-          avg30: row.avg30Foil,
-        }))
-        .filter(hasPrice),
+    const regularPrice = {
+      productId: row.productId,
+      low: row.low,
+      trend: row.trend,
+      avg: row.avg,
+      avg7: row.avg7,
+      avg30: row.avg30,
+    };
+    const foilPrice = {
+      productId: row.productId,
+      low: row.lowFoil,
+      trend: row.trendFoil,
+      avg: row.avgFoil,
+      avg7: row.avg7Foil,
+      avg30: row.avg30Foil,
+    };
+    const regular = hasPrice(regularPrice) ? regularPrice : undefined;
+    const foil = hasPrice(foilPrice) ? foilPrice : undefined;
+    const priced = pricing.foilColumnFoilType
+      ? withFoilColumnPrices(card, pricing.foilColumnFoilType, regular, foil)
+      : {
+          ...card,
+          priceEur: cardmarketMarketPrice(regular),
+          priceEurFoil: cardmarketMarketPrice(foil),
+          cardmarketPrice: regular ?? card.cardmarketPrice,
+          cardmarketPriceFoil: foil ?? card.cardmarketPriceFoil,
+        };
+    if (!card.foilOnlyFoilType) return priced;
+    const onlyFinishPrice = cardmarketMarketPrice(
+      foilOnlyCardmarketPrice(pricing, card, regular, foil),
     );
     return {
-      ...card,
-      priceEur: regular?.avg ?? regular?.trend ?? card.priceEur,
-      priceEurFoil: foil?.avg ?? foil?.trend ?? card.priceEurFoil,
-      cardmarketPrice: regular ?? card.cardmarketPrice,
-      cardmarketPriceFoil: foil ?? card.cardmarketPriceFoil,
+      ...priced,
+      priceEur: null,
+      finishPrices:
+        onlyFinishPrice == null
+          ? priced.finishPrices
+          : withFoilTypePriceEur(priced, card.foilOnlyFoilType, onlyFinishPrice),
     };
   });
 }

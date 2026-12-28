@@ -1,4 +1,4 @@
-import { LANGUAGE_LABELS } from "@magic-vault/shared";
+import { collectionLanguageForMatching, LANGUAGE_LABELS } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
@@ -19,8 +19,11 @@ import { SwitchRow } from "@/components/ui/switch-row";
 import { SwitchRowSkeleton } from "@/components/ui/switch-row-skeleton";
 import { TextField } from "@/components/ui/text-field";
 import { checkCollectionName, collectionsQueryOptions, updateCollection } from "@/features/collections/api/collections";
+import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
+import { MatchLanguagesField } from "@/features/collections/components/match-languages-field";
 import { gameLanguagesQueryOptions } from "@/features/games/api/games";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
@@ -33,21 +36,28 @@ export default function EditCollectionScreen() {
   const { t } = useTranslation();
   const colors = useTheme();
   const queryClient = useQueryClient();
-  const options = collectionsQueryOptions(useActiveOrgId());
+  const orgId = useActiveOrgId();
+  const options = collectionsQueryOptions(orgId);
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const canChooseMatchLanguages = billing?.featureFlags?.collectionMatchLanguages === true;
   const { data: collections, isPending: collectionsPending } = useQuery(options);
   const collection = collections?.find((c) => c.guid === guid);
   const [languageSheetOpen, setLanguageSheetOpen] = useState(false);
+  const canMarkPrivate = usePrivateInventoryEnabled();
   const form = useForm<EditCollectionFormValues>({
     resolver: zodResolver(editCollectionFormSchema),
     values: {
       name: collection?.name ?? "",
       lang: collection?.lang ?? "",
       matchAllLanguages: collection?.matchAllLanguages ?? false,
+      matchLanguages: collection?.matchLanguages ?? [],
+      isPrivate: collection?.isPrivate === true,
     },
     resetOptions: { keepDirtyValues: true },
   });
   const name = form.watch("name");
   const lang = form.watch("lang");
+  const matchesAllLanguages = form.watch("matchAllLanguages");
   const { data: syncedLanguages = [] } = useQuery(gameLanguagesQueryOptions(collection?.game?.guid ?? null));
   const languages = useMemo(() => {
     const available = new Set(syncedLanguages);
@@ -66,7 +76,9 @@ export default function EditCollectionScreen() {
       await queryClient.cancelQueries({ queryKey: options.queryKey });
       const previous = queryClient.getQueryData(options.queryKey);
       queryClient.setQueryData(options.queryKey, (current) =>
-        current?.map((item) => (item.guid === guid ? { ...item, ...values } : item)),
+        current?.map((item) =>
+          item.guid === guid ? { ...item, ...values, isPrivate: values.isPrivate || undefined } : item,
+        ),
       );
       return { previous };
     },
@@ -113,7 +125,13 @@ export default function EditCollectionScreen() {
             loading={save.isPending}
             disabled={!form.formState.isDirty}
             onPress={form.handleSubmit((values) => {
-              if (nameAvailable) save.mutate({ ...values, name: values.name.trim() });
+              if (nameAvailable) {
+                save.mutate({
+                  ...values,
+                  name: values.name.trim(),
+                  lang: collectionLanguageForMatching(values, collection.game?.key, languages),
+                });
+              }
             })}
           />
         }
@@ -139,13 +157,6 @@ export default function EditCollectionScreen() {
             />
           )}
         />
-        <SelectField
-          label={t("collections.langLabel")}
-          value={lang ? (LANGUAGE_LABELS[lang] ?? lang) : null}
-          placeholder={t("collections.langPlaceholder")}
-          disabled={languages.length <= 1}
-          onPress={() => setLanguageSheetOpen(true)}
-        />
         <Controller
           control={form.control}
           name="matchAllLanguages"
@@ -159,9 +170,45 @@ export default function EditCollectionScreen() {
                 disabled={languages.length <= 1}
                 onValueChange={field.onChange}
               />
+              {canChooseMatchLanguages && field.value && languages.length > 1 ? (
+                <Controller
+                  control={form.control}
+                  name="matchLanguages"
+                  render={({ field: languagesField }) => (
+                    <MatchLanguagesField
+                      languages={languages}
+                      value={languagesField.value}
+                      onChange={languagesField.onChange}
+                    />
+                  )}
+                />
+              ) : null}
             </View>
           )}
         />
+        {matchesAllLanguages ? null : (
+          <SelectField
+            label={t("collections.langLabel")}
+            value={lang ? (LANGUAGE_LABELS[lang] ?? lang) : null}
+            placeholder={t("collections.langPlaceholder")}
+            disabled={languages.length <= 1}
+            onPress={() => setLanguageSheetOpen(true)}
+          />
+        )}
+        {canMarkPrivate ? (
+          <Controller
+            control={form.control}
+            name="isPrivate"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("collections.privateLabel")}
+                description={t("collections.privateDescription")}
+                value={field.value}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        ) : null}
       </PinnedActionsLayout>
       <OptionSheet
         visible={languageSheetOpen}

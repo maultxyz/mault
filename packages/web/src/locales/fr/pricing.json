@@ -1,0 +1,410 @@
+{
+  "meta": {
+    "title": "Tarifs : comparez toutes les offres | Mault",
+    "description": "Comparez les offres Free, Enthusiast et Business : limites de scan, tri, rangement, achat et vente, rapports, accès API et plus."
+  },
+  "getStarted": "Commencer gratuitement",
+  "hero": {
+    "title": "Commencez gratuitement. Ajoutez le reste au besoin.",
+    "description": "Toutes les offres utilisent la même application. Voyez exactement ce qui change avant de choisir.",
+    "compare": "Comparer toutes les fonctionnalités"
+  },
+  "plansHeading": "Offres",
+  "comparison": {
+    "heading": "Toutes les différences, côte à côte",
+    "subtitle": "Toutes les limites et fonctionnalités, et les offres qui les incluent.",
+    "feature": "Fonctionnalité",
+    "groupLinks": "Aller à un groupe de fonctionnalités",
+    "loading": "Chargement du détail des offres…",
+    "onlyDifferences": "Afficher seulement les différences",
+    "shownCount": "{{shown}} fonctionnalités sur {{total}}",
+    "cells": {
+      "unlimited": "Illimité",
+      "included": "Inclus",
+      "notIncluded": "Non inclus"
+    },
+    "groups": {
+      "scanning": "Scan",
+      "sorting": "Tri",
+      "collection": "Votre collection",
+      "storage": "Rangement",
+      "sharing": "Échanges et partage",
+      "alerts": "Sons et alertes",
+      "buying": "Achat de cartes",
+      "selling": "Vente de cartes",
+      "marketplaces": "Places de marché",
+      "reports": "Rapports",
+      "team": "Équipe et intégrations"
+    },
+    "rows": {
+      "dailyScans": {
+        "title": "Scans de cartes par jour",
+        "description": "Le nombre de cartes que vous pouvez scanner chaque jour, par trieuse, téléphone ou photo."
+      },
+      "connectedSorters": {
+        "title": "Trieuses connectées simultanément",
+        "description": "Pilotez plusieurs trieuses depuis un seul navigateur, chacune avec sa caméra et sa collection."
+      },
+      "games": {
+        "title": "Tous les jeux de cartes pris en charge",
+        "description": "Magic, Pokémon, Yu-Gi-Oh!, Lorcana, One Piece et tous les autres."
+      },
+      "recognition": {
+        "title": "Reconnaissance visuelle",
+        "description": "Trouve l'impression exacte à partir de l'image, avec la lecture du texte en renfort."
+      },
+      "phoneScanning": {
+        "title": "Scan au téléphone",
+        "description": "Scannez à la main avec l'app iOS ou Android, sans trieuse."
+      },
+      "desktopApp": {
+        "title": "App de bureau",
+        "description": "Continue de trier même réduite, sous Windows et Linux."
+      },
+      "fullResolutionScanPhotos": {
+        "title": "Photos de scan en pleine résolution",
+        "description": "Enregistrez la photo de chaque carte à la pleine résolution de votre caméra, prête pour vos annonces."
+      },
+      "sortingRules": {
+        "title": "Règles de tri",
+        "description": "Répartissez les cartes dans les bacs selon la couleur, la rareté, l'extension, le type, le prix et plus."
+      },
+      "alphabetSort": {
+        "title": "Tri de A à Z",
+        "description": "Classez une pile par ordre alphabétique en quelques passages."
+      },
+      "deckPull": {
+        "title": "Extraction de decklist",
+        "description": "Collez une decklist dans un bac et sortez ces cartes pendant le scan."
+      },
+      "controlCards": {
+        "title": "Cartes de contrôle",
+        "description": "Des cartes QR imprimées qui changent la collection, les règles ou les options de scan en plein tri."
+      },
+      "sortByGame": {
+        "title": "Tri par jeu",
+        "description": "Séparez une pile mélangée, avec un bac par jeu de cartes."
+      },
+      "repacks": {
+        "title": "Créer des repacks",
+        "description": "Chaque bac remplit son propre pack à partir des créneaux que vous définissez."
+      },
+      "chaosSort": {
+        "title": "Tri chaos",
+        "description": "Remplissez les bacs l'un après l'autre, sans règles. Mault retient où va chaque carte."
+      },
+      "orderSort": {
+        "title": "Ordre de RI TCGplayer",
+        "description": "Triez une facture TCGplayer Direct dans vos bacs, dans l'ordre du bordereau."
+      },
+      "collections": {
+        "title": "Collections",
+        "description": "Le nombre de collections distinctes que vous pouvez tenir."
+      },
+      "marketPrices": {
+        "title": "Prix du marché quotidiens",
+        "description": "Les prix TCGplayer, Cardmarket ou Card Kingdom, ajustés selon l'état."
+      },
+      "collectionStats": {
+        "title": "Statistiques de collection",
+        "description": "Nombre de cartes, valeur totale et graphiques pour chaque collection."
+      },
+      "reviewQueue": {
+        "title": "Vérification des cartes incertaines",
+        "description": "Mault signale les correspondances dont il doute, et vous ne vérifiez que celles-là."
+      },
+      "reviewAutoCheck": {
+        "title": "Vérification auto",
+        "description": "Analyse à nouveau en haute précision les photos à vérifier et valide celles qui correspondent."
+      },
+      "bulkMoveRules": {
+        "title": "Déplacement par règles",
+        "description": "Déplacez une sélection en une fois, avec des règles qui choisissent la destination de chaque carte."
+      },
+      "importExport": {
+        "title": "Import et export",
+        "description": "Importez des cartes depuis d'autres apps et des decklists, et exportez vers les formats courants."
+      },
+      "exportRules": {
+        "title": "Export selon des règles",
+        "description": "N'exportez que les cartes qui correspondent à vos règles de couleur, de rareté, de prix et plus."
+      },
+      "customCsvExports": {
+        "title": "Exports CSV personnalisés",
+        "description": "Créez des modèles d'export avec vos colonnes, leur ordre et leurs en-têtes."
+      },
+      "scanPhotoZips": {
+        "title": "Photos de scan en ZIP",
+        "description": "Téléchargez les photos de toutes les cartes sélectionnées, recto et verso, dans un seul fichier ZIP."
+      },
+      "storageLocations": {
+        "title": "Emplacements de rangement",
+        "description": "Notez dans quelle boîte se trouve chaque carte, et sa position exacte."
+      },
+      "storageFill": {
+        "title": "Remplir les boîtes depuis les bacs",
+        "description": "Videz un bac plein dans une boîte en gardant l'ordre de la pile."
+      },
+      "storagePlanBins": {
+        "title": "Attribuer des boîtes aux bacs",
+        "description": "Choisissez les emplacements que chaque bac remplit."
+      },
+      "storageSearch": {
+        "title": "Recherche dans toutes les boîtes",
+        "description": "Retrouvez une carte dans tous vos emplacements et voyez la valeur de chaque boîte."
+      },
+      "storageLabels": {
+        "title": "Étiquettes de rangement",
+        "description": "Imprimez des étiquettes QR pour vos boîtes."
+      },
+      "storageLinks": {
+        "title": "Boîtes partagées",
+        "description": "Partagez un lien en lecture seule vers un seul emplacement."
+      },
+      "viewLinks": {
+        "title": "Liens de consultation",
+        "description": "Laissez n'importe qui suivre une collection en direct, sans se connecter."
+      },
+      "publicCardFinding": {
+        "title": "Recherche intelligente pour vos clients",
+        "description": "Les filtres suivent la recherche et les autres exemplaires d'une carte s'affichent."
+      },
+      "longShareLinks": {
+        "title": "Liens de consultation jusqu'à 30 jours",
+        "description": "Gardez vos liens de consultation ouverts pendant des jours au lieu d'une heure."
+      },
+      "tradeLinks": {
+        "title": "Liens et offres d'échange",
+        "description": "Les gens choisissent les cartes qu'ils veulent, et vous acceptez ou refusez leur offre."
+      },
+      "tradeCounterOffers": {
+        "title": "Contre-offres",
+        "description": "Répondez à une offre d'échange avec vos propres conditions."
+      },
+      "inPersonTrades": {
+        "title": "Échanges en personne",
+        "description": "Enregistrez un échange à la table et Mault calcule la différence."
+      },
+      "lookingForList": {
+        "title": "Liste de recherche",
+        "description": "Montrez aux visiteurs les cartes que vous cherchez, pour qu'ils puissent vous les proposer."
+      },
+      "profilePage": {
+        "title": "Page de profil",
+        "description": "Une page publique sur mault.xyz/@handle avec les cartes que vous voulez montrer."
+      },
+      "shopSubdomain": {
+        "title": "Votre propre sous-domaine",
+        "description": "Vos pages publiques à une adresse qui porte votre nom."
+      },
+      "customDomain": {
+        "title": "Votre propre domaine",
+        "description": "Reliez un domaine que vous possédez à vos pages publiques."
+      },
+      "customSounds": {
+        "title": "Clips sonores personnalisés",
+        "description": "Importez vos propres clips à jouer quand des cartes correspondantes sont triées."
+      },
+      "soundRules": {
+        "title": "Règles sonores",
+        "description": "Des règles qui décident quelles cartes jouent quel clip."
+      },
+      "ledRules": {
+        "title": "Règles de lumière",
+        "description": "Des règles qui font clignoter les lumières de la trieuse pour les cartes de votre choix."
+      },
+      "discordPosts": {
+        "title": "Publications Discord des scans",
+        "description": "Publiez les cartes scannées dans un salon de votre serveur."
+      },
+      "discordBot": {
+        "title": "Commandes du bot Discord",
+        "description": "Consultez des stats et montrez vos cartes avec des commandes slash."
+      },
+      "notificationRules": {
+        "title": "Règles de notification Discord",
+        "description": "Publiez seulement les cartes correspondantes, chaque règle dans son propre salon."
+      },
+      "pushNotifications": {
+        "title": "Notifications push",
+        "description": "Recevez les offres d'échange, les réservations et les alertes des trieuses sur votre téléphone."
+      },
+      "fleetHealth": {
+        "title": "Santé du parc",
+        "description": "Consultez l'état de chaque trieuse, ses cartes triées et l'historique des alertes."
+      },
+      "buylistOffers": {
+        "title": "Offres de rachat en direct",
+        "description": "Scannez les cartes que vous rachetez et voyez l'offre se calculer selon vos paliers de prix."
+      },
+      "storeCredit": {
+        "title": "Espèces et avoir",
+        "description": "Proposez les deux, avec un bonus pour les clients qui prennent un avoir."
+      },
+      "purchaseReceipts": {
+        "title": "Reçus d'achat",
+        "description": "Imprimez un reçu avec chaque carte et le montant payé."
+      },
+      "costTracking": {
+        "title": "Suivi des coûts",
+        "description": "Gardez ce que vous avez payé pour chaque carte, depuis les rachats ou saisi à la main."
+      },
+      "pricingRules": {
+        "title": "Règles de prix",
+        "description": "Définissez des règles : passer sous le marché, garder un minimum ou protéger votre marge."
+      },
+      "nightlyRepricing": {
+        "title": "Ajustement automatique des prix",
+        "description": "Recalculez les prix de votre stock chaque nuit, après la mise à jour des prix du marché."
+      },
+      "priceWarnings": {
+        "title": "Alertes de prix",
+        "description": "Soyez prévenu quand le prix d'une carte dépasse votre limite de variation."
+      },
+      "priceApprovals": {
+        "title": "Validation des changements de prix",
+        "description": "Retenez les grosses variations de la nuit jusqu'à ce que quelqu'un les valide."
+      },
+      "priceLabels": {
+        "title": "Étiquettes de prix",
+        "description": "Imprimez des étiquettes de prix pour une collection, un emplacement ou une entrée de stock."
+      },
+      "orderPicks": {
+        "title": "Préparation des commandes",
+        "description": "Importez vos commandes en ligne et voyez la boîte et la position de chaque carte à sortir."
+      },
+      "packingSlips": {
+        "title": "Bordereaux d'envoi",
+        "description": "Imprimez un bordereau pour chaque commande que vous emballez."
+      },
+      "tradePicks": {
+        "title": "Échanges en préparation",
+        "description": "Transformez un échange accepté en liste de préparation, avec la position dans les boîtes."
+      },
+      "reservations": {
+        "title": "Réservations",
+        "description": "Mettez des cartes de côté pour vos clients, avec une file d'attente pour les suivants."
+      },
+      "shopCatalogs": {
+        "title": "Catalogues de boutique",
+        "description": "Montrez votre stock sur une tablette ou votre site, avec ou sans les prix."
+      },
+      "shopLogos": {
+        "title": "Votre logo sur vos pages publiques",
+        "description": "Importez un logo pour le mode clair et un pour le mode sombre."
+      },
+      "kioskCatalogs": {
+        "title": "Mode borne",
+        "description": "Un catalogue pour une tablette partagée en boutique, qui n'y garde aucune donnée client."
+      },
+      "catalogTradeOffers": {
+        "title": "Offres d'échange sur les catalogues",
+        "description": "Laissez vos clients proposer des cartes ou de l'argent depuis votre catalogue."
+      },
+      "privateInventory": {
+        "title": "Collections et emplacements privés",
+        "description": "Gardez certaines cartes hors des préparations, échanges, catalogues et places de marché."
+      },
+      "marketplaceListings": {
+        "title": "Suivi des mises en vente",
+        "description": "Marquez les exemplaires prêts à vendre et voyez où chacun est en vente."
+      },
+      "marketplacePriceUpdates": {
+        "title": "Mise à jour des prix en ligne",
+        "description": "Voyez quelles annonces ont un ancien prix, et mettez-les à jour."
+      },
+      "marketplacePricing": {
+        "title": "Prix par place de marché",
+        "description": "Augmentez ou baissez vos prix d'un pourcentage sur chaque place de marché."
+      },
+      "marketplaceSync": {
+        "title": "Synchronisation du stock",
+        "description": "Retirez les cartes vendues ou mises de côté des autres places de marché, ou recevez une liste à cocher."
+      },
+      "manapoolSync": {
+        "title": "Connexion Mana Pool",
+        "description": "Envoyez vos cartes Magic sur Mana Pool et transformez ses ventes en préparations."
+      },
+      "salesReport": {
+        "title": "Historique des ventes",
+        "description": "Chaque carte vendue, avec son prix et sa date."
+      },
+      "profitReports": {
+        "title": "Bénéfices et marges",
+        "description": "Voyez ce que vos ventes ont rapporté et ce que votre stock rapporterait."
+      },
+      "valueHistory": {
+        "title": "Valeur quotidienne du stock",
+        "description": "Suivez la valeur de votre stock, jour après jour."
+      },
+      "salesChannels": {
+        "title": "Répartition des canaux de vente",
+        "description": "Comparez ce que vous vendez sur chaque place de marché et en boutique."
+      },
+      "spotChecks": {
+        "title": "Contrôles par échantillon",
+        "description": "Vérifiez un échantillon au hasard pour estimer la précision d'un lot."
+      },
+      "staffReport": {
+        "title": "Activité de l'équipe",
+        "description": "Voyez les scans par personne et un journal de qui a fait quoi."
+      },
+      "organizations": {
+        "title": "Organisations que vous pouvez rejoindre",
+        "description": "Le nombre d'organisations de cette offre auxquelles chaque membre peut appartenir."
+      },
+      "membersPerOrg": {
+        "title": "Membres par organisation",
+        "description": "Le nombre de personnes qui peuvent partager une organisation."
+      },
+      "memberRoles": {
+        "title": "Rôles des membres",
+        "description": "Propriétaires et admins gèrent les réglages, les membres scannent et trient."
+      },
+      "staffPermissions": {
+        "title": "Autorisations de l'équipe",
+        "description": "Choisissez si les membres peuvent voir les coûts, accepter les rachats, terminer les préparations et voir l'activité."
+      },
+      "apiKeys": {
+        "title": "Accès API",
+        "description": "Laissez votre boutique ou vos outils retrouver les cartes et leur position, ou les déplacer."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "description": "Soyez prévenu quand des cartes sont scannées ou rangées, ou quand une trieuse a besoin de vous."
+      },
+      "marketplaceOverview": {
+        "title": "Page Places de marché",
+        "description": "Voyez ce qui est prêt, en vente ou à retirer sur chaque place de marché."
+      },
+      "employeeTitles": {
+        "title": "Postes",
+        "description": "Créez des postes comme Responsable ou Caisse, chacun avec ses autorisations."
+      },
+      "publicEvents": {
+        "title": "Calendrier d'événements",
+        "description": "Affichez tournois, parties libres et bourses aux cartes sur votre page de profil."
+      },
+      "profileContact": {
+        "title": "Coordonnées",
+        "description": "Affichez votre e-mail, téléphone et adresse sur votre page de profil."
+      },
+      "collectionShareLinksMenu": {
+        "title": "Liens de partage dans la liste des collections",
+        "description": "Ouvrez ou copiez vos liens actifs directement depuis vos collections."
+      },
+      "tradeOfferConflicts": {
+        "title": "Offres concurrentes",
+        "description": "Voyez les offres visant les mêmes cartes et refusez ensemble celles devenues impossibles."
+      },
+      "catalogReservationPolicy": {
+        "title": "Conditions de réservation",
+        "description": "Rédigez vos propres conditions, affichées avant chaque réservation."
+      }
+    }
+  },
+  "closing": {
+    "heading": "Essayez avec vos propres cartes.",
+    "subtitle": "Commencez avec Free et changez d'offre quand vous voulez."
+  }
+}

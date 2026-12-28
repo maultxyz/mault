@@ -45,7 +45,7 @@ export function parseCsvTable(text: string): CsvImportTable {
 }
 
 function normalizeHeader(header: string): string {
-  return header.trim().toLowerCase();
+  return header.trim().toLowerCase().replace(/_/g, " ");
 }
 
 function findColumnByAliases(
