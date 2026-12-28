@@ -166,3 +166,11 @@ export const CARD_PRINTINGS_INITIAL_ROWS = 8;
 export const CARD_PRINTINGS_MORE_ROWS = 24;
 export const CARD_PRINTINGS_SKELETON_ROWS = 4;
 export const CARD_PRINTINGS_ALL_SETS = "all";
+
+export const CARD_SWIPE_ACTIVATION_PX = 16;
+export const CARD_SWIPE_DISTANCE_PX = 80;
+export const CARD_SWIPE_END_OF_LIST_RESISTANCE = 0.2;
+export const CARD_SWIPE_RETURN_TRANSITION = "transform 200ms ease-out";
+export const CARD_SWIPE_IGNORED_TARGETS = 'input, textarea, select, [role="slider"], [contenteditable="true"]';
+export const CARD_SWIPE_SURFACE_CLASS = "touch-pan-y touch-pinch-zoom";
+export const FOCUS_REVEALED_CLASS = "not-focus-within:sr-only";

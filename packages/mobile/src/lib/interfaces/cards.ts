@@ -513,6 +513,12 @@ export interface CardNeighbours {
   next: CardNeighbourReference | null;
 }
 
+export interface CardSwipeNavigationProps {
+  neighbours: CardNeighbours | null;
+  onOpen: (card: CardNeighbourReference) => void;
+  children: ReactNode;
+}
+
 export interface CardNeighbourButtonsProps {
   neighbours: CardNeighbours;
   onOpen: (card: CardNeighbourReference) => void;

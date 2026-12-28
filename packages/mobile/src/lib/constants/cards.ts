@@ -53,3 +53,12 @@ export const BULK_MOVE_ROUTE = "/bulk-move";
 export const BULK_EXPORT_ROUTE = "/bulk-export";
 
 export const QUICK_ADD_NO_LOCATION = "none";
+
+export const CARD_PRICE_HISTORY_SCRUB_ACTIVATION_OFFSET = 4;
+
+export const CARD_SWIPE_ACTIVATION_OFFSET = 24;
+export const CARD_SWIPE_FAIL_OFFSET = 16;
+export const CARD_SWIPE_DISTANCE = 80;
+export const CARD_SWIPE_MIN_FLING_DISTANCE = 32;
+export const CARD_SWIPE_FLING_VELOCITY = 700;
+export const CARD_SWIPE_END_OF_LIST_RESISTANCE = 0.2;

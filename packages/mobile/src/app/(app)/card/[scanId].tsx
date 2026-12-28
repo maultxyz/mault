@@ -7,7 +7,9 @@ import {
   scanRouteReasonMessage,
 } from "@magic-vault/shared";
 import { CardNeighbourButtons } from "@/features/cards/components/card-neighbour-buttons";
+import { CardSwipeNavigation } from "@/features/cards/components/card-swipe-navigation";
 import { cardNeighboursOf } from "@/features/cards/lib/card-neighbours-store";
+import type { CardNeighbourReference } from "@/lib/interfaces/cards";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams, useNavigation, usePreventRemove } from "expo-router";
@@ -132,6 +134,7 @@ import {
 } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
+import { useScreenReaderEnabled } from "@/hooks/use-screen-reader-enabled";
 import { useTheme } from "@/hooks/use-theme";
 import {
   CANDIDATE_SECTION_PADDING,
@@ -174,6 +177,12 @@ export default function CardDetailScreen() {
   }>();
   const reviewMode = review === "1";
   const neighbours = list === "1" && !reviewMode ? cardNeighboursOf(scanId) : null;
+  const isScreenReaderEnabled = useScreenReaderEnabled();
+  const openNeighbour = (neighbour: CardNeighbourReference) =>
+    router.replace({
+      pathname: "/card/[scanId]",
+      params: { scanId: neighbour.scanId, guid: neighbour.collectionGuid, list: "1" },
+    });
   const storageReview = reviewMode && !!storageGuid;
   const intakeReview = reviewMode && !storageReview && !!intakeGuid;
   const isScopedReview = storageReview || intakeReview;
@@ -837,535 +846,529 @@ export default function CardDetailScreen() {
           ) : null
         }
       />
-      <PinnedActionsLayout actions={isShowingActivity ? undefined : bottomActions} actionsDirection="row">
-        {shareCardLink.isError ? (
-          <Callout
-            tone="destructive"
-            title={t("cardDetail.shareLinkFailed")}
-            action={
-              <Button
-                size="sm"
-                variant="secondary"
-                label={t("recovery.retry")}
-                loading={shareCardLink.isPending}
-                onPress={() => shareCardLink.mutate(scanId)}
-              />
-            }
-          />
-        ) : null}
-        {shareScanImage.isError ? <Callout tone="destructive" title={t("cardDetail.downloadPhotoFailed")} /> : null}
-        {position.isError ? (
-          <Callout
-            tone="destructive"
-            title={t("cardDetail.loadFailed")}
-            action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void position.refetch()} />}
-            error={position.error}
-          />
-        ) : null}
-        {saveDraft.isError ? (
-          <Callout
-            tone="destructive"
-            title={t("cardDetail.saveFailed")}
-            error={saveDraft.error}
-            action={
-              <Button
-                size="sm"
-                variant="secondary"
-                label={t("recovery.retry")}
-                loading={saveDraft.isPending}
-                onPress={() => (isDirty || !saveDraft.variables ? void submitDraft() : saveDraft.mutate(saveDraft.variables))}
-              />
-            }
-          />
-        ) : markCorrect.isError ? (
-          <Callout
-            tone="destructive"
-            title={t("cardDetail.saveFailed")}
-            action={
-              <Button
-                size="sm"
-                variant="secondary"
-                label={t("recovery.retry")}
-                loading={markCorrect.isPending}
-                onPress={() => markCorrect.variables && markCorrect.mutate(markCorrect.variables)}
-              />
-            }
-          />
-        ) : null}
-        {failedReviewAccept ? (
-          <Callout
-            tone="destructive"
-            title={t("cardDetail.reviewAcceptFailed")}
-            action={
-              <Button
-                size="sm"
-                variant="secondary"
-                label={t("recovery.retry")}
-                onPress={() => acceptInBackground.mutate(failedReviewAccept)}
-              />
-            }
-          />
-        ) : null}
-        {toggleTag.isError ? (
-          <Callout
-            tone="destructive"
-            title={t("cardTags.saveFailed")}
-            error={toggleTag.error}
-            action={
-              <Button
-                size="sm"
-                variant="secondary"
-                label={t("recovery.retry")}
-                loading={toggleTag.isPending}
-                onPress={() => toggleTag.variables && toggleTag.mutate(toggleTag.variables)}
-              />
-            }
-          />
-        ) : null}
-        {moveToLocation.isError ? (
-          <Callout
-            tone="destructive"
-            title={t("storage.actionFailed")}
-            error={moveToLocation.error}
-            action={
-              <Button
-                size="sm"
-                variant="secondary"
-                label={t("recovery.retry")}
-                loading={moveToLocation.isPending}
-                onPress={() => moveToLocation.variables && moveToLocation.mutate(moveToLocation.variables)}
-              />
-            }
-          />
-        ) : null}
-        {moveToCollection.isError ? (
-          <Callout
-            tone="destructive"
-            title={t("storage.moveToCollectionFailed")}
-            action={
-              <Button
-                size="sm"
-                variant="secondary"
-                label={t("recovery.retry")}
-                loading={moveToCollection.isPending}
-                onPress={() => moveToCollection.variables && moveToCollection.mutate(moveToCollection.variables)}
-              />
-            }
-          />
-        ) : null}
+      <CardSwipeNavigation neighbours={editing || isShowingActivity ? null : neighbours} onOpen={openNeighbour}>
+        <PinnedActionsLayout actions={isShowingActivity ? undefined : bottomActions} actionsDirection="row">
+          {shareCardLink.isError ? (
+            <Callout
+              tone="destructive"
+              title={t("cardDetail.shareLinkFailed")}
+              action={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label={t("recovery.retry")}
+                  loading={shareCardLink.isPending}
+                  onPress={() => shareCardLink.mutate(scanId)}
+                />
+              }
+            />
+          ) : null}
+          {shareScanImage.isError ? <Callout tone="destructive" title={t("cardDetail.downloadPhotoFailed")} /> : null}
+          {position.isError ? (
+            <Callout
+              tone="destructive"
+              title={t("cardDetail.loadFailed")}
+              action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void position.refetch()} />}
+              error={position.error}
+            />
+          ) : null}
+          {saveDraft.isError ? (
+            <Callout
+              tone="destructive"
+              title={t("cardDetail.saveFailed")}
+              error={saveDraft.error}
+              action={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label={t("recovery.retry")}
+                  loading={saveDraft.isPending}
+                  onPress={() => (isDirty || !saveDraft.variables ? void submitDraft() : saveDraft.mutate(saveDraft.variables))}
+                />
+              }
+            />
+          ) : markCorrect.isError ? (
+            <Callout
+              tone="destructive"
+              title={t("cardDetail.saveFailed")}
+              action={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label={t("recovery.retry")}
+                  loading={markCorrect.isPending}
+                  onPress={() => markCorrect.variables && markCorrect.mutate(markCorrect.variables)}
+                />
+              }
+            />
+          ) : null}
+          {failedReviewAccept ? (
+            <Callout
+              tone="destructive"
+              title={t("cardDetail.reviewAcceptFailed")}
+              action={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label={t("recovery.retry")}
+                  onPress={() => acceptInBackground.mutate(failedReviewAccept)}
+                />
+              }
+            />
+          ) : null}
+          {toggleTag.isError ? (
+            <Callout
+              tone="destructive"
+              title={t("cardTags.saveFailed")}
+              error={toggleTag.error}
+              action={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label={t("recovery.retry")}
+                  loading={toggleTag.isPending}
+                  onPress={() => toggleTag.variables && toggleTag.mutate(toggleTag.variables)}
+                />
+              }
+            />
+          ) : null}
+          {moveToLocation.isError ? (
+            <Callout
+              tone="destructive"
+              title={t("storage.actionFailed")}
+              error={moveToLocation.error}
+              action={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label={t("recovery.retry")}
+                  loading={moveToLocation.isPending}
+                  onPress={() => moveToLocation.variables && moveToLocation.mutate(moveToLocation.variables)}
+                />
+              }
+            />
+          ) : null}
+          {moveToCollection.isError ? (
+            <Callout
+              tone="destructive"
+              title={t("storage.moveToCollectionFailed")}
+              action={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label={t("recovery.retry")}
+                  loading={moveToCollection.isPending}
+                  onPress={() => moveToCollection.variables && moveToCollection.mutate(moveToCollection.variables)}
+                />
+              }
+            />
+          ) : null}
 
-        {editing && card ? (
-          <CardCorrectionSearch
-            scope={{ collectionGuid: guid }}
-            initialQuery={card.name}
-            disabled={correction.isPending}
-            onSelect={(selected) => void applyCorrection(selected)}
-          />
-        ) : isShowingActivity ? (
-          <CardActivityTimeline collectionGuid={guid} scanId={scanId} />
-        ) : !card && position.isPending ? (
-          <CardDetailSkeleton variant="copy" />
-        ) : (
-          <>
-            {neighbours ? (
-              <CardNeighbourButtons
-                neighbours={neighbours}
-                onOpen={(neighbour) =>
-                  router.replace({
-                    pathname: "/card/[scanId]",
-                    params: { scanId: neighbour.scanId, guid: neighbour.collectionGuid, list: "1" },
-                  })
-                }
-              />
-            ) : null}
-            <View style={{ gap: SPACING.md }}>
-              <CardDetailHeader
-                name={card?.name ?? t("cardDetail.fallbackTitle")}
-                printing={printing}
-                subtitle={cardDetailSubtitle}
-                price={price}
-                showsPrice={!!card}
-                location={headerLocation}
-                statuses={statuses}
-                thumbnail={
-                  reviewMode || !card
-                    ? null
-                    : {
-                        imageUrl: referenceSources.imageUrl ?? frontCapturedUrl ?? null,
-                        placeholderUrl: referenceSources.imageUrl ? referenceSources.placeholderUrl : null,
-                        accessibilityLabel: card.name,
-                        onPress:
-                          allViewerImages.length > 0
-                            ? () => openImageViewerAt(referenceSources.imageUrl ?? frontCapturedUrl)
-                            : undefined,
-                      }
-                }
-              />
-              {finishOptionsToChoose.length > 0 ? (
-                <FinishChoicePrompt
-                  finishOptions={finishOptionsToChoose}
-                  disabled={saveDraft.isPending}
-                  onChoose={chooseFinish}
-                />
+          {editing && card ? (
+            <CardCorrectionSearch
+              scope={{ collectionGuid: guid }}
+              initialQuery={card.name}
+              disabled={correction.isPending}
+              onSelect={(selected) => void applyCorrection(selected)}
+            />
+          ) : isShowingActivity ? (
+            <CardActivityTimeline collectionGuid={guid} scanId={scanId} />
+          ) : !card && position.isPending ? (
+            <CardDetailSkeleton variant="copy" />
+          ) : (
+            <>
+              {neighbours && isScreenReaderEnabled ? (
+                <CardNeighbourButtons neighbours={neighbours} onOpen={openNeighbour} />
               ) : null}
-              {tokenBacksToChoose.length > 0 ? (
-                <TokenBackPrompt
-                  tokenBacks={tokenBacksToChoose}
-                  disabled={saveDraft.isPending || markCorrect.isPending}
-                  onChoose={chooseTokenBack}
-                  onChooseNone={chooseNoTokenBack}
+              <View style={{ gap: SPACING.md }}>
+                <CardDetailHeader
+                  name={card?.name ?? t("cardDetail.fallbackTitle")}
+                  printing={printing}
+                  subtitle={cardDetailSubtitle}
+                  price={price}
+                  showsPrice={!!card}
+                  location={headerLocation}
+                  statuses={statuses}
+                  thumbnail={
+                    reviewMode || !card
+                      ? null
+                      : {
+                          imageUrl: referenceSources.imageUrl ?? frontCapturedUrl ?? null,
+                          placeholderUrl: referenceSources.imageUrl ? referenceSources.placeholderUrl : null,
+                          accessibilityLabel: card.name,
+                          onPress:
+                            allViewerImages.length > 0
+                              ? () => openImageViewerAt(referenceSources.imageUrl ?? frontCapturedUrl)
+                              : undefined,
+                        }
+                  }
                 />
-              ) : null}
-              {entry ? (
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
-                  <CardAttributeChip
-                    label={t(`cardDetail.conditions.${draftCondition}`)}
-                    accessibilityLabel={`${t("cardDetail.condition")}: ${t(`cardDetail.conditions.${draftCondition}`)}`}
-                    onPress={() => setSheet("condition")}
+                {finishOptionsToChoose.length > 0 ? (
+                  <FinishChoicePrompt
+                    finishOptions={finishOptionsToChoose}
+                    disabled={saveDraft.isPending}
+                    onChoose={chooseFinish}
                   />
-                  <CardAttributeChip
-                    label={draftFoil ?? t("cardDetail.foilNone")}
-                    accessibilityLabel={`${t("cardDetail.finish")}: ${draftFoil ?? t("cardDetail.foilNone")}`}
-                    icon={draftFoil ? "sparkles" : undefined}
-                    onPress={() => setSheet("foil")}
+                ) : null}
+                {tokenBacksToChoose.length > 0 ? (
+                  <TokenBackPrompt
+                    tokenBacks={tokenBacksToChoose}
+                    disabled={saveDraft.isPending || markCorrect.isPending}
+                    onChoose={chooseTokenBack}
+                    onChooseNone={chooseNoTokenBack}
                   />
-                  <CardAttributeChip
-                    label={LANGUAGE_LABELS[draftLanguage] ?? draftLanguage}
-                    accessibilityLabel={`${t("cardDetail.language")}: ${LANGUAGE_LABELS[draftLanguage] ?? draftLanguage}`}
-                    accessibilityHint={languageUnavailableMessage ?? undefined}
-                    onPress={() => setSheet("language")}
-                  />
-                  {stampOptions.length > 0 ? (
+                ) : null}
+                {entry ? (
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
                     <CardAttributeChip
-                      label={draftStamp ?? stampNoneLabel}
-                      accessibilityLabel={`${stampLabel}: ${draftStamp ?? stampNoneLabel}`}
-                      onPress={() => setSheet("stamp")}
+                      label={t(`cardDetail.conditions.${draftCondition}`)}
+                      accessibilityLabel={`${t("cardDetail.condition")}: ${t(`cardDetail.conditions.${draftCondition}`)}`}
+                      onPress={() => setSheet("condition")}
                     />
+                    <CardAttributeChip
+                      label={draftFoil ?? t("cardDetail.foilNone")}
+                      accessibilityLabel={`${t("cardDetail.finish")}: ${draftFoil ?? t("cardDetail.foilNone")}`}
+                      icon={draftFoil ? "sparkles" : undefined}
+                      onPress={() => setSheet("foil")}
+                    />
+                    <CardAttributeChip
+                      label={LANGUAGE_LABELS[draftLanguage] ?? draftLanguage}
+                      accessibilityLabel={`${t("cardDetail.language")}: ${LANGUAGE_LABELS[draftLanguage] ?? draftLanguage}`}
+                      accessibilityHint={languageUnavailableMessage ?? undefined}
+                      onPress={() => setSheet("language")}
+                    />
+                    {stampOptions.length > 0 ? (
+                      <CardAttributeChip
+                        label={draftStamp ?? stampNoneLabel}
+                        accessibilityLabel={`${stampLabel}: ${draftStamp ?? stampNoneLabel}`}
+                        onPress={() => setSheet("stamp")}
+                      />
+                    ) : null}
+                    <CardAttributeChip
+                      label={tagsSet.length > 0 ? tagsValue : t("cardTags.title")}
+                      accessibilityLabel={`${t("cardTags.title")}: ${tagsValue}`}
+                      disabled={toggleTag.isPending}
+                      onPress={() => setSheet("tags")}
+                    />
+                    {copyPosition && copyPosition.copyCount > 1 ? (
+                      <CardAttributeChip label={copyLabel} accessibilityLabel={copyLabel} />
+                    ) : null}
+                  </View>
+                ) : null}
+                {languageUnavailableMessage ? (
+                  <AppText size="xs" tone="destructive" accessibilityRole="alert" accessibilityLiveRegion="assertive">
+                    {languageUnavailableMessage}
+                  </AppText>
+                ) : null}
+              </View>
+              {entry && card?.isMissingFromCatalog ? (
+                <Callout
+                  tone="warning"
+                  title={t("cardDetail.catalogCardRemovedTitle")}
+                  description={t("cardDetail.catalogCardRemovedDescription", { name: card.name })}
+                  action={
+                    reviewMode ? undefined : (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        label={t("cardDetail.catalogCardRemovedAction")}
+                        onPress={() => setEditing(true)}
+                      />
+                    )
+                  }
+                />
+              ) : null}
+
+              {reviewMode ? (
+                <View style={{ flexDirection: "row", gap: SPACING.md, alignItems: "flex-start" }}>
+                  {showCaptured ? (
+                    <View style={{ flex: 1, gap: 6 }}>
+                      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                        <AppText size="xs" tone="secondary">
+                          {showsCapturedBackSide ? t("cardDetail.capturedBackSide") : t("cardDetail.capturedScan")}
+                        </AppText>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                          {capturedUrl ? (
+                            <IconButton
+                              icon="download"
+                              variant="plain"
+                              size={32}
+                              disabled={shareScanImage.isPending}
+                              accessibilityLabel={t("cardDetail.downloadPhoto")}
+                              onPress={() => downloadCapturedSide(showsCapturedBackSide ? "back" : "front")}
+                            />
+                          ) : null}
+                          {capturedBackUrl ? (
+                            <IconButton
+                              icon="switchSides"
+                              variant="plain"
+                              size={32}
+                              selected={showsCapturedBackSide}
+                              accessibilityLabel={
+                                showsCapturedBackSide ? t("cardDetail.showFrontSide") : t("cardDetail.showBackSide")
+                              }
+                              onPress={() => setBackSideScanId(showsCapturedBackSide ? null : scanId)}
+                            />
+                          ) : null}
+                        </View>
+                      </View>
+                      <CardImageFrame
+                        onPress={capturedUrl ? () => openImageViewerAt(capturedUrl) : undefined}
+                        accessibilityLabel={
+                          showsCapturedBackSide ? t("cardDetail.capturedBackSideAlt") : t("cardDetail.capturedScan")
+                        }
+                      >
+                        {capturedUrl ? (
+                          <ScanPhoto imageUrl={capturedUrl} />
+                        ) : (
+                          <Skeleton height="100%" radius={0} />
+                        )}
+                      </CardImageFrame>
+                    </View>
                   ) : null}
-                  <CardAttributeChip
-                    label={tagsSet.length > 0 ? tagsValue : t("cardTags.title")}
-                    accessibilityLabel={`${t("cardTags.title")}: ${tagsValue}`}
-                    disabled={toggleTag.isPending}
-                    onPress={() => setSheet("tags")}
+                  <CardDetailArt
+                    card={card}
+                    caption={showCaptured ? t("cardDetail.matchedCard") : undefined}
+                    onOpenImage={(reference) => openImageViewerAt(reference.imageUrl)}
                   />
-                  {copyPosition && copyPosition.copyCount > 1 ? (
-                    <CardAttributeChip label={copyLabel} accessibilityLabel={copyLabel} />
+                </View>
+              ) : null}
+              <CardImageViewer
+                visible={!!viewerImages}
+                images={viewerImages ?? []}
+                initialIndex={viewerIndex}
+                onClose={() => setViewerImages(null)}
+              />
+
+              {candidates.length > 1 ? (
+                <View
+                  style={{
+                    gap: SPACING.sm,
+                    padding: CANDIDATE_SECTION_PADDING,
+                    borderRadius: SURFACE_RADIUS,
+                    backgroundColor: colors.card,
+                  }}
+                >
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("cardDetail.similarMatchesCount", { count: candidates.length })}
+                    accessibilityState={{ expanded: areMatchesOpen }}
+                    onPress={() => setMatchesOpenState({ scanId, isOpen: !areMatchesOpen })}
+                  >
+                    <SectionHeader
+                      title={t("cardDetail.similarMatches")}
+                      action={
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+                          <Pill label={String(candidates.length)} />
+                          <Icon name={areMatchesOpen ? "collapse" : "expand"} size={16} color={colors.foregroundSecondary} />
+                        </View>
+                      }
+                    />
+                  </Pressable>
+                  {areMatchesOpen ? (
+                    <>
+                      <View style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACING.sm }}>
+                        <AppText size="sm" tone="secondary" style={{ flex: 1 }}>
+                          {t("cardDetail.similarMatchesHint")}
+                        </AppText>
+                        <IconButton
+                          icon={showsLargeCandidates ? "zoomOut" : "zoomIn"}
+                          variant="plain"
+                          accessibilityLabel={t("cardDetail.largerMatchCards")}
+                          selected={showsLargeCandidates}
+                          onPress={toggleLargeCandidates}
+                        />
+                      </View>
+                      <CandidateStrip
+                        candidates={candidates}
+                        condition={draftCondition}
+                        thumbWidth={showsLargeCandidates ? CANDIDATE_THUMB_WIDTH : CANDIDATE_THUMB_SMALL_WIDTH}
+                        selectedId={card?.id}
+                        selectedLabel={t("cardDetail.currentMatch")}
+                        disabled={correction.isPending}
+                        onSelect={(selected) => {
+                          if (selected.id !== card?.id) void applyCorrection(selected);
+                        }}
+                      />
+                    </>
                   ) : null}
                 </View>
               ) : null}
-              {languageUnavailableMessage ? (
-                <AppText size="xs" tone="destructive" accessibilityRole="alert" accessibilityLiveRegion="assertive">
-                  {languageUnavailableMessage}
-                </AppText>
-              ) : null}
-            </View>
-            {entry && card?.isMissingFromCatalog ? (
-              <Callout
-                tone="warning"
-                title={t("cardDetail.catalogCardRemovedTitle")}
-                description={t("cardDetail.catalogCardRemovedDescription", { name: card.name })}
-                action={
-                  reviewMode ? undefined : (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      label={t("cardDetail.catalogCardRemovedAction")}
-                      onPress={() => setEditing(true)}
-                    />
-                  )
-                }
-              />
-            ) : null}
 
-            {reviewMode ? (
-              <View style={{ flexDirection: "row", gap: SPACING.md, alignItems: "flex-start" }}>
-                {showCaptured ? (
-                  <View style={{ flex: 1, gap: 6 }}>
-                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                      <AppText size="xs" tone="secondary">
-                        {showsCapturedBackSide ? t("cardDetail.capturedBackSide") : t("cardDetail.capturedScan")}
-                      </AppText>
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                        {capturedUrl ? (
-                          <IconButton
-                            icon="download"
-                            variant="plain"
-                            size={32}
-                            disabled={shareScanImage.isPending}
-                            accessibilityLabel={t("cardDetail.downloadPhoto")}
-                            onPress={() => downloadCapturedSide(showsCapturedBackSide ? "back" : "front")}
-                          />
-                        ) : null}
-                        {capturedBackUrl ? (
-                          <IconButton
-                            icon="switchSides"
-                            variant="plain"
-                            size={32}
-                            selected={showsCapturedBackSide}
-                            accessibilityLabel={
-                              showsCapturedBackSide ? t("cardDetail.showFrontSide") : t("cardDetail.showBackSide")
-                            }
-                            onPress={() => setBackSideScanId(showsCapturedBackSide ? null : scanId)}
-                          />
-                        ) : null}
-                      </View>
-                    </View>
-                    <CardImageFrame
-                      onPress={capturedUrl ? () => openImageViewerAt(capturedUrl) : undefined}
-                      accessibilityLabel={
-                        showsCapturedBackSide ? t("cardDetail.capturedBackSideAlt") : t("cardDetail.capturedScan")
-                      }
-                    >
-                      {capturedUrl ? (
-                        <ScanPhoto imageUrl={capturedUrl} />
-                      ) : (
-                        <Skeleton height="100%" radius={0} />
-                      )}
-                    </CardImageFrame>
-                  </View>
-                ) : null}
-                <CardDetailArt
-                  card={card}
-                  caption={showCaptured ? t("cardDetail.matchedCard") : undefined}
-                  onOpenImage={(reference) => openImageViewerAt(reference.imageUrl)}
-                />
-              </View>
-            ) : null}
-            <CardImageViewer
-              visible={!!viewerImages}
-              images={viewerImages ?? []}
-              initialIndex={viewerIndex}
-              onClose={() => setViewerImages(null)}
-            />
-
-            {candidates.length > 1 ? (
-              <View
-                style={{
-                  gap: SPACING.sm,
-                  padding: CANDIDATE_SECTION_PADDING,
-                  borderRadius: SURFACE_RADIUS,
-                  backgroundColor: colors.card,
-                }}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t("cardDetail.similarMatchesCount", { count: candidates.length })}
-                  accessibilityState={{ expanded: areMatchesOpen }}
-                  onPress={() => setMatchesOpenState({ scanId, isOpen: !areMatchesOpen })}
-                >
-                  <SectionHeader
-                    title={t("cardDetail.similarMatches")}
-                    action={
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
-                        <Pill label={String(candidates.length)} />
-                        <Icon name={areMatchesOpen ? "collapse" : "expand"} size={16} color={colors.foregroundSecondary} />
-                      </View>
-                    }
+              {reviewMode && entry ? (
+                <View style={{ gap: SPACING.sm }}>
+                  <SectionHeader title={t("cardDetail.correctCard")} />
+                  <CardCorrectionSearch
+                    key={`${scanId}:${entry.card.id}`}
+                    inline
+                    scope={{ collectionGuid: guid }}
+                    initialQuery={entry.card.name}
+                    disabled={correction.isPending}
+                    onSelect={(selected) => void applyCorrection(selected)}
                   />
-                </Pressable>
-                {areMatchesOpen ? (
-                  <>
-                    <View style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACING.sm }}>
-                      <AppText size="sm" tone="secondary" style={{ flex: 1 }}>
-                        {t("cardDetail.similarMatchesHint")}
-                      </AppText>
-                      <IconButton
-                        icon={showsLargeCandidates ? "zoomOut" : "zoomIn"}
-                        variant="plain"
-                        accessibilityLabel={t("cardDetail.largerMatchCards")}
-                        selected={showsLargeCandidates}
-                        onPress={toggleLargeCandidates}
-                      />
-                    </View>
-                    <CandidateStrip
-                      candidates={candidates}
-                      condition={draftCondition}
-                      thumbWidth={showsLargeCandidates ? CANDIDATE_THUMB_WIDTH : CANDIDATE_THUMB_SMALL_WIDTH}
-                      selectedId={card?.id}
-                      selectedLabel={t("cardDetail.currentMatch")}
-                      disabled={correction.isPending}
-                      onSelect={(selected) => {
-                        if (selected.id !== card?.id) void applyCorrection(selected);
-                      }}
-                    />
-                  </>
-                ) : null}
-              </View>
-            ) : null}
+                </View>
+              ) : null}
 
-            {reviewMode && entry ? (
-              <View style={{ gap: SPACING.sm }}>
-                <SectionHeader title={t("cardDetail.correctCard")} />
-                <CardCorrectionSearch
-                  key={`${scanId}:${entry.card.id}`}
-                  inline
-                  scope={{ collectionGuid: guid }}
-                  initialQuery={entry.card.name}
-                  disabled={correction.isPending}
+              {card ? (
+                <CardDetailInfoSections
+                  card={card}
+                  gameKey={collection?.game?.key}
+                  lang={collection?.lang}
+                  isFoil={draftFoil != null}
+                  foilType={draftFoil}
+                  stamp={draftStamp}
+                  condition={draftCondition}
+                  pricingSection={
+                    entry && hasBusinessTools ? (
+                      <CardPricingSection
+                        pricing={cardPricing.data}
+                        isLoading={cardPricing.isFetching}
+                        isLoadError={cardPricing.isError}
+                        onRetryLoad={() => void cardPricing.refetch()}
+                        canEditSellRule={canEditSellRule}
+                        onEditSellRule={() => setIsSellPriceSheetOpen(true)}
+                        costField={
+                          canEditCosts && cardPricing.data && !isInOpenOpenedProductBuy ? (
+                            <Surface>
+                              <DecimalTextField
+                                label={t(
+                                  cardPricing.data.isInOpenIntake ? "cardDetail.pricing.intakeOffer" : "cardDetail.pricing.cost",
+                                  { currency: cardPricing.data.currency },
+                                )}
+                                placeholder={t("cardDetail.pricePaidEmpty")}
+                                value={form.watch("acquisitionCost")}
+                                onChange={(cost) => form.setValue("acquisitionCost", cost, { shouldDirty: true })}
+                                error={
+                                  errors.acquisitionCost ? translateFormErrorMessage(t, errors.acquisitionCost.message) : undefined
+                                }
+                              />
+                            </Surface>
+                          ) : null
+                        }
+                      />
+                    ) : null
+                  }
+                  afterPriceDetails={
+                    entry && listedOnMarketplaces.length > 0 ? (
+                      <ListGroup>
+                        {listedOnMarketplaces.map(({ marketplace, listedAt }) => {
+                          const listingUrl = marketplaceSellerListingUrl(marketplace.key, card);
+                          return (
+                            <ListRow
+                              key={marketplace.key}
+                              icon="store"
+                              title={t("cards.listedOnMarketplace", { marketplace: marketplace.name })}
+                              value={formatDateTime(listedAt, i18n.language)}
+                              accessibilityHint={
+                                listingUrl ? t("cards.openMarketplaceListing", { marketplace: marketplace.name }) : undefined
+                              }
+                              onPress={listingUrl ? () => void Linking.openURL(listingUrl) : undefined}
+                            />
+                          );
+                        })}
+                      </ListGroup>
+                    ) : null
+                  }
+                />
+              ) : null}
+
+              {printingsGame && card ? (
+                <CardPrintingsGrid
+                  game={printingsGame}
+                  openedCardId={card.id}
+                  selectedCardId={card.id}
                   onSelect={(selected) => void applyCorrection(selected)}
                 />
-              </View>
-            ) : null}
+              ) : null}
 
-            {card ? (
-              <CardDetailInfoSections
-                card={card}
-                gameKey={collection?.game?.key}
-                lang={collection?.lang}
-                isFoil={draftFoil != null}
-                foilType={draftFoil}
-                stamp={draftStamp}
-                condition={draftCondition}
-                pricingSection={
-                  entry && hasBusinessTools ? (
-                    <CardPricingSection
-                      pricing={cardPricing.data}
-                      isLoading={cardPricing.isFetching}
-                      isLoadError={cardPricing.isError}
-                      onRetryLoad={() => void cardPricing.refetch()}
-                      canEditSellRule={canEditSellRule}
-                      onEditSellRule={() => setIsSellPriceSheetOpen(true)}
-                      costField={
-                        canEditCosts && cardPricing.data && !isInOpenOpenedProductBuy ? (
-                          <Surface>
-                            <DecimalTextField
-                              label={t(
-                                cardPricing.data.isInOpenIntake ? "cardDetail.pricing.intakeOffer" : "cardDetail.pricing.cost",
-                                { currency: cardPricing.data.currency },
-                              )}
-                              placeholder={t("cardDetail.pricePaidEmpty")}
-                              value={form.watch("acquisitionCost")}
-                              onChange={(cost) => form.setValue("acquisitionCost", cost, { shouldDirty: true })}
-                              error={
-                                errors.acquisitionCost ? translateFormErrorMessage(t, errors.acquisitionCost.message) : undefined
-                              }
-                            />
-                          </Surface>
-                        ) : null
-                      }
-                    />
-                  ) : null
-                }
-                afterPriceDetails={
-                  entry && listedOnMarketplaces.length > 0 ? (
-                    <ListGroup>
-                      {listedOnMarketplaces.map(({ marketplace, listedAt }) => {
-                        const listingUrl = marketplaceSellerListingUrl(marketplace.key, card);
-                        return (
-                          <ListRow
-                            key={marketplace.key}
-                            icon="store"
-                            title={t("cards.listedOnMarketplace", { marketplace: marketplace.name })}
-                            value={formatDateTime(listedAt, i18n.language)}
-                            accessibilityHint={
-                              listingUrl ? t("cards.openMarketplaceListing", { marketplace: marketplace.name }) : undefined
-                            }
-                            onPress={listingUrl ? () => void Linking.openURL(listingUrl) : undefined}
-                          />
-                        );
-                      })}
-                    </ListGroup>
-                  ) : null
-                }
-              />
-            ) : null}
-
-            {printingsGame && card ? (
-              <CardPrintingsGrid
-                game={printingsGame}
-                openedCardId={card.id}
-                selectedCardId={card.id}
-                onSelect={(selected) => void applyCorrection(selected)}
-              />
-            ) : null}
-
-            {entry && (storedLocation || binNumberWhileInBin != null || canMoveToLocation) ? (
-              <CollapsibleSection title={t("cardDetail.location")} initiallyOpen>
-                <ListGroup>
-                  {storedLocation ? (
-                    <ListRow
-                      icon="storage"
-                      title={storedLocation.name}
-                      value={t("storage.position", { position: storedLocation.slot })}
-                      valueAccessibilityLabel={t("storage.storedIn", {
-                        name: storedLocation.name,
-                        position: storedLocation.slot,
-                      })}
-                      onPress={openStorageLocation}
-                    />
-                  ) : binNumberWhileInBin != null ? (
-                    <ListRow icon="sorter" title={t("cards.bin", { number: binNumberWhileInBin })} />
-                  ) : null}
-                  {canMoveToLocation ? (
-                    <ListRow
-                      icon="transfer"
-                      title={storedLocation ? t("storage.moveToOtherLocation") : t("storage.moveToLocation")}
-                      disabled={moveToLocation.isPending}
-                      onPress={() => setSheet("location")}
-                    />
-                  ) : null}
-                </ListGroup>
-                {binNumberWhileInBin != null ? (
-                  <Surface style={{ gap: SPACING.sm }}>
-                    <AppText size="sm" weight="medium" tone="secondary">
-                      {t("cardDetail.binLocation")}
-                    </AppText>
-                    <BinLocationDiagram binNumber={binNumberWhileInBin} />
-                    {routeReasonMessage ? (
-                      <AppText size="sm" tone="secondary">
-                        {t(`cards.routeReason.${routeReasonMessage.key}`, routeReasonMessage.values)}
-                      </AppText>
-                    ) : null}
-                  </Surface>
-                ) : null}
-              </CollapsibleSection>
-            ) : null}
-
-            {hasScanOrigin || (entry && origin.isLoading) ? (
-              <CollapsibleSection title={t("cardDetail.thisScan")}>
-                {origin.data && hasScanOrigin ? (
+              {entry && (storedLocation || binNumberWhileInBin != null || canMoveToLocation) ? (
+                <CollapsibleSection title={t("cardDetail.location")} initiallyOpen>
                   <ListGroup>
-                    {origin.data.scannedAt ? (
+                    {storedLocation ? (
                       <ListRow
-                        icon="clock"
-                        title={t("cardDetail.scanOrigin.scannedAt")}
-                        value={formatDateTime(origin.data.scannedAt, i18n.language)}
+                        icon="storage"
+                        title={storedLocation.name}
+                        value={t("storage.position", { position: storedLocation.slot })}
+                        valueAccessibilityLabel={t("storage.storedIn", {
+                          name: storedLocation.name,
+                          position: storedLocation.slot,
+                        })}
+                        onPress={openStorageLocation}
                       />
+                    ) : binNumberWhileInBin != null ? (
+                      <ListRow icon="sorter" title={t("cards.bin", { number: binNumberWhileInBin })} />
                     ) : null}
-                    {origin.data.scannedBy ? (
-                      <ListRow icon="account" title={t("cardDetail.scanOrigin.scannedBy")} value={origin.data.scannedBy.name} />
-                    ) : null}
-                    {origin.data.device ? (
+                    {canMoveToLocation ? (
                       <ListRow
-                        icon="sorter"
-                        title={t("cardDetail.scanOrigin.sorter")}
-                        value={
-                          origin.data.device.isDeleted
-                            ? t("cardDetail.scanOrigin.deletedSorter", { name: origin.data.device.name })
-                            : origin.data.device.name
-                        }
+                        icon="transfer"
+                        title={storedLocation ? t("storage.moveToOtherLocation") : t("storage.moveToLocation")}
+                        disabled={moveToLocation.isPending}
+                        onPress={() => setSheet("location")}
                       />
                     ) : null}
                   </ListGroup>
-                ) : null}
-              </CollapsibleSection>
-            ) : null}
+                  {binNumberWhileInBin != null ? (
+                    <Surface style={{ gap: SPACING.sm }}>
+                      <AppText size="sm" weight="medium" tone="secondary">
+                        {t("cardDetail.binLocation")}
+                      </AppText>
+                      <BinLocationDiagram binNumber={binNumberWhileInBin} />
+                      {routeReasonMessage ? (
+                        <AppText size="sm" tone="secondary">
+                          {t(`cards.routeReason.${routeReasonMessage.key}`, routeReasonMessage.values)}
+                        </AppText>
+                      ) : null}
+                    </Surface>
+                  ) : null}
+                </CollapsibleSection>
+              ) : null}
 
-            {hasSorterTools && !reviewMode && entry && card && collection?.game ? (
-              <CardSortTestRow
-                collection={collection}
-                subject={{
-                  card,
-                  isFoil: draftFoil != null,
-                  foilType: draftFoil,
-                  stamp: draftStamp,
-                  scannedBinNumber: entry.binNumber ?? undefined,
-                }}
-              />
-            ) : null}
-          </>
-        )}
-      </PinnedActionsLayout>
+              {hasScanOrigin || (entry && origin.isLoading) ? (
+                <CollapsibleSection title={t("cardDetail.thisScan")}>
+                  {origin.data && hasScanOrigin ? (
+                    <ListGroup>
+                      {origin.data.scannedAt ? (
+                        <ListRow
+                          icon="clock"
+                          title={t("cardDetail.scanOrigin.scannedAt")}
+                          value={formatDateTime(origin.data.scannedAt, i18n.language)}
+                        />
+                      ) : null}
+                      {origin.data.scannedBy ? (
+                        <ListRow icon="account" title={t("cardDetail.scanOrigin.scannedBy")} value={origin.data.scannedBy.name} />
+                      ) : null}
+                      {origin.data.device ? (
+                        <ListRow
+                          icon="sorter"
+                          title={t("cardDetail.scanOrigin.sorter")}
+                          value={
+                            origin.data.device.isDeleted
+                              ? t("cardDetail.scanOrigin.deletedSorter", { name: origin.data.device.name })
+                              : origin.data.device.name
+                          }
+                        />
+                      ) : null}
+                    </ListGroup>
+                  ) : null}
+                </CollapsibleSection>
+              ) : null}
+
+              {hasSorterTools && !reviewMode && entry && card && collection?.game ? (
+                <CardSortTestRow
+                  collection={collection}
+                  subject={{
+                    card,
+                    isFoil: draftFoil != null,
+                    foilType: draftFoil,
+                    stamp: draftStamp,
+                    scannedBinNumber: entry.binNumber ?? undefined,
+                  }}
+                />
+              ) : null}
+            </>
+          )}
+        </PinnedActionsLayout>
+      </CardSwipeNavigation>
 
       {cardPricing.data && canEditSellRule ? (
         <CardSellPriceSheet

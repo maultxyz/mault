@@ -53,7 +53,7 @@ import type {
   MatchedScanDiagnostics,
   TokenBack,
 } from "@magic-vault/shared";
-import type { KeyboardEvent, MouseEvent, ReactNode, Ref, RefObject, PointerEvent } from "react";
+import type { DOMAttributes, KeyboardEvent, MouseEvent, ReactNode, Ref, RefObject, PointerEvent } from "react";
 import type { TFunction } from "i18next";
 import type { ScanStats } from "@/lib/interfaces/scanner";
 
@@ -1574,3 +1574,21 @@ export interface CardBulkEditMenuProps {
   onSetCondition: (condition: CardCondition) => void;
   onSetTag: (tag: CardTag, enabled: boolean) => void;
 }
+
+export interface CardSwipeNavigationOptions {
+  isEnabled: boolean;
+  onPrevious?: () => void;
+  onNext?: () => void;
+}
+
+export interface CardSwipePointerStart {
+  pointerId: number;
+  x: number;
+  y: number;
+  axis: "x" | "y" | null;
+}
+
+export type CardSwipeSurfaceHandlers = Pick<
+  DOMAttributes<HTMLElement>,
+  "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel" | "onClickCapture"
+>;
