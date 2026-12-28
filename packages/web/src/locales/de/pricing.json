@@ -141,6 +141,10 @@
         "title": "Export nach Regeln",
         "description": "Exportiere nur Karten, die zu deinen Regeln für Farbe, Seltenheit, Preis und mehr passen."
       },
+      "scanPileExport": {
+        "title": "Export aus dem Scan-Stapel",
+        "description": "Exportiere am Handy gescannte Karten, ohne sie in einer Sammlung zu speichern."
+      },
       "customCsvExports": {
         "title": "Eigene CSV-Exporte",
         "description": "Erstelle Exportvorlagen mit eigenen Spalten, Reihenfolge und Überschriften."

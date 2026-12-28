@@ -22,6 +22,7 @@ import { BottomActionBar } from "@/components/ui/bottom-action-bar";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
 import { ListGroupItem } from "@/components/ui/list-group-item";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -33,9 +34,11 @@ import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { useToast } from "@/components/ui/toast-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
+import { ExportSheet } from "@/features/cards/components/export-sheet";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { useScanPileExport } from "@/features/scanner/api/use-scan-pile-export";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
 import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
 import { usePricing } from "@/hooks/use-pricing";
@@ -58,6 +61,7 @@ export default function ScanPileScreen() {
   const pile = useScanPile();
   const queryClient = useQueryClient();
   const filing = useScanPileFiling(pile);
+  const pileExport = useScanPileExport(pile.cards);
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const { activeOrgId } = useSession();
   const { data: billing } = useQuery(billingQueryOptions(activeOrgId));
@@ -202,6 +206,16 @@ export default function ScanPileScreen() {
             : t("scanPile.summary", { count: summary.count })
         }
         onBack={() => router.back()}
+        actions={
+          pileExport.isOffered ? (
+            <IconButton
+              icon="upload"
+              accessibilityLabel={t("scanPile.export")}
+              disabled={filing.progress != null}
+              onPress={pileExport.open}
+            />
+          ) : undefined
+        }
       />
       {pile.cards.length === 0 ? (
         <View style={{ flex: 1, paddingHorizontal: SCREEN_GUTTER }}>
@@ -265,6 +279,7 @@ export default function ScanPileScreen() {
           />
         </BottomActionBar>
       ) : null}
+      <ExportSheet {...pileExport.sheet} title={t("scanPile.export")} />
       <OptionSheet
         visible={!!choosingGroup}
         title={t("scanPile.chooseCollection")}

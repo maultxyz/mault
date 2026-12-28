@@ -180,6 +180,7 @@ export interface ExportSheetProps {
   combineDuplicates: boolean;
   onCombineDuplicatesChange: (value: boolean) => void;
   cardCount: number;
+  asksForMarketplace?: boolean;
   onExport: (run: CardExportRun) => void;
   onClose: () => void;
 }
@@ -188,6 +189,7 @@ export interface ExportFormatGroupsProps {
   adapters: ExportAdapter[];
   disabled?: boolean;
   cardCount: number;
+  asksForMarketplace?: boolean;
   onExport: (run: CardExportRun) => void;
 }
 

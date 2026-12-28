@@ -10382,6 +10382,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "export": "Export pile",
+    "exportMissing_one": "{{count}} card isn't in the catalog anymore, so it was left out.",
+    "exportMissing_other": "{{count}} cards aren't in the catalog anymore, so they were left out.",
     "finish": "Finish",
     "finishButton": "Finish: {{finish}}",
     "nonFoil": "Non-foil",

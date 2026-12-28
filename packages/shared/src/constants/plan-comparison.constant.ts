@@ -40,6 +40,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "bulkMoveRules", releaseFlags: ["bulkMoveRules"] },
       { key: "importExport" },
       { key: "exportRules", releaseFlags: ["exportRules"] },
+      { key: "scanPileExport", releaseFlags: ["scanPile", "scanPileExport"] },
       { key: "customCsvExports", planFeature: "customCsvExports" },
       { key: "scanPhotoZips", planFeature: "scanPhotoZips" },
     ],

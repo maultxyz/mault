@@ -1542,6 +1542,10 @@
         "name": "Détecter à nouveau une carte du scan photo",
         "description": "Détecte et reconnaît à nouveau une carte d'un scan photo quand le contour ou la correspondance est faux."
       },
+      "scanPileExport": {
+        "name": "Export de la pile",
+        "description": "Exporter les cartes de la pile sur téléphone sans les ranger dans une collection."
+      },
       "scanPileFinish": {
         "name": "Finition dans la pile",
         "description": "Définir la finition d'une carte de la pile sur téléphone avant de classer la pile."

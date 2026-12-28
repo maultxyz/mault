@@ -10,3 +10,4 @@ export const EMPTY_SCAN_PILE_FILING_CHOICES: ScanPileFilingChoices = {
 };
 
 export const NO_STORAGE_LOCATION_OPTION_VALUE = "none";
+export const SCAN_PILE_EXPORT_SLUG = "pile";

@@ -1542,6 +1542,10 @@
         "name": "Find a photo scan card again",
         "description": "Finds and matches a photo scan card again when its outline or match is wrong."
       },
+      "scanPileExport": {
+        "name": "Export the pile",
+        "description": "Export pile cards on phones without filing them into a collection."
+      },
       "scanPileFinish": {
         "name": "Finish in the pile",
         "description": "Set a pile card's finish on phones before filing the pile."

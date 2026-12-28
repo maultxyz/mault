@@ -16,6 +16,7 @@ import { scanPanelAlternatives } from "./scan-session-summary";
 import type { ScannedCard } from "./interfaces/scanner.interface";
 import type { MatchedScanPlanInput } from "./interfaces/scan-plan.interface";
 import { prepareMatchedScanPlan } from "./scan-plan";
+import type { ScanPileCsvExportRequest } from "./schemas/card-export.schema";
 
 export function scanPileCardLang(card: PlayingCardWithDistance, scope: ScanPileScope): string {
   if (card.lang) return card.lang;
@@ -137,6 +138,19 @@ export function scanPileSaveRecord(card: ScanPileCard): ScannedCard {
     vectorizedOn: card.vectorizedOn,
     diagnostics: card.diagnostics,
   };
+}
+
+export function scanPileExportCards(cards: readonly ScanPileCard[]): ScanPileCsvExportRequest["cards"] {
+  return cards.map((card) => ({
+    gameKey: card.gameKey,
+    lang: card.lang,
+    cardId: card.card.id,
+    isFoil: card.isFoil ?? undefined,
+    foilType: card.foilType ?? undefined,
+    stamp: card.stamp ?? undefined,
+    condition: card.condition ?? undefined,
+    scannedAt: card.scannedAt,
+  }));
 }
 
 export function scanPileFilingOutcomeOf(result: {

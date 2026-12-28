@@ -1639,6 +1639,12 @@
   },
   "scanPile": {
     "title": "Stapel",
+    "export": "Stapel exportieren",
+    "exporting": "Wird exportiert",
+    "exportFailed": "Der Stapel konnte nicht exportiert werden.",
+    "combineDuplicates": "Duplikate zusammenfassen",
+    "exportMissing_one": "{{count}} Karte ist nicht mehr im Katalog und wurde ausgelassen.",
+    "exportMissing_other": "{{count}} Karten sind nicht mehr im Katalog und wurden ausgelassen.",
     "finish": "Veredelung",
     "finishButton": "Veredelung: {{finish}}",
     "nonFoil": "Nicht-Foil",

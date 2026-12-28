@@ -12,13 +12,19 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
 import type { ExportFormatGroupsProps } from "@/lib/interfaces/cards";
 
-export function ExportFormatGroups({ adapters, disabled, cardCount, onExport }: ExportFormatGroupsProps) {
+export function ExportFormatGroups({
+  adapters,
+  disabled,
+  cardCount,
+  asksForMarketplace = true,
+  onExport,
+}: ExportFormatGroupsProps) {
   const { t } = useTranslation();
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   const [chosenAdapter, setChosenAdapter] = useState<ExportAdapter | null>(null);
   const choicesFor = (adapter: ExportAdapter) =>
-    exportMarketplaceChoices(adapter, canListOnMarketplaces, billing.data?.featureFlags);
+    exportMarketplaceChoices(adapter, asksForMarketplace && canListOnMarketplaces, billing.data?.featureFlags);
 
   useEffect(() => {
     if (chosenAdapter) AccessibilityInfo.announceForAccessibility(t("export.listing.title"));

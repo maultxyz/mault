@@ -1542,6 +1542,10 @@
         "name": "Karte im Fotoscan erneut erkennen",
         "description": "Erkennt eine Karte im Fotoscan erneut, wenn Umriss oder Treffer falsch sind."
       },
+      "scanPileExport": {
+        "name": "Stapel exportieren",
+        "description": "Stapelkarten auf Handys exportieren, ohne sie in einer Sammlung abzulegen."
+      },
       "scanPileFinish": {
         "name": "Veredelung im Stapel",
         "description": "Die Veredelung einer Stapelkarte auf Handys vor dem Einsortieren festlegen."
