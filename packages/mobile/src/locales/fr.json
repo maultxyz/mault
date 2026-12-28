@@ -7333,41 +7333,19 @@
   },
   "widgets": {
     "collectionValueTitle": "Valeur de la collection",
-    "scansToday_one": "{{count}} scan aujourd'hui",
-    "scansToday_other": "{{count}} scans aujourd'hui",
-    "scansThisWeek_one": "{{count}} cette semaine",
-    "scansThisWeek_other": "{{count}} cette semaine",
-    "signedOut": "Ouvre Mault et connecte-toi pour voir ce widget.",
-    "notificationsCount_one": "{{count}} notification",
-    "notificationsCount_other": "{{count}} notifications",
-    "tradeOffersCount_one": "{{count}} offre d'échange",
-    "tradeOffersCount_other": "{{count}} offres d'échange",
-    "alertsCount_one": "{{count}} alerte",
-    "alertsCount_other": "{{count}} alertes",
-    "scanner": {
-      "title": "Scanners",
-      "idle": "Aucun scanner actif",
-      "scanning_one": "Scan en cours",
-      "scanning_other": "{{count}} scanners actifs",
-      "scannerLine": "{{name}} · {{collection}}",
-      "unknownCollection": "une collection",
-      "more_one": "+{{count}} autre",
-      "more_other": "+{{count}} autres",
-      "unknown": "Statut inconnu",
-      "openToRefresh": "Ouvrez Mault pour actualiser.",
-      "lastScan": "Dernier : {{card}} à {{time}}",
-      "updated": "Mis à jour à {{time}}",
-      "progress_one": "{{count}} carte pendant ce passage · {{rate}}/min",
-      "progress_other": "{{count}} cartes pendant ce passage · {{rate}}/min",
-      "alert": "{{title}} à {{time}}"
-    },
+    "signedOut": "Ouvrez Mault et connectez-vous pour voir ce widget.",
     "allCollections": "Toutes les collections",
-    "asOf": "à {{time}}",
+    "cardChange": {
+      "up": "en hausse de {{change}}",
+      "down": "en baisse de {{change}}"
+    },
     "value": {
-      "cards": "Cartes",
-      "change": "Variation",
-      "previousYesterday": "{{value}} hier",
-      "previousOn": "{{value}} le {{date}}",
+      "cardCount_one": "{{formattedCount}} carte",
+      "cardCount_other": "{{formattedCount}} cartes",
+      "sinceYesterday": "depuis hier",
+      "sinceDay": "depuis le {{date}}",
+      "inDays_one": "en {{count}} jour",
+      "inDays_other": "en {{count}} jours",
       "direction": {
         "up": "en hausse de {{change}}, {{percent}}",
         "down": "en baisse de {{change}}, {{percent}}",
@@ -7375,18 +7353,15 @@
       },
       "bestPerforming": "Meilleure collection"
     },
-    "totalCards": {
-      "title": "Total des cartes",
-      "caption": "Cartes dans votre collection"
+    "movers": {
+      "title": "Variations de prix",
+      "mostValuable": "Les plus chères",
+      "empty": "Scannez des cartes pour suivre leurs prix."
     },
-    "topCards": {
-      "title": "Meilleures cartes",
-      "onePerCollection": "Meilleure carte de chaque collection",
-      "empty": "Aucune carte avec un prix pour l'instant."
-    },
-    "cardOfTheDay": {
-      "title": "Carte du jour",
-      "empty": "Scannez des cartes pour obtenir une carte du jour."
+    "showcase": {
+      "title": "Carte en vedette",
+      "empty": "Scannez des cartes pour en voir une ici chaque jour.",
+      "sinceScan": "{{amount}} depuis votre scan"
     },
     "review": {
       "title": "Vérification des cartes",
@@ -7397,15 +7372,50 @@
       "doneMessage": "Aucun scan à vérifier.",
       "moreInApp": "Ouvrez Mault pour vérifier le reste."
     },
-    "priceUpdates": {
-      "title": "Mises à jour de prix",
-      "unavailable": "S'affiche ici pour les propriétaires et admins quand Achat et vente est activé.",
-      "count_one": "{{count}} carte a besoin d'un nouveau prix",
-      "count_other": "{{count}} cartes ont besoin d'un nouveau prix",
-      "allCurrent": "Tous les prix en vente sont à jour",
-      "marketplaceCount_one": "{{marketplace}} {{count}} exemplaire",
-      "marketplaceCount_other": "{{marketplace}} {{count}} exemplaires",
-      "hint": "Ouvre pour vérifier et envoyer"
+    "tasks": {
+      "title": "À faire",
+      "count_one": "{{count}} chose à faire",
+      "count_other": "{{count}} choses à faire",
+      "doneMessage": "Rien ne vous attend.",
+      "sorterAlert": "Trieur à vérifier",
+      "alerts": "Annonces",
+      "cardsToPick": "À préparer",
+      "tradeOffers": "Offres d'échange",
+      "review": "Scans à vérifier",
+      "readyForPickup": "Prêtes à retirer",
+      "readyToComplete": "À terminer",
+      "toPull": "Réservations à sortir",
+      "takeDown": "Cartes à retirer",
+      "heldPrices": "Prix à approuver",
+      "priceWarnings": "Fortes variations",
+      "noPrice": "Sans prix",
+      "priceUpdates": "Prix à envoyer",
+      "readyToList": "À mettre en vente"
+    },
+    "shop": {
+      "title": "Boutique",
+      "revenueCaption": "Ventes en {{days}} jours",
+      "soldCaption": "Vendues en {{days}} jours",
+      "openPicks": "Préparations en cours",
+      "versusBefore": "par rapport à avant",
+      "today": "Aujourd'hui",
+      "cardsToPick_one": "{{formattedCount}} carte à préparer",
+      "cardsToPick_other": "{{formattedCount}} cartes à préparer",
+      "unavailable": "Affiche vos ventes et commandes avec Achat et vente."
+    },
+    "scanner": {
+      "title": "Scans",
+      "todayCaption": "scannées aujourd'hui",
+      "runCaption": "ce passage · {{rate}}/min",
+      "week_one": "{{formattedCount}} cette semaine",
+      "week_other": "{{formattedCount}} cette semaine",
+      "justScanned": "Derniers scans",
+      "scanning_one": "Scan en cours",
+      "scanning_other": "{{count}} scanners actifs",
+      "unknownCollection": "une collection",
+      "openToRefresh": "Ouvrez Mault pour actualiser.",
+      "lastScan": "Dernier scan {{time}}",
+      "alert": "{{title}} à {{time}}"
     }
   },
   "sharedLink": {

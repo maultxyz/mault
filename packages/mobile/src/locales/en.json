@@ -7333,41 +7333,19 @@
   },
   "widgets": {
     "collectionValueTitle": "Collection value",
-    "scansToday_one": "{{count}} scan today",
-    "scansToday_other": "{{count}} scans today",
-    "scansThisWeek_one": "{{count}} this week",
-    "scansThisWeek_other": "{{count}} this week",
     "signedOut": "Open Mault and sign in to see this widget.",
-    "notificationsCount_one": "{{count}} notification",
-    "notificationsCount_other": "{{count}} notifications",
-    "tradeOffersCount_one": "{{count}} trade offer",
-    "tradeOffersCount_other": "{{count}} trade offers",
-    "alertsCount_one": "{{count}} alert",
-    "alertsCount_other": "{{count}} alerts",
-    "scanner": {
-      "title": "Scanners",
-      "idle": "No scanners running",
-      "scanning_one": "Scanning now",
-      "scanning_other": "{{count}} scanners running",
-      "scannerLine": "{{name}} · {{collection}}",
-      "unknownCollection": "a collection",
-      "more_one": "+{{count}} more",
-      "more_other": "+{{count}} more",
-      "unknown": "Status unknown",
-      "openToRefresh": "Open Mault to refresh.",
-      "lastScan": "Last: {{card}} at {{time}}",
-      "updated": "Updated {{time}}",
-      "progress_one": "{{count}} card this run · {{rate}}/min",
-      "progress_other": "{{count}} cards this run · {{rate}}/min",
-      "alert": "{{title}} at {{time}}"
-    },
     "allCollections": "All collections",
-    "asOf": "as of {{time}}",
+    "cardChange": {
+      "up": "up {{change}}",
+      "down": "down {{change}}"
+    },
     "value": {
-      "cards": "Cards",
-      "change": "Change",
-      "previousYesterday": "{{value}} yesterday",
-      "previousOn": "{{value}} on {{date}}",
+      "cardCount_one": "{{formattedCount}} card",
+      "cardCount_other": "{{formattedCount}} cards",
+      "sinceYesterday": "since yesterday",
+      "sinceDay": "since {{date}}",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days",
       "direction": {
         "up": "up {{change}}, {{percent}}",
         "down": "down {{change}}, {{percent}}",
@@ -7375,18 +7353,15 @@
       },
       "bestPerforming": "Best performing"
     },
-    "totalCards": {
-      "title": "Total cards",
-      "caption": "Cards in your collection"
+    "movers": {
+      "title": "Price movers",
+      "mostValuable": "Most valuable",
+      "empty": "Scan some cards to follow their prices."
     },
-    "topCards": {
-      "title": "Top cards",
-      "onePerCollection": "Top card of each collection",
-      "empty": "No priced cards yet."
-    },
-    "cardOfTheDay": {
-      "title": "Card of the day",
-      "empty": "Scan some cards to get a card of the day."
+    "showcase": {
+      "title": "Card showcase",
+      "empty": "Scan some cards to see one here every day.",
+      "sinceScan": "{{amount}} since you scanned it"
     },
     "review": {
       "title": "Card review",
@@ -7397,15 +7372,50 @@
       "doneMessage": "No scans need review.",
       "moreInApp": "Open Mault to review the rest."
     },
-    "priceUpdates": {
-      "title": "Price updates",
-      "unavailable": "Shows here for owners and admins when Buy and sell is on.",
-      "count_one": "{{count}} card needs a new price",
-      "count_other": "{{count}} cards need a new price",
-      "allCurrent": "Every listed price is up to date",
-      "marketplaceCount_one": "{{marketplace}} {{count}} copy",
-      "marketplaceCount_other": "{{marketplace}} {{count}} copies",
-      "hint": "Open to review and send"
+    "tasks": {
+      "title": "To do",
+      "count_one": "{{count}} thing to do",
+      "count_other": "{{count}} things to do",
+      "doneMessage": "Nothing is waiting for you.",
+      "sorterAlert": "Sorter needs help",
+      "alerts": "Notices",
+      "cardsToPick": "Cards to pick",
+      "tradeOffers": "Trade offers",
+      "review": "Scans to review",
+      "readyForPickup": "Ready for pickup",
+      "readyToComplete": "Picks to finish",
+      "toPull": "Reservations to pull",
+      "takeDown": "Listings to remove",
+      "heldPrices": "Prices to approve",
+      "priceWarnings": "Big price changes",
+      "noPrice": "Without a price",
+      "priceUpdates": "Prices to send",
+      "readyToList": "Ready to list"
+    },
+    "shop": {
+      "title": "Shop",
+      "revenueCaption": "Sales in {{days}} days",
+      "soldCaption": "Cards sold in {{days}} days",
+      "openPicks": "Open picks",
+      "versusBefore": "vs. before",
+      "today": "Today",
+      "cardsToPick_one": "{{formattedCount}} card to pick",
+      "cardsToPick_other": "{{formattedCount}} cards to pick",
+      "unavailable": "Shows your sales and orders when you use Buy and sell."
+    },
+    "scanner": {
+      "title": "Scanning",
+      "todayCaption": "scanned today",
+      "runCaption": "this run · {{rate}}/min",
+      "week_one": "{{formattedCount}} this week",
+      "week_other": "{{formattedCount}} this week",
+      "justScanned": "Latest scans",
+      "scanning_one": "Scanning now",
+      "scanning_other": "{{count}} scanners running",
+      "unknownCollection": "a collection",
+      "openToRefresh": "Open Mault to refresh.",
+      "lastScan": "Last scan {{time}}",
+      "alert": "{{title}} at {{time}}"
     }
   },
   "sharedLink": {
