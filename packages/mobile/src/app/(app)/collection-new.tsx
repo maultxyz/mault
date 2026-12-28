@@ -134,7 +134,7 @@ export default function NewCollectionScreen() {
   const errors = form.formState.errors;
   return (
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>
-      <PageHeader title={t("collections.new")} subtitle={t("collections.createDescription")} />
+      <PageHeader title={t("collections.new")} />
       <PinnedActionsLayout
         actions={
           <Button
@@ -219,7 +219,7 @@ export default function NewCollectionScreen() {
             />
           )}
         />
-        {sortsByGame ? null : (
+        {sortsByGame || languages.length === 1 ? null : (
           <>
             <Controller
               control={form.control}

@@ -15,7 +15,7 @@ import { BUSINESS_PICKS_TOUR } from "@/features/business/lib/business-tours";
 import { OrderDetail } from "@/features/business/components/order-detail";
 import { OrderList } from "@/features/business/components/order-list";
 import { OrderSelectionBar } from "@/features/business/components/order-selection-bar";
-import { MobileFilterChip } from "@/features/business/components/mobile-filter-chip";
+import { MobileFilterChip } from "@/components/mobile-filter-chip";
 import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tools-enabled";
 import { useAuthSession } from "@/lib/auth";
 import { AssignedToMeToggle } from "@/features/business/components/assigned-to-me-toggle";

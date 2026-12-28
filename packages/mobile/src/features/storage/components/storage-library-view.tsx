@@ -65,6 +65,7 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
   const locked = billing?.storage === false;
   const [actionsLocation, setActionsLocation] = useState<StorageLocationActionTarget | null>(null);
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+  const [listMenuOpen, setListMenuOpen] = useState(false);
   const locationActions = useStorageLocationActions({ shareLinkCountGuid: actionsLocation?.guid });
   const prefetchStorageLocation = usePrefetchStorageLocation();
   const list = useMemo(() => locations.data?.pages.flatMap((page) => page.items) ?? [], [locations.data]);
@@ -112,18 +113,11 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
           }
           actions={
             <View style={{ flexDirection: "row", gap: SPACING.sm }}>
-              {!locked && list.length > 0 ? (
+              {isSelecting || list.length > 0 ? (
                 <IconButton
-                  icon={isSelecting ? "close" : "checkAll"}
-                  accessibilityLabel={isSelecting ? t("storage.bulk.doneSelecting") : t("storage.bulk.select")}
-                  onPress={() => (isSelecting ? stopSelecting() : setIsSelecting(true))}
-                />
-              ) : null}
-              {list.length > 0 && !isSelecting ? (
-                <IconButton
-                  icon="pickList"
-                  accessibilityLabel={t("storage.pickList.open")}
-                  onPress={() => router.push("/storage-pick-list")}
+                  icon={isSelecting ? "close" : "more"}
+                  accessibilityLabel={isSelecting ? t("storage.bulk.doneSelecting") : t("listRow.moreActions")}
+                  onPress={() => (isSelecting ? stopSelecting() : setListMenuOpen(true))}
                 />
               ) : null}
               {!locked && !isSelecting ? (
@@ -274,7 +268,7 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                         icon="storage"
                         title={location.name}
                         titleIcon={privateTitleIcon(location, t)}
-                        subtitle={storageLocationFillLabel(location, t, usesOf(location.guid).length)}
+                        subtitle={storageLocationFillLabel(location, t)}
                         onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
                         onPressIn={() => prefetchStorageLocation(location.guid)}
                       />
@@ -356,7 +350,7 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
             ) : (
               <StorageLocationRow
                 location={location}
-                planCount={usesOf(location.guid).length}
+                showsLastUsed={locationSort === "recent"}
                 value={pricing.formatCompact(location.totalValue)}
                 exactValue={pricing.format(location.totalValue)}
                 onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
@@ -379,6 +373,21 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
           if (location) locationActions.runAction(location, action);
         }}
         onClose={() => setActionsLocation(null)}
+      />
+      <OptionSheet
+        visible={listMenuOpen}
+        title={t("storage.title")}
+        options={[
+          { value: "pickList", label: t("storage.pickList.open"), description: t("storage.pickList.description") },
+          ...(locked ? [] : [{ value: "select", label: t("storage.bulk.select") }]),
+        ]}
+        selected={[]}
+        onSelect={(action) => {
+          setListMenuOpen(false);
+          if (action === "select") setIsSelecting(true);
+          else router.push("/storage-pick-list");
+        }}
+        onClose={() => setListMenuOpen(false)}
       />
       <OptionSheet
         visible={sortSheetOpen}

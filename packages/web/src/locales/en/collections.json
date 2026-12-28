@@ -148,10 +148,6 @@
     "pickerSelected": "{{label}}: {{count}}",
     "pickerLabel": "{{title}} filter, {{label}}"
   },
-  "mostValuable": {
-    "label": "Top: {{name}}, {{price}}",
-    "a11y": "Most valuable card: {{name}}, {{price}}. Searches for it."
-  },
   "emptyChoice": {
     "title": "Empty {{name}}",
     "titleBulk": "Empty {{count}} collections",

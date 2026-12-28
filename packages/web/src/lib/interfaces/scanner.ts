@@ -1054,10 +1054,13 @@ export interface MobileMonitorCardsProps {
   onStartReview?: () => void;
   unmatchedCount: number;
   onOpenUnmatched?: () => void;
+  collectionGuid: string;
+  isPrivate?: boolean;
 }
 
 export interface MobileCardTileProps {
   entry: GroupedScannedCard;
+  hasPricing?: boolean;
   onOpen?: () => void;
   onLongPress?: () => void;
 }

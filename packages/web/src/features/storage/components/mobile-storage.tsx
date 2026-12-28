@@ -13,6 +13,12 @@ import { MobileListRow } from "@/components/mobile-list-row";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { LibraryViewTabs } from "@/features/library/components/library-view-tabs";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { DrawerTitle } from "@/components/ui/drawer";
 import {
   fetchStorageLocationUnreviewedCardPage,
@@ -27,8 +33,6 @@ import { useStorageLocations } from "@/features/storage/api/use-storage-location
 import { useStorageLocationCardQuery } from "@/features/storage/api/use-storage-location-card-query";
 import { StorageCardDetail } from "@/features/storage/components/storage-card-detail";
 import { StorageExportMenu } from "@/features/storage/components/storage-export-menu";
-import { ShareLinkTriggerButton } from "@/components/share-link-trigger-button";
-import { ShareStorageLinkDialog } from "@/features/storage/components/share-storage-link-dialog";
 import { StorageLocationActionsMenu } from "@/features/storage/components/storage-location-actions-menu";
 import { StorageLocationContent } from "@/features/storage/components/storage-location-content";
 import { StorageSearchResults } from "@/features/storage/components/storage-search-results";
@@ -48,20 +52,17 @@ import {
   STORAGE_LOCATION_SEARCH_PARAM,
   STORAGE_PICK_LIST_PATH,
   STORAGE_REVIEW_SEARCH_PARAM,
-  storageLabelsPath,
 } from "@/lib/constants/storage";
 import { writeStorageSelectionSearchParams } from "@/features/storage/lib/storage-search-params";
 import type { StorageSelectionSearchParams } from "@/lib/interfaces/storage";
 import { cn } from "@/lib/utils";
 import {
   IconBox,
-  IconEdit,
+  IconDots,
   IconListCheck,
   IconListSearch,
   IconPlus,
   IconStack2,
-  IconPrinter,
-  IconTrash,
 } from "@tabler/icons-react";
 import { useCallback, useMemo, useState } from "react";
 import { MobileSortMenu } from "@/components/mobile-sort-menu";
@@ -76,14 +77,15 @@ import {
   STORAGE_LOCATION_SORTS,
 } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
-import { storageLocationFillText } from "@/features/storage/lib/storage-location-fill";
-import { useStoragePlanCounts } from "@/features/storage/api/use-storage-plan-uses";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { storageLocationCardsText } from "@/features/storage/lib/storage-location-fill";
+import { useStorageLocationView } from "@/features/storage/api/use-storage-location-view";
 import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function MobileStorage() {
   const { t } = useTranslation("storage");
-  const planCounts = useStoragePlanCounts();
+  const navigate = useNavigate();
+  const { view, changeView } = useStorageLocationView();
   const { t: tCards } = useTranslation("cards");
   const { t: tHome, i18n } = useTranslation("home");
   const {
@@ -222,82 +224,38 @@ export function MobileStorage() {
       <div className="flex min-h-0 flex-1 flex-col">
         <MobilePageHeader
           title={selected.name}
-          subtitle={[
-            t("page.summary", {
-              count: selected.cardCount,
-              value: formatCompact(selected.totalValue),
-            }),
-            storageLocationFillText(selected, t),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          subtitle={[storageLocationCardsText(selected, t), format(selected.totalValue)].join(" · ")}
           onBack={() => select(null)}
           actions={
-            !isLocked && (
+            view === "verify" ? (
+              <Button className={MOBILE_PILL_BUTTON_SM_CLASS} onClick={() => changeView("cards")}>
+                {t("bulk.done")}
+              </Button>
+            ) : (
               <>
-                <Button
-                  variant="ghost"
-                  className={MOBILE_CIRCLE_BUTTON_CLASS}
-                  aria-label={t("labels.printLabel")}
-                  nativeButton={false}
-                  render={<Link to={storageLabelsPath([selected.guid])} />}
-                >
-                  <IconPrinter />
-                </Button>
-                <ShareStorageLinkDialog
-                  locationGuid={selected.guid}
-                  renderTrigger={(activeLinkCount) => (
-                    <ShareLinkTriggerButton
-                      variant="ghost"
-                      className={MOBILE_CIRCLE_BUTTON_CLASS}
-                      label={t("shareLink.trigger")}
-                      activeLinkCount={activeLinkCount}
-                    />
-                  )}
-                />
-                <Button
-                  variant="ghost"
-                  className={MOBILE_CIRCLE_BUTTON_CLASS}
-                  aria-label={t("page.edit")}
-                  disabled={isMutating}
-                  onClick={() => {
-                    setMenuLocation(null);
-                    setRenameOpen(true);
-                  }}
-                >
-                  <IconEdit />
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  aria-label={t("page.delete")}
-                  disabled={isMutating}
-                  onClick={() => {
-                    setMenuLocation(null);
-                    setDeleteOpen(true);
-                  }}
-                >
-                  <IconTrash />
-                </Button>
+                {selected.cardCount > 0 && <StorageExportMenu location={selected} />}
+                {!isLocked && (
+                  <StorageLocationActionsMenu
+                    location={selected}
+                    disabled={isMutating}
+                    className={MOBILE_CIRCLE_BUTTON_CLASS}
+                    onReview={selected.cardCount > 0 ? () => void startReview() : undefined}
+                    onVerify={selected.cardCount > 0 ? () => changeView("verify") : undefined}
+                    onShare={(target) => openLocationAction(target, setShareOpen)}
+                    onRename={() => {
+                      setMenuLocation(null);
+                      setRenameOpen(true);
+                    }}
+                    onDelete={() => {
+                      setMenuLocation(null);
+                      setDeleteOpen(true);
+                    }}
+                  />
+                )}
               </>
             )
           }
-        >
-          {selected.cardCount > 0 && (
-            <div className="flex gap-1.5">
-              {!isLocked && (
-                <Button
-                  className={MOBILE_PILL_BUTTON_SM_CLASS}
-                  onClick={() => void startReview()}
-                >
-                  <IconListCheck />
-                  {t("review.start")}
-                </Button>
-              )}
-              <StorageExportMenu location={selected} />
-            </div>
-          )}
-        </MobilePageHeader>
+        />
         <div
           className={cn(
             "min-h-0 flex-1 overflow-y-auto",
@@ -345,7 +303,6 @@ export function MobileStorage() {
         subtitle={
           locations.length > 0
             ? [
-                t("page.locationsCount", { count: locations.length }),
                 t("page.cardCount", {
                   count: locations.reduce((sum, location) => sum + location.cardCount, 0),
                 }),
@@ -355,42 +312,49 @@ export function MobileStorage() {
         }
         actions={
           <>
-            {!isLocked && locations.length > 0 && (
+            {isSelectingLocations ? (
               <Button
                 variant="ghost"
                 className={MOBILE_PILL_BUTTON_SM_CLASS}
-                aria-pressed={isSelectingLocations}
                 onClick={() => {
-                  if (isSelectingLocations) locationSelection.clear();
-                  setIsSelectingLocations(!isSelectingLocations);
+                  locationSelection.clear();
+                  setIsSelectingLocations(false);
                 }}
               >
-                {isSelectingLocations ? t("bulk.done") : t("bulk.selectMode")}
+                {t("bulk.done")}
               </Button>
+            ) : (
+              locations.length > 0 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button variant="ghost" className={MOBILE_CIRCLE_BUTTON_CLASS} aria-label={t("page.moreActions")} />
+                    }
+                  >
+                    <IconDots />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuItem onClick={() => navigate(STORAGE_PICK_LIST_PATH)}>
+                      <IconListSearch />
+                      {t("pickList.open")}
+                    </DropdownMenuItem>
+                    {!isLocked && (
+                      <>
+                        <DropdownMenuItem onClick={() => setIsSelectingLocations(true)}>
+                          <IconListCheck />
+                          {t("bulk.selectLocations")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem disabled={isMutating} onClick={() => dialogState.setSeriesOpen(true)}>
+                          <IconStack2 />
+                          {t("series.open")}
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )
             )}
-            {locations.length > 0 && (
-              <Button
-                variant="ghost"
-                className={MOBILE_CIRCLE_BUTTON_CLASS}
-                aria-label={t("pickList.open")}
-                nativeButton={false}
-                render={<Link to={STORAGE_PICK_LIST_PATH} />}
-              >
-                <IconListSearch />
-              </Button>
-            )}
-            {!isLocked && (
-              <Button
-                variant="ghost"
-                className={MOBILE_CIRCLE_BUTTON_CLASS}
-                aria-label={t("series.open")}
-                disabled={isMutating}
-                onClick={() => dialogState.setSeriesOpen(true)}
-              >
-                <IconStack2 />
-              </Button>
-            )}
-            {!isLocked && (
+            {!isLocked && !isSelectingLocations && (
               <Button
                 className={MOBILE_PRIMARY_CIRCLE_BUTTON_CLASS}
                 aria-label={t("page.newLocation")}
@@ -482,41 +446,26 @@ export function MobileStorage() {
                     <div key={location.guid} className="flex items-center gap-1">
                       <div className="min-w-0 flex-1">
                         <MobileListRow
-                          icon={<IconBox />}
                           label={location.name}
                           labelAccessory={<PrivateLockIcon isPrivate={location.isPrivate} />}
                           description={[
-                            storageLocationFillText(location, t) ??
-                              t("page.cardCount", { count: location.cardCount }),
-                            planCounts.has(location.guid)
-                              ? t("planUses.rowBadge", {
-                                  count: planCounts.get(location.guid),
+                            storageLocationCardsText(location, t),
+                            locationSort === "recent" && location.lastUsedAt
+                              ? t("page.usedAgo", {
+                                  time: relativeTimeLabel(location.lastUsedAt, tHome, i18n.language),
                                 })
                               : null,
                           ]
                             .filter(Boolean)
                             .join(" · ")}
-                          details={
-                            (fillFraction != null || location.lastUsedAt) && (
-                              <span className="mt-1 flex flex-col gap-1">
-                                {fillFraction != null && (
-                                  <Progress value={fillFraction * 100} size="sm" decorative />
-                                )}
-                                {location.lastUsedAt && (
-                                  <span className="text-xs font-normal text-foreground/70">
-                                    {t("page.usedAgo", {
-                                      time: relativeTimeLabel(location.lastUsedAt, tHome, i18n.language),
-                                    })}
-                                  </span>
-                                )}
-                              </span>
-                            )
-                          }
                           trailing={
                             isSelectingLocations ? undefined : (
-                              <span className="shrink-0 font-semibold tabular-nums">
+                              <span className="flex shrink-0 flex-col items-end gap-1.5 font-semibold tabular-nums">
                                 <span aria-hidden>{formatCompact(location.totalValue)}</span>
                                 <span className="sr-only">{format(location.totalValue)}</span>
+                                {fillFraction != null && (
+                                  <Progress value={fillFraction * 100} size="sm" decorative className="w-18" />
+                                )}
                               </span>
                             )
                           }

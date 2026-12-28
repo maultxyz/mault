@@ -1,3 +1,4 @@
+import type { ScanStats } from "@/lib/interfaces/scanner";
 import type { CardFilters, ScanLockInfo } from "@magic-vault/shared";
 import type { CollectionChangeSummary } from "@/lib/interfaces/library";
 import type {
@@ -182,12 +183,6 @@ export interface CollectionCardsSummaryOptions {
 export interface MobileCardQuickFilterChipsProps {
   filters: CardFilters;
   onFiltersChange: (filters: CardFilters) => void;
-  sets: { code: string; name: string; count: number }[];
-  rarities: { key: string; label: string; count: number }[];
-}
-
-export interface MostValuableCardButtonProps {
-  name: string;
-  price: number;
-  onSearch: (name: string) => void;
+  stats: ScanStats | null | undefined;
+  offersNeedsReview?: boolean;
 }

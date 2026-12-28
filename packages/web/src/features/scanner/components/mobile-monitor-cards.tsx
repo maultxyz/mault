@@ -1,4 +1,3 @@
-import { CompactCount } from "@/components/compact-value";
 import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { CARD_LIST_SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import {
@@ -13,12 +12,9 @@ import { useInView } from "@/hooks/use-in-view";
 import { MOBILE_CARD_LIST_LOAD_AHEAD_MARGIN } from "@/lib/constants/scanner";
 import { Button } from "@/components/ui/button";
 import {
-  MOBILE_FILTER_CHIP_ACTIVE_CLASS,
   MOBILE_FILTER_CHIP_CLASS,
-  MOBILE_FILTER_CHIP_IDLE_CLASS,
   MOBILE_ICON_BUTTON_CLASS,
 } from "@/lib/constants/nav";
-import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CardViewOptionsDrawer } from "@/features/cards/components/card-view-options-drawer";
 import { ClearCardQueryButton } from "@/features/cards/components/clear-card-query-button";
@@ -27,13 +23,17 @@ import { MobileCardQuickFilterChips } from "@/features/collections/components/mo
 import type { MobileMonitorCardsProps } from "@/lib/interfaces/scanner";
 import {
   IconCards,
-  IconHelpCircle,
+  IconChevronRight,
   IconListCheck,
   IconPhotoOff,
   IconSearch,
   IconWifiOff,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { usePriceSource } from "@/hooks/use-price-source";
+import { STATS_COLLECTION_PARAM, STATS_PATH } from "@/lib/constants/stats";
 
 export function MobileMonitorCards({
   cards,
@@ -43,8 +43,12 @@ export function MobileMonitorCards({
   onStartReview,
   unmatchedCount,
   onOpenUnmatched,
+  collectionGuid,
+  isPrivate = false,
 }: MobileMonitorCardsProps) {
   const { t } = useTranslation("scanner");
+  const { t: tCollections } = useTranslation("collections");
+  const { format } = usePriceSource();
   const {
     searchQuery,
     setSearchQuery,
@@ -70,8 +74,8 @@ export function MobileMonitorCards({
     setOpenScanId,
   } = cards;
 
-  const showReviewChip =
-    canEditCards && (needsReviewCount > 0 || filters.needsAttention);
+  const hasPricing = !!stats?.hasPricing;
+  const isFiltered = !!searchQuery.trim() || activeFilterCount > 0;
   const showUnmatchedChip = unmatchedCount > 0 && !!onOpenUnmatched;
 
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
@@ -88,7 +92,7 @@ export function MobileMonitorCards({
 
   return (
     <>
-      <div className="sticky top-0 z-10 flex flex-col gap-3 md:gap-2 bg-background/85 px-4 pt-4 pb-3 backdrop-blur-xl">
+      <div className="sticky top-0 z-10 bg-background/85 px-4 py-3 backdrop-blur-xl">
         <div className="flex gap-1.5">
           <DeferredSearchInput
             value={searchQuery}
@@ -126,81 +130,53 @@ export function MobileMonitorCards({
             triggerClassName={MOBILE_ICON_BUTTON_CLASS}
           />
         </div>
-        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
-            {canEditCards && needsReviewCount > 0 && onStartReview && (
-              <Button
-                className={MOBILE_FILTER_CHIP_CLASS}
-                onClick={onStartReview}
-              >
-                <IconListCheck />
-                {t("mobileMonitor.review", { count: needsReviewCount })}
-              </Button>
-            )}
-            {showUnmatchedChip && (
-              <Button
-                variant="outline"
-                className={MOBILE_FILTER_CHIP_CLASS}
-                onClick={onOpenUnmatched}
-              >
-                <IconPhotoOff />
-                {t("unmatchedCardsPanel.heading", { count: unmatchedCount })}
-              </Button>
-            )}
-            {showReviewChip && (
+      </div>
+      <div className="flex flex-col gap-2 pb-2">
+        <div className="flex gap-1.5 overflow-x-auto px-4">
+          {canEditCards && needsReviewCount > 0 && onStartReview && (
             <Button
-              variant="ghost"
-              aria-pressed={filters.needsAttention}
-              className={cn(
-                MOBILE_FILTER_CHIP_CLASS,
-                filters.needsAttention
-                  ? MOBILE_FILTER_CHIP_ACTIVE_CLASS
-                  : MOBILE_FILTER_CHIP_IDLE_CLASS,
-              )}
-              onClick={() =>
-                setFilters({
-                  ...filters,
-                  needsAttention: !filters.needsAttention,
-                })
-              }
+              className={MOBILE_FILTER_CHIP_CLASS}
+              onClick={onStartReview}
             >
-              <IconHelpCircle />
-              {t("mobileMonitor.needsReview")}
-              <span className="tabular-nums opacity-80">
-                <CompactCount value={needsReviewCount} />
-              </span>
+              <IconListCheck />
+              {t("mobileMonitor.review", { count: needsReviewCount })}
             </Button>
-            )}
-            {(["foil", "nonfoil"] as const).map((finish) => (
-              <Button
-                key={finish}
-                variant="ghost"
-                aria-pressed={filters.finish === finish}
-                className={cn(
-                  MOBILE_FILTER_CHIP_CLASS,
-                  filters.finish === finish
-                    ? MOBILE_FILTER_CHIP_ACTIVE_CLASS
-                    : MOBILE_FILTER_CHIP_IDLE_CLASS,
-                )}
-                onClick={() =>
-                  setFilters({
-                    ...filters,
-                    finish:
-                      filters.finish === finish
-                        ? EMPTY_CARD_FILTERS.finish
-                        : finish,
-                  })
-                }
-              >
-                {t(`mobileMonitor.finishes.${finish}`)}
-              </Button>
-            ))}
-            <MobileCardQuickFilterChips
-              filters={filters}
-              onFiltersChange={setFilters}
-              sets={stats?.sets ?? []}
-              rarities={stats?.rarities ?? []}
-            />
-          </div>
+          )}
+          {showUnmatchedChip && (
+            <Button
+              variant="outline"
+              className={MOBILE_FILTER_CHIP_CLASS}
+              onClick={onOpenUnmatched}
+            >
+              <IconPhotoOff />
+              {t("unmatchedCardsPanel.heading", { count: unmatchedCount })}
+            </Button>
+          )}
+          <MobileCardQuickFilterChips
+            filters={filters}
+            onFiltersChange={setFilters}
+            stats={stats}
+            offersNeedsReview={false}
+          />
+        </div>
+        {cardCount > 0 && (
+          <Link
+            to={`${STATS_PATH}?${new URLSearchParams({ [STATS_COLLECTION_PARAM]: collectionGuid })}`}
+            className="flex min-h-8 items-center gap-1 self-start px-4 text-sm font-medium text-foreground tabular-nums"
+          >
+            <PrivateLockIcon isPrivate={isPrivate} />
+            <span>
+              {[
+                t("cardCount", { count: isFiltered ? matchingCount : cardCount }),
+                !isFiltered && hasPricing && stats ? format(stats.totalValue) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+            <IconChevronRight aria-hidden="true" className="size-4 text-foreground/70" />
+            <span className="sr-only">{tCollections("page.viewStats")}</span>
+          </Link>
+        )}
       </div>
 
       {status === "error" && (
@@ -242,6 +218,7 @@ export function MobileMonitorCards({
             <MobileCardTile
               key={entry.scanId}
               entry={entry}
+              hasPricing={!stats || hasPricing}
               onOpen={() => setOpenScanId(entry.scanId)}
               onLongPress={
                 canEditCards ? () => setActionsEntry(entry) : undefined

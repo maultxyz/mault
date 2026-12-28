@@ -1716,12 +1716,6 @@
     "cards": "Karten",
     "cardsCount_one": "{{count}} Karte",
     "cardsCount_other": "{{count}} Karten",
-    "unique": "{{count}} verschiedene",
-    "stats": {
-      "totalValue": "{{value}} gesamt",
-      "mostValuable": "Top: {{name}}, {{price}}",
-      "mostValuableA11y": "Wertvollste Karte: {{name}}, {{price}}. Sucht nach ihr."
-    },
     "searchPlaceholder": "Karten suchen",
     "noCardsYet": "Noch keine Karten gescannt",
     "noCardsYetDescription": "Scanne Karten, füge eine per Name hinzu oder importiere eine Liste.",
@@ -3346,8 +3340,6 @@
     "newLocation": "Neuer Lagerort",
     "emptyTitle": "Noch keine Lagerorte",
     "emptyDescription": "Erstelle beim Leeren eines Fachs einen Lagerort, um festzuhalten, wohin die Karten kamen.",
-    "summary_one": "{{count}} Karte · {{value}} gesamt",
-    "summary_other": "{{count}} Karten · {{value}} gesamt",
     "cardCount_one": "{{count}} Karte",
     "cardCount_other": "{{count}} Karten",
     "rename": "Lagerort umbenennen",
@@ -3430,10 +3422,6 @@
       "picked": "Herausgesucht"
     },
     "verify": {
-      "tabs": {
-        "cards": "Karten",
-        "verify": "Prüfen"
-      },
       "description": "Scanne die Karten an diesem Lagerort, um zu prüfen, ob alles da ist, was hier sein sollte.",
       "progress": "{{verified}} von {{total}} geprüft",
       "verified": "Geprüft",
@@ -3454,7 +3442,8 @@
         "hint": "Halte eine Karte von diesem Lagerort in den Rahmen und tippe auf den Auslöser.",
         "title": "Karten prüfen",
         "remaining": "Noch {{count}} zu prüfen"
-      }
+      },
+      "done": "Prüfen beenden"
     },
     "share": "Lagerort teilen",
     "shareWithCount_one": "Lagerort teilen ({{count}} aktiv)",
@@ -3479,6 +3468,7 @@
     "sizeHint": "Die Kapazität gibt an, wie viele Karten hineinpassen. Mit Stapeln heißen Plätze etwa A1-2-17.",
     "slotsUsed": "{{used}} von {{capacity}} belegt",
     "fillOfCapacity": "{{cards}} · {{used}} von {{capacity}} belegt",
+    "cardsOfCapacity": "{{used}} von {{capacity}} Karten",
     "locationsCount_one": "{{count, compact}} Lagerort",
     "locationsCount_other": "{{count, compact}} Lagerorte",
     "usedAgo": "Zuletzt genutzt {{time}}",
@@ -3544,7 +3534,6 @@
     },
     "planUses": {
       "title": "Von Sortierregeln verwendet",
-      "empty": "In keinem Lagerplan",
       "position": "Position {{position}} von {{total}}",
       "active": "Aktiv",
       "filling_one": "Fach {{bins}} füllt diesen Ort",

@@ -4,7 +4,7 @@ import {
   MOBILE_FILTER_CHIP_CLASS,
   MOBILE_FILTER_CHIP_IDLE_CLASS,
 } from "@/lib/constants/nav";
-import type { MobileFilterChipProps } from "@/lib/interfaces/business";
+import type { MobileFilterChipProps } from "@/lib/interfaces/nav";
 import { cn } from "@/lib/utils";
 
 export function MobileFilterChip({ label, isSelected, onToggle }: MobileFilterChipProps) {

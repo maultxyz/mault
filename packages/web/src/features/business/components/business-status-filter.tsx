@@ -5,7 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MobileFilterChip } from "@/features/business/components/mobile-filter-chip";
+import { MobileFilterChip } from "@/components/mobile-filter-chip";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { BUSINESS_STATUS_FILTER_ALL } from "@/lib/constants/business";
 import type {

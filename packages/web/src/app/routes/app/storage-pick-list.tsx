@@ -49,7 +49,6 @@ function StoragePickListView() {
   const showForm = !hasList || isEditing;
   const allPicked = pickList.pickedCount >= pickList.cards.length;
   const showScanPanel = isScanOpen && !showForm && !allPicked;
-  const description = t("pickList.description");
   const actions = !showForm && (
     <div className="flex gap-1.5">
       <Button
@@ -144,7 +143,6 @@ function StoragePickListView() {
       {isMobile ? (
         <MobilePageHeader
           title={t("pickList.title")}
-          subtitle={description}
           backTo={STORAGE_PATH}
         >
           {actions}
@@ -152,7 +150,7 @@ function StoragePickListView() {
       ) : (
         <PageHeader
           title={t("pickList.title")}
-          description={description}
+          description={t("pickList.description")}
           backTo={STORAGE_PATH}
           backLabel={t("pickList.back")}
           actions={actions}

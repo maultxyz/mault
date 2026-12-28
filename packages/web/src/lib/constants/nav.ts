@@ -51,9 +51,6 @@ export const MOBILE_FRAMED_PANEL_CLASS =
   "border-t bg-background [--mobile-nav-space:0px]";
 export const MOBILE_PLAIN_HEADER_CLASS =
   "flex shrink-0 flex-col gap-2.5 border-b px-4 pt-2.5 pb-2.5 text-foreground";
-export const SCROLL_COLLAPSE_AT = 48;
-export const SCROLL_EXPAND_AT = 4;
-export const SCROLL_COLLAPSE_MIN_OVERFLOW = 160;
 export const MOBILE_PAGE_TITLE_CLASS =
   "font-heading text-lg font-bold leading-tight tracking-tight text-foreground";
 export const MOBILE_PAGE_BODY_CLASS = "flex w-full flex-col gap-5 px-4 pt-4 pb-6";
@@ -93,9 +90,6 @@ export const MOBILE_FILTER_CHIP_ACTIVE_CLASS =
 export const MOBILE_FILTER_CHIP_IDLE_CLASS =
   "border-border bg-card text-foreground hover:bg-foreground/6 active:bg-foreground/6 dark:bg-border/30 dark:hover:bg-border/30";
 export const MOBILE_CARD_CLASS = "overflow-hidden rounded-card border bg-card";
-export const MOBILE_HERO_LABEL_CLASS = "text-xs font-medium text-foreground/70";
-export const MOBILE_HERO_VALUE_CLASS =
-  "truncate text-3xl leading-tight font-bold tracking-tight tabular-nums text-foreground";
 export const THEME_OPTIONS = ["light", "dark", "system"] as const;
 export const HOME_PATH = "/app/home";
 export const LIBRARY_PATH = "/app/library";

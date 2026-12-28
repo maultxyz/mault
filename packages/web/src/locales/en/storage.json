@@ -19,7 +19,8 @@
     "emptyBinHere": "Empty a bin here",
     "locationsCount_one": "{{count, compact}} location",
     "locationsCount_other": "{{count, compact}} locations",
-    "usedAgo": "Used {{time}}"
+    "usedAgo": "Used {{time}}",
+    "moreActions": "More actions"
   },
   "sort": {
     "label": "Sort locations by",
@@ -288,7 +289,8 @@
       "alreadyVerified": "Every copy of {{name}} in this location is already verified.",
       "notInLocation": "{{name}} isn't stored in this location.",
       "hint": "Hold a card from this location up to the camera and press Scan card."
-    }
+    },
+    "start": "Verify cards"
   },
   "shareLink": {
     "trigger": "Share location",
@@ -362,7 +364,8 @@
     "noLimit": "No limit",
     "noBatches": "No batches",
     "description": "Capacity is how many cards fit. Batches number slots like 2-17.",
-    "fill": "{{used, compact}} of {{capacity, compact}} used"
+    "fill": "{{used, compact}} of {{capacity, compact}} used",
+    "cardsOfCapacity": "{{used, compact}} of {{capacity, compact}} cards"
   },
   "bulk": {
     "select": "Select {{name}}",
@@ -408,7 +411,8 @@
     "deleteDescription_one": "The location is deleted. Its cards stay in their collections without a storage location.",
     "deleteDescription_other": "The locations are deleted. Their cards stay in their collections without a storage location.",
     "deleted_one": "Deleted {{count}} location",
-    "deleted_other": "Deleted {{count}} locations"
+    "deleted_other": "Deleted {{count}} locations",
+    "selectLocations": "Select locations"
   },
   "planUses": {
     "heading": "Used by sorting rules",

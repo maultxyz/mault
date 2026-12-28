@@ -187,6 +187,8 @@ export interface StorageLocationActionHandlers {
 
 export interface StorageLocationActionsMenuProps extends StorageLocationActionHandlers {
   location: StorageLocation;
+  onReview?: () => void;
+  onVerify?: () => void;
   disabled?: boolean;
   className?: string;
 }
@@ -552,6 +554,11 @@ export interface StorageLocationVerifyProps {
 }
 
 export type StorageLocationView = "cards" | "verify";
+
+export interface StorageLocationViewState {
+  view: StorageLocationView;
+  changeView: (view: StorageLocationView) => void;
+}
 
 export interface StorageLocationDialogsState {
   createOpen: boolean;

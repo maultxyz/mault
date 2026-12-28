@@ -1716,12 +1716,6 @@
     "cards": "Cartes",
     "cardsCount_one": "{{count}} carte",
     "cardsCount_other": "{{count}} cartes",
-    "unique": "{{count}} différentes",
-    "stats": {
-      "totalValue": "{{value}} au total",
-      "mostValuable": "Top : {{name}}, {{price}}",
-      "mostValuableA11y": "Carte la plus chère : {{name}}, {{price}}. Lance une recherche."
-    },
     "searchPlaceholder": "Rechercher des cartes",
     "noCardsYet": "Aucune carte scannée pour le moment",
     "noCardsYetDescription": "Scannez des cartes, ajoutez-en une par nom ou importez une liste.",
@@ -3346,8 +3340,6 @@
     "newLocation": "Nouvel emplacement",
     "emptyTitle": "Aucun emplacement pour l'instant",
     "emptyDescription": "Créez un emplacement en vidant un bac pour enregistrer où vont ses cartes.",
-    "summary_one": "{{count}} carte · {{value}} au total",
-    "summary_other": "{{count}} cartes · {{value}} au total",
     "cardCount_one": "{{count}} carte",
     "cardCount_other": "{{count}} cartes",
     "rename": "Renommer l'emplacement",
@@ -3430,10 +3422,6 @@
       "picked": "Sortie"
     },
     "verify": {
-      "tabs": {
-        "cards": "Cartes",
-        "verify": "Vérifier"
-      },
       "description": "Scannez les cartes de cet emplacement pour vérifier que tout ce qui doit s'y trouver y est.",
       "progress": "{{verified}} sur {{total}} vérifiées",
       "verified": "Vérifiée",
@@ -3454,7 +3442,8 @@
         "hint": "Placez une carte de cet emplacement dans le cadre et appuyez sur le déclencheur.",
         "title": "Vérifier les cartes",
         "remaining": "Encore {{count}} à vérifier"
-      }
+      },
+      "done": "Terminer la vérification"
     },
     "share": "Partager l'emplacement",
     "shareWithCount_one": "Partager l'emplacement ({{count}} actif)",
@@ -3479,6 +3468,7 @@
     "sizeHint": "La capacité est le nombre de cartes qui tiennent. Les lots numérotent les places, par exemple A1-2-17.",
     "slotsUsed": "{{used}} sur {{capacity}} utilisées",
     "fillOfCapacity": "{{cards}} · {{used}} sur {{capacity}} utilisées",
+    "cardsOfCapacity": "{{used}} cartes sur {{capacity}}",
     "locationsCount_one": "{{count, compact}} emplacement",
     "locationsCount_other": "{{count, compact}} emplacements",
     "usedAgo": "Utilisé {{time}}",
@@ -3544,7 +3534,6 @@
     },
     "planUses": {
       "title": "Utilisé par les règles de tri",
-      "empty": "Dans aucun plan de rangement",
       "position": "Position {{position}} sur {{total}}",
       "active": "Actif",
       "filling_one": "Le bac {{bins}} remplit cet emplacement",

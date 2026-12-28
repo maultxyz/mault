@@ -809,12 +809,6 @@ export interface BusinessStatusFilterProps<T extends string> {
   leadingChips?: ReactNode;
 }
 
-export interface MobileFilterChipProps {
-  label: string;
-  isSelected: boolean;
-  onToggle: () => void;
-}
-
 export interface BusinessListFiltersProps {
   search: ReactNode;
   filter: ReactNode;

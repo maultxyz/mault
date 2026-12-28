@@ -19,7 +19,8 @@
     "emptyBinHere": "Fach hierhin leeren",
     "locationsCount_one": "{{count, compact}} Lagerort",
     "locationsCount_other": "{{count, compact}} Lagerorte",
-    "usedAgo": "Zuletzt genutzt {{time}}"
+    "usedAgo": "Zuletzt genutzt {{time}}",
+    "moreActions": "Weitere Aktionen"
   },
   "sort": {
     "label": "Lagerorte sortieren nach",
@@ -288,7 +289,8 @@
       "alreadyVerified": "Alle Exemplare von {{name}} an diesem Lagerort sind bereits geprüft.",
       "notInLocation": "{{name}} ist nicht an diesem Lagerort gelagert.",
       "hint": "Halte eine Karte von diesem Lagerort vor die Kamera und drücke auf Karte scannen."
-    }
+    },
+    "start": "Karten prüfen"
   },
   "shareLink": {
     "trigger": "Lagerort teilen",
@@ -362,7 +364,8 @@
     "noLimit": "Kein Limit",
     "noBatches": "Keine Stapel",
     "description": "Die Kapazität gibt an, wie viele Karten hineinpassen. Mit Stapeln heißen Plätze etwa 2-17.",
-    "fill": "{{used, compact}} von {{capacity, compact}} belegt"
+    "fill": "{{used, compact}} von {{capacity, compact}} belegt",
+    "cardsOfCapacity": "{{used, compact}} von {{capacity, compact}} Karten"
   },
   "bulk": {
     "select": "{{name}} auswählen",
@@ -408,7 +411,8 @@
     "deleteDescription_one": "Der Lagerort wird gelöscht. Seine Karten bleiben ohne Lagerort in ihren Sammlungen.",
     "deleteDescription_other": "Die Lagerorte werden gelöscht. Ihre Karten bleiben ohne Lagerort in ihren Sammlungen.",
     "deleted_one": "{{count}} Lagerort gelöscht",
-    "deleted_other": "{{count}} Lagerorte gelöscht"
+    "deleted_other": "{{count}} Lagerorte gelöscht",
+    "selectLocations": "Lagerorte auswählen"
   },
   "planUses": {
     "heading": "Von Sortierregeln verwendet",
