@@ -6,8 +6,8 @@ on:
       platform:
         description: Which app to build
         type: choice
-        options: [ios]
-        default: ios
+        options: [all, ios, android]
+        default: all
       rollback_tag:
         description: "Rollback: build this tag's code (any release tag) instead of the branch, under the branch's store version. Stores only accept a version above the live one, so bump packages/mobile's version on the branch first."
         type: string
@@ -35,7 +35,7 @@ jobs:
       PROFILE: ${{ github.ref_name == 'dev' && 'preview' || 'production' }}
       PLATFORM: ${{ inputs.platform }}
       EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
-      SUBMITS_IOS: ${{ github.ref_name == 'master' }}
+      SUBMITS_IOS: ${{ github.ref_name == 'master' && inputs.platform != 'android' }}
       APPLE_ASC_APP_ID: ${{ vars.APPLE_ASC_APP_ID || secrets.APPLE_ASC_APP_ID }}
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
     steps:
@@ -160,6 +160,9 @@ jobs:
               if [ "$SUBMITS_IOS" = "true" ]; then
                 echo "iOS was submitted to App Store Connect (TestFlight). Send it for review in App Store Connect."
               fi
+              if [ "$PLATFORM" != "ios" ]; then
+                echo "Android was built but not submitted. Upload the .aab in the Play Console, or run \`eas submit --platform android --profile production --id <build id>\`."
+              fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -192,7 +195,7 @@ jobs:
               --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
               '{
                 embeds: [{
-                  title: ("Mobile v" + $version + " (" + $platform + ") built and submitted to App Store Connect"),
+                  title: ("Mobile v" + $version + " (" + $platform + ") built" + (if $platform == "android" then "" else ", iOS submitted to App Store Connect" end)),
                   url: $url,
                   color: 5763719,
                   fields: [
