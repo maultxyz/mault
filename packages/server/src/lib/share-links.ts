@@ -44,7 +44,7 @@ import { getShareLinkLengths } from "./share-link-lengths";
 import { signShareToken } from "./share-tokens";
 import { generateShortLinkCode } from "./short-link-codes";
 import { loadOrgPublicOrigin, orgPublicLinkUrl } from "./org-domains";
-import { deleteShortLinks, registerShortLinks } from "./shortener-client";
+import { deleteShortLinksAfterCommit, registerShortLinksAfterCommit } from "./short-link-changes";
 
 const ISSUER_BY_KIND: Record<ShareLinkKind, string> = {
   collection: MONITOR_LINK_ISSUER,
@@ -196,7 +196,7 @@ export async function issueShareLink(
     }),
   );
   const publicOrigin = await loadOrgPublicOrigin(tx, input.orgId);
-  await registerShortLinks([await shareLinkShortTarget(row, publicOrigin)]);
+  registerShortLinksAfterCommit(tx, [await shareLinkShortTarget(row, publicOrigin)]);
   const token = await signShareLinkRow(row);
   return {
     guid: row.guid,
@@ -386,7 +386,7 @@ export async function revokeShareLink(
     .returning(revokedShareLinkColumns);
   if (!row) return null;
   await audit.record(shareLinkAuditEntry(row, "revoked", { linkGuid: row.guid }));
-  await deleteShortLinks([row.shortCode]);
+  deleteShortLinksAfterCommit(tx, [row.shortCode]);
   return { kind: row.linkKind as ShareLinkKind, subjectGuid: row.subjectGuid };
 }
 
@@ -450,5 +450,5 @@ export async function revokeShareLinksForSubjects(
   await audit.recordMany(
     revoked.map((row) => shareLinkAuditEntry(row, "revoked", { linkGuid: row.guid })),
   );
-  await deleteShortLinks(revoked.map((row) => row.shortCode));
+  deleteShortLinksAfterCommit(tx, revoked.map((row) => row.shortCode));
 }

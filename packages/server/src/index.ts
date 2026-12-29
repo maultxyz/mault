@@ -111,11 +111,13 @@ import {
   PUBLIC_API_PATH_PREFIX,
 } from "./lib/constants/api-keys";
 import { loadPlanConfig } from "./lib/plan-config";
+import { stopServerOnTerminationSignal } from "./lib/server-shutdown";
 import { startWebhookDeliveryWorker } from "./lib/webhooks/queue";
 import { startDeviceOfflineAlerts } from "./lib/device-alerts";
 import { startInventorySnapshots } from "./lib/inventory";
-import { startApiUsageFlushing } from "./lib/api-usage";
-import { CardMatchIndexLoadingError, startCardMatchIndexWarmup } from "./lib/card-match-index";
+import { flushApiUsage, startApiUsageFlushing } from "./lib/api-usage";
+import { startCardMatchIndexWarmup } from "./lib/card-match-index";
+import { CardMatchUnavailableError } from "./lib/card-match-unavailable";
 import { PrivateCardsNeedPrivateLocationError } from "./lib/private-inventory";
 import { startPriceSyncFollowUps } from "./lib/price-sync-follow-up";
 import { startUnfinishedBulkJobs } from "./lib/bulk-jobs/runner";
@@ -243,9 +245,9 @@ app.route("/v1", publicApiRouter);
 app.route(SYNC_API_PATH, syncApiRouter);
 
 app.onError((err, c) => {
-  if (err instanceof CardMatchIndexLoadingError) {
-    console.warn(`[card-match-index] ${c.req.method} ${c.req.path} answered 503: ${err.message}`);
-    return c.json({ success: false, message: "Card matching is still loading. Try again in a moment." }, 503);
+  if (err instanceof CardMatchUnavailableError) {
+    console.warn(`[card-match] ${c.req.method} ${c.req.path} answered 503: ${err.message}`);
+    return c.json({ success: false, message: err.clientMessage }, 503);
   }
   if (err instanceof PrivateCardsNeedPrivateLocationError) {
     return c.json({ success: false, message: err.message, errorCode: err.errorCode });
@@ -283,3 +285,4 @@ const server = serve(
   },
 );
 injectWebSocket(server);
+stopServerOnTerminationSignal(server, flushApiUsage);

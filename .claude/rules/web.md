@@ -32,6 +32,6 @@ Behaviour:
 - Card actions belong in `useCardActions`. Bulk-selectable items spread `modifierClickSelectHandlers` (Ctrl/Cmd-click toggles selection).
 - Every `ui/dialog` `Dialog` is a vaul drawer below `md`: a dialog containing a combobox or popover passes `drawerOnMobile={false}`.
 - `DrawerContent` and `DialogContent` fit themselves above the on-screen keyboard (`useKeyboardAwareOverlay`, from `visualViewport`, since `dvh`/`vh` ignore the keyboard). A popup portaled into a drawer adds no keyboard inset of its own, and a drawer with a fixed height sets a `data-keyboard-open:h-*` too.
-- The app stream (`lib/app-stream.tsx`) is one shared EventSource: subscribe with `addEventListener`, never `onerror`/`onopen`.
+- The app stream (`lib/app-stream.tsx`) is one shared EventSource: subscribe with `addEventListener`, never `onerror`/`onopen`. Watching another collection changes the open stream (`watchCollectionsOnAppStream`), never reconnects it, except when the server doesn't know the stream.
 - localStorage access can throw: always guard it.
 - A new tour or first-run prompt's "seen" key also goes in tutorials `TUTORIAL_PRESEEDED_LOCAL_STORAGE`.

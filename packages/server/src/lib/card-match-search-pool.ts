@@ -2,8 +2,10 @@ import { availableParallelism } from "node:os";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
 import { nearestCardFaceRows } from "./card-match-nearest";
+import { CardMatchSearchBusyError } from "./card-match-unavailable";
 import { isPiHost } from "./pi-host";
 import {
+  CARD_MATCH_SEARCH_MAX_WAITING,
   CARD_MATCH_SEARCH_MAX_WORKERS,
   CARD_MATCH_SEARCH_WORKER_COUNT_ENV,
   PI_CARD_MATCH_SEARCH_MAX_WORKERS,
@@ -11,6 +13,7 @@ import {
 import type {
   CardMatchEmbeddingArrays,
   CardMatchSearchJob,
+  CardMatchSearchQueueOptions,
   CardMatchSearchWorker,
   CardMatchWorkerReply,
   CardMatchWorkerRequest,
@@ -118,7 +121,11 @@ export function nearestCardFaceRowsOffMainThread(
   segments: CardMatchEmbeddingArrays[],
   query: Float32Array,
   limit: number,
+  { refusesWhenBusy = false }: CardMatchSearchQueueOptions = {},
 ): Promise<NearestCardFaceRow[]> {
+  if (refusesWhenBusy && waitingJobs.length >= CARD_MATCH_SEARCH_MAX_WAITING) {
+    return Promise.reject(new CardMatchSearchBusyError(waitingJobs.length));
+  }
   if (
     cardMatchSearchWorkerCount() === 0 ||
     !segments.every(isSharedWithWorkers)

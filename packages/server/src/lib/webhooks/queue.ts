@@ -1,6 +1,6 @@
 import type { WebhookEventType } from "@magic-vault/shared";
 import { and, asc, eq, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
-import { db } from "../../db";
+import { backgroundWorkDb } from "../../db";
 import { webhookDeliveries, webhookEndpoints } from "../../db/schema";
 import {
   WEBHOOK_DELIVERY_CONCURRENCY,
@@ -61,7 +61,7 @@ function wakeAfter(delayMs: number): void {
 }
 
 async function scheduleNextPump(): Promise<void> {
-  const [row] = await db
+  const [row] = await backgroundWorkDb
     .select({
       delayMs: sql<number | null>`extract(epoch from min(greatest(${webhookDeliveries.nextAttemptAt}, coalesce(${webhookDeliveries.lockedUntil}, ${webhookDeliveries.nextAttemptAt}))) - now()) * 1000`.mapWith(
         (value) => (value === null ? null : Number(value)),
@@ -79,7 +79,7 @@ async function scheduleNextPump(): Promise<void> {
 async function claimDueDeliveries(
   limit: number,
 ): Promise<ClaimedWebhookDelivery[]> {
-  const due = db
+  const due = backgroundWorkDb
     .select({ id: webhookDeliveries.id })
     .from(webhookDeliveries)
     .where(
@@ -94,7 +94,7 @@ async function claimDueDeliveries(
     .orderBy(asc(webhookDeliveries.nextAttemptAt))
     .limit(limit)
     .for("update", { skipLocked: true });
-  const rows = await db
+  const rows = await backgroundWorkDb
     .update(webhookDeliveries)
     .set({
       lockedUntil: sql`now() + make_interval(secs => ${WEBHOOK_DELIVERY_LOCK_SECONDS})`,
@@ -112,11 +112,11 @@ async function claimDueDeliveries(
 }
 
 async function finishDelivery(id: number): Promise<void> {
-  await db.delete(webhookDeliveries).where(eq(webhookDeliveries.id, id));
+  await backgroundWorkDb.delete(webhookDeliveries).where(eq(webhookDeliveries.id, id));
 }
 
 async function runDelivery(delivery: ClaimedWebhookDelivery): Promise<void> {
-  const endpoint = await db.query.webhookEndpoints.findFirst({
+  const endpoint = await backgroundWorkDb.query.webhookEndpoints.findFirst({
     where: eq(webhookEndpoints.id, delivery.endpointId),
     columns: { url: true, secret: true, disabledAt: true },
   });
@@ -131,7 +131,7 @@ async function runDelivery(delivery: ClaimedWebhookDelivery): Promise<void> {
     await finishDelivery(delivery.id);
     return;
   }
-  await db
+  await backgroundWorkDb
     .update(webhookDeliveries)
     .set({
       attempt: delivery.attempt + 1,
@@ -177,7 +177,7 @@ export async function queueWebhookDeliveries(
   deliveries: NewWebhookDelivery[],
 ): Promise<void> {
   if (deliveries.length === 0) return;
-  await db.insert(webhookDeliveries).values(deliveries);
+  await backgroundWorkDb.insert(webhookDeliveries).values(deliveries);
   void pumpDeliveries();
 }
 

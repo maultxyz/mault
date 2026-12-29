@@ -8,7 +8,7 @@ import { collectionCardsKeys } from "@/features/collections/api/collection-cards
 import { refreshIntakeQueriesAfterCollectionsChange } from "@/features/business/lib/intake-live-refresh";
 import { setBinPickListInCache } from "@/features/bins/api/use-pick-list";
 import { cardReservationsKeys } from "@/features/card-reservations/api/card-reservations";
-import { createAppStreamSource } from "@/lib/api/stream";
+import { createAppStreamSource, watchCollectionsOnAppStream } from "@/lib/api/stream";
 import { useAuthSession } from "@/lib/auth";
 import { DEFAULT_SYNC_STATE, isBrowserSaveLog } from "@/lib/constants/admin";
 import type {
@@ -61,7 +61,7 @@ import {
 } from "react";
 import {
   APP_STREAM_GUID_DEBOUNCE_MS,
-  APP_STREAM_SETUP_RETRY_MS,
+  APP_STREAM_READY_WAIT_MS,
   ORG_OVERVIEW_REFRESH_MS,
 } from "@/lib/constants/timing";
 import {
@@ -74,7 +74,10 @@ import {
   ORDER_PICK_PROGRESS_REFRESH_MS,
   ORG_CARD_STATS_REFRESHED_EVENT,
   PRICES_CHANGED_EVENT,
+  STREAM_READY_EVENT,
+  streamReconnectDelayMs,
   type OrdersChangedEvent,
+  type StreamReadyEvent,
 } from "@magic-vault/shared";
 
 const throttleScanSaveCollectionsRefresh = createKeyedRefreshThrottle(
@@ -115,7 +118,9 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => replaceMachineStatuses([]), [orgId]);
 
   const [eventSource, setEventSource] = useState<EventSource | null>(null);
+  const [streamId, setStreamId] = useState<string | null>(null);
   const [streamSetupAttempt, setStreamSetupAttempt] = useState(0);
+  const failedStreamAttempts = useRef(0);
   const [locks, setLocks] = useState<Record<string, ScanLockInfo>>({});
   const [liveCounts, setLiveCounts] = useState<Record<string, number>>({});
   const [viewersByGuid, setViewersByGuid] = useState<
@@ -126,12 +131,16 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
 
   const refCounts = useRef(new Map<string, number>());
   const [guidsKey, setGuidsKey] = useState("");
+  const latestGuidsKey = useRef("");
+  const guidsKeyOnStream = useRef("");
+  const latestWatchRequest = useRef<Promise<unknown>>(Promise.resolve());
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const scheduleGuidsUpdate = useCallback(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      setGuidsKey(Array.from(refCounts.current.keys()).sort().join(","));
+      latestGuidsKey.current = Array.from(refCounts.current.keys()).sort().join(",");
+      setGuidsKey(latestGuidsKey.current);
     }, APP_STREAM_GUID_DEBOUNCE_MS);
   }, []);
 
@@ -154,7 +163,15 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
 
     let cancelled = false;
     let setupRetryTimer: ReturnType<typeof setTimeout> | null = null;
-    const watchGuids = guidsKey ? guidsKey.split(",") : [];
+    const watchGuids = latestGuidsKey.current ? latestGuidsKey.current.split(",") : [];
+    guidsKeyOnStream.current = latestGuidsKey.current;
+    const reconnectAfterDelay = (isRefused: boolean) => {
+      if (cancelled || setupRetryTimer) return;
+      setupRetryTimer = setTimeout(
+        () => setStreamSetupAttempt((attempt) => attempt + 1),
+        streamReconnectDelayMs(failedStreamAttempts.current++, isRefused),
+      );
+    };
 
     createAppStreamSource(orgId, watchGuids)
       .then((es) => {
@@ -164,13 +181,17 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
         }
         recordSessionInits(es, watchGuids);
 
+        es.addEventListener("open", () => {
+          failedStreamAttempts.current = 0;
+        });
+        es.addEventListener(STREAM_READY_EVENT, (e) => {
+          setStreamId((JSON.parse((e as MessageEvent).data) as StreamReadyEvent).streamId);
+        });
         es.addEventListener("error", () => {
+          const isRefused = es.readyState === EventSource.CLOSED;
           es.close();
-          if (cancelled || setupRetryTimer) return;
-          setupRetryTimer = setTimeout(
-            () => setStreamSetupAttempt((attempt) => attempt + 1),
-            APP_STREAM_SETUP_RETRY_MS,
-          );
+          setStreamId(null);
+          reconnectAfterDelay(isRefused);
         });
 
         const refreshMyTradeOffers = () =>
@@ -413,22 +434,41 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
       })
       .catch((error) => {
         console.error("Opening the live stream failed, retrying", error);
-        if (cancelled) return;
-        setupRetryTimer = setTimeout(
-          () => setStreamSetupAttempt((attempt) => attempt + 1),
-          APP_STREAM_SETUP_RETRY_MS,
-        );
+        reconnectAfterDelay(false);
       });
 
     return () => {
       cancelled = true;
       if (setupRetryTimer) clearTimeout(setupRetryTimer);
+      setStreamId(null);
       setEventSource((prev) => {
         prev?.close();
         return null;
       });
     };
-  }, [orgId, guidsKey, queryClient, streamSetupAttempt]);
+  }, [orgId, queryClient, streamSetupAttempt]);
+
+  useEffect(() => {
+    if (!eventSource || eventSource.readyState === EventSource.CLOSED) return;
+    if (guidsKey === guidsKeyOnStream.current) return;
+    const reconnect = () => setStreamSetupAttempt((attempt) => attempt + 1);
+    if (!streamId) {
+      const readyTimer = setTimeout(reconnect, APP_STREAM_READY_WAIT_MS);
+      return () => clearTimeout(readyTimer);
+    }
+    const guids = guidsKey ? guidsKey.split(",") : [];
+    guidsKeyOnStream.current = guidsKey;
+    recordSessionInits(eventSource, guids);
+    let isReplaced = false;
+    latestWatchRequest.current = latestWatchRequest.current
+      .then(() => (isReplaced ? undefined : watchCollectionsOnAppStream(streamId, guids)))
+      .catch(() => {
+        if (!isReplaced) reconnect();
+      });
+    return () => {
+      isReplaced = true;
+    };
+  }, [eventSource, guidsKey, streamId]);
 
   const streamSourceValue = useMemo<AppStreamSourceContextValue>(
     () => ({ eventSource, watchCollection }),

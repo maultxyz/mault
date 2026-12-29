@@ -11,7 +11,7 @@ import {
 import { GUEST_BLOCKED_TRADE_OFFER_MESSAGE } from "../../lib/constants/guest-moderation";
 import { isGuestBlockedByOrg } from "../../lib/guest-moderation";
 import { Hono, type Context } from "hono";
-import { db } from "../../db";
+import { db, publicReadQuery } from "../../db";
 import { guestKeyHashFromHeader } from "../../lib/guest-keys";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
 import {
@@ -152,7 +152,7 @@ export function createPublicTradeOffersRoute(
       if (!parsed.success) {
         return c.json({ success: false, message: TRADE_OFFER_INVALID_MESSAGE }, 400);
       }
-      const data = await db.transaction((tx) => quoteTradeOffer(tx, link.scope, parsed.data));
+      const data = await publicReadQuery((tx) => quoteTradeOffer(tx, link.scope, parsed.data));
       return c.json({ success: true, data });
     })
     .get("/trade-offers", async (c) => {

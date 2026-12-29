@@ -1,6 +1,5 @@
 import type { MonitorState } from "@/lib/interfaces/scanner";
 
-export const STREAM_RECONNECT_DELAY_MS = 3000;
 export const MONITOR_MAX_ERRORS = 5;
 export const MONITOR_EVENTS = [
   "session_init",

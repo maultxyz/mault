@@ -7,7 +7,9 @@ import {
   normalizedEmbedding,
 } from "../src/lib/card-match-search";
 import { cardMatchSearchWorkerCount } from "../src/lib/card-match-search-pool";
+import { CardMatchSearchBusyError } from "../src/lib/card-match-unavailable";
 import {
+  CARD_MATCH_SEARCH_MAX_WAITING,
   CARD_MATCH_SEARCH_WORKER_COUNT_ENV,
   MILO_EMBEDDING_DIM,
 } from "../src/lib/constants/card-search";
@@ -98,4 +100,21 @@ test("a worker count of zero searches on the main thread", async () => {
   } finally {
     delete process.env[CARD_MATCH_SEARCH_WORKER_COUNT_ENV];
   }
+});
+
+test("scan searches are refused while too many wait, background searches still queue", async () => {
+  if (cardMatchSearchWorkerCount() === 0) return;
+  const segment = buildCardMatchSegment("mtg", "en", [sourceRow("only", axisEmbedding(1))]);
+  const query = normalizedEmbedding(axisEmbedding(1));
+  const queued = Array.from(
+    { length: cardMatchSearchWorkerCount() + CARD_MATCH_SEARCH_MAX_WAITING },
+    () => nearestCardFacesOffMainThread([segment], query, 1, { refusesWhenBusy: true }),
+  );
+  await assert.rejects(
+    nearestCardFacesOffMainThread([segment], query, 1, { refusesWhenBusy: true }),
+    CardMatchSearchBusyError,
+  );
+  queued.push(nearestCardFacesOffMainThread([segment], query, 1));
+  assert.ok((await Promise.all(queued)).every((faces) => faces.length === 1));
+  await nearestCardFacesOffMainThread([segment], query, 1, { refusesWhenBusy: true });
 });

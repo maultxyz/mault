@@ -32,8 +32,15 @@ paths:
 - `runConfiguredTransaction` sends BEGIN and the claims with the transaction's first statement (`db/transaction-start.ts`), and a transaction that never sends one skips BEGIN and COMMIT; Drizzle must only reach the connection through that client.
 - Hot GET reads use `authReadQuery` (`BEGIN READ ONLY`, answers before a background COMMIT); one that writes fails with 25006 and reruns through `authQuery` with a warning, so fix the route rather than relying on it.
 - Stream events and other effects of a transaction's writes go through `afterTransactionCommit(tx, ...)`, never `emitToOrg` mid-transaction.
-- A request holds at most one pooled connection: run cached aggregates before or after its transaction, never in parallel. Single statements issued while a transaction may be open use `singleStatementDb`, never `db`.
+- A request holds at most one pooled connection: run cached aggregates before or after its transaction, never in parallel. Single statements issued while a transaction may be open (names, stored cards, live prices) use `singleStatementDb`, never `db`.
+- Work no request waits for (bulk jobs, repricing, webhooks, price sync follow-ups, inventory and value snapshots, stock sync) runs on `backgroundWorkDb`, so it never takes a request's connection.
+- Reads for public pages use `publicReadQuery` (read only, `DB_PUBLIC_READ_STATEMENT_TIMEOUT_MS`), and their caches load through `createSharedLoads` so visitors arriving together share one query. Never set a timeout as a connection startup parameter: Neon's pooler refuses it.
 - Neon scales to zero after ~5 idle minutes, so nothing may poll the DB on a timer. `/public/health` only runs `select 1` while the pool already holds connections; uptime monitors use `/public/version` and monitored endpoints never touch the database.
+
+## Live stream and shutdown
+
+- `/stream` sends `stream_ready` with its id; `POST /stream/:streamId/watch` replaces the watched collections on that open stream. Session loads for one stream share one transaction (`lib/watched-collections.ts`), never one connection each. The `guids` query stays for store apps.
+- On SIGTERM the server stops accepting, waits up to `SHUTDOWN_REQUEST_DRAIN_MS` for open requests and exits (`lib/server-shutdown.ts`, under Docker's 10 s). Live streams are cut, never ended: `react-native-sse` doesn't reconnect after a stream that ends cleanly.
 
 ## Route handlers, logs and errors
 

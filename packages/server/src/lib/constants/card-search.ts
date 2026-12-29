@@ -365,6 +365,9 @@ export const EXIF_ORIENTATION_TRANSPOSED_FROM = 5;
 export const MILO_EMBEDDING_DIM = 128;
 export const CARD_MATCH_SEARCH_MAX_WORKERS = 4;
 export const PI_CARD_MATCH_SEARCH_MAX_WORKERS = 2;
+export const CARD_MATCH_SEARCH_MAX_WAITING = 64;
+export const CARD_MATCH_INDEX_LOADING_MESSAGE = "Card matching is still loading. Try again in a moment.";
+export const CARD_MATCH_SEARCH_BUSY_MESSAGE = "Card matching is busy. Try again in a moment.";
 export const CARD_MATCH_SEARCH_WORKER_COUNT_ENV = "CARD_MATCH_SEARCH_WORKERS";
 export const CARD_MATCH_ARRAYS_SHARED_WITH_WORKERS: ReadonlySet<string> = new Set([
   "frontEmbeddings",

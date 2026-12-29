@@ -32,6 +32,7 @@ export const VIEW_ONLY_IMPERSONATION_POST_PATHS: readonly RegExp[] = [
   /^\/collections\/[^/]+\/cards\/stored-count$/,
   /^\/looking-for-list\/matches$/,
   /^\/storage-locations\/pick-list$/,
+  /^\/stream\/[^/]+\/watch$/,
   /^\/trade-offers\/counter-quote$/,
   /^\/trade-offers\/in-person\/quote$/,
   /^\/trade-offers\/in-person\/given-copies$/,

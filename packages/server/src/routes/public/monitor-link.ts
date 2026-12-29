@@ -1,6 +1,6 @@
 import { EMPTY_CARD_FILTERS, type MonitorLinkInfo } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
-import { db } from "../../db";
+import { publicReadQuery } from "../../db";
 import { verifyMonitorLink } from "../../lib/monitor-links";
 import { loadProfileLinkInfo } from "../../lib/org-profiles";
 import { loadOrgPricing } from "../../lib/price-source";
@@ -62,7 +62,7 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
     if (!claims) {
       return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
     }
-    const pricing = await loadOrgPricing(db, claims.orgId);
+    const pricing = await publicReadQuery((tx) => loadOrgPricing(tx, claims.orgId));
     return c.json({
       success: true,
       message: "Valid monitor link.",
@@ -98,7 +98,7 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
       }),
     };
     const data = await readCardsSummary(
-      (fn) => db.transaction(fn),
+      publicReadQuery,
       claims.collectionGuid,
       claims.orgId,
       publicQueryParams,

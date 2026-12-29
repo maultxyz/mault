@@ -415,6 +415,7 @@ export async function findCardMatches({
   embeddings,
   preferredSetCodes = [],
   skipsUnloadedIndex = false,
+  refusesWhenSearchIsBusy = false,
   printingMarkGrids,
   printedLanguageCode = null,
   playPokemonStamp = null,
@@ -425,6 +426,7 @@ export async function findCardMatches({
   embeddings: CardSearchEmbeddings;
   preferredSetCodes?: string[];
   skipsUnloadedIndex?: boolean;
+  refusesWhenSearchIsBusy?: boolean;
   printingMarkGrids?: PrintingMarkScanGrids | null;
   printedLanguageCode?: boolean | null;
   playPokemonStamp?: boolean | null;
@@ -441,6 +443,7 @@ export async function findCardMatches({
       segments,
       query,
       CARD_MATCH_WIDE_RUNNER_UP_SEARCH_LIMIT,
+      { refusesWhenBusy: refusesWhenSearchIsBusy },
     ),
   );
   const closeNearest = wideNearest.slice(0, CARD_MATCH_RUNNER_UP_SEARCH_LIMIT);

@@ -67,7 +67,7 @@ import {
   loadOrgPublicSite,
   orgShopCatalogPublicUrl,
 } from "../../lib/org-domains";
-import { deleteShortLinks, registerShortLinks } from "../../lib/shortener-client";
+import { deleteShortLinksAfterCommit, registerShortLinksAfterCommit } from "../../lib/short-link-changes";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { afterTransactionCommit } from "../../db/after-commit";
@@ -419,7 +419,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
             : null,
         })
         .returning();
-      await registerShortLinks([
+      registerShortLinksAfterCommit(tx, [
         await shopCatalogShortTarget(created, await loadOrgPublicOrigin(tx, orgId)),
       ]);
       await logActivity(audit, {
@@ -475,7 +475,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         .where(eq(shopCatalogs.id, existing.id))
         .returning();
       if (updated.isPublic !== existing.isPublic) {
-        await registerShortLinks([
+        registerShortLinksAfterCommit(tx, [
           await shopCatalogShortTarget(updated, await loadOrgPublicOrigin(tx, orgId)),
         ]);
       }
@@ -508,8 +508,8 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         })
         .where(eq(shopCatalogs.id, existing.id))
         .returning();
-      await deleteShortLinks([existing.shortCode]);
-      await registerShortLinks([
+      deleteShortLinksAfterCommit(tx, [existing.shortCode]);
+      registerShortLinksAfterCommit(tx, [
         await shopCatalogShortTarget(updated, await loadOrgPublicOrigin(tx, orgId)),
       ]);
       await logActivity(audit, {
@@ -533,7 +533,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         .update(shopCatalogs)
         .set({ isDeleted: true, updatedAt: new Date() })
         .where(eq(shopCatalogs.id, existing.id));
-      await deleteShortLinks([existing.shortCode]);
+      deleteShortLinksAfterCommit(tx, [existing.shortCode]);
       await logActivity(audit, {
         action: "catalog.deleted",
         summary: existing.name,

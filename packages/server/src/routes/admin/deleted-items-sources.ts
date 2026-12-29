@@ -40,7 +40,7 @@ import type {
 } from "../../lib/interfaces/deleted-items";
 import { findRestorableName } from "../../lib/restored-name";
 import { shopCatalogShortTarget } from "../../lib/short-links";
-import { registerShortLinks } from "../../lib/shortener-client";
+import { registerShortLinksAfterCommit } from "../../lib/short-link-changes";
 import { loadOrgPublicOrigin } from "../../lib/org-domains";
 
 const NOT_FOUND: DeletedItemRestoreResult = {
@@ -667,7 +667,7 @@ export const DELETED_ITEM_SOURCES: Record<DeletedItemType, DeletedItemSource> =
           )
           .returning();
         if (!row) return NOT_FOUND;
-        await registerShortLinks([
+        registerShortLinksAfterCommit(tx, [
           await shopCatalogShortTarget(row, await loadOrgPublicOrigin(tx, row.orgId)),
         ]);
         return restored(row.orgId);

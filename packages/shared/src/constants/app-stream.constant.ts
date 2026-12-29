@@ -1,0 +1,9 @@
+export const STREAM_READY_EVENT = "stream_ready";
+export const STREAM_WATCHED_COLLECTIONS_MAX = 50;
+export const STREAM_RECONNECT_BASE_DELAY_MS = 5_000;
+export const STREAM_RECONNECT_MAX_DELAY_MS = 30_000;
+export const STREAM_REFUSED_RECONNECT_MAX_DELAY_MS = 5 * 60_000;
+export const REQUEST_RETRY_BASE_DELAY_MS = 1_000;
+export const REQUEST_RETRY_MAX_DELAY_MS = 10_000;
+export const RETRYABLE_HTTP_STATUSES: readonly number[] = [502, 503, 504];
+export const WAIT_AND_RETRY_HTTP_STATUSES: readonly number[] = [408, 429];

@@ -17,12 +17,12 @@ import { applyCardPricesToAlternativeMatches } from "../lib/card-search/card-pri
 import { hydrateSavedScans } from "../lib/saved-cards";
 import { toScannedCard, toUnmatchedCard } from "./collections/shared";
 
-async function querySessionInit(
+export async function querySessionInit(
   tx: Transaction,
   guid: string,
   orgId: string,
   viewers: ViewerInfo[],
-  storedCardCount: number | null,
+  storedCardCountOf: (collectionId: number) => number | null,
 ) {
   const collection = await tx.query.collections.findFirst({
     where: (t, { eq, and }) =>
@@ -43,6 +43,7 @@ async function querySessionInit(
   });
   if (!collection) return null;
 
+  const storedCardCount = storedCardCountOf(collection.id);
   const game = collection.gameId
     ? await tx.query.games.findFirst({
         where: (t, { eq }) => eq(t.id, collection.gameId!),
@@ -177,7 +178,7 @@ export async function loadSessionInit(
   viewers: ViewerInfo[],
   storedCardCount: number | null = null,
 ) {
-  return run((tx) => querySessionInit(tx, guid, orgId, viewers, storedCardCount));
+  return run((tx) => querySessionInit(tx, guid, orgId, viewers, () => storedCardCount));
 }
 
 export async function loadSessionInitWithStoredCardCount(

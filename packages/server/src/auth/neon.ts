@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import * as jose from "jose";
-import { db } from "../db";
+import { db, singleStatementDb } from "../db";
 import { isCurrentNeonPassword } from "./neon-password";
 import { neonSessionTokenOf } from "../lib/app-session-token";
 import {
@@ -68,7 +68,7 @@ export const neonAuthProvider: AuthProvider = {
 
   async getUserContact(userId) {
     try {
-      const result = await db.execute<{
+      const result = await singleStatementDb.execute<{
         name: string | null;
         email: string | null;
       }>(
@@ -82,7 +82,7 @@ export const neonAuthProvider: AuthProvider = {
 
   async getUserDisplayName(userId) {
     try {
-      const result = await db.execute<{
+      const result = await singleStatementDb.execute<{
         name: string | null;
         email: string | null;
       }>(
@@ -246,7 +246,7 @@ export const neonAuthProvider: AuthProvider = {
   },
 
   async getOrganisationName(orgId) {
-    const rows = await db.execute<{ name: string }>(
+    const rows = await singleStatementDb.execute<{ name: string }>(
       sql`SELECT name FROM neon_auth.organization WHERE id = ${orgId} LIMIT 1`,
     );
     return rows.rows[0]?.name ?? "your organization";
@@ -254,7 +254,7 @@ export const neonAuthProvider: AuthProvider = {
 
   async getOrganisationNames(orgIds) {
     if (orgIds.length === 0) return new Map();
-    const rows = await db.execute<{ id: string; name: string }>(
+    const rows = await singleStatementDb.execute<{ id: string; name: string }>(
       sql`SELECT id::text AS id, name FROM neon_auth.organization WHERE id::text IN (${sql.join(
         orgIds.map((id) => sql`${id}`),
         sql`, `,

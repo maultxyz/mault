@@ -65,7 +65,7 @@ import type { RaspberryPiList } from "@/lib/interfaces/raspberry-pis";
 import { getRequestAuth } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/config";
-import { STREAM_RECONNECT_DELAY_MS } from "@/lib/constants/monitor";
+import { createStreamReconnectPolicy } from "@/features/stream/lib/stream-reconnect";
 import { SCAN_LOCK_TTL_MS, STREAM_BACKGROUND_RECONNECT_MS } from "@/lib/constants/stream";
 import type { ScanLockInfo } from "@/lib/interfaces/stream";
 
@@ -110,6 +110,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
     let hasOpenedBefore = false;
+    const reconnectPolicy = createStreamReconnectPolicy();
     let connectAttempt = 0;
     let backgroundedAt: number | null = null;
 
@@ -139,6 +140,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         es.addEventListener(name, (event) => handler((event as { data: string | null }).data));
 
       es.addEventListener("open", () => {
+        reconnectPolicy.opened();
         if (hasOpenedBefore) refreshAfterReconnect();
         hasOpenedBefore = true;
       });
@@ -259,12 +261,12 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         const removed = parse<{ machineId: string }>(data);
         if (removed) setMachines((prev) => removeMachineStatusFromList(prev, removed.machineId));
       });
-      es.addEventListener("error", () => {
+      es.addEventListener("error", (event) => {
         if (source !== es) return;
         es.close();
         if (cancelled) return;
         if (reconnectTimer) clearTimeout(reconnectTimer);
-        reconnectTimer = setTimeout(() => void connect(), STREAM_RECONNECT_DELAY_MS);
+        reconnectTimer = setTimeout(() => void connect(), reconnectPolicy.delayAfterError(event));
       });
     };
 

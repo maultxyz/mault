@@ -1,12 +1,16 @@
+import { isRetryableRequestError, requestRetryDelayMs } from "@magic-vault/shared";
 import type { DefaultOptions } from "@tanstack/react-query";
 
 export const INACTIVE_QUERY_CACHE_MS = 15 * 60_000;
+
+const APP_QUERY_MAX_RETRIES = 1;
 
 export const APP_QUERY_DEFAULT_OPTIONS: DefaultOptions = {
   queries: {
     staleTime: Infinity,
     gcTime: INACTIVE_QUERY_CACHE_MS,
-    retry: 1,
+    retry: (failureCount, error) => failureCount < APP_QUERY_MAX_RETRIES && isRetryableRequestError(error),
+    retryDelay: (failureCount) => requestRetryDelayMs(failureCount),
   },
 };
 

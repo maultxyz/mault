@@ -153,6 +153,7 @@ export const scanHostRouter = new Hono<AppEnv>()
         embeddings: body.embeddings,
         preferredSetCodes: body.preferredSetCodes ?? [],
         skipsUnloadedIndex: matchScope.gameKey !== body.primaryGameKey,
+        refusesWhenSearchIsBusy: true,
         printingMarkGrids: matchScope.gameKey === body.primaryGameKey ? body.printingMarkGrids : null,
         printedLanguageCode: matchScope.gameKey === body.primaryGameKey ? body.printedLanguageCode : null,
         playPokemonStamp: matchScope.gameKey === body.primaryGameKey ? playPokemonStamp : null,

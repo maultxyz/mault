@@ -28,7 +28,7 @@ import {
   parsePreferredSetCodes,
 } from "./shared";
 import { databaseErrorResponse } from "../../lib/database-error-response";
-import { CardMatchIndexLoadingError } from "../../lib/card-match-index";
+import { CardMatchUnavailableError } from "../../lib/card-match-unavailable";
 import { createServerTiming, withServerTiming } from "../../lib/server-timing";
 
 export const searchByVectorRoute = new Hono<AppEnv>().post(
@@ -103,6 +103,7 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
             embeddings,
             preferredSetCodes,
             skipsUnloadedIndex: matchScope.gameKey !== resolved.gameKey,
+            refusesWhenSearchIsBusy: true,
             timing: scopes.length === 1 ? timing : undefined,
             ...parseClientPrintingMarks(body, matchScope.gameKey),
           }),
@@ -117,7 +118,7 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
         ),
       );
     } catch (err) {
-      if (err instanceof CardMatchIndexLoadingError) throw err;
+      if (err instanceof CardMatchUnavailableError) throw err;
       const orgId = c.req.header("X-Org-Id");
       if (orgId) {
         void sendDiscordNotification(

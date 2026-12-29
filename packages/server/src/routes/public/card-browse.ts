@@ -5,7 +5,7 @@ import {
 } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import { eq } from "drizzle-orm";
-import { db } from "../../db";
+import { publicReadQuery } from "../../db";
 import { orgSettings } from "../../db/schema";
 import { brandedScanImageResponse } from "../../lib/branded-scan-image";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
@@ -26,6 +26,7 @@ import {
   publicCardFacetsCacheKey,
   publicCardReadsKey,
 } from "../../lib/public-card-browse";
+import { createSharedLoads } from "../../lib/shared-loads";
 import { loadStoredShopLogos, resolveShopLogos } from "../../lib/shop-logos";
 import { loadShopPhotoRow, resolveShopPhotoUrl } from "../../lib/shop-photo";
 import type { AppEnv } from "../../middleware/auth";
@@ -44,15 +45,19 @@ export function createPublicCardBrowseRoute({
   infoExtras,
   readsCache,
 }: PublicCardBrowseRouteOptions) {
+  const loadOnce = createSharedLoads<unknown>();
   const cached = async (
     key: string | null,
     load: () => Promise<unknown>,
   ): Promise<unknown> => {
     const hit = key && readsCache ? readsCache.get(key) : undefined;
     if (hit !== undefined) return hit;
-    const data = await load();
-    if (key && readsCache && data !== null) readsCache.set(key, data);
-    return data;
+    if (!key) return load();
+    return loadOnce(key, async () => {
+      const data = await load();
+      if (readsCache && data !== null) readsCache.set(key, data);
+      return data;
+    });
   };
   const resolveStorefrontScope = async (c: Context<AppEnv>) => {
     const scope = await resolveScope(c);
@@ -67,7 +72,7 @@ export function createPublicCardBrowseRoute({
       if (!scope) return invalidLink(c);
       const extras = infoExtras ? await infoExtras(c, scope.orgId) : {};
       const data = await cached(publicCardReadsKey(scope, "info", {}), () =>
-        db.transaction(async (tx) => {
+        publicReadQuery(async (tx) => {
           const pricing = await loadOrgPricing(tx, scope.orgId);
           const { cardCount, games } = await loadPublicCardGames(tx, scope);
           const hasBusinessTools = await orgHasFeature(tx, scope.orgId, "businessTools");
@@ -111,7 +116,7 @@ export function createPublicCardBrowseRoute({
       const request = parsePublicCardsRequest(c.req.query(), scope.showsPrices);
       const narrowsFacets = helpsFindCards(scope.orgId) && narrowsPublicCardFacets(request);
       const load = () =>
-        db.transaction(async (tx) => {
+        publicReadQuery(async (tx) => {
           const pricing = await loadOrgPricing(tx, scope.orgId);
           return narrowsFacets
             ? loadNarrowedPublicCardFacets(tx, scope, request, pricing)
@@ -123,8 +128,11 @@ export function createPublicCardBrowseRoute({
       }
       const hit = publicCardFacetsCache.get(facetsKey);
       if (hit !== undefined) return c.json({ success: true, data: hit });
-      const data = await load();
-      publicCardFacetsCache.set(facetsKey, data);
+      const data = await loadOnce(`facets:${facetsKey}`, async () => {
+        const facets = await load();
+        publicCardFacetsCache.set(facetsKey, facets);
+        return facets;
+      });
       return c.json({ success: true, data });
     })
     .get("/cards/:scanId", async (c) => {
@@ -135,7 +143,7 @@ export function createPublicCardBrowseRoute({
         c.json({ success: false, message: PUBLIC_CARD_NOT_FOUND_MESSAGE }, 404);
       if (!isUuid(scanId)) return notFound();
       const data = await cached(publicCardReadsKey(scope, `card:${scanId}`, {}), () =>
-        db.transaction((tx) => loadPublicCardDetail(tx, scope, scanId)),
+        publicReadQuery((tx) => loadPublicCardDetail(tx, scope, scanId)),
       );
       if (!data) return notFound();
       return c.json({ success: true, data });
@@ -150,7 +158,7 @@ export function createPublicCardBrowseRoute({
       return brandedScanImageResponse(
         c,
         image,
-        image ? await watermarksScanImageDownloads(db, scope.orgId, false) : true,
+        image ? await publicReadQuery((tx) => watermarksScanImageDownloads(tx, scope.orgId, false)) : true,
       );
     })
     .get("/cards", async (c) => {
@@ -158,7 +166,7 @@ export function createPublicCardBrowseRoute({
       if (!scope) return invalidLink(c);
       const request = parsePublicCardsRequest(c.req.query(), scope.showsPrices);
       const data = await cached(publicCardReadsKey(scope, "cards", c.req.query()), () =>
-        db.transaction(async (tx) =>
+        publicReadQuery(async (tx) =>
           loadPublicCardPage(tx, scope, request, await loadOrgPricing(tx, scope.orgId)),
         ),
       );

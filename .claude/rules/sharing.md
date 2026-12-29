@@ -41,7 +41,7 @@ paths:
 ## Short links
 
 - Optional `shortener` package, on only with API `SHORT_LINK_BASE_URL`; otherwise calls are no-ops, but `short_code` is still stamped on every row.
-- The API registers signed long paths (`lib/shortener-client.ts`) in the same transaction and re-registers live links at startup.
+- The API registers and deletes signed long paths after the transaction commits, through `lib/short-link-changes.ts` (retried, in order per code), and re-registers live links at startup. Never call `shortener-client.ts` inside a transaction; purges are the exception, since a failed delete must keep the row.
 - Clients share only through shared `buildShareLinkUrl`/`buildShopCatalogLinkUrl`.
 - `SHORT_LINK_BASE_URL` is a comma-separated list (`getShortLinkBaseUrls`); every code works on every domain, so a domain only decides which URL is shown. `shortLinkUrlFor` takes the row's `short_domain` (null follows the default), then the admin default for its use (`share`, `catalog`, `trade`, App settings), then the first domain (labels and profiles always use that one). Never hardcode a domain. Clients get the list from billing `shortLinkDomains`, only with flag `shortLinkDomainChoice` on and more than one domain.
 - Custom short links (`is_custom`, staff, web-only) are never touched by app registration (`WHERE NOT is_custom`) and never returned by `GET /public/short-link`.

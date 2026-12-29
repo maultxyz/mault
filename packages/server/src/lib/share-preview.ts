@@ -5,7 +5,7 @@ import {
   type PublicCard,
   type PublicCardSort,
 } from "@magic-vault/shared";
-import { db, type Transaction } from "../db";
+import { publicReadQuery, type Transaction } from "../db";
 import { verifyCardShareLink } from "./card-share-links";
 import {
   SHARE_PREVIEW_CACHE_MAX_ENTRIES,
@@ -44,6 +44,7 @@ import {
 import { loadShopPhotoRow } from "./shop-photo";
 import { verifyPublicShopCatalog, verifyShopCatalogLink } from "./shop-catalogs";
 import { verifyStorageShareLink } from "./storage-share-links";
+import { createSharedLoads } from "./shared-loads";
 import { createTtlCache } from "./ttl-cache";
 
 const sharePreviewCache = createTtlCache<SharePreview>({
@@ -52,6 +53,8 @@ const sharePreviewCache = createTtlCache<SharePreview>({
   ttlMs: SHARE_PREVIEW_CACHE_TTL_MS,
   maxEntries: SHARE_PREVIEW_CACHE_MAX_ENTRIES,
 });
+
+const loadPreviewOnce = createSharedLoads<SharePreview>();
 
 async function loadLeadingCards(
   tx: Transaction,
@@ -117,7 +120,7 @@ async function loadCollectionPreview(
   const claims = request.token ? await verifyMonitorLink(request.token) : null;
   if (!claims || claims.collectionGuid !== request.subjectKey) return null;
   const scope = collectionShareLinkScope(claims);
-  return db.transaction(async (tx) => {
+  return publicReadQuery(async (tx) => {
     const summary = await loadListSummary(
       tx,
       scope,
@@ -142,7 +145,7 @@ async function loadStoragePreview(
   const claims = request.token ? await verifyStorageShareLink(request.token) : null;
   if (!claims || claims.locationGuid !== request.subjectKey) return null;
   const scope = storageShareLinkScope(claims);
-  return db.transaction(async (tx) => {
+  return publicReadQuery(async (tx) => {
     const summary = await loadListSummary(
       tx,
       scope,
@@ -167,7 +170,7 @@ async function loadCardPreview(
   const claims = request.token ? await verifyCardShareLink(request.token) : null;
   if (!claims || claims.scanId !== request.subjectKey) return null;
   const scope = cardShareLinkScope(claims);
-  return db.transaction(async (tx) => {
+  return publicReadQuery(async (tx) => {
     const { cards, leadingCardPrice } = await loadLeadingCards(tx, scope, 1);
     const card = cards[0];
     if (!card) return null;
@@ -200,7 +203,7 @@ async function loadShopCatalogPreview(
     : await verifyPublicShopCatalog(request.subjectKey);
   if (!claims || claims.catalogGuid !== request.subjectKey) return null;
   const scope = shopCatalogScope(claims);
-  return db.transaction(async (tx) => {
+  return publicReadQuery(async (tx) => {
     const summary = await loadListSummary(tx, scope, claims.name, false);
     const { cards } = await loadLeadingCards(tx, scope, OPEN_GRAPH_CARDS_SHOWN_MAX);
     return {
@@ -225,7 +228,7 @@ async function loadProfilePreview(
   const profile = await loadPublishedOrgProfile(request.subjectKey);
   if (!profile) return null;
   const scope = orgProfileScope(profile);
-  return db.transaction(async (tx) => {
+  return publicReadQuery(async (tx) => {
     const summary = await loadListSummary(tx, scope, profile.displayName, false);
     const { cards } = await loadLeadingCards(tx, scope, OPEN_GRAPH_CARDS_SHOWN_MAX);
     return {
@@ -270,9 +273,12 @@ export async function loadSharePreview(
   request: SharePreviewRequest,
 ): Promise<SharePreview> {
   const cacheKey = sharePreviewCacheKey(request);
-  const cached = sharePreviewCache.get(cacheKey);
-  if (cached) return { ...cached, pathWithQuery: request.pathWithQuery };
-  const preview = await loadSharePreviewUncached(request);
-  sharePreviewCache.set(cacheKey, preview);
-  return preview;
+  const preview =
+    sharePreviewCache.get(cacheKey) ??
+    (await loadPreviewOnce(cacheKey, async () => {
+      const loaded = await loadSharePreviewUncached(request);
+      sharePreviewCache.set(cacheKey, loaded);
+      return loaded;
+    }));
+  return { ...preview, pathWithQuery: request.pathWithQuery };
 }
