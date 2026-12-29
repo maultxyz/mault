@@ -28,10 +28,12 @@ export function useScanLiveActivity({
   const snapshot = JSON.stringify(props);
 
   useEffect(() => {
-    if (!latestPropsRef.current) return;
-    if (isActive) showScanLiveActivity(latestPropsRef.current);
-    else updateScanLiveActivity(latestPropsRef.current);
-  }, [isActive, snapshot]);
+    if (isActive && latestPropsRef.current) showScanLiveActivity(latestPropsRef.current);
+  }, [isActive]);
 
-  useEffect(() => () => endScanLiveActivity(latestPropsRef.current ?? undefined), []);
+  useEffect(() => {
+    if (latestPropsRef.current) updateScanLiveActivity(latestPropsRef.current);
+  }, [snapshot]);
+
+  useEffect(() => endScanLiveActivity, []);
 }

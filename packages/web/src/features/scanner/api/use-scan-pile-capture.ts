@@ -15,7 +15,8 @@ export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
   const isFoilStarDetectionEnabled = orgSettings?.foilStarDetectionEnabled ?? false;
   return useCallback(
     ([card, ...alternativeMatches], capturedImageUrl, vectorizedOn, details, capturedBackImageUrl) => {
-      if (!scope || !card) return;
+      const scannedScope = details?.pileScope ?? scope;
+      if (!scannedScope || !card) return;
       const pileCard = prepareScanPileCard(
         {
           scanId: generateScanId(),
@@ -33,13 +34,14 @@ export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
           lowConfidenceMatch: details?.lowConfidenceMatch,
           diagnostics: details?.diagnostics,
         },
-        scope,
+        scannedScope,
       );
       add(pileCard);
       sessionScans.add({
         scanId: pileCard.scanId,
         scannedAt: pileCard.scannedAt,
         collectionGuid: null,
+        gameKey: pileCard.gameKey,
         card: pileCard.card,
         capturedImageUrl: pileCard.capturedImageUrl,
         lowConfidence: !!pileCard.lowConfidenceMatch,

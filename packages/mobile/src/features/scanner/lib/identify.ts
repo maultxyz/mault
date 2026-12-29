@@ -254,24 +254,28 @@ async function attemptOnce(
   return attemptFor(identified.pick, identified, savesFullResolutionPhoto);
 }
 
+async function encodeCapturedImage(attempt: ScanAttempt): Promise<string | null> {
+  const fullResolutionImageUrl = attempt.fullResolutionPixels
+    ? await encodeJpegDataUrl(
+        attempt.fullResolutionPixels,
+        Math.round(FULL_RESOLUTION_SCAN_PHOTO_JPEG_QUALITY * 100),
+      ).catch(() => null)
+    : null;
+  const capturedImageUrl = fullResolutionImageUrl ?? (await attempt.encodingCapturedImageUrl);
+  if (capturedImageUrl) return capturedImageUrl;
+  if (!attempt.pixels) return null;
+  return encodeJpegDataUrl(attempt.pixels, CAPTURED_IMAGE_JPEG_QUALITY).catch((error: unknown) => {
+    console.warn("Scan photo could not be encoded", error);
+    return null;
+  });
+}
+
 async function toOutcome(
   attempt: ScanAttempt,
   attempts: ScanAttempt[],
   matchesNeeded: number,
 ): Promise<IdentifyOutcome> {
-  const capturedImageUrl = attempt.fullResolutionPixels
-    ? await encodeJpegDataUrl(
-        attempt.fullResolutionPixels,
-        Math.round(FULL_RESOLUTION_SCAN_PHOTO_JPEG_QUALITY * 100),
-      ).catch(() => null)
-    : attempt.encodingCapturedImageUrl
-      ? await attempt.encodingCapturedImageUrl
-      : attempt.pixels
-        ? await encodeJpegDataUrl(
-            attempt.pixels,
-            CAPTURED_IMAGE_JPEG_QUALITY,
-          ).catch(() => null)
-        : null;
+  const capturedImageUrl = await encodeCapturedImage(attempt);
   return {
     card: attempt.card,
     alternativeMatches: attempt.card ? attempt.alternativeMatches : [],

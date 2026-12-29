@@ -1045,12 +1045,14 @@ export function useScanSession({
         earlyRoute?.bin,
       );
       const { record, ruleCard } = plan;
-      if (ctx.scansIntoPile && ctx.scanPile.scope) {
-        ctx.scanPile.add(scanPileCardOf(record, ctx.scanPile.scope));
+      const pileScope = outcome.matched?.pileScope ?? ctx.scanPile.scope;
+      if (ctx.scansIntoPile && pileScope) {
+        ctx.scanPile.add(scanPileCardOf(record, pileScope));
         pushFeed({
           scanId: record.scanId,
           scannedAt: record.scannedAt,
           collectionGuid: null,
+          gameKey: pileScope.gameKey,
           card,
           capturedImageUrl: record.capturedImageUrl,
           lowConfidence: record.lowConfidenceMatch,
@@ -1741,6 +1743,7 @@ export function useScanSession({
           if (isSorterScan && outcome.matchedOrientation) {
             sorterCardOrientationRef.current = outcome.matchedOrientation;
           }
+          if (pileScope && outcome.matched) return { ...outcome, matched: { ...outcome.matched, pileScope } };
           return outcome;
         },
         card: (outcome) => outcome.card,

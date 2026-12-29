@@ -1,6 +1,7 @@
 import { collectionValueWidget } from "@/features/widgets/components/collection-value-widget";
 import { priceMoversWidget } from "@/features/widgets/components/price-movers-widget";
 import { scannerActivityWidget } from "@/features/widgets/components/scanner-activity-widget";
+import { scanTotalWidget } from "@/features/widgets/components/scan-total-widget";
 import { shopWidget } from "@/features/widgets/components/shop-widget";
 import { showcaseWidget } from "@/features/widgets/components/showcase-widget";
 import { tasksWidget } from "@/features/widgets/components/tasks-widget";
@@ -24,7 +25,7 @@ export function updateHomeWidgets(snapshots: HomeWidgetSnapshots): void {
       widget.setConfigurationParameterEnum(WIDGET_COLLECTION_PARAMETER, collectionOptions.other);
     }
   }
-  const { collectionValue, priceMovers, showcase, tasks, shop } = snapshots;
+  const { collectionValue, priceMovers, showcase, tasks, shop, scanTotal } = snapshots;
   if (collectionValue && changedSince("collectionValue", collectionValue)) {
     collectionValueWidget.updateSnapshot(collectionValue);
   }
@@ -32,6 +33,7 @@ export function updateHomeWidgets(snapshots: HomeWidgetSnapshots): void {
   if (showcase && changedSince("showcase", showcase)) showcaseWidget.updateSnapshot(showcase);
   if (tasks && changedSince("tasks", tasks)) tasksWidget.updateSnapshot(tasks);
   if (shop && changedSince("shop", shop)) shopWidget.updateSnapshot(shop);
+  if (scanTotal && changedSince("scanTotal", scanTotal)) scanTotalWidget.updateSnapshot(scanTotal);
   if (snapshots.scannerActivity && changedSince("scannerActivity", snapshots.scannerActivity)) {
     scannerActivityWidget.updateTimeline(snapshots.scannerActivity);
   }

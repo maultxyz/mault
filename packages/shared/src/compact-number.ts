@@ -3,6 +3,10 @@ import {
   COMPACT_NUMBER_UNITS,
   COMPACT_NUMBER_WHOLE_DIGITS_FROM,
   COMPACT_PRICE_LOCALE,
+  FIVE_DIGIT_COUNT_MAX_DIGITS,
+  FIVE_DIGIT_COUNT_MILLIONS_FROM,
+  FIVE_DIGIT_COUNT_MILLIONS_MAX_FRACTION_DIGITS,
+  FIVE_DIGIT_COUNT_THOUSANDS_FROM,
 } from "./constants/compact-number.constant";
 import { PRICE_SOURCE_FIELDS } from "./constants/price-source.constant";
 import { formatPriceInCurrency } from "./price-source";
@@ -32,6 +36,23 @@ export function formatCompactNumber(value: number, locale?: string): string {
     }
   }
   return new Intl.NumberFormat(locale).format(value);
+}
+
+export function formatFiveDigitCount(count: number, locale?: string): string {
+  if (count < FIVE_DIGIT_COUNT_THOUSANDS_FROM) return new Intl.NumberFormat(locale).format(count);
+  if (count < FIVE_DIGIT_COUNT_MILLIONS_FROM) return `${Math.floor(count / 1000)}k`;
+  const wholeDigits = String(Math.floor(count / FIVE_DIGIT_COUNT_MILLIONS_FROM)).length;
+  const fractionDigits = Math.min(
+    FIVE_DIGIT_COUNT_MILLIONS_MAX_FRACTION_DIGITS,
+    Math.max(0, FIVE_DIGIT_COUNT_MAX_DIGITS - wholeDigits),
+  );
+  const factor = 10 ** fractionDigits;
+  const millions = Math.floor(count / (FIVE_DIGIT_COUNT_MILLIONS_FROM / factor)) / factor;
+  const digits = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: fractionDigits,
+    useGrouping: false,
+  }).format(millions);
+  return `${digits}m`;
 }
 
 export function formatCompactPriceInCurrency(value: number, currency: string): string {

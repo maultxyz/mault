@@ -7405,6 +7405,12 @@
       "cardsToPick_other": "{{formattedCount}} Karten zu picken",
       "unavailable": "Zeigt Verkäufe und Bestellungen, wenn du Kaufen und Verkaufen nutzt."
     },
+    "scanTotal": {
+      "title": "Gescannte Karten",
+      "caption": "insgesamt",
+      "count_one": "{{formattedCount}} Karte gescannt",
+      "count_other": "{{formattedCount}} Karten gescannt"
+    },
     "scanner": {
       "title": "Scannen",
       "todayCaption": "heute gescannt",
@@ -10416,11 +10422,14 @@
     "groupTitle_other": "{{game}} · {{language}} ({{count}} Karten)",
     "chooseCollection": "Sammlung wählen",
     "noMatchingCollections": "Noch keine Sammlung für dieses Spiel und diese Sprache.",
-    "newCollectionFor": "Neue Sammlung ({{language}})",
+    "newCollection": "Neue Sammlung",
     "newCollectionName": "{{game}} {{language}}",
-    "severalGroupsTitle_one": "Dieser Stapel enthält Karten in {{count}} Sprache",
-    "severalGroupsTitle_other": "Dieser Stapel enthält Karten in {{count}} Sprachen",
-    "severalGroupsDescription": "Wähle für jede Sprache eine Sammlung oder erstelle eine aus der Liste.",
+    "mixedPile": {
+      "severalGames": "Dieser Stapel enthält Karten aus {{gameCount}} Spielen",
+      "severalLanguages": "Dieser Stapel enthält Karten in {{languageCount}} Sprachen",
+      "severalGamesAndLanguages": "Dieser Stapel enthält Karten aus {{gameCount}} Spielen in {{languageCount}} Sprachen"
+    },
+    "severalGroupsDescription": "Wähle für jede Gruppe eine Sammlung. Gruppen ohne Sammlung bleiben im Stapel.",
     "file_one": "{{count}} Karte ablegen",
     "file_other": "{{count}} Karten ablegen",
     "filingProgress": "{{filed}} von {{total}} abgelegt",
@@ -10430,9 +10439,9 @@
     "filedPartialTitle_other": "{{count}} Karten abgelegt",
     "stopReasons": {
       "scanLimit": "Du hast das heutige Scanlimit erreicht. Die restlichen Karten bleiben im Stapel.",
-      "locked": "Jemand anderes scannt gerade in diese Sammlung. Die restlichen Karten bleiben im Stapel, versuche es später noch einmal.",
+      "locked": "Jemand anderes scannt gerade in eine gewählte Sammlung. Ihre Karten bleiben im Stapel, versuche es später noch einmal.",
       "storageUnavailable": "Dieser Lagerort kann nicht verwendet werden. Wähle einen anderen und versuche es noch einmal.",
-      "collectionUnavailable": "Wähle für jede Sprache eine Sammlung und versuche es dann noch einmal.",
+      "collectionUnavailable": "Die anderen Karten bleiben im Stapel, bis du eine Sammlung für sie wählst.",
       "failed": "Einige Karten konnten nicht abgelegt werden. Sie bleiben im Stapel, versuche es noch einmal."
     },
     "removed": "{{name}} aus dem Stapel entfernt",
