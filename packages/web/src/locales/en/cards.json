@@ -111,6 +111,10 @@
       "editionMarker": "Edition marker",
       "setCodeAndRegulationMark": "Set code and regulation mark",
       "firstEditionStamp": "1st Edition stamp",
+      "firstEditionTrainerStamp": "1st Edition stamp (Trainer)",
+      "firstEditionEnergyStamp": "1st Edition stamp (Energy)",
+      "yugiohEditionBelowArt": "Yu-Gi-Oh edition (below the art)",
+      "yugiohEditionBottom": "Yu-Gi-Oh edition (bottom edge)",
       "foilMarker": "Foil star"
     },
     "ocrFields": {

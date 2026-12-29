@@ -28,14 +28,19 @@ export function ImpersonationAuditPanel() {
             admin: entry.adminEmail ?? unknownEmail,
             target: entry.targetEmail ?? unknownEmail,
           })}
-          subtitle={
+          subtitle={[
+            typeof entry.allowsEdits === "boolean"
+              ? t(entry.allowsEdits ? "admin.users.audit.canEdit" : "admin.users.audit.viewOnly")
+              : null,
             entry.endedAt
               ? t("admin.users.audit.startedAndEnded", {
                   started: formatDateTime(entry.startedAt, i18n.language),
                   ended: formatDateTime(entry.endedAt, i18n.language),
                 })
-              : t("admin.users.audit.startedOnly", { started: formatDateTime(entry.startedAt, i18n.language) })
-          }
+              : t("admin.users.audit.startedOnly", { started: formatDateTime(entry.startedAt, i18n.language) }),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           right={entry.endedAt ? undefined : <Pill tone="success" label={t("admin.users.audit.active")} />}
         />
       ))}

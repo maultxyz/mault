@@ -8,6 +8,10 @@ export type PrintingMarkKey =
   | "editionMarker"
   | "setCodeAndRegulationMark"
   | "firstEditionStamp"
+  | "firstEditionTrainerStamp"
+  | "firstEditionEnergyStamp"
+  | "yugiohEditionBelowArt"
+  | "yugiohEditionBottom"
   | "foilMarker";
 
 export type PrintingRegionChannel = "luminance" | "redness";

@@ -19,17 +19,13 @@
     "calibrate": "Sorter setup",
     "settings": "Settings",
     "organization": "Org",
-    "cart": "Mault store",
     "cartAriaLabel": "Mault store, opens in a new tab",
     "comingSoon": "Coming soon",
     "admin": "Admin",
-    "github": "GitHub",
     "githubAriaLabel": "View on GitHub",
     "githubStars_one": "{{count}} star on GitHub",
     "githubStars_other": "{{count}} stars on GitHub",
-    "discord": "Discord",
     "discordAriaLabel": "Join the Discord",
-    "collapse": "Collapse",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "alerts": "Alerts",
@@ -153,12 +149,15 @@
     "command": "Restart it when no scan is running; Mault starts again on its own:"
   },
   "impersonation": {
-    "banner": "You're viewing the app as {{name}}.",
+    "bannerViewOnly": "You're viewing the app as {{name}}. Nothing can be changed.",
+    "bannerCanEdit": "You're using the app as {{name}}. Changes are real.",
+    "viewOnlyBlocked": "This session is view only. Exit and start one that can edit to make changes.",
     "exitButton": "Exit Impersonation",
     "hardwareBlocked": "Sorters and cameras can't be connected while impersonating a user.",
     "scanningBlockedTitle": "Scanning is disabled while impersonating",
     "scanningBlockedDescription": "Exit impersonation to scan cards, connect a sorter or use a camera.",
-    "calibrationReadOnly": "Calibration is read-only while impersonating. Exit impersonation to change it or connect a sorter."
+    "calibrationReadOnly": "Calibration is read-only while impersonating. Exit impersonation to change it or connect a sorter.",
+    "organizationBlocked": "The organization's name, members and deletion can't be managed while impersonating."
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -1286,7 +1285,9 @@
       "scanPhotoZip": "Making photo ZIP {{name}}",
       "csvImport": "Importing cards into {{name}}",
       "reprice": "Repricing your cards",
-      "repriceUndo": "Undoing a reprice"
+      "repriceUndo": "Undoing a reprice",
+      "sandboxCopy": "Copying {{name}}",
+      "sandboxDelete": "Deleting {{name}}"
     },
     "running": {
       "intakeAccept": "Finishing intake for {{name}}: {{percent}}%",
@@ -1305,7 +1306,9 @@
       "scanPhotoZip": "Making photo ZIP: {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
-      "repriceUndo": "Undoing the reprice {{percent}}%"
+      "repriceUndo": "Undoing the reprice {{percent}}%",
+      "sandboxCopy": "Copying {{name}}: {{percent}}%",
+      "sandboxDelete": "Deleting {{name}}: {{percent}}%"
     },
     "status": {
       "intakeAccept": "Finishing {{percent}}%",
@@ -1324,7 +1327,9 @@
       "scanPhotoZip": "Zipping {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
-      "repriceUndo": "Undoing {{percent}}%"
+      "repriceUndo": "Undoing {{percent}}%",
+      "sandboxCopy": "Copying {{percent}}%",
+      "sandboxDelete": "Deleting {{percent}}%"
     },
     "steps": {
       "intakeAccept": "Setting what each card cost and adding the cards to your stock.",
@@ -1343,7 +1348,9 @@
       "scanPhotoZip": "Collecting the scan photos of the selected cards. You can keep working.",
       "csvImport": "Adding the cards from your import.",
       "reprice": "Applying your price rules to each card.",
-      "repriceUndo": "Putting back the prices from before the reprice."
+      "repriceUndo": "Putting back the prices from before the reprice.",
+      "sandboxCopy": "Copying cards and photos into the sandbox. You can already open it.",
+      "sandboxDelete": "Deleting the sandbox and everything in it."
     },
     "finished": {
       "intakeAccept": "Intake for {{name}} finished",
@@ -1362,7 +1369,9 @@
       "scanPhotoZip": "Photo ZIP {{name}} is ready",
       "csvImport": "Cards imported into {{name}}",
       "reprice": "Repricing finished",
-      "repriceUndo": "Reprice undone"
+      "repriceUndo": "Reprice undone",
+      "sandboxCopy": "The copy of {{name}} is ready",
+      "sandboxDelete": "{{name}} is deleted"
     },
     "tray": {
       "waiting": "Waiting for its turn",

@@ -1,5 +1,7 @@
 import { PlanNotice } from "@/components/plan-notice";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
+import { Callout } from "@/components/callout";
+import { useImpersonation } from "@/hooks/use-impersonation";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DividedRowsSkeleton } from "@/components/divided-rows-skeleton";
 import { SaveBar } from "@/components/save-bar";
@@ -42,7 +44,16 @@ import {
 } from "@magic-vault/shared";
 import type { OrgSettingsProps } from "@/lib/interfaces/companies";
 
-export function OrgSettings({ part = "all" }: OrgSettingsProps) {
+export function OrgSettings(props: OrgSettingsProps) {
+  const { t } = useTranslation("common");
+  const { isImpersonating } = useImpersonation();
+  if (isImpersonating) {
+    return <Callout>{t("impersonation.organizationBlocked")}</Callout>;
+  }
+  return <OwnOrgSettings {...props} />;
+}
+
+function OwnOrgSettings({ part = "all" }: OrgSettingsProps) {
   const showsName = part === "all" || part === "name";
   const showsMembers = part === "all" || part === "members";
   const showsDangerZone = part === "all" || part === "dangerZone";

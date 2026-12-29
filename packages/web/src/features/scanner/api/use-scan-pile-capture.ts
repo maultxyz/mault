@@ -4,6 +4,7 @@ import { prepareScanPileCard, scanPanelAlternatives } from "@magic-vault/shared"
 import { useOrg } from "@/features/companies/api/use-organization";
 import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
+import { useYugiohEditionDetection } from "@/features/scanner/api/use-yugioh-edition-detection";
 import { generateScanId } from "@/lib/utils";
 import type { AddScanToPile, ScanPileState } from "@/lib/interfaces/scanner";
 
@@ -13,6 +14,7 @@ export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
   const { data: orgSettings } = useQuery(orgSettingsQueryOptions(activeOrg?.id));
   const { scope, game, add } = scanPile;
   const isFoilStarDetectionEnabled = orgSettings?.foilStarDetectionEnabled ?? false;
+  const isYugiohEditionDetectionEnabled = useYugiohEditionDetection();
   return useCallback(
     ([card, ...alternativeMatches], capturedImageUrl, vectorizedOn, details, capturedBackImageUrl) => {
       if (!scope || !card) return;
@@ -29,6 +31,7 @@ export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
           foilDetection: details?.diagnostics.foilDetection,
           fallbackFoilTypes: game?.foilTypes ?? [],
           isFoilStarDetectionEnabled,
+          isYugiohEditionDetectionEnabled,
           condition: scanCondition,
           lowConfidenceMatch: details?.lowConfidenceMatch,
           diagnostics: details?.diagnostics,
@@ -51,6 +54,6 @@ export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
         saveState: "inPile",
       });
     },
-    [add, forceFoilType, game?.foilTypes, isFoilStarDetectionEnabled, scanCondition, scope, sessionScans],
+    [add, forceFoilType, game?.foilTypes, isFoilStarDetectionEnabled, isYugiohEditionDetectionEnabled, scanCondition, scope, sessionScans],
   );
 }

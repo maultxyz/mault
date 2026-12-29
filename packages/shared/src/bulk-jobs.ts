@@ -76,7 +76,8 @@ export function unfinishedBulkJobsAhead(jobs: BulkJob[], jobGuid: string): numbe
 }
 
 export function canDismissFailedBulkJob(job: Pick<BulkJob, "kind" | "hasFailed">): boolean {
-  return job.hasFailed && !isIntakeBulkJob(job);
+  const isSandboxJob = job.kind === "sandboxCopy" || job.kind === "sandboxDelete";
+  return job.hasFailed && !isSandboxJob && !isIntakeBulkJob(job);
 }
 
 export function finishedBulkJobCount(job: Pick<BulkJob, "changedCount" | "totalCount">): number {
@@ -107,6 +108,8 @@ export function bulkJobDestination(
     case "cardsFromLocation":
     case "moveByRules":
     case "scanPhotoZip":
+    case "sandboxCopy":
+    case "sandboxDelete":
       return null;
   }
 }

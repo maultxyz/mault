@@ -23,6 +23,7 @@ import {
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import type { AdminScanRow } from "../../lib/interfaces/admin-unmatched";
 import type { CardMatchSearchResult } from "../../lib/interfaces/card-search";
+import { notInSandboxOrganizationSql } from "../../lib/sandbox-organizations/lookup";
 import { resolveScanImageUrl } from "../../lib/scan-images";
 import {
   ocrRegionsForStoredScan,
@@ -34,6 +35,7 @@ import { attachMatchedCards, findCardMatches } from "../card/shared";
 const liveScans = and(
   eq(unmatchedCards.isDeleted, false),
   eq(collections.isDeleted, false),
+  notInSandboxOrganizationSql(collections.orgId),
 );
 
 function scanRowColumns(includeImage: boolean) {

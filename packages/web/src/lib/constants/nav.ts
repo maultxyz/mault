@@ -92,6 +92,7 @@ export const MOBILE_FILTER_CHIP_IDLE_CLASS =
 export const MOBILE_CARD_CLASS = "overflow-hidden rounded-card border bg-card";
 export const THEME_OPTIONS = ["light", "dark", "system"] as const;
 export const HOME_PATH = "/app/home";
+export const ADMIN_ORGANIZATIONS_PATH = "/app/admin/users";
 export const LIBRARY_PATH = "/app/library";
 export const MOBILE_HOME_PATH = HOME_PATH;
 export const MOBILE_SCAN_PATH = "/app/scan";
@@ -167,6 +168,9 @@ export const PLAN_GATED_PATHS: readonly PlanGatedPath[] = [
   { pathPrefix: SETTINGS_PATHS.business, feature: "businessTools" },
 ];
 
+export const SIDEBAR_WIDTH_CLASS = { expanded: "w-52", collapsed: "w-10" } as const;
+export const SIDEBAR_WIDTH_TRANSITION_CLASS =
+  "transition-[width] duration-200 motion-reduce:transition-none";
 export const SIDEBAR_EXPANDED_BY_DEFAULT_MEDIA_QUERY = "(min-width: 80rem)";
 
 export const MOBILE_SWIPE_ACTION_WIDTH_PX = 88;

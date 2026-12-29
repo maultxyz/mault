@@ -1,4 +1,3 @@
-import { GITHUB_STAR_PILL_CLASS } from "@/lib/constants/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,11 +28,14 @@ import {
   SIDEBAR_EXPANDED_ITEM_CLASS,
   SIDEBAR_IDLE_ITEM_CLASS,
   SIDEBAR_TOGGLE_ARIA_KEYSHORTCUTS,
+  SIDEBAR_WIDTH_CLASS,
+  SIDEBAR_WIDTH_TRANSITION_CLASS,
 } from "@/lib/constants/nav";
 import { sidebarItemClassName, useSidebarExpanded } from "@/lib/sidebar-item";
 import { useSlidingSidebarSelection } from "@/hooks/use-sliding-sidebar-selection";
 import type {
   NavItemDef,
+  NavItemListProps,
   NavItemWithSubItemsProps,
   NavSubItemProps,
 } from "@/lib/interfaces/nav";
@@ -72,14 +74,12 @@ import {
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconSettings,
-  IconExternalLink,
   IconShoppingCart,
-  IconStarFilled,
 } from "@tabler/icons-react";
 import { useIsSortersPageEnabled } from "@/features/scanner/api/use-sorters-page";
 import { SORTERS_OVERVIEW_PATH } from "@/lib/constants/scanner";
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useId } from "react";
+import { Fragment, useCallback, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { PlanLockTag } from "@/components/plan-lock-tag";
@@ -88,10 +88,7 @@ import { useBusinessStages } from "@/features/business/api/use-business-stages";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
 import { useCollectionLocks, useLiveSessionCounts } from "@/lib/app-stream";
 import { SEARCH_PATH } from "@/lib/constants/search";
-import {
-  formatCompactNumber,
-  STORAGE_LOCATION_SEARCH_PARAM,
-} from "@magic-vault/shared";
+import { STORAGE_LOCATION_SEARCH_PARAM } from "@magic-vault/shared";
 
 function CollapsedNavItem({
   icon,
@@ -343,6 +340,7 @@ function ExpandedNavItem({
 
 function SubItem({
   to,
+  end,
   activePaths,
   label,
   icon,
@@ -356,10 +354,11 @@ function SubItem({
   return (
     <NavLink
       to={to}
+      end={end}
       onClick={onClick}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-2 pl-9 pr-2 py-1 rounded-lg text-xs transition-colors",
+          "flex items-center gap-2 pl-8 pr-2 py-1 rounded-lg text-xs transition-colors",
           isActive || isAlsoActive
             ? "bg-sidebar-selected font-medium text-primary"
             : "text-sidebar-foreground hover:bg-sidebar-accent",
@@ -379,18 +378,46 @@ function SubItem({
   );
 }
 
+function SidebarDivider() {
+  return <div aria-hidden className="mx-3 my-1.5 h-px shrink-0 bg-foreground/10" />;
+}
+
+function NavItemList({ items, isExpanded }: NavItemListProps) {
+  return (
+    <div className="flex shrink-0 flex-col gap-0.5 px-1">
+      {items.map((item) => {
+        if (!isExpanded) {
+          return item.subItems ? (
+            <CollapsedNavItemWithSubItems key={item.to} {...item} subItems={item.subItems} />
+          ) : (
+            <CollapsedNavItem key={item.to} {...item} />
+          );
+        }
+        return (
+          <div key={item.to} data-tour={item.to === ORDERS_PATH ? "business-nav" : undefined}>
+            <ExpandedNavItem {...item} />
+            {item.subItems && item.subItems.length > 0 && (
+              <div className="mt-0.5 flex flex-col gap-0.5">
+                {item.subItems.map(({ key, ...subItem }) => (
+                  <SubItem key={key} {...subItem} />
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function AppNav() {
-  const { t, i18n } = useTranslation("common");
+  const { t } = useTranslation("common");
   const { t: tBusiness } = useTranslation("business");
   const businessStages = useBusinessStages();
   const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
   const { data: githubStars } = useQuery(
     githubStarsQueryOptions(areSecondaryRequestsEnabled),
   );
-  const formattedStars =
-    githubStars != null
-      ? formatCompactNumber(githubStars, i18n.language)
-      : null;
   const githubLabel =
     githubStars != null
       ? `${t("nav.githubAriaLabel")} (${t("nav.githubStars", { count: githubStars })})`
@@ -421,15 +448,15 @@ export function AppNav() {
   const reservationRequestsToPull = useReservationRequestsToPull();
   const { locks, currentUserId } = useCollectionLocks();
 
-  const [expanded, setExpanded] = useSidebarExpanded();
+  const [isExpanded, setIsExpanded] = useSidebarExpanded();
 
   const toggle = useCallback(() => {
-    setExpanded(!expanded);
-  }, [expanded, setExpanded]);
+    setIsExpanded(!isExpanded);
+  }, [isExpanded, setIsExpanded]);
 
   useHotkeys({ toggleSidebar: toggle });
 
-  const sidebarToggleLabel = expanded
+  const sidebarToggleLabel = isExpanded
     ? t("nav.collapseSidebar")
     : t("nav.expandSidebar");
 
@@ -449,102 +476,114 @@ export function AppNav() {
     return 0;
   });
 
-  const navItems: NavItemDef[] = [
-    {
-      to: HOME_PATH,
-      activePaths: [SEARCH_PATH],
-      icon: <IconHome size={16} />,
-      label: t("nav.home"),
-    },
-    {
-      to: "/app",
-      icon: <IconCameraSpark size={16} />,
-      label: t("nav.scanner"),
-      end: true,
-    },
-    ...(isSortersPageEnabled
-      ? [
-          {
-            to: SORTERS_OVERVIEW_PATH,
-            icon: <IconLayoutGrid size={16} />,
-            label: t("nav.sorters"),
-          },
-        ]
-      : []),
-    {
-      to: COLLECTIONS_PATH,
-      activePaths: [STORAGE_PATH, TRADES_PATH, LOOKING_FOR_PATH],
-      icon: <IconAlbum size={16} />,
-      label: t("nav.library"),
-      badge: hasLiveSessions,
-      subItems: [
-        ...monitorCollections.slice(0, LIBRARY_NAV_ITEMS_PER_GROUP).map((c) => ({
-          key: c.guid,
-          to:
-            c.guid === activeCollection?.guid
-              ? "/app"
-              : collectionViewPath(c.guid),
+  const pageGroups: NavItemDef[][] = [
+    [
+      {
+        to: HOME_PATH,
+        activePaths: [SEARCH_PATH],
+        icon: <IconHome size={16} />,
+        label: t("nav.home"),
+      },
+    ],
+    [
+      {
+        to: "/app",
+        icon: <IconCameraSpark size={16} />,
+        label: t("nav.scanner"),
+        end: true,
+      },
+      {
+        to: SORTING_RULES_PATH,
+        icon: <IconArrowsSplit2 size={16} />,
+        label: t("nav.sortingRules"),
+      },
+      ...(isSortersPageEnabled
+        ? [
+            {
+              to: SORTERS_OVERVIEW_PATH,
+              icon: <IconLayoutGrid size={16} />,
+              label: t("nav.sorters"),
+            },
+          ]
+        : []),
+      {
+        to: "/app/calibrate",
+        icon: <IconAdjustments size={16} />,
+        label: t("nav.calibrate"),
+      },
+    ],
+    [
+      {
+        to: COLLECTIONS_PATH,
+        activePaths: [STORAGE_PATH, TRADES_PATH, LOOKING_FOR_PATH],
+        icon: <IconAlbum size={16} />,
+        label: t("nav.library"),
+        badge: hasLiveSessions,
+        subItems: [
+          ...monitorCollections.slice(0, LIBRARY_NAV_ITEMS_PER_GROUP).map((c) => ({
+            key: c.guid,
+            to:
+              c.guid === activeCollection?.guid
+                ? "/app"
+                : collectionViewPath(c.guid),
+            end: c.guid === activeCollection?.guid,
           label: c.name,
-          icon: <IconAlbum aria-hidden />,
-          groupLabel: t("nav.collections"),
-          badge: !!locks[c.guid],
-        })),
-        ...(showsStorageLocations ? recentStorageLocations : []).map((location) => ({
-          key: location.guid,
-          to: `${STORAGE_PATH}?${new URLSearchParams({ [STORAGE_LOCATION_SEARCH_PARAM]: location.guid })}`,
-          label: location.name,
-          icon: <IconBox aria-hidden />,
-          groupLabel: t("nav.storage"),
-        })),
-        ...[
-          ...pendingTradeOffers.map((offer) => ({
-            key: offer.guid,
-            to: tradeOfferPath(offer.guid),
-            label: t("nav.tradeOfferFrom", { name: offer.guestName }),
-            icon: <IconArrowsExchange aria-hidden />,
+            icon: <IconAlbum aria-hidden />,
+            groupLabel: t("nav.collections"),
+            badge: !!locks[c.guid],
           })),
-          ...reservationRequestsToPull.map((group) => ({
-            key: group.requestGuid,
-            to: reservationRequestsPath([group.requestGuid]),
-            label: t("nav.reservationFrom", { name: group.guestName }),
-            icon: <IconCalendarClock aria-hidden />,
+          ...(showsStorageLocations ? recentStorageLocations : []).map((location) => ({
+            key: location.guid,
+            to: `${STORAGE_PATH}?${new URLSearchParams({ [STORAGE_LOCATION_SEARCH_PARAM]: location.guid })}`,
+            label: location.name,
+            icon: <IconBox aria-hidden />,
+            groupLabel: t("nav.storage"),
           })),
-        ].slice(0, LIBRARY_NAV_ITEMS_PER_GROUP),
-      ],
-    },
-    {
-      to: SORTING_RULES_PATH,
-      icon: <IconArrowsSplit2 size={16} />,
-      label: t("nav.sortingRules"),
-    },
-    {
-      to: STATS_PATH,
-      icon: <IconChartBar size={16} />,
-      label: t("nav.stats"),
-    },
-    {
-      to: ORDERS_PATH,
-      icon: <IconCash size={16} />,
-      label: t("nav.intake"),
-      ...planGated(ORDERS_PATH),
-      subItems: planLockFor(ORDERS_PATH)
-        ? undefined
-        : businessStages.map(({ stage, path, views }) => {
-            const StageIcon = BUSINESS_STAGE_ICONS[stage];
-            return {
-              key: stage,
-              to: path,
-              activePaths: views.map((view) => BUSINESS_PAGE_VIEW_PATHS[view]),
-              label: tBusiness(`stages.${stage}`),
-              icon: <StageIcon aria-hidden />,
-            };
-          }),
-    },
-    {
-      to: "/app/calibrate",
-      icon: <IconAdjustments size={16} />,
-      label: t("nav.calibrate"),
-    },
+          ...[
+            ...pendingTradeOffers.map((offer) => ({
+              key: offer.guid,
+              to: tradeOfferPath(offer.guid),
+              label: t("nav.tradeOfferFrom", { name: offer.guestName }),
+              icon: <IconArrowsExchange aria-hidden />,
+            })),
+            ...reservationRequestsToPull.map((group) => ({
+              key: group.requestGuid,
+              to: reservationRequestsPath([group.requestGuid]),
+              label: t("nav.reservationFrom", { name: group.guestName }),
+              icon: <IconCalendarClock aria-hidden />,
+            })),
+          ].slice(0, LIBRARY_NAV_ITEMS_PER_GROUP),
+        ],
+      },
+      {
+        to: STATS_PATH,
+        icon: <IconChartBar size={16} />,
+        label: t("nav.stats"),
+      },
+    ],
+    [
+      {
+        to: ORDERS_PATH,
+        icon: <IconCash size={16} />,
+        label: t("nav.intake"),
+        ...planGated(ORDERS_PATH),
+        subItems: planLockFor(ORDERS_PATH)
+          ? undefined
+          : businessStages.map(({ stage, path, views }) => {
+              const StageIcon = BUSINESS_STAGE_ICONS[stage];
+              return {
+                key: stage,
+                to: path,
+                activePaths: views.map((view) => BUSINESS_PAGE_VIEW_PATHS[view]),
+                label: tBusiness(`stages.${stage}`),
+                icon: <StageIcon aria-hidden />,
+              };
+            }),
+      },
+    ],
+  ];
+
+  const settingsItems: NavItemDef[] = [
     {
       to: SETTINGS_PATHS.root,
       icon: <IconSettings size={16} />,
@@ -561,166 +600,95 @@ export function AppNav() {
       : []),
   ];
 
+  const externalLinks = [
+    { href: SHOP_URL, label: t("nav.cartAriaLabel"), icon: <IconShoppingCart size={16} /> },
+    { href: REPO_URL, label: githubLabel, icon: <IconBrandGithub size={16} /> },
+    { href: DISCORD_URL, label: t("nav.discordAriaLabel"), icon: <IconBrandDiscord size={16} /> },
+  ];
+
   return (
     <aside
       className={cn(
-        "pt-8 pb-2 flex-none flex flex-col h-full gap-0.5 overflow-hidden transition-[width] duration-200",
-        expanded ? "w-52 items-stretch" : "w-10 items-center",
+        "flex-none flex flex-col h-full overflow-hidden",
+        SIDEBAR_WIDTH_TRANSITION_CLASS,
+        isExpanded ? SIDEBAR_WIDTH_CLASS.expanded : SIDEBAR_WIDTH_CLASS.collapsed,
       )}
     >
       <nav
         ref={navRef}
         aria-label={t("a11y.mainNavigation")}
-        className={cn(
-          "flex flex-col flex-1 gap-0.5 min-h-0 overflow-y-auto",
-          expanded ? "items-stretch" : "items-center",
-        )}
+        className="flex min-h-0 flex-1 flex-col"
       >
-        {navItems.map((item) => {
-          if (!expanded) {
-            if (item.subItems) {
-              return (
-                <CollapsedNavItemWithSubItems
-                  key={item.to}
-                  {...item}
-                  subItems={item.subItems}
-                />
-              );
-            }
-            return <CollapsedNavItem key={item.to} {...item} />;
-          }
-
-          return (
-            <div
-              key={item.to}
-              className="mx-1"
-              data-tour={item.to === ORDERS_PATH ? "business-nav" : undefined}
-            >
-              <ExpandedNavItem {...item} />
-              {item.subItems && item.subItems.length > 0 && (
-                <div className="mt-0.5 flex flex-col gap-0.5">
-                  {item.subItems.map((sub) => (
-                    <SubItem
-                      key={sub.key}
-                      to={sub.to}
-                      activePaths={sub.activePaths}
-                      label={sub.label}
-                      icon={sub.icon}
-                      groupLabel={sub.groupLabel}
-                      badge={sub.badge}
-                      onClick={sub.onClick}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
+        <div className={cn(
+            "flex min-h-0 flex-1 flex-col overflow-y-auto pt-1 pb-2",
+            isExpanded ? "[scrollbar-width:thin]" : "[scrollbar-width:none]",
+          )}>
+          {pageGroups.map((items, index) => (
+            <Fragment key={items[0].to}>
+              {index > 0 && <SidebarDivider />}
+              <NavItemList items={items} isExpanded={isExpanded} />
+            </Fragment>
+          ))}
+        </div>
+        <SidebarDivider />
+        <NavItemList items={settingsItems} isExpanded={isExpanded} />
       </nav>
-      <a
-        href={SHOP_URL}
-        target="_blank"
-        rel="noreferrer"
-        title={t("nav.cartAriaLabel")}
-        aria-label={t("nav.cartAriaLabel")}
+      <SidebarDivider />
+      <div
         className={cn(
-          buttonVariants({
-            variant: "ghost",
-            size: `${expanded ? "default" : "icon-lg"}`,
-          }),
-          SIDEBAR_IDLE_ITEM_CLASS,
-          expanded && "mx-2 justify-start gap-2.5 px-2.5 border-0",
+          "flex shrink-0 items-center gap-0.5 px-1 pb-1.5",
+          !isExpanded && "flex-col",
         )}
       >
-        <IconShoppingCart size={16} />
-        {expanded && (
-          <>
-            <span className="truncate">{t("nav.cart")}</span>
-            <IconExternalLink size={14} aria-hidden className="ml-auto shrink-0 text-foreground/70" />
-          </>
-        )}
-      </a>
-      <a
-        href={REPO_URL}
-        target="_blank"
-        rel="noreferrer"
-        title={githubLabel}
-        aria-label={githubLabel}
-        className={cn(
-          buttonVariants({
-            variant: "ghost",
-            size: `${expanded ? "default" : "icon-lg"}`,
-          }),
-          SIDEBAR_IDLE_ITEM_CLASS,
-          expanded && "mx-2 justify-start gap-2.5 px-2.5 border-0",
-        )}
-      >
-        <IconBrandGithub size={16} />
-        {expanded && (
-          <>
-            <span className="truncate">{t("nav.github")}</span>
-            {githubStars != null && (
-              <span className={cn(GITHUB_STAR_PILL_CLASS, "ml-auto")}>
-                <IconStarFilled className="size-3 text-warning-foreground" />
-                {formattedStars}
-              </span>
-            )}
-          </>
-        )}
-      </a>
-      <a
-        href={DISCORD_URL}
-        target="_blank"
-        rel="noreferrer"
-        title={t("nav.discordAriaLabel")}
-        aria-label={t("nav.discordAriaLabel")}
-        className={cn(
-          buttonVariants({
-            variant: "ghost",
-            size: `${expanded ? "default" : "icon-lg"}`,
-          }),
-          SIDEBAR_IDLE_ITEM_CLASS,
-          expanded && "mx-2 justify-start gap-2.5 px-2.5 border-0",
-        )}
-      >
-        <IconBrandDiscord size={16} />
-        {expanded && (
-          <span className="truncate">{t("nav.discord")}</span>
-        )}
-      </a>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              onClick={toggle}
-              className={cn(
-                SIDEBAR_IDLE_ITEM_CLASS,
-                expanded && "mx-2 justify-start gap-2.5 px-2.5 border-0",
-              )}
-              size={expanded ? "default" : "icon-lg"}
-              variant="ghost"
-              aria-expanded={expanded}
-              aria-keyshortcuts={SIDEBAR_TOGGLE_ARIA_KEYSHORTCUTS}
-              aria-label={sidebarToggleLabel}
-            />
-          }
-        >
-          {expanded ? (
-            <>
+        {externalLinks.map(({ href, label, icon }) => (
+          <Tooltip key={href}>
+            <TooltipTrigger
+              aria-label={label}
+              render={
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "icon-lg" }),
+                    SIDEBAR_IDLE_ITEM_CLASS,
+                  )}
+                />
+              }
+            >
+              {icon}
+            </TooltipTrigger>
+            <TooltipContent side={isExpanded ? "top" : "right"}>{label}</TooltipContent>
+          </Tooltip>
+        ))}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                onClick={toggle}
+                className={cn(SIDEBAR_IDLE_ITEM_CLASS, isExpanded && "ml-auto")}
+                size="icon-lg"
+                variant="ghost"
+                aria-expanded={isExpanded}
+                aria-keyshortcuts={SIDEBAR_TOGGLE_ARIA_KEYSHORTCUTS}
+                aria-label={sidebarToggleLabel}
+              />
+            }
+          >
+            {isExpanded ? (
               <IconLayoutSidebarLeftCollapse size={16} />
-              {t("nav.collapse")}
-            </>
-          ) : (
-            <IconLayoutSidebarLeftExpand size={16} />
-          )}
-        </TooltipTrigger>
-        <TooltipContent side="right">
-          <span className="flex items-center gap-1.5">
-            {sidebarToggleLabel}
-            <HotkeyHint id="toggleSidebar" />
-          </span>
-        </TooltipContent>
-      </Tooltip>
+            ) : (
+              <IconLayoutSidebarLeftExpand size={16} />
+            )}
+          </TooltipTrigger>
+          <TooltipContent side={isExpanded ? "top" : "right"}>
+            <span className="flex items-center gap-1.5">
+              {sidebarToggleLabel}
+              <HotkeyHint id="toggleSidebar" />
+            </span>
+          </TooltipContent>
+        </Tooltip>
+      </div>
     </aside>
   );
 }

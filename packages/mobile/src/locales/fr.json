@@ -5500,6 +5500,10 @@
       "editionMarker": "Marque d'édition",
       "setCodeAndRegulationMark": "Code d'extension et marque de régulation",
       "firstEditionStamp": "Tampon 1st Edition",
+      "firstEditionTrainerStamp": "Tampon 1st Edition (Dresseur)",
+      "firstEditionEnergyStamp": "Tampon 1st Edition (Énergie)",
+      "yugiohEditionBelowArt": "Édition Yu-Gi-Oh (sous l'illustration)",
+      "yugiohEditionBottom": "Édition Yu-Gi-Oh (bord inférieur)",
       "foilMarker": "Étoile foil"
     },
     "ocrFields": {
@@ -6069,6 +6073,8 @@
         "empty": "Aucune session d'emprunt d'identité pour l'instant",
         "entryLabel": "{{admin}} → {{target}}",
         "startedAndEnded": "Démarrée le {{started}}, terminée le {{ended}}",
+        "viewOnly": "Lecture seule",
+        "canEdit": "Modification autorisée",
         "startedOnly": "Démarrée le {{started}}",
         "active": "Active"
       }
@@ -6708,7 +6714,19 @@
       "usersLoadFailed": "Impossible de charger les utilisateurs de cette organisation.",
       "platform": "Plateforme",
       "platformDetail": "Éléments qui n'appartiennent à aucune organisation, comme les jeux et les annonces",
-      "users": "Utilisateurs"
+      "users": "Utilisateurs",
+      "filter": {
+        "all": "Toutes",
+        "sandboxes": "Bacs à sable"
+      },
+      "sandbox": {
+        "ready": "Bac à sable",
+        "copying": "Bac à sable, copie des cartes",
+        "empty": "Aucun bac à sable",
+        "copyFailed": "Bac à sable, échec de la copie",
+        "deleting": "Bac à sable, suppression",
+        "deleteFailed": "Bac à sable, échec de la suppression"
+      }
     },
     "appSettings": {
       "restoreDefaults": "Rétablir les valeurs par défaut",
@@ -10140,7 +10158,9 @@
       "scanPhotoZip": "Création du ZIP de photos {{name}}",
       "csvImport": "Importation de cartes dans {{name}}",
       "reprice": "Recalcul de vos prix",
-      "repriceUndo": "Annulation d'un recalcul des prix"
+      "repriceUndo": "Annulation d'un recalcul des prix",
+      "sandboxCopy": "Copie de {{name}}",
+      "sandboxDelete": "Suppression de {{name}}"
     },
     "running": {
       "intakeAccept": "Finalisation de l'entrée de stock pour {{name}} : {{percent}} %",
@@ -10159,7 +10179,9 @@
       "scanPhotoZip": "Création du ZIP de photos : {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul des prix : {{percent}} %",
-      "repriceUndo": "Annulation du recalcul : {{percent}} %"
+      "repriceUndo": "Annulation du recalcul : {{percent}} %",
+      "sandboxCopy": "Copie de {{name}} : {{percent}} %",
+      "sandboxDelete": "Suppression de {{name}} : {{percent}} %"
     },
     "status": {
       "intakeAccept": "Finalisation : {{percent}} %",
@@ -10178,7 +10200,9 @@
       "scanPhotoZip": "ZIP {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul : {{percent}} %",
-      "repriceUndo": "Annulation : {{percent}} %"
+      "repriceUndo": "Annulation : {{percent}} %",
+      "sandboxCopy": "Copie {{percent}} %",
+      "sandboxDelete": "Suppression {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Enregistrement du coût de chaque carte et ajout des cartes au stock.",
@@ -10197,7 +10221,9 @@
       "scanPhotoZip": "Les photos de scan des cartes sélectionnées sont rassemblées. Vous pouvez continuer à travailler.",
       "csvImport": "Ajout des cartes de votre importation.",
       "reprice": "Application de vos règles de prix à chaque carte.",
-      "repriceUndo": "Rétablissement des prix d'avant le recalcul."
+      "repriceUndo": "Rétablissement des prix d'avant le recalcul.",
+      "sandboxCopy": "Copie des cartes et photos dans le bac à sable. Tu peux déjà l'ouvrir.",
+      "sandboxDelete": "Suppression du bac à sable et de tout son contenu."
     },
     "finished": {
       "intakeAccept": "Entrée de stock pour {{name}} terminée",
@@ -10216,7 +10242,9 @@
       "scanPhotoZip": "Le ZIP de photos {{name}} est prêt",
       "csvImport": "Cartes importées dans {{name}}",
       "reprice": "Recalcul des prix terminé",
-      "repriceUndo": "Recalcul des prix annulé"
+      "repriceUndo": "Recalcul des prix annulé",
+      "sandboxCopy": "La copie de {{name}} est prête",
+      "sandboxDelete": "{{name}} est supprimé"
     },
     "tray": {
       "waiting": "En attente de son tour",
@@ -10439,7 +10467,7 @@
     "undo": "Annuler",
     "remove": "Retirer de la pile",
     "swapDescription": "Choisissez la bonne carte, ou retirez-la de la pile.",
-     "deletePile": "Supprimer la pile",
+    "deletePile": "Supprimer la pile",
     "deletePileConfirmTitle": "Supprimer toute la pile?",
     "deletePileConfirmDescription": "Cela supprimera tous les {{count}} carte(s) de la pile. Cela ne peut pas être annulé.",
     "deletePileCancel": "Annuler",
@@ -10451,7 +10479,6 @@
     "addBatchCards_other": "Ajouter {{count}} cartes à la pile",
     "addedFromBatch_one": "{{count}} carte ajoutée à la pile",
     "addedFromBatch_other": "{{count}} cartes ajoutées à la pile"
-
   },
   "units": {
     "milliseconds": "ms",

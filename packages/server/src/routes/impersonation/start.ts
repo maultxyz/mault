@@ -2,10 +2,12 @@ import {
   PLATFORM_ADMIN_ROLE,
   PLATFORM_MODERATOR_ROLE,
   PLATFORM_STAFF_ROLES,
+  impersonationStartRequestSchema,
 } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authProvider } from "../../auth";
 import { startImpersonationSession } from "../../lib/impersonation-sessions";
+import { staffPasswordRefusal } from "../../lib/staff-password";
 import {
   getUserContact,
   getUserRole,
@@ -22,6 +24,11 @@ export const startImpersonationRoute = new Hono<AppEnv>().post(
   async (c) => {
     const targetUserId = c.req.param("userId");
     const adminUserId = c.get("userId");
+    const request = impersonationStartRequestSchema.safeParse(await c.req.json().catch(() => ({})));
+    if (!request.success) {
+      return c.json({ success: false, message: "Invalid request." }, 400);
+    }
+    const { allowsEdits, password } = request.data;
 
     if (targetUserId === adminUserId) {
       return c.json(
@@ -30,8 +37,12 @@ export const startImpersonationRoute = new Hono<AppEnv>().post(
       );
     }
 
-    const target = await getUserContact(targetUserId);
-    const targetRole = await getUserRole(targetUserId);
+    const [target, targetRole, orgs, admin] = await Promise.all([
+      getUserContact(targetUserId),
+      getUserRole(targetUserId),
+      authProvider.listUserOrganisations(targetUserId),
+      getUserContact(adminUserId),
+    ]);
     if (!target.email) {
       return c.json({ success: false, message: "User not found." }, 404);
     }
@@ -51,14 +62,17 @@ export const startImpersonationRoute = new Hono<AppEnv>().post(
       );
     }
 
-    const orgs = await authProvider.listUserOrganisations(targetUserId);
+    if (allowsEdits) {
+      const refused = await staffPasswordRefusal(c, password);
+      if (refused) return c.json(refused);
+    }
 
-    const admin = await getUserContact(adminUserId);
     const sessionGuid = await startImpersonationSession({
       adminUserId,
       adminEmail: admin.email,
       targetUserId,
       targetEmail: target.email,
+      allowsEdits,
     });
     const { token, expiresAt } = await signImpersonationToken(
       adminUserId,
@@ -71,7 +85,13 @@ export const startImpersonationRoute = new Hono<AppEnv>().post(
       data: {
         token,
         expiresAt: expiresAt.toISOString(),
-        user: { id: targetUserId, name: target.name, email: target.email },
+        allowsEdits,
+        user: {
+          id: targetUserId,
+          name: target.name,
+          email: target.email,
+          role: targetRole,
+        },
         orgs,
       },
     });

@@ -34,13 +34,16 @@ export function resolveContentReport(guid: string): Promise<unknown> {
   });
 }
 
-export const adminOrganizationsQueryOptions = (search: string, isEnabled: boolean) =>
+export const adminOrganizationsQueryOptions = (search: string, onlySandboxes: boolean, isEnabled: boolean) =>
   queryOptions({
-    queryKey: [...ADMIN_ORGANIZATIONS_QUERY_KEY, "search", search] as const,
+    queryKey: [...ADMIN_ORGANIZATIONS_QUERY_KEY, "search", search, onlySandboxes] as const,
     queryFn: () =>
       unwrap(
         apiGet<Result<AdminOrganizationSummary[]>>(
-          `/api/admin/organizations?${new URLSearchParams(search ? { search } : {})}`,
+          `/api/admin/organizations?${new URLSearchParams({
+            ...(search ? { search } : {}),
+            ...(onlySandboxes ? { sandboxes: "only" } : {}),
+          })}`,
         ),
       ),
     enabled: isEnabled,

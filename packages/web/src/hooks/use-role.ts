@@ -1,3 +1,4 @@
+import { useImpersonation } from "@/hooks/use-impersonation";
 import { useAuthSession } from "@/lib/auth";
 import {
   PLATFORM_ADMIN_ROLE,
@@ -5,8 +6,11 @@ import {
 } from "@magic-vault/shared";
 
 export function useRole() {
-  const { data, isPending } = useAuthSession();
-  const role = data?.user?.role ?? null;
+  const { data, isPending: isSessionPending } = useAuthSession();
+  const { isImpersonating, impersonatedUser } = useImpersonation();
+  const role =
+    (isImpersonating ? impersonatedUser?.role : data?.user?.role) ?? null;
+  const isPending = !isImpersonating && isSessionPending;
   const isAdmin = role === PLATFORM_ADMIN_ROLE;
   const isModerator = role === PLATFORM_MODERATOR_ROLE;
 

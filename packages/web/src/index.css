@@ -513,6 +513,22 @@ code {
   --font-heading: "Figtree Variable", sans-serif;
 }
 
+.brand-icon-small {
+  width: 20px;
+  height: 12px;
+  background-color: currentColor;
+  mask-image: image-set(
+    url("./assets/brand-icon-small/brand-icon-20.png") 1x,
+    url("./assets/brand-icon-small/brand-icon-25.png") 1.25x,
+    url("./assets/brand-icon-small/brand-icon-30.png") 1.5x,
+    url("./assets/brand-icon-small/brand-icon-35.png") 1.75x,
+    url("./assets/brand-icon-small/brand-icon-40.png") 2x,
+    url("./assets/brand-icon-small/brand-icon-60.png") 3x
+  );
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
 .loading-logo path {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -770,6 +786,11 @@ code {
 }
 
 @media (forced-colors: active) {
+  .brand-icon-small {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
   [aria-selected="true"],
   [aria-pressed="true"],
   [aria-current]:not([aria-current="false"]),

@@ -22,6 +22,7 @@ import type {
   UnmatchedSaveResult,
   UnmatchedScanSave,
 } from "@/lib/interfaces/scanner";
+import { isImpersonating } from "@/lib/auth/impersonation";
 import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -167,7 +168,7 @@ export function PendingScanSavesProvider({
   latestRef.current = { t, queryClient };
 
   useEffect(() => {
-    if (orphansFlushedRef.current) return;
+    if (orphansFlushedRef.current || isImpersonating()) return;
     orphansFlushedRef.current = true;
     void listPendingScanSaves().then((saves) => {
       for (const save of saves) {

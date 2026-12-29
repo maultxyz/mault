@@ -1,0 +1,43 @@
+---
+paths:
+  - "packages/**/*collection*"
+  - "packages/**/collections/**"
+  - "packages/**/*export*"
+  - "packages/**/*export*/**"
+  - "packages/**/*import*"
+  - "packages/**/deck-links/**"
+  - "packages/**/*deck-link*"
+  - "packages/**/*saved-card*"
+  - "packages/**/*card-filter*"
+  - "packages/**/*card-sort*"
+  - "packages/**/*move-*"
+  - "packages/**/*scan-photo*"
+  - "packages/**/*scan-stats*"
+  - "packages/**/*stats-report*"
+  - "packages/server/src/routes/card/**"
+  - "packages/web/src/features/cards/**"
+  - "packages/mobile/src/features/cards/**"
+---
+
+# Collection cards, imports and exports
+
+- `collection_cards.card` is a slim scan-time copy referencing `cards` by `(game, lang, card_id)`, not a foreign key. Write through `toSavedCardSnapshots`; every read returning cards goes through `hydrateSavedScans`/`hydrateSavedCards`. It keeps its saved prices (`pricesAtScan`): never refresh prices inside it.
+- SQL over many collection rows reads generated `card_*` columns, never `cc.card ->> ...`; catalog fields come via `cardCatalogJoinSql`. Long lists page on the server.
+- Grids and storage lists filter through `CardFilters`/`cardFilterSql`; price filters use `scannedCardPriceSql`, so they throw without pricing.
+- The duplicates sort (`$duplicates`, flag `duplicatesSort`, collection grids only) orders by the copy count of the grouped-tile key within the filtered rows: ranked lists count it in an inner select (window functions can't nest), and lists ranking by `cardSortKeySql` alone (storage) ignore it.
+- Searches default to the collection's language (`cardSearchLanguageOrCollectionDefault`; `lang=all` searches every language).
+- `matchesEnglishCardNameSql`'s `IN (subquery)` must never share an `OR` with indexed matches (forces a sequential scan): add it as its own `UNION ALL` branch restricted to `lang = ANY` the game's non-English languages.
+- Moving cards between collections is same-game only and clears `bin_number`.
+- Moving selected cards by rules (flag `bulkMoveRules`): `POST /collections/move-by-rules` takes the rules and their destinations, and the `moveByRules` job matches each chunk's cards as it moves them (`lib/move-by-rules.ts`, catalog reads through `hydrateSavedCards` on its own single-statement pool); never match the whole selection before the move. Clients only show an example from the 50 most recent cards of the source collections (shared `previewMoveRules`, which builds rule cards through the same `moveRuleCard` as the server). Destinations deleted while the job runs are skipped, so those cards stay. The rule editor takes its fields from the selection's game through `RuleFieldScopeProvider`, never the active collection, without bin or collection copy fields.
+- Deck links (Moxfield, Archidekt) are fetched only by the server (`lib/deck-links/`, `POST /cards/deck-link`) and turned into CSV import rows, so they reuse the CSV preview and import; Moxfield's API refuses unapproved user agents (`failure: "unavailable"`).
+- Dropped Scryfall/Moxfield/Archidekt cards and deck links are handled by the web `useExternalCardDrop` (desktop collection grid only); the keyboard alternatives are Add card and the import dialog's deck link field.
+- CSV exports are built on the server (`lib/card-export.ts`) and never call TCGTracking. For Buy and sell orgs pricing in USD, the TCGplayer format lists each SKU at its copies' highest sell price. With flag `exportListingChoice` clients ask on every card export, whatever the format, whether it goes to a marketplace (shared `exportMarketplaceChoices`, the adapter's own `marketplace` first) and send it as `listedOn` (null means none); `lib/marketplace-export.ts` marks the copies listed there, and prices in the file use that marketplace's adjustment. A missing `listedOn` (store apps, flag off) keeps the old behavior: only the TCGplayer format marks, in USD. The flag also releases Cardmarket in `MARKETPLACES`. Imports: shared `parseCollectionCsv` detects the format, `lib/collection-csv-import.ts` matches by id, then set plus number, then name.
+- Cards an export can't match to a product (flag `unmatchedExportCardsWarning`): formats bound to TCGplayer, Cardmarket or Card Kingdom declare `productMatch`, and a request with `includesUnmatchedCards` gets JSON with the CSV and shared `unmatchedExportCards` instead of the bare CSV (store apps don't send it). Clients list them after the download. Card Kingdom's file has no ID column, so its match is the copy's `cardKingdomPrice` product.
+- Cardmarket exports take the product from shared `cardmarketProductIdOf` (the product the price comes from), never straight from the source's raw IDs. The Pokémon Powertools export uses a TCGdex variant's own product only for a patterned finish or a stamp, and leaves the ID blank when none is known.
+- Custom CSV exports (flag `customCsvExports`, plan feature of the same name, checked on create only): an org's `csv_export_templates` row (one game, ordered columns) becomes an ordinary export adapter through shared `customExportAdapter`, keyed `custom:<guid>`, so every export menu and route treats it like a built-in format. Its optional `marketplace` (needs `exportListingChoice` and `businessTools`; a missing one in a request keeps the stored value) is only the suggested answer to the marketplace question. Templates never offer a game's own price fields (`csvExportTemplateFields`); the `price` copy column reads the org's price source.
+- Export by rules (flag `exportRules`): `POST /collections/cards-matching-rules` only narrows the chosen `scanIds` to cards matching any rule (same code as move by rules), then any ordinary export runs on the result. It writes nothing and the rules aren't saved.
+- Scan pile export (flag `scanPileExport`, phones): `POST /cards/scan-pile/csv-export` builds the CSV from the catalog for copies that are not saved yet; it writes nothing and never asks about or marks a marketplace.
+- Scan photo ZIPs (flag `scanPhotoZips`, plan feature of the same name, also needs `queuedOperations` and `backgroundBulkActions`) are the bulk job kind `scanPhotoZip`: `prepareChunk` stores each part outside the job's transaction under `photo-zips/<org>/<job>`, and `purge-deleted-items` removes old ones. Only the person who started it can download it, through a short-lived ticket (`lib/scan-photo-zip-files.ts`).
+- Scan images go through `resolveScanImageUrl`. Scan photo downloads are rendered by the server (`lib/branded-scan-image.ts`) since presigned URLs lack CORS.
+- Stats that must survive deletes read `scan_stats`/`org_daily_scan_usage`. Scan timeline buckets use the client's IANA zone: clients must send `deviceTimeZone()`.
+- Heavy card stats are stored snapshots (`lib/stored-snapshots.ts`, `collection_card_stats`, `org_card_stats`) marked dirty by triggers: a new column those stats read joins the trigger comparison.

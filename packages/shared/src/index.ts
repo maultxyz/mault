@@ -58,6 +58,7 @@ export * from "./interfaces/vision-model.interface";
 export * from "./interfaces/multi-card.interface";
 export * from "./interfaces/foil-detection.interface";
 export * from "./interfaces/card-stamps.interface";
+export * from "./constants/yugioh-editions.constant";
 export * from "./interfaces/printing-regions.interface";
 export * from "./interfaces/printed-foil-marker.interface";
 export * from "./interfaces/printed-language-code.interface";
