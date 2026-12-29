@@ -7,6 +7,7 @@ export function CardFilterSidebar({
   className,
   stickyTop,
   scrollAreaPaddingBottom = "0px",
+  leadingFilters,
   ...panelProps
 }: CardFilterSidebarProps) {
   const { t } = useTranslation("cards");
@@ -17,6 +18,7 @@ export function CardFilterSidebar({
       style={{ top: stickyTop, height: `calc(100cqh - (${stickyTop}) + ${scrollAreaPaddingBottom})` }}
     >
       <h2 className="font-heading text-sm font-semibold">{t("publicBrowse.filtersHeading")}</h2>
+      {leadingFilters}
       <CardFilterPanel {...panelProps} />
     </aside>
   );

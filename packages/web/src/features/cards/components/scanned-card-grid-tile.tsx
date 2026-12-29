@@ -37,7 +37,6 @@ export const ScannedCardGridTile = memo(function ScannedCardGridTile({
         stamp={entry.stamp}
         condition={entry.condition}
         language={entry.language}
-        isDownloaded={entry.isDownloaded}
         marketplaceListings={canListOnMarketplaces ? entry.marketplaceListings : undefined}
         isReadyToList={canListOnMarketplaces && entry.isReadyToList}
         quantity={entry.quantity}

@@ -1,0 +1,25 @@
+---
+paths:
+  - "packages/desktop/**"
+  - "packages/**/*desktop*"
+  - "packages/**/*desktop*/**"
+  - "packages/**/*document-scan*"
+---
+
+# Desktop (`packages/desktop`)
+
+- Loads the hosted web app, never a bundled copy; packaged builds ignore `MAULT_URL`, which only an unpackaged run reads. The web app talks to it only through the feature-detected `window.maultDesktop` bridge (`DesktopBridge` in `shared`, methods optional for older shells).
+- The footer shows web and desktop versions in the shell (`AppVersion`, flag `desktopVersionInfo`, bridge `getAppInfo`); shells without `getAppInfo` read as unknown.
+- The web `AppTopBar` is the drag region; its buttons, links and inputs stay `no-drag`.
+- Native vision (flags `desktopNativeInference`, `desktopLocalOcr`): `vision-worker.ts` runs in a `utilityProcess` and reuses server `lib/ocr.ts`, `paddle-ocr.ts` and `models/model-registry.ts` by relative import, so those stay free of `db`, route and env-dependent imports. Only `VISION_ALLOWED_MODELS` run, on the CPU provider (embeddings equal the catalog's). Every desktop session, OCR included (`setPaddleOcrSessionOptions`), uses `VISION_SESSION_OPTIONS`: 4 intra-op threads and no spinning, because ORT's default spinning pool keeps burning CPU between detector runs and starves the renderer. Any failure falls back to the browser runtime (or server OCR) for the page.
+- `onnxruntime-node` and `sharp` are devDependencies (a real `dependencies` entry makes electron-builder pack the whole workspace): `stage-vision-runtime.mjs` npm-installs them into `resources/node_modules`, which `app.asar/dist` resolves by walking up (utility processes ignore `NODE_PATH`).
+- `/by-text` uses client `ocrReadouts` only when `ocrReadoutsGameKey` equals the game it resolved and the flag is on for the org; otherwise the server reads the text.
+- Close to tray (flag `desktopCloseToTray`): the window hides instead of closing only while scanner buttons are published (`scanner-controls.ts`, shared by thumbar and tray); `DesktopWindowState.inTray` keeps the PiP from opening.
+- Discord Rich Presence (flag `discordRichPresence`, off until the person turns it on under Account, saved per device): the shell speaks Discord's local IPC itself (`discord-ipc.ts`, at most one update per `DISCORD_IPC_UPDATE_INTERVAL_MS`, a retry while Discord is closed) and web `DiscordPresenceSync` sends the translated text for all stations. It shows only the game, card count and scan time, never collection names, card names or prices. The Discord application ID is build-time `MAULT_DESKTOP_DISCORD_APP_ID`; without it, or on older shells, `getAppInfo` leaves out `supportsDiscordPresence` and the setting stays hidden.
+- `backgroundThrottling: false` hides occlusion from the page, so "covered or minimized" comes from `window-state.ts`/`window-coverage.ts`.
+- Thumbnail buttons: no calls until shortly after the main window is first shown, and never pass `flags: ["enabled"]`.
+- Serial permissions only allow ports picked through `device-picker.ts`; the permission handler receives Chromium's snake_case object.
+- Build channel `MAULT_DESKTOP_CHANNEL` is baked in by tsup and read by `electron-builder.config.js`; keep the two configs' channel lists in step.
+- Document scanners (Windows): `scanner-helper/` on NAPS2.Sdk (LGPL: ship its DLLs unbundled, never single-file), WIA only through WIA 1.0 mode (NAPS2 TWAIN transfers the whole hopper). Duplex caps can only be read outside WIA 1.0 and some drivers then scan one side, so a feed waits at most `BackSideWait` for the back and the session drops to one side (waiting fed the next card as the "back"). The renderer never passes paths.
+- Document scanner speed: with flag `documentScannerContinuousFeed` the helper keeps one front-only feeder job open (`ContinuousFeederJob`) and gates each sheet by blocking NAPS2's `PageStart` until the next `feed`, so a feed never pulls a card nobody asked for. With `documentScannerSpeedups` a sorter scan identifies while the card drops and `routeCardToBin` waits for the IR landing (`RouteFeedCoordination.waitForCardToLand`) before routing; scan width narrows only after `FEEDER_SCAN_LANE_LEARNING_CARD_COUNT` cards and returns to full width for the session once a card touches the page edge. With `documentScannerEarlyFeed` (firmware `moduleOneClearEvent`, 2.16.0+) the route asks for `announceClear` and the next scanner feed starts on `{"event":"moduleOneClear"}`, skipping the module 1 check that would otherwise wait behind the running route. Document scans search orientations and route early like the webcam (their own remembered orientation), never by a scanner-only rule. `addCard` defers the session list, pending cards and announcement to the next task (`createDeferredScanPublication`, flushed before any undo or save), because those stores render synchronously and held the route back.
+- Scanner pages: never perspective-dewarp or crop by brightness thresholds (light borders read as background); see `drawScanPageCardRegion`, `straightCardCropOnPage`. Flatbeds scan the full glass width, never a card-sized area.

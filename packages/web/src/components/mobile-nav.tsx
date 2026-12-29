@@ -15,6 +15,7 @@ import {
 } from "@/lib/constants/business";
 import { STORAGE_PATH } from "@/lib/constants/storage";
 import { LOOKING_FOR_PATH } from "@/lib/constants/looking-for-list";
+import { SET_COMPLETION_PATH } from "@/lib/constants/set-completion";
 import { TRADES_PATH } from "@/lib/constants/trade-offers";
 import type {
   MobileNavTabIconProps,
@@ -134,6 +135,7 @@ export function MobileNav() {
           pathname.startsWith(STORAGE_PATH) ||
           pathname.startsWith(TRADES_PATH) ||
           pathname.startsWith(LOOKING_FOR_PATH) ||
+          pathname.startsWith(SET_COMPLETION_PATH) ||
           pathname.startsWith(`${COLLECTIONS_PATH}/`)
         }
       />

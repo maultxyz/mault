@@ -57,6 +57,7 @@ import {
 } from "@/lib/constants/trade-offers";
 import { LOOKING_FOR_IMPORT_PATH, LOOKING_FOR_PATH } from "@/lib/constants/looking-for-list";
 import { STATS_PATH } from "@/lib/constants/stats";
+import { SET_COMPLETION_PATH } from "@/lib/constants/set-completion";
 import { CATALOG_CARD_ROUTE_PATH, SEARCH_PATH } from "@/lib/constants/search";
 import { CONTROL_CARDS_PATH } from "@/lib/constants/control-cards";
 import {
@@ -415,6 +416,7 @@ const StoragePickListPage = lazyRoute(
 );
 const StorageLabelsPage = lazyRoute(() => import("@/app/routes/app/storage-labels"));
 const StatsPage = lazyRoute(loadStatsPage);
+const SetsPage = lazyRoute(() => import("@/app/routes/app/sets"));
 const BusinessOverviewPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/business-overview"), ["stats"]),
 );
@@ -1242,6 +1244,10 @@ export const routes: RouteObject[] = [
               {
                 path: STATS_PATH,
                 element: <StatsPage />,
+              },
+              {
+                path: SET_COMPLETION_PATH,
+                element: <SetsPage />,
               },
               {
                 path: "/app/account/:path",

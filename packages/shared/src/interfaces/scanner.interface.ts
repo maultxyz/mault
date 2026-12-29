@@ -13,6 +13,7 @@ import type { RgbaImage } from "./vision-model.interface";
 import type { OcrDiagnostics } from "./ocr-region.interface";
 import type { ScannerControlCommand } from "./scanner-control-code.interface";
 import type { CardStorageLocation } from "./storage-locations.interface";
+import type { ScanPileScope } from "./scan-pile.interface";
 
 export interface Point {
   x: number;
@@ -193,6 +194,7 @@ export interface MatchedScanDiagnostics {
 export interface MatchedScanDetails {
   lowConfidenceMatch: boolean;
   diagnostics: MatchedScanDiagnostics;
+  pileScope?: ScanPileScope;
 }
 
 export interface UnmatchedScanDetails {

@@ -19,8 +19,8 @@ export async function cacheWidgetLogo(): Promise<WidgetLogo> {
   const directory = new Directory(widgetsDirectory, WIDGET_LOGO_DIRECTORY);
   if (!directory.exists) directory.create({ intermediates: true });
   const [light, dark] = await Promise.all([
-    copyLogo(WIDGET_LOGO_ASSETS.light, "logo-light.png", directory),
-    copyLogo(WIDGET_LOGO_ASSETS.dark, "logo-dark.png", directory),
+    copyLogo(WIDGET_LOGO_ASSETS.light, "brand-logo-light.png", directory),
+    copyLogo(WIDGET_LOGO_ASSETS.dark, "brand-logo-dark.png", directory),
   ]);
   return { light, dark };
 }

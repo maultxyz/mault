@@ -41,7 +41,11 @@ async function loadPile(ownerKey: string): Promise<ScanPileStoreState> {
     const request = db.transaction(SCAN_PILE_STORE_NAME, "readonly").objectStore(SCAN_PILE_STORE_NAME).get(ownerKey);
     request.onsuccess = () => {
       const stored = request.result as Partial<ScanPileStoreState> | undefined;
-      resolve({ scope: stored?.scope ?? null, cards: Array.isArray(stored?.cards) ? stored.cards : [] });
+      resolve({
+        scope: stored?.scope ?? null,
+        languagesByGameKey: stored?.languagesByGameKey,
+        cards: Array.isArray(stored?.cards) ? stored.cards : [],
+      });
     };
     request.onerror = () => reject(request.error);
   });
@@ -130,8 +134,17 @@ export function removeScanPileCards(ownerKey: string, scanIds: readonly string[]
 
 export function setScanPileScope(ownerKey: string, scope: ScanPileScope): void {
   const pile = readScanPile(ownerKey);
-  if (pile.scope?.gameKey === scope.gameKey && pile.scope.lang === scope.lang) return;
-  writePile(ownerKey, { ...pile, scope });
+  if (
+    pile.scope?.gameKey === scope.gameKey &&
+    pile.scope.lang === scope.lang &&
+    pile.languagesByGameKey?.[scope.gameKey] === scope.lang
+  )
+    return;
+  writePile(ownerKey, {
+    ...pile,
+    scope,
+    languagesByGameKey: { ...pile.languagesByGameKey, [scope.gameKey]: scope.lang },
+  });
 }
 
 function readFilingChoices(): Record<string, ScanPileFilingChoices> {

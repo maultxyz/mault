@@ -87,6 +87,8 @@ export const SERVER_CACHE_ORG_FORM_ID = "server-cache-org-form";
 export const EMPTY_SERVER_CACHE_ORG_FORM: AdminCacheOrgFormValues = { orgId: "" };
 export const SERVER_CACHE_KEY_PART_DISPLAY_SEPARATOR = " · ";
 export const ADMIN_ORGANIZATIONS_QUERY_KEY = ["admin", "organizations"] as const;
+
+export const SANDBOX_JOB_REFRESH_MS = 10_000;
 export const FEATURE_FLAGS_QUERY_KEY = ["admin", "feature-flags"] as const;
 export const EMPTY_FEATURE_FLAGS_FORM: FeatureFlagsFormValues = featureFlagsToFormValues(
   defaultFeatureFlagSettings(),

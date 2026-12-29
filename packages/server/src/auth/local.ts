@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
 import { eq, sql } from "drizzle-orm";
 import { isAuthError } from "own-auth";
@@ -5,8 +6,10 @@ import { db } from "../db";
 import { platformUserRoles } from "../db/schema";
 import { verifyLocalTokenThroughCache } from "./local-token-cache";
 import { getOwnAuth } from "./own-auth-instance";
+import { localAuthRateLimitContextStorage } from "./own-auth-rate-limits";
 import { APP_SESSION_LIFETIME_YEARS, APP_SESSION_RENEW_WHEN_YEARS_LEFT } from "../lib/constants/auth";
 import type { AuthProvider } from "../lib/interfaces/auth";
+import { textArraySql } from "../lib/sql-arrays";
 
 async function verifyLocalToken(token: string): Promise<{ sub: string } | null> {
   if (token.startsWith("oa_")) {
@@ -35,6 +38,20 @@ export const localAuthProvider: AuthProvider = {
       WHERE id = ${current.session.id}
         AND expires_at < now() + make_interval(years => ${APP_SESSION_RENEW_WHEN_YEARS_LEFT}::int)
     `);
+  },
+
+  async isCurrentPassword({ userId, email, password, clientAddress }) {
+    try {
+      const result = await localAuthRateLimitContextStorage.run({ clientAddress }, () =>
+        getOwnAuth().signInEmailPassword({ email, password }),
+      );
+      if (result.status === "mfa_required") return false;
+      await getOwnAuth().signOut(result.sessionToken);
+      return result.user.id === userId;
+    } catch (error) {
+      if (isAuthError(error)) return false;
+      throw error;
+    }
   },
 
   async getUserRole(userId) {
@@ -141,7 +158,7 @@ export const localAuthProvider: AuthProvider = {
     return rows.rows;
   },
 
-  async searchOrganisations(query, limit) {
+  async searchOrganisations(query, limit, onlyOrgIds) {
     const pattern = `%${query}%`;
     const rows = await db.execute<{ id: string; name: string; memberCount: number }>(sql`
       SELECT o.id, o.name,
@@ -151,7 +168,7 @@ export const localAuthProvider: AuthProvider = {
           WHERE m.organisation_id = o.id AND m.status = 'active'
         ) AS "memberCount"
       FROM own_auth_organisations o
-      WHERE ${
+      WHERE (${
         query
           ? sql`o.name ILIKE ${pattern} OR EXISTS (
               SELECT 1
@@ -162,11 +179,34 @@ export const localAuthProvider: AuthProvider = {
                 AND (ou.name ILIKE ${pattern} OR ou.email ILIKE ${pattern})
             )`
           : sql`true`
-      }
+      })
+      AND ${onlyOrgIds ? sql`o.id::text = ANY(${textArraySql(onlyOrgIds)})` : sql`true`}
       ORDER BY o.name
       LIMIT ${limit}
     `);
     return rows.rows;
+  },
+
+  async createOrganisation(tx, { name, ownerUserId }) {
+    const id = randomUUID();
+    await tx.execute(sql`
+      INSERT INTO own_auth_organisations (id, name, slug, owner_user_id, created_at, updated_at)
+      VALUES (${id}, ${name}, ${`sandbox-${id}`}, ${ownerUserId}, now(), now())
+    `);
+    await tx.execute(sql`
+      INSERT INTO own_auth_organisation_members
+        (id, organisation_id, user_id, role, status, joined_at, created_at, updated_at)
+      VALUES (${randomUUID()}, ${id}, ${ownerUserId}, 'owner', 'active', now(), now(), now())
+    `);
+    return id;
+  },
+
+  async removeAllMembers(tx, orgId) {
+    await tx.execute(sql`DELETE FROM own_auth_organisation_members WHERE organisation_id = ${orgId}`);
+  },
+
+  async deleteOrganisation(tx, orgId) {
+    await tx.execute(sql`DELETE FROM own_auth_organisations WHERE id = ${orgId}`);
   },
 
   async listOrganisationUsers(orgId) {

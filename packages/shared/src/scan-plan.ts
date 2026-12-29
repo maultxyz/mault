@@ -44,7 +44,10 @@ function decisionForRoutedBin(
       };
 }
 
-export function earlyRouteBinOf(plans: MatchedScanPlan[]): BinConfig | null {
+export function earlyRouteBinOf(
+  plans: MatchedScanPlan[],
+  isYugiohEditionDetectionEnabled = false,
+): BinConfig | null {
   const [first] = plans;
   if (!first || first.action !== "route" || !first.bin) return null;
   const bin = first.bin;
@@ -54,7 +57,7 @@ export function earlyRouteBinOf(plans: MatchedScanPlan[]): BinConfig | null {
       plan.action === "route" &&
       plan.bin?.binNumber === bin.binNumber &&
       !plan.autoAssignTarget &&
-      !hasDetectableStamp(plan.record.card) &&
+      !hasDetectableStamp(plan.record.card, isYugiohEditionDetectionEnabled) &&
       (plan.pickListUpdate?.name ?? null) === pickedName,
   );
   return everyPlanRoutesAlike ? bin : null;

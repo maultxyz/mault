@@ -4,7 +4,8 @@ import {
   CARD_FILTER_ENABLED_PARAM_VALUE,
   CARD_FILTER_FIELD_CONDITIONS_PARAM,
   CARD_FILTER_FINISH_PARAM,
-  CARD_FILTER_HIDE_DOWNLOADED_PARAM,
+  CARD_FILTER_EXPORT_STATUS_PARAM,
+  CARD_FILTER_LEGACY_HIDE_DOWNLOADED_PARAM,
   CARD_FILTER_MAX_PRICE_PARAM,
   CARD_FILTER_MIN_PRICE_PARAM,
   CARD_FILTER_INTAKE_LOT_PARAM,
@@ -36,6 +37,7 @@ import {
   EMPTY_PUBLIC_CARD_FILTERS,
   PUBLIC_CARD_FINISHES,
   PUBLIC_CARD_SORTS,
+  EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
   MARKETPLACE_KEYS,
   MARKETPLACE_LISTING_STATES,
@@ -155,6 +157,11 @@ export function readCardFiltersFromSearchParams(
   const listingReadiness = LISTING_READINESS_FILTERS.find(
     (option) => option === searchParams.get(CARD_FILTER_LISTING_READINESS_PARAM),
   );
+  const exportStatus =
+    EXPORT_STATUS_FILTERS.find((option) => option === searchParams.get(CARD_FILTER_EXPORT_STATUS_PARAM)) ??
+    (searchParams.get(CARD_FILTER_LEGACY_HIDE_DOWNLOADED_PARAM) === CARD_FILTER_ENABLED_PARAM_VALUE
+      ? "notExported"
+      : undefined);
   const colorMatch = CARD_COLOR_MATCHES.find(
     (option) => option === searchParams.get(CARD_FILTER_COLOR_MATCH_PARAM),
   );
@@ -185,9 +192,7 @@ export function readCardFiltersFromSearchParams(
     needsAttention:
       searchParams.get(CARD_FILTER_NEEDS_ATTENTION_PARAM) ===
       CARD_FILTER_ENABLED_PARAM_VALUE,
-    hideDownloaded:
-      searchParams.get(CARD_FILTER_HIDE_DOWNLOADED_PARAM) ===
-      CARD_FILTER_ENABLED_PARAM_VALUE,
+    ...(exportStatus ? { exportStatus } : {}),
     minMatchPercent:
       Number.isFinite(minMatchPercent) && minMatchPercent > 0
         ? Math.min(minMatchPercent, 100)
@@ -266,9 +271,10 @@ export function writeCardFiltersToSearchParams(
   );
   writeTextSearchParam(
     searchParams,
-    CARD_FILTER_HIDE_DOWNLOADED_PARAM,
-    filters.hideDownloaded ? CARD_FILTER_ENABLED_PARAM_VALUE : "",
+    CARD_FILTER_EXPORT_STATUS_PARAM,
+    filters.exportStatus ?? "",
   );
+  searchParams.delete(CARD_FILTER_LEGACY_HIDE_DOWNLOADED_PARAM);
   writeTextSearchParam(
     searchParams,
     CARD_FILTER_LISTING_READINESS_PARAM,

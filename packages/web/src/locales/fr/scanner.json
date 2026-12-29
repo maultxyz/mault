@@ -1672,11 +1672,14 @@
     "groupTitle_other": "{{game}} · {{language}} ({{count}} cartes)",
     "chooseCollection": "Choisir une collection",
     "noMatchingCollections": "Aucune collection pour ce jeu et cette langue pour l'instant.",
-    "newCollectionFor": "Nouvelle collection ({{language}})",
+    "newCollection": "Nouvelle collection",
     "newCollectionName": "{{game}} {{language}}",
-    "severalGroupsTitle_one": "Cette pile contient des cartes en {{count}} langue",
-    "severalGroupsTitle_other": "Cette pile contient des cartes en {{count}} langues",
-    "severalGroupsDescription": "Choisissez une collection pour chaque langue, ou créez-en une depuis la liste.",
+    "mixedPile": {
+      "severalGames": "Cette pile contient des cartes de {{gameCount}} jeux",
+      "severalLanguages": "Cette pile contient des cartes en {{languageCount}} langues",
+      "severalGamesAndLanguages": "Cette pile contient des cartes de {{gameCount}} jeux en {{languageCount}} langues"
+    },
+    "severalGroupsDescription": "Choisissez une collection pour chaque groupe. Les groupes sans collection restent dans la pile.",
     "file_one": "Ranger {{count}} carte",
     "file_other": "Ranger {{count}} cartes",
     "filingProgress": "{{filed}} sur {{total}} rangées",
@@ -1686,9 +1689,9 @@
     "filedPartialTitle_other": "{{count}} cartes rangées",
     "stopReasons": {
       "scanLimit": "Vous avez atteint la limite de scans du jour. Les autres cartes restent dans la pile.",
-      "locked": "Quelqu'un d'autre scanne dans cette collection. Les autres cartes restent dans la pile, réessayez plus tard.",
+      "locked": "Quelqu'un d'autre scanne dans une collection choisie. Ses cartes restent dans la pile, réessayez plus tard.",
       "storageUnavailable": "Cet emplacement de rangement ne peut pas être utilisé. Choisissez-en un autre et réessayez.",
-      "collectionUnavailable": "Choisissez une collection pour chaque langue, puis réessayez.",
+      "collectionUnavailable": "Les autres cartes restent dans la pile jusqu'à ce que vous leur choisissiez une collection.",
       "failed": "Certaines cartes n'ont pas pu être rangées. Elles restent dans la pile, réessayez."
     },
     "removed": "{{name}} retirée de la pile",

@@ -1,4 +1,4 @@
-import { OCR_REGIONS_BY_GAME_KEY } from "@magic-vault/shared";
+import { detectsYugiohEditions, OCR_REGIONS_BY_GAME_KEY } from "@magic-vault/shared";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
@@ -21,7 +21,7 @@ import { PiScanStartError } from "../../lib/pi-scan/errors";
 import { loadScanHostContext } from "../../lib/scan-host/context";
 import { isSorterLedsEnabledFor } from "../devices/shared";
 import { isLedRulesEnabledFor, isSoundAndLightRulesEnabledFor } from "../led-rules/shared";
-import { isCollectionCopyRulesEnabledFor } from "../collections/cards-copy-counts";
+import { isCollectionCopyRulesEnabledFor, isSetCompletionEnabledFor } from "../collections/cards-copy-counts";
 import { acquireHostScanLock, releaseHostScanLock } from "../../lib/scan-lock";
 import { activateScanCollection, activateScanPreset } from "../../lib/scan-targets";
 import { emitToOrg } from "../../lib/session-stream";
@@ -76,6 +76,7 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
     isLedRulesEnabled: await isLedRulesEnabledFor(c),
     isSoundAndLightRulesEnabled: await isSoundAndLightRulesEnabledFor(c),
     isCollectionCopyRulesEnabled: await isCollectionCopyRulesEnabledFor(c),
+    isSetCompletionEnabled: await isSetCompletionEnabledFor(c),
     isCardLanguageRulesEnabled: isFeatureEnabled("cardLanguageRules", {
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),
@@ -87,6 +88,16 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
     isScanSecondAttemptEnabled: isFeatureEnabled("scanSecondAttempt", {
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),
+    }),
+    isYugiohEditionDetectionEnabled: detectsYugiohEditions({
+      yugiohEditions: isFeatureEnabled("yugiohEditions", {
+        orgId: c.get("orgId"),
+        isStaff: await isPlatformStaff(c.get("userId")),
+      }),
+      yugiohEditionDetection: isFeatureEnabled("yugiohEditionDetection", {
+        orgId: c.get("orgId"),
+        isStaff: await isPlatformStaff(c.get("userId")),
+      }),
     }),
     isOverlappingRoutesEnabled: isFeatureEnabled("overlappingRoutes", {
       orgId: c.get("orgId"),

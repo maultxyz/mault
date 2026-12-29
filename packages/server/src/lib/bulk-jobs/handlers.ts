@@ -6,6 +6,8 @@ import { csvImportJobHandler } from "../collection-csv-import-job";
 import { repriceJobHandler, repriceUndoJobHandler } from "../reprice-jobs";
 import { moveByRulesJobHandler } from "../move-by-rules";
 import { scanPhotoZipJobHandler } from "../scan-photo-zips";
+import { sandboxCopyJobHandler } from "../sandbox-organizations/copy-job";
+import { sandboxDeleteJobHandler } from "../sandbox-organizations/delete-job";
 import type { BulkJobHandler, BulkJobPlan } from "../interfaces/bulk-jobs";
 import {
   cardsFromLocationJobHandler,
@@ -28,4 +30,6 @@ export const BULK_JOB_HANDLERS: {
   reprice: repriceJobHandler,
   repriceUndo: repriceUndoJobHandler,
   scanPhotoZip: scanPhotoZipJobHandler,
+  sandboxCopy: sandboxCopyJobHandler,
+  sandboxDelete: sandboxDeleteJobHandler,
 };

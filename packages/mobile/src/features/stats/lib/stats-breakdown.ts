@@ -3,13 +3,12 @@ import {
   rarityHexColor,
   rarityLabel,
   sortRarities,
-  type CardStatsAggregate,
 } from "@magic-vault/shared";
-import type { StatsBreakdown } from "@/lib/interfaces/stats";
+import type { CardFacetAggregate, StatsBreakdown } from "@/lib/interfaces/stats";
 
 
 export function toStatsBreakdown(
-  aggregate: CardStatsAggregate,
+  aggregate: CardFacetAggregate,
   gameKey?: string | null,
 ): StatsBreakdown {
   const rarities = sortRarities(

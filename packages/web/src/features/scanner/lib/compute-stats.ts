@@ -1,30 +1,16 @@
 import { colorSwatch, raritySwatch } from "@/lib/card-swatches";
-import type { ScanStats } from "@/lib/interfaces/scanner";
+import type { CardFacetAggregate, CardFacetStats, ScanStats } from "@/lib/interfaces/scanner";
 import {
   type CardStatsAggregate,
   rarityLabel,
   sortRarities,
 } from "@magic-vault/shared";
 
-export function toScanStats(
-  aggregate: CardStatsAggregate,
+export function toCardFacetStats(
+  aggregate: CardFacetAggregate,
   gameKey?: string | null,
-): ScanStats | null {
-  if (aggregate.totalCount === 0) return null;
-
+): CardFacetStats {
   return {
-    totalCount: aggregate.totalCount,
-    uniqueCount: aggregate.uniqueCount,
-    totalValue: aggregate.totalValue,
-    avgValue:
-      aggregate.priceableCount > 0
-        ? aggregate.totalValue / aggregate.priceableCount
-        : 0,
-    hasPricing: aggregate.priceableCount > 0,
-    mostValuable: aggregate.mostValuable,
-    sets: [...aggregate.sets].sort(
-      (a, b) => b.value - a.value || b.count - a.count,
-    ),
     rarities: sortRarities(
       aggregate.rarities.map(({ key, count }) => {
         const { bg, textClass } = raritySwatch(key, gameKey);
@@ -48,6 +34,29 @@ export function toScanStats(
     languages: [...(aggregate.languages ?? [])].sort((a, b) => b.count - a.count),
     foilCount: aggregate.foilCount ?? 0,
     nonFoilCount: aggregate.nonFoilCount ?? 0,
+  };
+}
+
+export function toScanStats(
+  aggregate: CardStatsAggregate,
+  gameKey?: string | null,
+): ScanStats | null {
+  if (aggregate.totalCount === 0) return null;
+
+  return {
+    totalCount: aggregate.totalCount,
+    uniqueCount: aggregate.uniqueCount,
+    totalValue: aggregate.totalValue,
+    avgValue:
+      aggregate.priceableCount > 0
+        ? aggregate.totalValue / aggregate.priceableCount
+        : 0,
+    hasPricing: aggregate.priceableCount > 0,
+    mostValuable: aggregate.mostValuable,
+    sets: [...aggregate.sets].sort(
+      (a, b) => b.value - a.value || b.count - a.count,
+    ),
+    ...toCardFacetStats(aggregate, gameKey),
   };
 }
 

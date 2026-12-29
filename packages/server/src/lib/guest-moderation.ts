@@ -255,8 +255,8 @@ export async function resolveContentReport(guid: string, userId: string): Promis
   return resolved.length > 0;
 }
 
-export async function purgeOrgContentReports(orgId: string): Promise<void> {
-  await db.delete(contentReports).where(eq(contentReports.orgId, orgId));
+export async function purgeOrgContentReports(orgId: string, tx: Transaction | typeof db = db): Promise<void> {
+  await tx.delete(contentReports).where(eq(contentReports.orgId, orgId));
 }
 
 export async function forgetGuestModerationUser(userId: string): Promise<void> {

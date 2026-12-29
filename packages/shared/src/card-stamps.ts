@@ -1,16 +1,22 @@
 import {
+  DEFAULT_STAMP_GAME_KEY,
   EDITION_STAMP_GAME_KEYS,
   STAMP_SEARCH_MARGIN,
   STAMP_TEMPLATES,
+  WHOLE_IMAGE_CARD_FRAME,
 } from "./constants/card-stamps.constant";
 import type {
+  CardFrame,
   StampDetection,
+  StampedCard,
   StampTemplate,
 } from "./interfaces/card-stamps.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
+import type { FeatureFlagKey } from "./interfaces/feature-flags.interface";
 import type { CardStampLabelKeys } from "./interfaces/token-backs.interface";
 import type { PrintingMarkRegion } from "./interfaces/printing-regions.interface";
 import type { RgbaImage } from "./interfaces/vision-model.interface";
+import { yellowBorderFrame } from "./yellow-card-border";
 import { PRINTING_REGIONS_BY_GAME_KEY } from "./constants/printing-regions.constant";
 import { PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY } from "./constants/printed-foil-marker.constant";
 
@@ -68,6 +74,43 @@ export function sampleLuminanceGrid(
   return grid;
 }
 
+function withoutRowMeans(values: readonly number[], columns: number): number[] {
+  const rowMeans: number[] = [];
+  for (let start = 0; start < values.length; start += columns) {
+    let sum = 0;
+    for (let cell = start; cell < start + columns; cell++) sum += values[cell];
+    rowMeans.push(sum / columns);
+  }
+  return values.map((value, cell) => value - rowMeans[Math.floor(cell / columns)]);
+}
+
+function printedTextCorrelationAt(
+  scan: number[],
+  scanColumns: number,
+  offsetColumn: number,
+  offsetRow: number,
+  template: number[],
+  templateNorm: number,
+  columns: number,
+): number {
+  let covariance = 0;
+  let scanVariance = 0;
+  for (let start = 0, row = offsetRow; start < template.length; start += columns, row++) {
+    const scanStart = row * scanColumns + offsetColumn;
+    let rowSum = 0;
+    for (let column = 0; column < columns; column++) {
+      const value = scan[scanStart + column];
+      rowSum += value;
+      scanVariance += value * value;
+      covariance += value * template[start + column];
+    }
+    scanVariance -= (rowSum * rowSum) / columns;
+  }
+  return scanVariance > 0 && templateNorm > 0
+    ? Math.abs(covariance) / (Math.sqrt(scanVariance) * templateNorm)
+    : 0;
+}
+
 function correlationAt(
   scan: number[],
   scanColumns: number,
@@ -107,63 +150,91 @@ function correlationAt(
   return covariance / Math.sqrt(scanVariance * templateVariance);
 }
 
-export function stampTemplateScore(
-  image: RgbaImage,
-  template: StampTemplate,
-): number {
+function scoreInFrame(image: RgbaImage, template: StampTemplate, frame: CardFrame): number {
   const { region } = template;
-  const cellWidth = region.width / region.gridWidth;
-  const cellHeight = region.height / region.gridHeight;
-  const marginColumns = Math.ceil(STAMP_SEARCH_MARGIN / cellWidth);
-  const marginRows = Math.ceil(STAMP_SEARCH_MARGIN / cellHeight);
+  const searchMargin = template.searchMargin ?? STAMP_SEARCH_MARGIN;
+  const cellWidth = (region.width / region.gridWidth) * frame.width;
+  const cellHeight = (region.height / region.gridHeight) * frame.height;
+  const marginColumns = Math.ceil(searchMargin / cellWidth);
+  const marginRows = Math.ceil(searchMargin / cellHeight);
   const columns = region.gridWidth + 2 * marginColumns;
   const rows = region.gridHeight + 2 * marginRows;
   const scan = sampleLuminanceGrid(
     image,
-    region.x - marginColumns * cellWidth,
-    region.y - marginRows * cellHeight,
+    frame.x + region.x * frame.width - marginColumns * cellWidth,
+    frame.y + region.y * frame.height - marginRows * cellHeight,
     cellWidth,
     cellHeight,
     columns,
     rows,
   );
+  const printedText = template.isPrintedText
+    ? withoutRowMeans(template.values, region.gridWidth)
+    : null;
+  const printedTextNorm = printedText ? Math.hypot(...printedText) : 0;
   let best = -1;
-  for (let offsetRow = 0; offsetRow <= rows - region.gridHeight; offsetRow++) {
-    for (
-      let offsetColumn = 0;
-      offsetColumn <= columns - region.gridWidth;
-      offsetColumn++
-    ) {
+  for (let offsetRow = 0; offsetRow <= 2 * marginRows; offsetRow++) {
+    for (let offsetColumn = 0; offsetColumn <= 2 * marginColumns; offsetColumn++) {
       best = Math.max(
         best,
-        correlationAt(
-          scan,
-          columns,
-          offsetColumn,
-          offsetRow,
-          template.values,
-          region.gridWidth,
-          region.gridHeight,
-        ),
+        printedText
+          ? printedTextCorrelationAt(
+              scan,
+              columns,
+              offsetColumn,
+              offsetRow,
+              printedText,
+              printedTextNorm,
+              region.gridWidth,
+            )
+          : correlationAt(
+              scan,
+              columns,
+              offsetColumn,
+              offsetRow,
+              template.values,
+              region.gridWidth,
+              region.gridHeight,
+            ),
       );
     }
   }
   return best;
 }
 
+export function stampTemplateScore(
+  image: RgbaImage,
+  template: StampTemplate,
+  frame: CardFrame = WHOLE_IMAGE_CARD_FRAME,
+): number {
+  return Math.max(
+    ...(template.searchScales ?? [1]).map((scale) =>
+      scoreInFrame(image, template, {
+        x: frame.x + (frame.width * (1 - scale)) / 2,
+        y: frame.y + (frame.height * (1 - scale)) / 2,
+        width: frame.width * scale,
+        height: frame.height * scale,
+      }),
+    ),
+  );
+}
+
 function stampTemplatesFor(
-  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
+  card: StampedCard | null | undefined,
 ): StampTemplate[] {
   return STAMP_TEMPLATES.filter(
     (template) =>
       !!card?.stamps?.includes(template.stamp) &&
-      (!card.gameKey || card.gameKey === template.gameKey),
+      (card.gameKey || DEFAULT_STAMP_GAME_KEY) === template.gameKey &&
+      !(template.isOnlyOnCardsWithoutHp && card.toughness),
   );
 }
 
 export function hasDetectableStamp(
-  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
+  card: StampedCard | null | undefined,
+  isYugiohEditionDetectionEnabled: boolean,
 ): boolean {
+  if (usesEditionStamps(card) && !isYugiohEditionDetectionEnabled) return false;
   return stampTemplatesFor(card).length > 0;
 }
 
@@ -175,17 +246,28 @@ export function usesEditionStamps(
 
 export function detectCardStampRgba(
   image: RgbaImage,
-  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
+  card: StampedCard | null | undefined,
 ): StampDetection | null {
   const candidates = stampTemplatesFor(card);
+  const yellowFrame = candidates.some((template) => template.hasYellowBorder)
+    ? yellowBorderFrame(image)
+    : WHOLE_IMAGE_CARD_FRAME;
   let best: StampDetection | null = null;
+  let bestScoreMargin = -Infinity;
   for (const template of candidates) {
-    const score = stampTemplateScore(image, template);
-    if (!best || score > best.score) {
+    const score = stampTemplateScore(
+      image,
+      template,
+      template.hasYellowBorder ? yellowFrame : WHOLE_IMAGE_CARD_FRAME,
+    );
+    const scoreMargin = score - template.minimumScore;
+    if (scoreMargin > bestScoreMargin) {
+      bestScoreMargin = scoreMargin;
       best = {
         stamp: template.stamp,
         score,
         isStampDetected: score >= template.minimumScore,
+        gameKey: template.gameKey,
       };
     }
   }
@@ -194,8 +276,17 @@ export function detectCardStampRgba(
 
 export function detectedStampOf(
   stampDetection: StampDetection | null | undefined,
+  isYugiohEditionDetectionEnabled: boolean,
 ): string | null {
-  return stampDetection?.isStampDetected ? stampDetection.stamp : null;
+  if (!stampDetection?.isStampDetected) return null;
+  if (usesEditionStamps(stampDetection) && !isYugiohEditionDetectionEnabled) return null;
+  return stampDetection.stamp;
+}
+
+export function detectsYugiohEditions(
+  featureFlags: Partial<Record<FeatureFlagKey, boolean>> | null | undefined,
+): boolean {
+  return featureFlags?.yugiohEditions === true && featureFlags.yugiohEditionDetection === true;
 }
 
 export function cardStampLabelKeys(
@@ -227,20 +318,26 @@ export function cardStampOptionsFor(
 
 export function printingMarkRegionsFor(
   gameKey: string | null | undefined,
-  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
+  card: StampedCard | null | undefined,
 ): PrintingMarkRegion[] {
   const printingRegions = gameKey
     ? (PRINTING_REGIONS_BY_GAME_KEY[gameKey] ?? [])
     : [];
-  const stampRegions = stampTemplatesFor(
-    card ? { stamps: card.stamps, gameKey: card.gameKey ?? gameKey ?? undefined } : card,
-  ).map(({ key, region }) => ({
-    key,
-    x: region.x,
-    y: region.y,
-    width: region.width,
-    height: region.height,
-  }));
+  const stampTemplates = stampTemplatesFor(
+    card ? { ...card, gameKey: card.gameKey ?? gameKey ?? undefined } : card,
+  );
+  const stampRegions = stampTemplates
+    .filter(
+      ({ key }, index) =>
+        stampTemplates.findIndex((template) => template.key === key) === index,
+    )
+    .map(({ key, region }) => ({
+      key,
+      x: region.x,
+      y: region.y,
+      width: region.width,
+      height: region.height,
+    }));
   const foilMarkerBand = gameKey
     ? PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[gameKey]
     : undefined;

@@ -2294,8 +2294,29 @@
     {
       "idx": 327,
       "version": "7",
-      "when": 1798456916298,
-      "tag": "0327_cardmarket_conditions",
+      "when": 1798494038914,
+      "tag": "0327_release_cancelled_intake_cards",
+      "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1798495865722,
+      "tag": "0328_impersonation_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 329,
+      "version": "7",
+      "when": 1798497223925,
+      "tag": "0329_sandbox_organizations",
+      "breakpoints": true
+    },
+    {
+      "idx": 330,
+      "version": "7",
+      "when": 1798585374899,
+      "tag": "0330_cardmarket_conditions",
       "breakpoints": true
     }
   ]

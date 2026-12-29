@@ -3,42 +3,57 @@ import { scanSessionLiveActivity } from "@/features/widgets/components/scan-sess
 import { SCAN_SESSION_LIVE_ACTIVITY_URL } from "@/lib/constants/live-activity";
 import type { ScanSessionLiveActivityProps } from "@/lib/interfaces/live-activity";
 
-let currentActivity: LiveActivity<ScanSessionLiveActivityProps> | null = null;
-let lastSnapshot = "";
+const endedActivityIds = new Set<string>();
+let lastUpdateKey = "";
 
-function updateCurrentActivity(props: ScanSessionLiveActivityProps): boolean {
-  if (!currentActivity) return false;
-  const snapshot = JSON.stringify(props);
-  if (snapshot === lastSnapshot) return true;
-  lastSnapshot = snapshot;
-  void currentActivity.update(props).catch(() => {});
+function endActivity(activity: LiveActivity<ScanSessionLiveActivityProps>): void {
+  endedActivityIds.add(activity.getId());
+  void activity.end("immediate").catch(() => {});
+}
+
+function runningActivity(): LiveActivity<ScanSessionLiveActivityProps> | null {
+  const [activity, ...duplicates] = scanSessionLiveActivity
+    .getInstances()
+    .filter((instance) => !endedActivityIds.has(instance.getId()));
+  duplicates.forEach(endActivity);
+  return activity ?? null;
+}
+
+function updateKeyOf(activity: LiveActivity<ScanSessionLiveActivityProps>, props: ScanSessionLiveActivityProps): string {
+  return `${activity.getId()}:${JSON.stringify(props)}`;
+}
+
+function updateRunningActivity(props: ScanSessionLiveActivityProps): boolean {
+  const activity = runningActivity();
+  if (!activity) return false;
+  const updateKey = updateKeyOf(activity, props);
+  if (updateKey === lastUpdateKey) return true;
+  lastUpdateKey = updateKey;
+  void activity.update(props).catch(() => {});
   return true;
 }
 
 export function showScanLiveActivity(props: ScanSessionLiveActivityProps): void {
   try {
-    if (updateCurrentActivity(props)) return;
-    for (const staleActivity of scanSessionLiveActivity.getInstances()) void staleActivity.end("immediate").catch(() => {});
-    currentActivity = scanSessionLiveActivity.start(props, SCAN_SESSION_LIVE_ACTIVITY_URL);
-    lastSnapshot = JSON.stringify(props);
+    if (updateRunningActivity(props)) return;
+    lastUpdateKey = updateKeyOf(scanSessionLiveActivity.start(props, SCAN_SESSION_LIVE_ACTIVITY_URL), props);
   } catch {
-    currentActivity = null;
-    lastSnapshot = "";
+    lastUpdateKey = "";
   }
 }
 
 export function updateScanLiveActivity(props: ScanSessionLiveActivityProps): void {
   try {
-    updateCurrentActivity(props);
+    updateRunningActivity(props);
   } catch {
-    currentActivity = null;
-    lastSnapshot = "";
+    lastUpdateKey = "";
   }
 }
 
-export function endScanLiveActivity(finalProps?: ScanSessionLiveActivityProps): void {
-  const activity = currentActivity;
-  currentActivity = null;
-  lastSnapshot = "";
-  if (activity) void activity.end("default", finalProps).catch(() => {});
+export function endScanLiveActivity(): void {
+  lastUpdateKey = "";
+  try {
+    const activity = runningActivity();
+    if (activity) endActivity(activity);
+  } catch {}
 }

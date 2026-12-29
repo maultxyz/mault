@@ -45,6 +45,7 @@ export const ACTIVE_COLLECTION_STORAGE_KEY = "activeCollectionGuid";
 export const ACTIVE_ORG_STORAGE_KEY = "activeOrgId";
 
 export const IMPERSONATION_STORAGE_KEY = "impersonation";
+export const IMPERSONATION_ENDED_STORAGE_KEY = "impersonationEnded";
 
 export const PENDING_INVITE_STORAGE_KEY = "pendingInviteToken";
 export const LOCAL_AUTH_TOKEN_STORAGE_KEY = "localAuthToken";

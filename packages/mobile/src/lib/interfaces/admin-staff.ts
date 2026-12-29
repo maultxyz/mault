@@ -43,3 +43,5 @@ export type GamesImportSelection =
   | { status: "cancelled" }
   | { status: "invalid" }
   | { status: "ready"; plan: GamesImportPlan };
+
+export type AdminOrganizationFilter = "all" | "sandboxes";

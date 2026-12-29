@@ -124,6 +124,8 @@ export interface StatsBreakdown {
   nonFoilCount: number;
 }
 
+export type CardFacetAggregate = Pick<CardStatsAggregate, keyof StatsBreakdown>;
+
 export interface StatsLeaderboardSheetProps {
   visible: boolean;
   onClose: () => void;

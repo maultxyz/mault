@@ -1,4 +1,5 @@
 import { useConditionGrades } from "@/hooks/use-condition-scale";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   CardFilterCheckboxGroup,
   CardFilterRadioGroup,
@@ -22,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import {
   EMPTY_CARD_FILTERS,
   LANGUAGE_LABELS,
+  EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
   MARKETPLACE_LISTING_STATES,
   type CardFilters,
@@ -70,6 +72,7 @@ export function CardFilterFields({
   openBuyGuid,
 }: CardFilterFieldsProps) {
   const { t } = useTranslation("cards");
+  const offersExportFilter = useFeatureFlag("exportedCardsFilter");
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const releasedMarketplaces = useReleasedMarketplaces();
   const bins = Array.from({ length: binCount ?? 0 }, (_, i) => i + 1);
@@ -402,31 +405,38 @@ export function CardFilterFields({
         </div>
       )}
 
-      <div>
-        <p className="text-xs font-medium text-foreground/70 mb-1.5 max-md:mb-2 max-md:text-sm max-md:font-semibold max-md:text-foreground">
-          {t("downloaded")}
-        </p>
-        <button
-          type="button"
-          aria-pressed={activeFilters.hideDownloaded}
-          onClick={() =>
-            onFiltersChange({
-              ...activeFilters,
-              hideDownloaded: !activeFilters.hideDownloaded,
-            })
-          }
-          className={cn(
-            chipBase,
-            "flex items-center gap-1.5 px-2 h-7 max-md:h-9 max-md:px-3",
-            activeFilters.hideDownloaded
-              ? "bg-primary text-primary-foreground border-primary"
-              : chipInactive,
-          )}
-        >
-          <IconDownload className="size-3.5" />
-          {t("cardFilterPopover.hideDownloadedCards")}
-        </button>
-      </div>
+      {(offersExportFilter || activeFilters.exportStatus) && (
+        <div>
+          <p className="text-xs font-medium text-foreground/70 mb-1.5 max-md:mb-2 max-md:text-sm max-md:font-semibold max-md:text-foreground">
+            {t("exportStatus.heading")}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {EXPORT_STATUS_FILTERS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={activeFilters.exportStatus === option}
+                onClick={() =>
+                  onFiltersChange({
+                    ...activeFilters,
+                    exportStatus: activeFilters.exportStatus === option ? null : option,
+                  })
+                }
+                className={cn(
+                  chipBase,
+                  "flex items-center gap-1.5 px-2 h-7 max-md:h-9 max-md:px-3",
+                  activeFilters.exportStatus === option
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : chipInactive,
+                )}
+              >
+                <IconDownload className="size-3.5" />
+                {t(`exportStatus.filters.${option}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {(canListOnMarketplaces || activeFilters.listingReadiness) && (
         <div>

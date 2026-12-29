@@ -14,6 +14,7 @@ import type {
 import type { Transaction } from "../../db";
 import type { AuditActor, AuditRecorder } from "./audit";
 import type { CollectionMatchScope } from "./card-search";
+import type { SandboxCopyItem } from "./sandbox-organizations";
 
 export interface IntakeAcceptJobPlan {
   kind: "intakeAccept";
@@ -139,6 +140,19 @@ export interface ScanPhotoZipJobPlan {
   items: number[];
 }
 
+export interface SandboxCopyJobPlan {
+  kind: "sandboxCopy";
+  sourceOrgId: string;
+  sandboxOrgId: string;
+  items: SandboxCopyItem[];
+}
+
+export interface SandboxDeleteJobPlan {
+  kind: "sandboxDelete";
+  sandboxOrgId: string;
+  items: number[];
+}
+
 export type BulkJobPlan =
   | IntakeAcceptJobPlan
   | IntakeTransferJobPlan
@@ -151,7 +165,9 @@ export type BulkJobPlan =
   | CsvImportJobPlan
   | RepriceJobPlan
   | RepriceUndoJobPlan
-  | ScanPhotoZipJobPlan;
+  | ScanPhotoZipJobPlan
+  | SandboxCopyJobPlan
+  | SandboxDeleteJobPlan;
 
 export interface BulkJobTotals {
   changedCount: number;

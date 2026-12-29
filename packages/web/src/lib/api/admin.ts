@@ -12,10 +12,12 @@ import type {
   AdminOrganizationSummary,
   AdminUserSummary,
   ImpersonationAuditEntry,
-  ImpersonationSession,
+  ImpersonationStartRequest,
+  ImpersonationStartResult,
   BrowserSyncWorkCard,
   BrowserSyncWorkFailure,
   BrowserSyncWorkResult,
+  SandboxOrganizationResult,
   ScanMetrics,
   Result,
   SyncState,
@@ -147,10 +149,26 @@ export async function searchAdminUsers(
 
 export async function searchAdminOrganizations(
   search: string,
+  onlySandboxes: boolean,
 ): Promise<Result<AdminOrganizationSummary[]>> {
   const params = new URLSearchParams();
   if (search) params.set("search", search);
+  if (onlySandboxes) params.set("sandboxes", "only");
   return apiGet<Result<AdminOrganizationSummary[]>>(`/api/admin/organizations?${params}`);
+}
+
+export async function createSandboxOrganization(
+  orgId: string,
+  password: string,
+): Promise<SandboxOrganizationResult> {
+  return apiPost<SandboxOrganizationResult>(
+    `/api/admin/organizations/${encodeURIComponent(orgId)}/sandbox`,
+    { password },
+  );
+}
+
+export async function deleteSandboxOrganization(orgId: string): Promise<Result<null>> {
+  return apiDelete<Result<null>>(`/api/admin/organizations/${encodeURIComponent(orgId)}/sandbox`);
 }
 
 export async function listAdminOrganizationUsers(
@@ -163,9 +181,11 @@ export async function listAdminOrganizationUsers(
 
 export async function startImpersonation(
   userId: string,
-): Promise<Result<ImpersonationSession>> {
-  return apiPost<Result<ImpersonationSession>>(
+  request: ImpersonationStartRequest,
+): Promise<ImpersonationStartResult> {
+  return apiPost<ImpersonationStartResult>(
     `/api/admin/impersonate/${encodeURIComponent(userId)}`,
+    request,
   );
 }
 

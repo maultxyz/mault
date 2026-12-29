@@ -85,6 +85,8 @@ export default function AppLayout() {
           <Stack.Screen name="rules/check-order" />
           <Stack.Screen name="rules/add-pass" />
           <Stack.Screen name="stats" />
+          <Stack.Screen name="set-completion/cards" />
+          <Stack.Screen name="set-completion/card" options={sheetOptions} />
           <Stack.Screen name="machines" />
           <Stack.Screen name="machines-overview" />
           <Stack.Screen name="raspberry-pi-run" options={sheetOptions} />

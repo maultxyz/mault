@@ -196,6 +196,14 @@ const buildConfig = ({ config, projectRoot }: ConfigContext): ExpoConfig => ({
               supportedFamilies: ["systemSmall", "systemMedium", "accessoryRectangular", "accessoryInline"],
             },
           },
+          {
+            name: "ScanTotal",
+            displayName: "Cards scanned",
+            description: "How many cards you have scanned in total.",
+            ios: {
+              supportedFamilies: ["systemSmall", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
+            },
+          },
         ],
       },
     ],

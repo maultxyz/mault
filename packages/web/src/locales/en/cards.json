@@ -111,6 +111,10 @@
       "editionMarker": "Edition marker",
       "setCodeAndRegulationMark": "Set code and regulation mark",
       "firstEditionStamp": "1st Edition stamp",
+      "firstEditionTrainerStamp": "1st Edition stamp (Trainer)",
+      "firstEditionEnergyStamp": "1st Edition stamp (Energy)",
+      "yugiohEditionBelowArt": "Yu-Gi-Oh edition (below the art)",
+      "yugiohEditionBottom": "Yu-Gi-Oh edition (bottom edge)",
       "foilMarker": "Foil star"
     },
     "ocrFields": {
@@ -150,8 +154,6 @@
     "minMatch": "Min. match",
     "status": "Status",
     "needsAttention": "Needs attention",
-    "showDownloadedCards": "Show downloaded cards",
-    "hideDownloadedCards": "Hide downloaded cards",
     "sets": "Sets",
     "resetFilters": "Reset filters",
     "unmatched": "Unmatched",
@@ -190,8 +192,6 @@
     "deleteCardsTitle_other": "Delete {{count}} cards?",
     "deleteCardsDescription_one": "Permanently removes the selected card from your collection. This can't be undone.",
     "deleteCardsDescription_other": "Permanently removes the selected cards from your collection. This can't be undone.",
-    "downloadedHidden_one": "1 downloaded card is hidden by the downloaded filter.",
-    "downloadedHidden_other": "{{count}} downloaded cards are hidden by the downloaded filter.",
     "moveToLocation": "Move",
     "exporting": "Exporting",
     "pendingScanSaving": "Saving",
@@ -335,7 +335,6 @@
     "mostValuable": "Most Valuable",
     "byRarity": "By Rarity",
     "topSets": "Top Sets",
-    "includePreviouslyDownloaded": "Include previously downloaded",
     "applyGridFilters": "Apply active filters ({{count}})",
     "close": "Close",
     "download": "Download ({{count}})",
@@ -399,7 +398,6 @@
   "edition": "Edition",
   "editionNone": "Not set",
   "language": "Language",
-  "downloaded": "Downloaded",
   "technicalDetails": {
     "toggle": "Technical details",
     "match": "Match",
@@ -1125,6 +1123,13 @@
     "filters": {
       "listed": "Listed",
       "unlisted": "Not listed"
+    }
+  },
+  "exportStatus": {
+    "heading": "Previously exported",
+    "filters": {
+      "exported": "Exported",
+      "notExported": "Never exported"
     }
   },
   "listingReadiness": {

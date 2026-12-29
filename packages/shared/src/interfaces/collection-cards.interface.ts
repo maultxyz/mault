@@ -11,7 +11,7 @@ import type { PublicCardFinish } from "./public-cards.interface";
 import type { CardCondition, CardmarketCondition, ConditionScale } from "./card-condition.interface";
 import type { Result } from "./result.interface";
 import type { MarketplaceListingFilter } from "./marketplaces.interface";
-import type { ListingReadinessFilter } from "./card-tags.interface";
+import type { ExportStatusFilter, ListingReadinessFilter } from "./card-tags.interface";
 import type { BinCondition } from "./sort-bins.interface";
 import type { CARD_COLOR_MATCHES } from "../constants/collection-cards.constant";
 
@@ -24,7 +24,6 @@ export interface CardFilters {
   rarities: string[];
   bins: Array<number | null>;
   needsAttention: boolean;
-  hideDownloaded: boolean;
   sets: string[];
   minMatchPercent: number;
   foilTypes: string[];
@@ -36,6 +35,7 @@ export interface CardFilters {
   intakeLotGuid?: string | null;
   marketplaceListing?: MarketplaceListingFilter | null;
   listingReadiness?: ListingReadinessFilter | null;
+  exportStatus?: ExportStatusFilter | null;
 }
 
 export interface CollectionCardsQuery {

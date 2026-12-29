@@ -199,6 +199,7 @@ export interface ScanFeedEntry {
   scanId: string;
   scannedAt: number;
   collectionGuid: string | null;
+  gameKey?: string;
   card: PlayingCardWithDistance | null;
   binNumber?: number;
   capturedImageUrl?: string;
@@ -890,6 +891,7 @@ export interface CameraColorScopeProps {
 
 export interface ScanPileStoreState {
   scope: ScanPileScope | null;
+  languagesByGameKey?: Record<string, string>;
   cards: ScanPileCard[];
 }
 
@@ -905,6 +907,7 @@ export interface ScanPileState {
   game: Game | null;
   cards: ScanPileCard[];
   setScope: (scope: ScanPileScope) => void;
+  setGame: (gameKey: string) => void;
   add: (card: ScanPileCard) => void;
   replace: (scanId: string, patch: Partial<ScanPileCard>) => void;
   remove: (scanIds: readonly string[]) => ScanPileCard[];
@@ -932,6 +935,7 @@ export interface ScanPileFilingState {
   storageLocations: StorageLocation[];
   setCollectionGuid: (gameKey: string, lang: string, collectionGuid: string) => void;
   setStorageLocationGuid: (storageLocationGuid: string | null) => void;
+  readyCardCount: number;
   canFile: boolean;
   progress: ScanPileFilingProgress | null;
   file: () => Promise<ScanPileFilingResult>;

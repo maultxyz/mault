@@ -53,6 +53,10 @@
         "title": "Reconnaissance visuelle",
         "description": "Trouve l'impression exacte à partir de l'image, avec la lecture du texte en renfort."
       },
+      "yugiohEditionDetection": {
+        "title": "Détection des éditions Yu-Gi-Oh!",
+        "description": "Lit 1st Edition et Limited Edition pendant le scan."
+      },
       "phoneScanning": {
         "title": "Scan au téléphone",
         "description": "Scannez à la main avec l'app iOS ou Android, sans trieuse."
@@ -113,6 +117,10 @@
         "title": "Statistiques de collection",
         "description": "Nombre de cartes, valeur totale et graphiques pour chaque collection."
       },
+      "setCompletion": {
+        "title": "Progression des extensions",
+        "description": "Voyez les cartes ou playsets que vous avez dans une extension et triez les manquants."
+      },
       "reviewQueue": {
         "title": "Vérification des cartes incertaines",
         "description": "Mault signale les correspondances dont il doute, et vous ne vérifiez que celles-là."
@@ -144,6 +152,10 @@
       "exportRules": {
         "title": "Export selon des règles",
         "description": "N'exportez que les cartes qui correspondent à vos règles de couleur, de rareté, de prix et plus."
+      },
+      "exportedCardsFilter": {
+        "title": "Retrouver les cartes déjà exportées",
+        "description": "Filtrez une collection sur les cartes exportées, ou celles qui ne l'ont jamais été."
       },
       "scanPileExport": {
         "title": "Export depuis la pile de scans",

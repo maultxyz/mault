@@ -1,3 +1,5 @@
+import { PLAYSET_SIZE_BY_GAME_KEY } from "./constants/set-completion.constant";
+import { playsetSizeOf } from "./set-completion";
 import {
   DEFAULT_SCAN_RULE_FIELD_LABELS,
   SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELD,
@@ -25,6 +27,8 @@ import {
   SCAN_RULE_MARKET_VALUE_EUR_FIELD,
   SCAN_RULE_MARKET_VALUE_USD_FIELD,
   SCAN_RULE_MATCH_PERCENT_FIELD,
+  SCAN_RULE_MISSING_FROM_PLAYSET_FIELD,
+  SCAN_RULE_MISSING_FROM_SET_FIELD,
   SCAN_RULE_NUMERIC_OPERATORS,
   SCAN_RULE_NON_FOIL_VALUE,
   SCAN_RULE_FIELDS,
@@ -269,6 +273,43 @@ export function withCollectionCopyRuleFields(
   ];
 }
 
+function missingFromPlaysetKey(playsetSize: number): string {
+  return `missingFromPlaysetOf${playsetSize}`;
+}
+
+export function withSetCompletionRuleFields(
+  fieldDefinitions: FieldMeta[],
+  gameKey: string | null | undefined,
+  labels: Pick<ScanRuleFieldLabels, "missingFromSet" | "missingFromPlayset"> = {},
+): FieldMeta[] {
+  const playsetSize = playsetSizeOf(gameKey);
+  const taken = new Set(fieldDefinitions.map((f) => f.field));
+  const fields = [
+    {
+      field: SCAN_RULE_MISSING_FROM_SET_FIELD,
+      label: labels.missingFromSet ?? DEFAULT_SCAN_RULE_FIELD_LABELS.missingFromSet,
+      key: "missingFromSet",
+    },
+    ...(playsetSize
+      ? [
+          {
+            field: SCAN_RULE_MISSING_FROM_PLAYSET_FIELD,
+            label: labels.missingFromPlayset ?? DEFAULT_SCAN_RULE_FIELD_LABELS.missingFromPlayset,
+            key: missingFromPlaysetKey(playsetSize),
+          },
+        ]
+      : []),
+  ];
+  return [
+    ...fieldDefinitions,
+    ...fields
+      .filter(({ field }) => !taken.has(field))
+      .map(({ field, label, key }) =>
+        buildFieldDefinition({ field, label, type: "boolean", path: `${SCAN_RULE_ROOT}.${key}` }),
+      ),
+  ];
+}
+
 export function cardLanguageRuleFieldDefinition({
   gameLanguages = [],
   label = DEFAULT_SCAN_RULE_FIELD_LABELS.language,
@@ -315,6 +356,22 @@ export function usesCollectionCopyRules(
   );
 }
 
+function collectionCopyValues(counts: CollectionCopyCounts | null | undefined) {
+  const setCardCopies = counts?.setCard;
+  const isMissingFrom = (copies: number) => (setCardCopies == null ? null : setCardCopies <= copies);
+  return {
+    collectionPrintingCopies: counts?.printing ?? null,
+    collectionNameCopies: counts?.name ?? null,
+    missingFromSet: isMissingFrom(1),
+    ...Object.fromEntries(
+      [...new Set(Object.values(PLAYSET_SIZE_BY_GAME_KEY))].map((playsetSize) => [
+        missingFromPlaysetKey(playsetSize),
+        isMissingFrom(playsetSize),
+      ]),
+    ),
+  };
+}
+
 export function withCollectionCopies<T extends object>(
   ruleCard: T,
   counts: CollectionCopyCounts | null,
@@ -325,8 +382,7 @@ export function withCollectionCopies<T extends object>(
     ...ruleCard,
     [SCAN_RULE_ROOT]: {
       ...scan,
-      collectionPrintingCopies: counts?.printing ?? null,
-      collectionNameCopies: counts?.name ?? null,
+      ...collectionCopyValues(counts),
     },
   };
 }
@@ -364,8 +420,7 @@ export function toRuleCard<T extends object>(card: T, scan: ScanRuleState): T {
       collectorNumber: cardCollectorNumber(card),
       game: (card as { gameKey?: unknown }).gameKey ?? "",
       language: (card as { lang?: unknown }).lang ?? "",
-      collectionPrintingCopies: scan.collectionCopies?.printing ?? null,
-      collectionNameCopies: scan.collectionCopies?.name ?? null,
+      ...collectionCopyValues(scan.collectionCopies),
     },
   };
 }

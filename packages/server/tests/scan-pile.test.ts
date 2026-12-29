@@ -6,6 +6,11 @@ import {
   correctedScanPileCard,
   defaultScanPileCollectionGuid,
   fileScanPile,
+  fileScanPileGroups,
+  readyScanPileCardCount,
+  scanPileLanguageForGame,
+  sessionFoilTypeForGame,
+  summarizeScanPileGroups,
   scanPileCollectionsFor,
   scanPileFilingOutcomeOf,
   scanPileLanguageGroups,
@@ -110,6 +115,89 @@ test("filing treats a thrown error as a failed stop", async () => {
     onCardFiled: () => {},
   });
   assert.deepEqual(result, { filedScanIds: [], stopReason: "failed" });
+});
+
+test("a pile summary tells several games apart from several languages", () => {
+  const magicEnglish = { gameKey: "mtg", lang: "en" };
+  const magicJapanese = { gameKey: "mtg", lang: "ja" };
+  const pokemonEnglish = { gameKey: "pokemon", lang: "en" };
+  assert.equal(summarizeScanPileGroups([magicEnglish]).mix, null);
+  assert.equal(summarizeScanPileGroups([magicEnglish, magicJapanese]).mix, "severalLanguages");
+  assert.equal(summarizeScanPileGroups([magicEnglish, pokemonEnglish]).mix, "severalGames");
+  assert.deepEqual(summarizeScanPileGroups([magicEnglish, magicJapanese, pokemonEnglish]), {
+    mix: "severalGamesAndLanguages",
+    gameCount: 2,
+    languageCount: 2,
+  });
+});
+
+test("filing a mixed pile files the ready groups and keeps the ones without a collection", async () => {
+  const groups = [
+    { gameKey: "mtg", lang: "en", collectionGuid: null, cards: [pileCard("a", "en")] },
+    { gameKey: "pokemon", lang: "ja", collectionGuid: "pokemon", cards: [pileCard("b", "ja"), pileCard("c", "ja")] },
+  ];
+  assert.equal(readyScanPileCardCount(groups), 2);
+  const filedInto: string[] = [];
+  const result = await fileScanPileGroups({
+    groups,
+    fileCard: async (card, collectionGuid) => {
+      filedInto.push(`${card.scanId}:${collectionGuid}`);
+      return { kind: "filed" };
+    },
+    onCardFiled: () => {},
+  });
+  assert.deepEqual(filedInto, ["b:pokemon", "c:pokemon"]);
+  assert.deepEqual(result, { filedScanIds: ["b", "c"], stopReason: "collectionUnavailable" });
+});
+
+test("a locked collection doesn't hold back the pile's other collections, a scan limit does", async () => {
+  const groups = [
+    { gameKey: "mtg", lang: "en", collectionGuid: "first", cards: [pileCard("a", "en")] },
+    { gameKey: "mtg", lang: "ja", collectionGuid: "first", cards: [pileCard("b", "ja")] },
+    { gameKey: "pokemon", lang: "en", collectionGuid: "second", cards: [pileCard("c", "en")] },
+  ];
+  const fileWith = async (reason: "locked" | "scanLimit") => {
+    const tried: string[] = [];
+    const result = await fileScanPileGroups({
+      groups,
+      fileCard: async (card, collectionGuid) => {
+        tried.push(card.scanId);
+        return collectionGuid === "first" ? { kind: "stopped", reason } : { kind: "filed" };
+      },
+      onCardFiled: () => {},
+    });
+    return { tried, ...result };
+  };
+  assert.deepEqual(await fileWith("locked"), { tried: ["a", "c"], filedScanIds: ["c"], stopReason: "locked" });
+  assert.deepEqual(await fileWith("scanLimit"), { tried: ["a"], filedScanIds: [], stopReason: "scanLimit" });
+});
+
+test("switching the pile's game drops a finish it doesn't have and brings back its language", () => {
+  assert.equal(sessionFoilTypeForGame("Cold Foil", ["Foil", "Etched"]), null);
+  assert.equal(sessionFoilTypeForGame("Foil", ["Foil", "Etched"]), "Foil");
+  assert.equal(sessionFoilTypeForGame("Foil", []), null);
+  assert.equal(scanPileLanguageForGame("pokemon", { pokemon: "ja" }), "ja");
+  assert.equal(scanPileLanguageForGame("mtg", { pokemon: "ja" }), "en");
+});
+
+test("correcting a pile card to another game moves it and drops the old game's details", () => {
+  const original = {
+    ...pileCard("scan", "ja"),
+    isFoil: true,
+    foilType: "Etched",
+    stamp: "promo",
+    alternativeMatches: [{ id: "other", name: "Other" } as never],
+  };
+  const corrected = {
+    ...original,
+    ...correctedScanPileCard(original, { id: "pikachu", name: "Pikachu", lang: "en" } as never, "pokemon"),
+  };
+  assert.equal(corrected.gameKey, "pokemon");
+  assert.equal(corrected.lang, "en");
+  assert.equal(corrected.foilType, undefined);
+  assert.equal(corrected.isFoil, undefined);
+  assert.equal(corrected.stamp, undefined);
+  assert.equal(corrected.alternativeMatches, undefined);
 });
 
 test("filing an empty pile does nothing", async () => {

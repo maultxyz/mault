@@ -458,6 +458,8 @@
     "language": "Sprache",
     "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
     "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)",
+    "missingFromSet": "Fehlt im eigenen Set",
+    "missingFromPlayset": "Fehlt im eigenen Playset",
     "binPrintingCopies": "Kopien im Behälter mit gleichem Druck",
     "binNameCopies": "Kopien im Behälter mit gleichem Namen",
     "binFieldCopies": "Kopien im Behälter mit gleichem Wert für {{field}}",

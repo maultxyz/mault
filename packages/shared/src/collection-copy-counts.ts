@@ -1,4 +1,5 @@
 import { repackDuplicateKey } from "./evaluate-bin";
+import { setCardKey } from "./set-completion";
 import {
   REPACK_UNIQUE_BY_NAME,
   REPACK_UNIQUE_BY_PRINTING,
@@ -27,6 +28,7 @@ function addTo(counts: Map<string, number>, key: string | null, delta: number) {
 export class CollectionCopyCounter {
   private readonly printingCounts = new Map<string, number>();
   private readonly nameCounts = new Map<string, number>();
+  private readonly setCardCounts: Map<string, number> | null;
   private readonly trackedCards = new Map<string, SourceCard>();
 
   constructor(saved: CollectionCopyCountsResponse) {
@@ -34,6 +36,7 @@ export class CollectionCopyCounter {
       addTo(this.printingCounts, cardId, count);
     for (const [name, count] of saved.names)
       addTo(this.nameCounts, nameKeyOf({ name }), count);
+    this.setCardCounts = saved.setCards ? new Map(saved.setCards) : null;
   }
 
   countsFor(card: SourceCard): CollectionCopyCounts {
@@ -42,6 +45,7 @@ export class CollectionCopyCounter {
     return {
       printing: printingKey == null ? 0 : (this.printingCounts.get(printingKey) ?? 0),
       name: nameKey == null ? 0 : (this.nameCounts.get(nameKey) ?? 0),
+      ...this.setCardCountFor(card),
     };
   }
 
@@ -50,6 +54,7 @@ export class CollectionCopyCounter {
     return {
       printing: printingKeyOf(card) == null ? 0 : counts.printing + 1,
       name: nameKeyOf(card) == null ? 0 : counts.name + 1,
+      ...(counts.setCard == null ? {} : { setCard: counts.setCard + 1 }),
     };
   }
 
@@ -76,7 +81,13 @@ export class CollectionCopyCounter {
     if (!untracked && savedCard) this.change(savedCard, -1);
   }
 
+  private setCardCountFor(card: SourceCard): Pick<CollectionCopyCounts, "setCard"> {
+    const key = this.setCardCounts && setCardKey(card);
+    return key ? { setCard: this.setCardCounts?.get(key) ?? 0 } : {};
+  }
+
   private change(card: SourceCard, delta: number) {
+    if (this.setCardCounts) addTo(this.setCardCounts, setCardKey(card), delta);
     addTo(this.printingCounts, printingKeyOf(card), delta);
     addTo(this.nameCounts, nameKeyOf(card), delta);
   }

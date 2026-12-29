@@ -3,9 +3,10 @@ import type { ImpersonationOrgSummary, OrgRole } from "@magic-vault/shared";
 export interface ImpersonationState {
   token: string;
   expiresAt: string;
-  user: { id: string; name: string | null; email: string };
+  user: { id: string; name: string | null; email: string; role?: string };
   orgs: ImpersonationOrgSummary[];
   activeOrgId: string | null;
+  allowsEdits: boolean;
 }
 
 export interface LocalAuthResult {

@@ -26,6 +26,7 @@ import {
 } from "./constants/platform-stats";
 import { sendDiscordChannelMessage } from "./discord";
 import { loadPlatformDiscordChannel } from "./platform-discord-channels";
+import { listSandboxOrganizationIds, notInSandboxOrganizationSql } from "./sandbox-organizations/lookup";
 import type { DiscordEmbed } from "./interfaces/discord";
 import type {
   PlatformStatsPostOutcome,
@@ -74,14 +75,20 @@ const STAT_LOADERS: Record<
       db
         .select({ count: count() })
         .from(devices)
-        .where(and(eq(devices.isDeleted, false), hasCalibratedModule)),
+        .where(
+          and(
+            eq(devices.isDeleted, false),
+            hasCalibratedModule,
+            notInSandboxOrganizationSql(devices.orgId),
+          ),
+        ),
     ),
   collections: () =>
     countRows(
       db
         .select({ count: count() })
         .from(collections)
-        .where(eq(collections.isDeleted, false)),
+        .where(and(eq(collections.isDeleted, false), notInSandboxOrganizationSql(collections.orgId))),
     ),
 };
 
@@ -94,8 +101,9 @@ export async function computePlatformStats(
   keys: PlatformStatKey[],
 ): Promise<Partial<PlatformStatValues>> {
   const needsAccounts = keys.includes("users") || keys.includes("organizations");
-  const [accounts, ...values] = await Promise.all([
+  const [accounts, sandboxOrgIds, ...values] = await Promise.all([
     needsAccounts ? authProvider.countUsersAndOrganisations() : null,
+    needsAccounts ? listSandboxOrganizationIds() : [],
     ...keys.map((key) =>
       key === "users" || key === "organizations"
         ? Promise.resolve(0)
@@ -108,7 +116,7 @@ export async function computePlatformStats(
       key === "users"
         ? (accounts?.users ?? 0)
         : key === "organizations"
-          ? (accounts?.organisations ?? 0)
+          ? (accounts?.organisations ?? 0) - sandboxOrgIds.length
           : values[i],
     ]),
   );
