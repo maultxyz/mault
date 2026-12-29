@@ -105,6 +105,7 @@ vi.mock("@/features/collections/api/use-collections", () => ({
 }));
 vi.mock("@/features/collections/api/collection-cards", () => ({
   loadBinContents: async () => [],
+  loadUnmatchedCardsPreview: async () => ({ cards: [], total: 0 }),
 }));
 vi.mock("@/features/collections/api/collections", async (importOriginal) => ({
   ...(await importOriginal<object>()),

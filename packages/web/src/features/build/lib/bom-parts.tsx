@@ -4,6 +4,7 @@ import {
   isPiBoard,
   POWER_SUPPLY_BUY_URL,
 } from "@/lib/constants/build";
+import { CUSTOM_PCB_GROUP_BUY_URL } from "@/lib/constants/links";
 import { Trans } from "react-i18next";
 import type {
   BoardType,
@@ -26,12 +27,20 @@ export function resolveRowBuyUrl(
 export function visibleBomGroups(
   boardType: BoardType,
   mountType: Esp32MountType,
+  usesAllInOneBoard: boolean,
 ): BomGroup[] {
   return GROUPS.map((group) => ({
     ...group,
-    rows: group.rows.filter(
-      (row) => !row.visible || row.visible(boardType, mountType),
-    ),
+    rows: group.rows
+      .filter(
+        (row) => row.allInOneBoard !== (usesAllInOneBoard ? "removed" : "only"),
+      )
+      .map((row) =>
+        usesAllInOneBoard && typeof row.allInOneBoard === "object"
+          ? { ...row, ...row.allInOneBoard }
+          : row,
+      )
+      .filter((row) => !row.visible || row.visible(boardType, mountType)),
   })).filter((group) => group.rows.length > 0);
 }
 
@@ -51,7 +60,17 @@ export const GROUPS: BomGroup[] = [
         visible: (boardType) => isPiBoard(boardType),
       },
       {
+        key: "all-in-one-board",
+        allInOneBoard: "only",
+        qty: () => "1",
+        name: "Mault all-in-one board",
+        part: (t) => t("allInOne.bom.board.part"),
+        notes: (t) => t("allInOne.bom.board.notes"),
+        buyUrl: CUSTOM_PCB_GROUP_BUY_URL,
+      },
+      {
         key: "board",
+        allInOneBoard: { visible: () => true },
         qty: () => "1",
         name: (boardType) => BOARD_INFO[boardType].displayName,
         part: (_, boardType) => BOARD_INFO[boardType].displayName,
@@ -77,6 +96,7 @@ export const GROUPS: BomGroup[] = [
       },
       {
         key: "esp32-with-breakout",
+        allInOneBoard: "removed",
         qty: () => "1",
         name: "ESP32-S3-WROOM-1 with expansion adapter",
         part: (t) => t("bom.groups.electronics.items.esp32WithBreakout.part"),
@@ -96,6 +116,7 @@ export const GROUPS: BomGroup[] = [
       },
       {
         key: "pca9685",
+        allInOneBoard: "removed",
         qty: () => "1",
         name: "Adafruit PCA9685",
         part: (t) => t("bom.groups.electronics.items.pca9685.part"),
@@ -166,6 +187,7 @@ export const GROUPS: BomGroup[] = [
     rows: [
       {
         key: "psu",
+        allInOneBoard: { notes: (t) => t("allInOne.bom.psuNotes") },
         qty: () => "1",
         name: "6V 3A Power Supply",
         part: (t) => t("bom.groups.power.items.psu.part"),
@@ -195,6 +217,7 @@ export const GROUPS: BomGroup[] = [
       },
       {
         key: "barrel-jack",
+        allInOneBoard: "removed",
         qty: () => "1",
         name: "DC barrel jack or screw-terminal pigtail",
         part: (t) => t("bom.groups.power.items.barrelJack.part"),
@@ -307,6 +330,18 @@ export const GROUPS: BomGroup[] = [
       },
       {
         key: "m2x6-screw",
+        allInOneBoard: {
+          qty: (n) => String(n * 17 + 5),
+          part: (t) => (
+            <>
+              {t("bom.groups.fasteners.items.m2x6Screw.part")}{" "}
+              <span className="text-foreground/70">
+                {t("allInOne.bom.m2x6PartSpec")}
+              </span>
+            </>
+          ),
+          notes: (t) => t("allInOne.bom.m2x6Notes"),
+        },
         qty: (n) => String(n * 17 + 8),
         name: "M2x6 screw",
         part: (t) => (
@@ -341,6 +376,7 @@ export const GROUPS: BomGroup[] = [
       },
       {
         key: "hookup-wire",
+        allInOneBoard: "removed",
         qty: () => "1 pack",
         name: "Jumper Wires",
         part: (t) => t("bom.groups.fasteners.items.hookupWire.part"),
@@ -349,6 +385,7 @@ export const GROUPS: BomGroup[] = [
       },
       {
         key: "wago-connectors",
+        allInOneBoard: "removed",
         qty: () => "2",
         name: "Wago connectors",
         part: (t) => t("bom.groups.fasteners.items.wagoConnectors.part"),
@@ -358,6 +395,7 @@ export const GROUPS: BomGroup[] = [
       },
       {
         key: "dupont-connectors",
+        allInOneBoard: "removed",
         qty: () => "~50",
         name: "Dupont Connectors",
         part: (t) => t("bom.groups.fasteners.items.dupontConnectors.part"),
@@ -367,6 +405,7 @@ export const GROUPS: BomGroup[] = [
       },
       {
         key: "dupont-crimper",
+        allInOneBoard: "removed",
         qty: () => "1",
         name: "Dupont Crimper",
         part: (t) => t("bom.groups.fasteners.items.dupontCrimper.part"),

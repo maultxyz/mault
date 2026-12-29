@@ -8,6 +8,7 @@ import {
   DEFAULT_BUILD_SETUP,
   ESP32_MOUNT_TYPES,
   FEEDER_TYPES,
+  KIT_TYPES,
   MAX_MODULES,
   MIN_MODULES,
 } from "@/lib/constants/build";
@@ -17,6 +18,7 @@ import type {
   BuildSetupValue,
   Esp32MountType,
   FeederType,
+  KitType,
 } from "@/lib/interfaces/build";
 import { buildGuideVersion } from "@/features/build/lib/build-guide-versions";
 import { useCallback, useMemo } from "react";
@@ -26,7 +28,7 @@ function clampModuleCount(value: number): number {
   return Math.min(MAX_MODULES, Math.max(MIN_MODULES, Math.round(value)));
 }
 
-function parseBuildSetup(search: string): BuildSetupState {
+export function parseBuildSetup(search: string): BuildSetupState {
   const params = new URLSearchParams(search);
   const board = params.get(BUILD_SETUP_PARAMS.boardType);
   const mount = params.get(BUILD_SETUP_PARAMS.mountType);
@@ -39,6 +41,16 @@ function parseBuildSetup(search: string): BuildSetupState {
   const guideVersion = buildGuideVersion(
     params.get(BUILD_SETUP_PARAMS.guideVersion),
   ).key;
+  const kitTypeParam = params.get(BUILD_SETUP_PARAMS.kitType);
+  const kitType = KIT_TYPES.includes(kitTypeParam as KitType)
+    ? (kitTypeParam as KitType)
+    : DEFAULT_BUILD_SETUP.kitType;
+  const moduleCount =
+    Number.isInteger(modules) &&
+    modules >= MIN_MODULES &&
+    modules <= MAX_MODULES
+      ? modules
+      : DEFAULT_BUILD_SETUP.moduleCount;
   const hasSourcingOwnChoice =
     board !== null ||
     mount !== null ||
@@ -46,15 +58,17 @@ function parseBuildSetup(search: string): BuildSetupState {
   const usingKit =
     kitParam === BUILD_SETUP_KIT_VALUES.kit
       ? true
-      : kitParam === BUILD_SETUP_KIT_VALUES.diy || hasSourcingOwnChoice
+      : kitParam === BUILD_SETUP_KIT_VALUES.diy ||
+          (hasSourcingOwnChoice && kitType !== "allInOne")
         ? false
         : DEFAULT_BUILD_SETUP.usingKit;
   if (usingKit)
     return {
       boardType: KIT_BOARD_TYPE,
       mountType: DEFAULT_ESP32_MOUNT_TYPE,
-      moduleCount: KIT_MODULE_COUNT,
+      moduleCount: kitType === "allInOne" ? moduleCount : KIT_MODULE_COUNT,
       usingKit: true,
+      kitType,
       feederType,
       guideVersion,
     };
@@ -65,19 +79,15 @@ function parseBuildSetup(search: string): BuildSetupState {
     mountType: ESP32_MOUNT_TYPES.includes(mount as Esp32MountType)
       ? (mount as Esp32MountType)
       : DEFAULT_BUILD_SETUP.mountType,
-    moduleCount:
-      Number.isInteger(modules) &&
-      modules >= MIN_MODULES &&
-      modules <= MAX_MODULES
-        ? modules
-        : DEFAULT_BUILD_SETUP.moduleCount,
+    moduleCount,
     usingKit: false,
+    kitType: DEFAULT_BUILD_SETUP.kitType,
     feederType,
     guideVersion,
   };
 }
 
-function writeBuildSetup(search: string, setup: BuildSetupState): string {
+export function writeBuildSetup(search: string, setup: BuildSetupState): string {
   const params = new URLSearchParams(search);
   const values: Record<keyof BuildSetupState, string | null> = {
     boardType:
@@ -98,6 +108,10 @@ function writeBuildSetup(search: string, setup: BuildSetupState): string {
         : setup.usingKit
           ? BUILD_SETUP_KIT_VALUES.kit
           : BUILD_SETUP_KIT_VALUES.diy,
+    kitType:
+      !setup.usingKit || setup.kitType === DEFAULT_BUILD_SETUP.kitType
+        ? null
+        : setup.kitType,
     feederType:
       setup.feederType === DEFAULT_BUILD_SETUP.feederType
         ? null
@@ -139,5 +153,9 @@ export function useBuildSetup(): BuildSetupValue {
     [navigate],
   );
 
-  return { ...setup, updateSetup };
+  return {
+    ...setup,
+    usesAllInOneBoard: setup.usingKit && setup.kitType === "allInOne",
+    updateSetup,
+  };
 }

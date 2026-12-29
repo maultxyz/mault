@@ -17,6 +17,7 @@ import {
 } from "@/features/build/components/wiring-reference";
 import { useWiringDiagramModel } from "@/features/build/api/use-wiring-diagram-model";
 import { wiringAnchorId } from "@/features/build/lib/anchors";
+import { ALL_IN_ONE_MODULE_HEADERS } from "@/lib/constants/all-in-one-board";
 import { controllerPinLabel } from "@/features/build/lib/wiring-diagram-model";
 import {
   BOARD_INFO,
@@ -35,14 +36,15 @@ function KitSensorColorsCallout() {
 
   return (
     <Callout variant="warning" icon={IconAlertTriangle} className="px-3 py-2 text-sm/relaxed">
-      {t("wiring.canvas.notes.kitSensorColors", { board: board.shortName, voltage: board.logicVoltage })}
+      {t("wiring.canvas.notes.kitSensorColors", { board: board.shortName })}
     </Callout>
   );
 }
 
 export function WiringOverview() {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType, usingKit } = useBuildSetup();
+  const { moduleCount, boardType, usingKit, usesAllInOneBoard } =
+    useBuildSetup();
   const board = BOARD_INFO[boardType];
   const diagramId = wiringAnchorId("diagram");
   const [open, setOpen] = useState<string[]>([]);
@@ -61,7 +63,13 @@ export function WiringOverview() {
       <p className="text-sm/relaxed text-foreground/70">
         <Trans
           t={t}
-          i18nKey={isPiBoard(boardType) ? "pi.overview" : "wiring.description"}
+          i18nKey={
+            usesAllInOneBoard
+              ? "allInOne.overview"
+              : isPiBoard(boardType)
+                ? "pi.overview"
+                : "wiring.description"
+          }
           values={{ count: moduleCount + 1, board: board.shortName }}
           components={{ pin: <Pin /> }}
         />
@@ -80,7 +88,7 @@ export function WiringOverview() {
       >
         {t("wiring.powerSupplyWarning")}
       </Callout>
-      {usingKit && <KitSensorColorsCallout />}
+      {usingKit && !usesAllInOneBoard && <KitSensorColorsCallout />}
       <Accordion multiple value={open} onValueChange={setOpen}>
         <AccordionItem
           value="diagram"
@@ -101,6 +109,57 @@ export function WiringOverview() {
         </AccordionItem>
       </Accordion>
     </div>
+  );
+}
+
+export function AllInOneServoWiringReference() {
+  const { t } = useTranslation("build");
+  const { moduleCount } = useBuildSetup();
+
+  return (
+    <WiringReference
+      anchorKey="channel-map"
+      title={t("allInOne.tables.servoTitle")}
+    >
+      <WiringTable
+        columns={[t("allInOne.tables.colHeader"), t("allInOne.tables.colServo")]}
+        rows={[
+          ...Array.from({ length: moduleCount }, (_, i) => i + 1).flatMap((n) =>
+            ALL_IN_ONE_MODULE_HEADERS.map(({ part, silkscreen }) => [
+              <Pin key="header">{`Module ${n} · ${silkscreen}`}</Pin>,
+              t("wiring.channelMap.modulePart", {
+                n,
+                part: t(`wiring.parts.${part}`),
+              }),
+            ]),
+          ),
+          [<Pin key="header">Feed</Pin>, t("wiring.channelMap.feeder")],
+        ]}
+      />
+    </WiringReference>
+  );
+}
+
+export function AllInOneSensorWiringReference() {
+  const { t } = useTranslation("build");
+  const { moduleCount } = useBuildSetup();
+
+  return (
+    <WiringReference
+      anchorKey="ir-sensors"
+      title={t("wiring.sections.irSensors.title")}
+    >
+      <WiringTable
+        columns={[t("allInOne.tables.colHeader"), t("wiring.irTable.colSensor")]}
+        rows={[
+          ...Array.from({ length: moduleCount }, (_, i) => [
+            <Pin key="header">{`IR${i + 1}`}</Pin>,
+            t("wiring.irTable.moduleGate", { n: i + 1 }),
+          ]),
+          [<Pin key="header">IRH</Pin>, t("wiring.irTable.hopperThroat")],
+        ]}
+      />
+    </WiringReference>
   );
 }
 
@@ -263,9 +322,7 @@ export function IrSensorWiringReference() {
       footnote={
         isPi
           ? t("pi.sensors")
-          : isEsp32
-            ? t("wiring.irSensors.esp32Note")
-            : undefined
+          : t("wiring.irSensors.powerNote", { board: board.shortName, voltage: board.logicVoltage })
       }
     >
       <WiringTable

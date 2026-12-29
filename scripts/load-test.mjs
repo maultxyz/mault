@@ -24,7 +24,6 @@ const SHELL_PATHS = [
   "/business/reservations?view=active",
   "/billing",
 ];
-const SORTER_RESOURCES = ["feeder", "modules", "bin-heights", "bin-routes"];
 
 const USAGE = `Read-only load test for a development instance.
 
@@ -199,19 +198,19 @@ async function holdStream(account) {
   }
 }
 
-async function openApp(account) {
-  await Promise.all([get(account, "app start", "/public/version"), get(account, "app start", "/games")]);
-  const [collections, devices] = await Promise.all([
+async function openApp(account, { isReload }) {
+  await Promise.all([
+    get(account, "app start", "/public/version"),
+    ...(isReload ? [] : [get(account, "app start", "/games")]),
+  ]);
+  const [collections] = await Promise.all([
     get(account, "app start", "/collections"),
     get(account, "app start", "/devices"),
     ...SHELL_PATHS.map((path) => get(account, "app start", path)),
     get(account, "app start", "/overview"),
     get(account, "app start", "/overview/widgets?includeCollectionSummaries=false"),
   ]);
-  const deviceGuids = (devices?.data ?? []).map((device) => device.guid);
-  const sorterPaths = deviceGuids.length === 1 ? SORTER_RESOURCES.map((resource) => `/devices/${deviceGuids[0]}/${resource}`) : [];
   await Promise.all([
-    ...sorterPaths.map((path) => get(account, "app start", path)),
     get(account, "app start", "/announcements/active"),
     get(account, "app start", "/feature-highlights"),
     get(account, "app start", "/card-reservations/mine"),
@@ -248,12 +247,12 @@ async function runUser(account, joinDelayMs) {
   try {
     await sleep(joinDelayMs, undefined, { signal: stop.signal });
     usersOnline++;
-    let collectionGuids = await openApp(account);
+    let collectionGuids = await openApp(account, { isReload: false });
     void holdStream(account);
     while (!stop.signal.aborted) {
       const [shortest, longest] = options.thinkSeconds;
       await sleep(randomBetween(shortest, longest) * 1000, undefined, { signal: stop.signal });
-      if (Math.random() < RELOAD_CHANCE) collectionGuids = await openApp(account);
+      if (Math.random() < RELOAD_CHANCE) collectionGuids = await openApp(account, { isReload: true });
       else await pickPage(account, collectionGuids)();
     }
   } catch (error) {

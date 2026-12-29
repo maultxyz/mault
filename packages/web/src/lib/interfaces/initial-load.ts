@@ -4,4 +4,5 @@ export interface InitialLoadState {
   completedRef: RefObject<boolean>;
   areSecondaryRequestsEnabled: boolean;
   enableSecondaryRequests: () => void;
+  isScannerStateEnabled: boolean;
 }

@@ -31,7 +31,7 @@
       "label": "D'où viennent tes pièces ?",
       "kit": {
         "title": "Un kit Mault",
-        "description": "ESP32-S3 sur sa carte de breakout, 3 modules et le firmware déjà flashé. Tu fournis ta propre alimentation 6V 3A."
+        "description": "ESP32-S3, 3 modules et le firmware déjà flashé. Tu fournis ta propre alimentation 6V 3A."
       },
       "diy": {
         "title": "Je les achète moi-même",
@@ -53,7 +53,8 @@
       "orange-pi-zero4": {
         "description": "Connecteur GPIO · hôte Linux et contrôleur"
       },
-      "kitSummary": "{{board}} sur sa carte de breakout."
+      "kitSummary": "{{board}} sur sa carte de breakout.",
+      "allInOneSummary": "{{board}} sur la carte tout-en-un."
     },
     "mount": {
       "label": "Montage de l'ESP32",
@@ -93,10 +94,22 @@
       "bare": "Carte nue",
       "modules_one": "{{count}} module",
       "modules_other": "{{count}} modules",
-      "autoFeeder": "Chargeur automatique"
+      "autoFeeder": "Chargeur automatique",
+      "allInOne": "Carte tout-en-un"
     },
     "shopNote": "Tu préfères ne pas rassembler chaque pièce toi-même ? La <0>boutique Mault</0> vend des kits avec tout sauf les pièces imprimées en 3D - il faudra quand même les imprimer toi-même.",
-    "recommended": "Recommandé"
+    "recommended": "Recommandé",
+    "kitType": {
+      "label": "Quel kit as-tu ?",
+      "original": {
+        "title": "Kit d'origine",
+        "description": "Carte de breakout et driver de servos PCA9685 séparés, reliés par des fils de connexion."
+      },
+      "allInOne": {
+        "title": "Carte tout-en-un",
+        "description": "Une seule carte porte l'ESP32-S3. Servos, capteurs et alimentation s'y branchent directement."
+      }
+    }
   },
   "bom": {
     "heading": "Nomenclature",
@@ -168,7 +181,7 @@
         "items": {
           "psu": {
             "part": "Alimentation régulée 6V, 3A",
-            "notes": "Alimentation dédiée aux servos vers la borne V+ du PCA9685. N'alimente jamais les servos depuis le 5V embarqué de la carte {{board}}. Prise jack 5,5 mm x 2,1 mm, positif au centre."
+            "notes": "Alimente les servos et les capteurs IR via la borne V+ du PCA9685. N'alimente jamais les servos depuis le 5V embarqué de la carte {{board}}. Prise jack 5,5 mm x 2,1 mm, positif au centre."
           },
           "usbCable": {
             "part": "Câble USB-A vers USB-C",
@@ -309,9 +322,9 @@
     }
   },
   "wiring": {
-    "description": "Tout dépend d'un seul bus I²C (PCA9685) et de {{count}} broches d'entrée numériques (capteurs IR). L'alimentation embarquée du {{board}} alimente le côté logique du PCA9685. Son rail servo <pin>V+</pin> doit provenir de l'alimentation externe, et la masse de cette alimentation doit être reliée à la masse du {{board}}.",
+    "description": "Tout dépend d'un seul bus I²C (PCA9685) et de {{count}} broches d'entrée numériques (capteurs IR). L'alimentation embarquée du {{board}} alimente le côté logique du PCA9685. Son rail <pin>V+</pin>, qui alimente les servos et les capteurs IR, doit provenir de l'alimentation externe, et la masse de cette alimentation doit être reliée à la masse du {{board}}.",
     "wireColorNote": "Les couleurs des fils varient selon les pièces et les fournisseurs, donc ne te fie pas aux couleurs du schéma ou des photos. Suis chaque fil depuis l'étiquette de sa broche et vérifie qu'il arrive au bon endroit.",
-    "powerSupplyWarning": "Utilise une alimentation 6 V 3 A pour les servos. Toute valeur plus élevée peut griller les servos ou la carte de commande des servos.",
+    "powerSupplyWarning": "Utilise une alimentation 6 V 3 A pour les servos et les capteurs IR. Toute valeur plus élevée peut griller les servos, les capteurs ou la carte de commande des servos.",
     "sections": {
       "i2c": {
         "title": "Bus I²C",
@@ -345,7 +358,7 @@
     },
     "irSensors": {
       "description": "Les {{count}} capteurs sont actifs à l'état <strong>BAS</strong> (la broche passe à l'état bas quand une carte est présente) en utilisant la résistance de tirage interne du {{board}} - câble la sortie numérique <pin>OUT</pin> du capteur directement à la broche, aucune résistance de tirage externe n'est nécessaire.",
-      "esp32Note": "Alimente le VCC de ces capteurs depuis la broche 3.3V de l'ESP32 si le module le supporte, pas le 5V - leur sortie numérique OUT a tendance à suivre la tension VCC fournie, et du 5V sur OUT risque d'endommager le GPIO auquel il est relié. Vérifie que la fiche technique de ton capteur accepte le 3.3V."
+      "powerNote": "Alimente les capteurs depuis l'alimentation 6V via la broche V+ du PCA9685, pas depuis le {{board}}. Vérifie que ton capteur accepte le 6V et que OUT ne dépasse jamais {{voltage}}. Sur beaucoup de modules, OUT suit VCC : utilise alors un convertisseur de niveau sur OUT, sinon le 6V peut endommager la broche d'entrée du {{board}}."
     },
     "irTable": {
       "colSensor": "Capteur",
@@ -435,8 +448,9 @@
         "servoDriverAddress": "Adresse I²C 0x40",
         "barrelAdapter": "Adaptateur jack",
         "powerSupply": "Alimentation 6V 3A",
-        "wagoPower": "Wago : alimentation {{voltage}}",
-        "wagoGround": "Wago : masse"
+        "wagoPower": "Wago : alimentation 6V",
+        "wagoGround": "Wago : masse",
+        "powerSupplyNote": "Prise jack, positif au centre"
       },
       "pins": {
         "channel": "CH {{n}}"
@@ -458,17 +472,17 @@
         "servoPositive": "Alimentation servos +6V",
         "servoNegative": "Masse des servos",
         "servoCable": "{{servo}} : câble",
-        "wagoToDriver": "Alimentation logique du PCA9685 {{voltage}}",
-        "sensorGroundFeed": "Masse des capteurs"
+        "sensorGroundFeed": "Masse des capteurs",
+        "sensorPowerFeed": "Alimentation capteurs +6V"
       },
       "notes": {
         "sharedGround": "Le contrôleur, le PCA9685 et l'alimentation 6V doivent partager la même masse, sinon les servos tressautent ou ignorent les commandes.",
         "activeLow": "Lit LOW quand une carte masque le capteur. La résistance de tirage interne de la carte est utilisée, aucune résistance n'est nécessaire.",
         "servoPlug": "Marron sur GND, rouge sur V+ et orange sur PWM.",
-        "servoPower": "L'alimentation 6V sert uniquement aux servos. Ne la reliez jamais à la carte {{board}} ni à la broche VCC du PCA9685.",
-        "wago": "Un connecteur à levier Wago relie tous les fils qui y sont insérés. Dénudez environ 11 mm, levez un levier, insérez le fil et refermez le levier. Un connecteur porte l'alimentation, l'autre la masse, ainsi aucune broche du contrôleur ne reçoit deux fils pour les capteurs et le PCA9685.",
+        "servoPower": "L'alimentation 6V alimente les servos et les capteurs IR. Ne la reliez jamais à la carte {{board}} ni à la broche VCC du PCA9685.",
+        "wago": "Un connecteur à levier Wago relie tous les fils qui y sont insérés. Dénudez environ 11 mm, levez un levier, insérez le fil et refermez le levier. Un connecteur porte l'alimentation, l'autre la masse, ainsi aucune broche ne reçoit deux fils pour les capteurs.",
         "wagoLink": "Celui-ci reçoit {{count}} fils et un Wago en accepte {{ports}} : reliez deux connecteurs avec un fil court.",
-        "kitSensorColors": "Câbles du kit : les fils des capteurs IR du kit changent de couleur aux connecteurs Wago. L'alimentation passe en rouge de la broche {{voltage}} du {{board}} au Wago d'alimentation, puis en noir de ce Wago au VCC de chaque capteur. La masse passe en noir de la broche GND du {{board}} au Wago de masse, puis en rouge de ce Wago au GND de chaque capteur. Fiez-vous aux broches, pas aux couleurs."
+        "kitSensorColors": "Câbles du kit : les fils des capteurs IR du kit changent de couleur aux connecteurs Wago. L'alimentation passe en rouge de la broche V+ du PCA9685 au Wago d'alimentation, puis en noir de ce Wago au VCC de chaque capteur. La masse passe en noir de la broche GND du {{board}} au Wago de masse, puis en rouge de ce Wago au GND de chaque capteur. Fiez-vous aux broches, pas aux couleurs."
       },
       "headers": {
         "power": "Alimentation",
@@ -754,7 +768,7 @@
           },
           "wireSensors": {
             "text": "Câble les {{count}} capteurs IR aux broches numériques du tableau ci-dessous. Les portes des modules et le capteur de la gorge de la trémie ne se trouvent pas tous sur des broches consécutives.",
-            "note": "Les capteurs partagent l'alimentation et la masse : réunis les {{count}} fils d'alimentation en un seul et les {{count}} fils de masse en un seul, avec des connecteurs Wago, une plaque d'essai ou en les soudant. Tu régleras la portée de chaque capteur dans une étape ultérieure.",
+            "note": "Les capteurs partagent l'alimentation et la masse : réunis les {{count}} fils d'alimentation en un seul et les {{count}} fils de masse en un seul, avec des connecteurs Wago, une plaque d'essai ou en les soudant. Relie l'alimentation à la broche V+ du PCA9685 (6V) et la masse au GND du {{board}}. Tu régleras la portée de chaque capteur dans une étape ultérieure.",
             "title": "Câble les capteurs IR",
             "needs": "connecteurs Wago, une plaque d'essai ou de la soudure"
           },
@@ -794,7 +808,7 @@
             "title": "Règle le chargeur"
           },
           "adjustIr": {
-            "text": "Règle les {{count}} capteurs IR pour que chacun voie une carte à 2,5 cm (1 pouce) devant lui. Carte alimentée, utilise un petit tournevis sur la vis du boîtier bleu (le potentiomètre) de chaque capteur. Tourne-la d'abord jusqu'à ce que la LED témoin du capteur s'éteigne sans rien devant lui. Tiens ensuite une carte à 2,5 cm devant le capteur et tourne lentement la vis dans l'autre sens jusqu'à ce que la LED s'allume tout juste.",
+            "text": "Règle les {{count}} capteurs IR pour que chacun voie une carte à 2,5 cm (1 pouce) devant lui. Carte et alimentation 6V sous tension, utilise un petit tournevis sur la vis du boîtier bleu (le potentiomètre) de chaque capteur. Tourne-la d'abord jusqu'à ce que la LED témoin du capteur s'éteigne sans rien devant lui. Tiens ensuite une carte à 2,5 cm devant le capteur et tourne lentement la vis dans l'autre sens jusqu'à ce que la LED s'allume tout juste.",
             "note": "Pour vérifier, recule la carte à environ 5 cm : la LED doit s'éteindre. Si elle reste allumée, tourne la vis un peu en arrière. Un capteur réglé trop loin dépasse le trajet des cartes et signale des cartes qui ne sont pas là.",
             "title": "Règle la portée des capteurs IR",
             "needs": "petit tournevis, une carte"
@@ -960,7 +974,7 @@
   "pi": {
     "pin": "Broche physique",
     "logic": "Utilisez une carte PCA9685 compatible avec une alimentation logique et des signaux de 3,3 V. Reliez VCC à la broche physique 1 (3,3 V), jamais au 5 V. Les entrées SDA, SCL et GPIO du Pi ne doivent pas recevoir de 5 V. Débranchez toutes les alimentations avant le câblage.",
-    "sensors": "La sortie OUT des capteurs IR doit être compatible avec le 3,3 V. Alimentez les capteurs compatibles en 3,3 V ou utilisez un convertisseur de niveau adapté aux sorties 5 V. Reliez leurs masses au GND du Pi. Ce tableau indique les broches physiques du connecteur, pas les numéros de lignes GPIO.",
+    "sensors": "Alimentez les capteurs IR depuis l’alimentation 6 V via la broche V+ du PCA9685, pas depuis le Pi. Vérifiez que votre capteur accepte le 6 V. OUT ne doit jamais dépasser 3,3 V : sur beaucoup de modules, il suit VCC, utilisez alors un convertisseur de niveau sur OUT. Reliez les masses des capteurs au GND du Pi. Ce tableau indique les broches physiques du connecteur, pas les numéros de lignes GPIO.",
     "power": "Alimentez le Pi avec une alimentation dédiée adaptée au modèle. Branchez l’alimentation séparée de 6 V des servos sur l’adaptateur à prise cylindrique et reliez ses fils + et − à V+ et GND du PCA9685. Conservez la liaison de masse logique entre le Pi et le PCA9685. Ne branchez jamais le 6 V sur l’alimentation du Pi ou le VCC logique.",
     "connect": "Ouvrez votre propre installation Mault et sélectionnez le trieur GPIO intégré. Le Pi commande directement le trieur ; aucune connexion série USB n’est nécessaire.",
     "install": "Avant le calibrage, installez Mault sur ce Pi en suivant le guide Pi/Linux avec GPIO.",
@@ -972,6 +986,62 @@
     "wirePower": "Reliez l’alimentation séparée de 6 V des servos à V+ et GND du PCA9685 via l’adaptateur à prise cylindrique.",
     "installTitle": "Installez Mault sur le Pi",
     "connectTitle": "Ouvrez Mault et sélectionnez le trieur intégré"
+  },
+  "allInOne": {
+    "overview": "La carte tout-en-un remplace la carte de breakout, le PCA9685, l'adaptateur jack et les fils de connexion. L'{{board}} s'enfiche dessus, tout comme les servos, les {{count}} capteurs IR et l'alimentation 6V.",
+    "board": {
+      "title": "Carte tout-en-un",
+      "subtitle": "Mault TCG Sorter v1",
+      "barrelJack": "Prise jack (J29)",
+      "esp32Subtitle": "S'enfiche dans J1 et J2",
+      "powerSupplySubtitle": "Se branche sur la prise jack"
+    },
+    "wires": {
+      "sensorCable": "{{sensor}} : câble",
+      "sensorCableColors": "Câble de capteur (3 fils)"
+    },
+    "notes": {
+      "servoPlug": "Le marron va sur G (GND), le rouge sur V (V+) et l'orange sur P (PWM).",
+      "sensorPlug": "Relie V au VCC du capteur, G au GND et S à OUT. Vérifie les inscriptions aux deux extrémités, car l'ordre des broches peut différer."
+    },
+    "legend": {
+      "plug": "Bloc foncé : une fiche branchée sur les trois broches d'un connecteur.",
+      "sensorCable": "Câble de capteur : rouge pour V, noir pour G et blanc pour S"
+    },
+    "tables": {
+      "servoTitle": "Connecteurs des servos",
+      "colHeader": "Connecteur sur la carte",
+      "colServo": "Servo"
+    },
+    "bom": {
+      "description": "Les quantités suivent ton nombre de modules : {{modules}} modules × 3 servos plus 1 servo de chargeur, et {{irSensors}} capteurs IR. La carte tout-en-un gère jusqu'à 5 modules. Coche chaque pièce au fur et à mesure que tu la récupères. Les coches sont enregistrées dans ce navigateur.",
+      "board": {
+        "part": "Carte tout-en-un Mault",
+        "notes": "Remplace la carte de breakout, le PCA9685, l'adaptateur jack et les fils de connexion."
+      },
+      "psuNotes": "Se branche sur la prise jack de la carte tout-en-un. Prise jack 5,5 mm x 2,1 mm, positif au centre.",
+      "m2x6PartSpec": "(17 par module, +4 pour la carte tout-en-un, +1 pour le chargeur)",
+      "m2x6Notes": "Par module : bras des trappes et du poussoir, plus 6 pour visser les trappes inférieure et latérales dans le boîtier. Le reste fixe la carte tout-en-un et le chargeur."
+    },
+    "steps": {
+      "seatEsp32": {
+        "title": "Enfiche l'ESP32-S3 sur la carte",
+        "text": "Aligne les deux rangées de broches de l'ESP32-S3 avec J1 et J2, l'antenne du côté marqué ANT et les ports USB du côté marqué USB. Appuie uniformément jusqu'à ce qu'il soit bien à plat.",
+        "alert": "Débranche d'abord toute alimentation. Un ESP32-S3 inversé ou décalé peut être endommagé à la mise sous tension."
+      },
+      "wireServos": {
+        "text": "Branche les {{count}} servos sur les connecteurs de leur module : BOT pour la trappe inférieure, SID pour les trappes latérales et PSH pour le poussoir. Le servo du chargeur va sur Feed."
+      },
+      "wireSensors": {
+        "title": "Branche les capteurs IR",
+        "text": "Branche les {{count}} capteurs IR sur les connecteurs marqués IR. Le numéro correspond au module, et IRH est le capteur de la trémie."
+      },
+      "wirePower": {
+        "title": "Branche l'alimentation 6V",
+        "text": "Branche l'alimentation 6V sur la prise jack (J29) dans le coin de la carte tout-en-un.",
+        "note": "Fais-le en dernier, une fois toutes les fiches de servos et de capteurs vérifiées."
+      }
+    }
   },
   "calibrationStartingValues": {
     "title": "Valeurs de départ",

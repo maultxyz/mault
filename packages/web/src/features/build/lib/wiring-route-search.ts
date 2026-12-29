@@ -119,10 +119,9 @@ function groundCandidates(geometry: WiringRouteGeometry, input: WiringRouteSearc
 }
 
 export function chooseControllerRouting(
-  geometryFor: (groundWagoIsUpper: boolean) => WiringRouteGeometry,
+  geometry: WiringRouteGeometry,
   input: WiringRouteSearchInput,
 ): WiringRouteChoice {
-  const geometry = geometryFor(false);
   const signalLanes = assignSignalLanes(geometry, input.signalPinIds);
   const signalWires = input.signalPinIds.map((pinId) => {
     const start = geometry.pointOf(pinId);
@@ -134,22 +133,19 @@ export function chooseControllerRouting(
   const pairs = grounds.flatMap((gnd) => grounds.filter((sensorGnd) => sensorGnd !== gnd).map((sensorGnd) => ({ gnd, sensorGnd })));
   const orders = permutationsOf(CONTROLLER_ROLES);
   let best: { choice: WiringRouteChoice; driverCrossings: number; signalCrossings: number } | null = null;
-  for (const groundWagoIsUpper of [false, true]) {
-    const arrangedGeometry = geometryFor(groundWagoIsUpper);
-    for (const { gnd, sensorGnd } of pairs) {
-      const pinOf = { ...input.fixedPins, gnd, sensorGnd };
-      const leftRoles = CONTROLLER_ROLES.filter((role) => geometry.sideOf(pinOf[role]) === 0);
-      for (const order of orders) {
-        for (let mask = 0; mask < 2 ** leftRoles.length; mask++) {
-          const choice = { pinOf, order, underRoles: leftRoles.filter((_, index) => mask & (1 << index)), groundWagoIsUpper };
-          const wires = [...routeControllerWires(arrangedGeometry, signalLanes, choice).values()].map((points) => [points]);
-          const driverCrossings = countWireCrossings(wires);
-          if (best && driverCrossings > best.driverCrossings) continue;
-          const signalCrossings = countWireCrossings([...signalWires, ...wires]) - driverCrossings;
-          if (!best || driverCrossings < best.driverCrossings || signalCrossings < best.signalCrossings) {
-            best = { choice, driverCrossings, signalCrossings };
-            if (driverCrossings === 0 && signalCrossings === 0) return choice;
-          }
+  for (const { gnd, sensorGnd } of pairs) {
+    const pinOf = { ...input.fixedPins, gnd, sensorGnd };
+    const leftRoles = CONTROLLER_ROLES.filter((role) => geometry.sideOf(pinOf[role]) === 0);
+    for (const order of orders) {
+      for (let mask = 0; mask < 2 ** leftRoles.length; mask++) {
+        const choice = { pinOf, order, underRoles: leftRoles.filter((_, index) => mask & (1 << index)) };
+        const wires = [...routeControllerWires(geometry, signalLanes, choice).values()].map((points) => [points]);
+        const driverCrossings = countWireCrossings(wires);
+        if (best && driverCrossings > best.driverCrossings) continue;
+        const signalCrossings = countWireCrossings([...signalWires, ...wires]) - driverCrossings;
+        if (!best || driverCrossings < best.driverCrossings || signalCrossings < best.signalCrossings) {
+          best = { choice, driverCrossings, signalCrossings };
+          if (driverCrossings === 0 && signalCrossings === 0) return choice;
         }
       }
     }

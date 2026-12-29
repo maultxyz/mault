@@ -3,7 +3,10 @@ import {
   collectionCardsSummaryQueryOptions,
 } from "@/features/collections/api/collection-cards";
 import { useViewedCollection } from "@/features/collections/api/use-viewed-collection";
-import { useSecondaryRequestsEnabled } from "@/lib/initial-load-context";
+import {
+  useScannerStateEnabled,
+  useSecondaryRequestsEnabled,
+} from "@/lib/initial-load-context";
 import {
   toDisplayStats,
   toScanStats,
@@ -59,11 +62,11 @@ export function useCollectionCardsSummary(
 
 export function useBinCardCounts(bins: BinWindow[]): BinCardCounts {
   const { collection: activeCollection } = useViewedCollection();
-  const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
+  const isScannerStateEnabled = useScannerStateEnabled();
   const { data, dataUpdatedAt } = useQuery({
     ...binCardCountsQueryOptions(activeCollection?.guid, bins),
     enabled:
-      !!activeCollection?.guid && bins.length > 0 && areSecondaryRequestsEnabled,
+      !!activeCollection?.guid && bins.length > 0 && isScannerStateEnabled,
   });
   const counts = useMemo(
     () => new Map((data ?? []).map((row) => [row.binNumber, row.count])),

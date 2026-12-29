@@ -17,6 +17,7 @@ import {
 import { BOARD_INFO } from "@/lib/constants/build";
 import { WIRING_PIN_KIND_CLASSES, WIRING_PIN_KINDS } from "@/lib/constants/wiring-boards";
 import {
+  SENSOR_CABLE_STRAND_COLORS,
   SERVO_CABLE_STRAND_COLORS,
   WAGO_LEVER_COLOR,
   WIRING_LAYERS,
@@ -184,18 +185,18 @@ function WiringComponentShape({ component, isDimmed, isSelected, onSelect }: Wir
         strokeWidth={isSelected ? 3 : 1}
       />
       <text
-        x={component.x + 14}
-        y={isServo ? component.y + component.height / 2 + 4.5 : isWago ? component.y + 44 : component.y + (isSensor ? layout.sensor.titleOffset : layout.titleOffset)}
+        x={component.titlePoint?.x ?? component.x + 14}
+        y={component.titlePoint?.y ?? (isServo ? component.y + component.height / 2 + 4.5 : isWago ? component.y + 44 : component.y + (isSensor ? layout.sensor.titleOffset : layout.titleOffset))}
         fontSize={isServo || isWago ? 12.5 : 15}
         fontWeight={600}
         className="fill-foreground"
       >
-        {component.title}
+        {component.shortTitle ?? component.title}
       </text>
       {component.subtitle && (
         <text
-          x={component.x + 14}
-          y={component.y + (isSensor ? layout.sensor.subtitleOffset : layout.subtitleOffset)}
+          x={component.titlePoint?.x ?? component.x + 14}
+          y={component.titlePoint ? component.titlePoint.y + layout.subtitleOffset - layout.titleOffset : component.y + (isSensor ? layout.sensor.subtitleOffset : layout.subtitleOffset)}
           fontSize={12}
           className="fill-foreground/70"
         >
@@ -340,7 +341,7 @@ function WiringConnectionList({ model, visibleLayers, selection, onSelectConnect
         {t("wiring.canvas.allConnections", { count: visibleConnections.length })}
       </AccordionTrigger>
       <AccordionContent className="flex flex-col gap-3 pb-0">
-        {WIRING_LAYERS.filter((layer) => visibleLayers.includes(layer)).map((layer) => (
+        {WIRING_LAYERS.filter((layer) => visibleConnections.some((item) => item.layer === layer)).map((layer) => (
           <section key={layer} className="flex flex-col gap-1">
             <h5 className="text-sm font-semibold">{t(`wiring.canvas.layers.${layer}`)}</h5>
             <ul className="flex flex-col">
@@ -381,12 +382,13 @@ function WiringConnectionList({ model, visibleLayers, selection, onSelectConnect
 
 function WiringLegend() {
   const { t } = useTranslation("build");
+  const { usesAllInOneBoard } = useBuildSetup();
 
   return (
     <AccordionItem value="legend">
       <AccordionTrigger className="text-sm font-semibold">{t("wiring.canvas.legend.title")}</AccordionTrigger>
       <AccordionContent className="grid gap-4 pb-3 text-sm/relaxed md:grid-cols-2">
-        <section className="flex flex-col gap-1.5">
+        {!usesAllInOneBoard && <section className="flex flex-col gap-1.5">
           <h5 className="font-semibold">{t("wiring.canvas.legend.pins")}</h5>
           <ul className="flex flex-col gap-1">
             {WIRING_PIN_KINDS.map((kind) => (
@@ -399,7 +401,7 @@ function WiringLegend() {
             ))}
           </ul>
           <p className="text-foreground/70">{t("wiring.canvas.legend.fadedPins")}</p>
-        </section>
+        </section>}
         <section className="flex flex-col gap-1.5">
           <h5 className="font-semibold">{t("wiring.canvas.legend.wires")}</h5>
           <ul className="flex flex-col gap-1">
@@ -409,11 +411,20 @@ function WiringLegend() {
             </li>
             <li className="flex items-center gap-2">
               <span aria-hidden className="inline-block h-4 w-2.5 shrink-0 rounded-sm bg-foreground/85" />
-              {t("wiring.canvas.legend.servoPlug")}
+              {t(usesAllInOneBoard ? "allInOne.legend.plug" : "wiring.canvas.legend.servoPlug")}
             </li>
             <li className="flex items-center gap-2">
-              <span aria-hidden className="inline-block h-2 w-3 shrink-0 rounded-sm" style={{ backgroundColor: WAGO_LEVER_COLOR }} />
-              {t("wiring.canvas.legend.wago")}
+              {usesAllInOneBoard ? (
+                <>
+                  <WireSwatches colors={SENSOR_CABLE_STRAND_COLORS} />
+                  {t("allInOne.legend.sensorCable")}
+                </>
+              ) : (
+                <>
+                  <span aria-hidden className="inline-block h-2 w-3 shrink-0 rounded-sm" style={{ backgroundColor: WAGO_LEVER_COLOR }} />
+                  {t("wiring.canvas.legend.wago")}
+                </>
+              )}
             </li>
           </ul>
           <p className="text-foreground/70">{t("wiring.sections.diagram.anyColorNote")}</p>
@@ -442,7 +453,7 @@ function WiringEmphasisNotice({ emphasis, isShowing, count, onToggle }: WiringEm
 
 export function WiringCanvas({ emphasis }: WiringCanvasProps) {
   const { t } = useTranslation("build");
-  const { boardType, moduleCount } = useBuildSetup();
+  const { boardType, moduleCount, usesAllInOneBoard } = useBuildSetup();
   const model = useWiringDiagramModel();
   const svgRef = useRef<SVGSVGElement>(null);
   const expandButtonRef = useRef<HTMLButtonElement>(null);
@@ -504,7 +515,8 @@ export function WiringCanvas({ emphasis }: WiringCanvasProps) {
     ...visibleConnections.filter((item) => !highlightedConnectionIds.has(item.id)),
     ...visibleConnections.filter((item) => highlightedConnectionIds.has(item.id)),
   ];
-  const boardName = BOARD_INFO[boardType].displayName;
+  const boardName = usesAllInOneBoard ? t("allInOne.board.title") : BOARD_INFO[boardType].displayName;
+  const modelLayers = WIRING_LAYERS.filter((layer) => model.connections.some((item) => item.layer === layer));
 
   const selectConnection = (id: string) => {
     if (canvas.wasDragged()) return;
@@ -537,7 +549,7 @@ export function WiringCanvas({ emphasis }: WiringCanvasProps) {
     <div className={cn("flex flex-col gap-2", isExpanded && "fixed inset-0 z-50 overflow-y-auto bg-background p-3 md:p-4")}>
       <div className="flex flex-wrap items-center gap-1.5">
         <div role="group" aria-label={t("wiring.canvas.layersLabel")} className="flex flex-wrap gap-1.5">
-          {WIRING_LAYERS.map((layer) => {
+          {modelLayers.map((layer) => {
             const isVisible = visibleLayers.includes(layer);
             return (
               <Button
@@ -607,15 +619,15 @@ export function WiringCanvas({ emphasis }: WiringCanvasProps) {
               role="presentation"
             />
             {model.moduleGroups.map((group) => {
-              const labelX = group.x + WIRING_LAYOUT.moduleGroup.labelInset;
-              const labelY = group.y + group.height / 2;
+              const labelX = group.isLabelOnTop ? group.x + group.width / 2 : group.x + WIRING_LAYOUT.moduleGroup.labelInset;
+              const labelY = group.isLabelOnTop ? group.y + WIRING_LAYOUT.moduleGroup.labelInset : group.y + group.height / 2;
               return (
                 <g key={group.id} className={cn(hasSelection && "opacity-40")}>
                   <rect x={group.x} y={group.y} width={group.width} height={group.height} rx={WIRING_LAYOUT.cardRadius} className="fill-foreground/6" />
                   <text
                     x={labelX}
                     y={labelY}
-                    transform={`rotate(-90 ${labelX} ${labelY})`}
+                    transform={group.isLabelOnTop ? undefined : `rotate(-90 ${labelX} ${labelY})`}
                     textAnchor="middle"
                     fontSize={12}
                     fontWeight={600}

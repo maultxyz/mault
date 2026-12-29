@@ -7,6 +7,8 @@ import { ScannerPlatformCalculator } from "@/features/build/components/scanner-p
 import { ScannerPlatformPartGuide } from "@/features/build/components/scanner-platform-part-guide";
 import { scannerPlatformBoardPanels } from "@/features/build/lib/scanner-platform";
 import {
+  AllInOneSensorWiringReference,
+  AllInOneServoWiringReference,
   ChannelMapWiringReference,
   I2cWiringReference,
   IrSensorWiringReference,
@@ -69,6 +71,7 @@ export function buildPhases(
   mountType: Esp32MountType,
   usingKit: boolean,
   feederType: FeederType,
+  usesAllInOneBoard: boolean,
 ): BuildPhase[] {
   const board = BOARD_INFO[boardType];
   const isEsp32Family = boardType === "esp32";
@@ -622,6 +625,7 @@ export function buildPhases(
           }),
           note: t("assembly.phases.wireAndCalibrate.steps.wireSensors.note", {
             count: moduleCount + 1,
+            board: board.shortName,
           }),
           reference: <IrSensorWiringReference />,
         },
@@ -730,6 +734,39 @@ export function buildPhases(
     },
   ];
 
+  if (usesAllInOneBoard) {
+    const allInOneSteps: Record<string, BuildStep> = {
+      "wire-i2c": {
+        key: "seat-esp32",
+        title: t("allInOne.steps.seatEsp32.title"),
+        text: t("allInOne.steps.seatEsp32.text"),
+        alert: t("allInOne.steps.seatEsp32.alert"),
+      },
+      "wire-servos": {
+        key: "wire-servos",
+        title: t("assembly.phases.wireAndCalibrate.steps.wireServos.title"),
+        text: t("allInOne.steps.wireServos.text", { count: moduleCount * 3 + 1 }),
+        note: t("allInOne.notes.servoPlug"),
+        reference: <AllInOneServoWiringReference />,
+      },
+      "wire-sensors": {
+        key: "wire-sensors",
+        title: t("allInOne.steps.wireSensors.title"),
+        text: t("allInOne.steps.wireSensors.text", { count: moduleCount + 1 }),
+        note: t("allInOne.notes.sensorPlug"),
+        reference: <AllInOneSensorWiringReference />,
+      },
+      "wire-power": {
+        key: "wire-power",
+        title: t("allInOne.steps.wirePower.title"),
+        needs: t("assembly.phases.wireAndCalibrate.steps.wirePower.needs"),
+        text: t("allInOne.steps.wirePower.text"),
+        note: t("allInOne.steps.wirePower.note"),
+      },
+    };
+    for (const phase of phases)
+      phase.steps = phase.steps.map((step) => allInOneSteps[step.key] ?? step);
+  }
   if (isPi) {
     const print = phases.find((phase) => phase.key === "print");
     if (print)

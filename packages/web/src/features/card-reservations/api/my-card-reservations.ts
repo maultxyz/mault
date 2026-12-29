@@ -1,4 +1,7 @@
-import { shareLinkGuestKey } from "@/features/trade-offers/lib/guest-identity";
+import {
+  rememberGuestClaim,
+  unclaimedGuestKey,
+} from "@/features/trade-offers/lib/guest-identity";
 import { apiDelete, apiGet, apiPost } from "@/lib/api/client";
 import { getAuthSession } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/api";
@@ -18,23 +21,26 @@ import { queryOptions } from "@tanstack/react-query";
 
 const claimedGuestKeysByUser = new Map<string, Promise<void>>();
 
-async function claimMyCardReservations(): Promise<void> {
+async function claimMyCardReservations(userId: string): Promise<void> {
+  const guestKey = unclaimedGuestKey("cardReservations", userId);
+  if (!guestKey) return;
   const session = await getAuthSession();
   if (!session?.token) return;
   const response = await fetch(`${API_BASE}${CLAIM_MY_CARD_RESERVATIONS_API_PATH}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${session.token}`,
-      [SHARE_LINK_GUEST_KEY_HEADER]: shareLinkGuestKey(),
+      [SHARE_LINK_GUEST_KEY_HEADER]: guestKey,
     },
   });
   if (!response.ok) throw new Error(`API error: ${response.status}`);
+  rememberGuestClaim("cardReservations", userId);
 }
 
 function claimMyCardReservationsOnce(userId: string): Promise<void> {
   const existing = claimedGuestKeysByUser.get(userId);
   if (existing) return existing;
-  const claim = claimMyCardReservations().catch(() => {
+  const claim = claimMyCardReservations(userId).catch(() => {
     claimedGuestKeysByUser.delete(userId);
   });
   claimedGuestKeysByUser.set(userId, claim);

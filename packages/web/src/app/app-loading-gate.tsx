@@ -9,6 +9,9 @@ import { InitialLoadContext } from "@/lib/initial-load-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useStations } from "@/features/scanner/api/use-stations";
+import { usePiHost } from "@/hooks/use-pi-host";
+import { pageNeedsScannerState } from "@/lib/scanner-state-paths";
 import { cn } from "@/lib/utils";
 import {
   Suspense,
@@ -27,6 +30,12 @@ export function InitialLoadProvider({ children }: { children: ReactNode }) {
   const isOnHome = pathname === HOME_PATH;
   const [haveSecondaryRequestsStarted, setHaveSecondaryRequestsStarted] =
     useState(!isOnHome);
+  const { connectedStationIds } = useStations();
+  const piHost = usePiHost();
+  const needsScannerState =
+    piHost || connectedStationIds.size > 0 || pageNeedsScannerState(pathname);
+  const [hasNeededScannerState, setHasNeededScannerState] =
+    useState(needsScannerState);
   const enableSecondaryRequests = useCallback(
     () => setHaveSecondaryRequestsStarted(true),
     [],
@@ -36,13 +45,24 @@ export function InitialLoadProvider({ children }: { children: ReactNode }) {
     if (!isOnHome) setHaveSecondaryRequestsStarted(true);
   }, [isOnHome]);
 
+  useEffect(() => {
+    if (needsScannerState) setHasNeededScannerState(true);
+  }, [needsScannerState]);
+
   const initialLoadState = useMemo(
     () => ({
       completedRef,
       areSecondaryRequestsEnabled: haveSecondaryRequestsStarted || !isOnHome,
       enableSecondaryRequests,
+      isScannerStateEnabled: hasNeededScannerState || needsScannerState,
     }),
-    [haveSecondaryRequestsStarted, isOnHome, enableSecondaryRequests],
+    [
+      haveSecondaryRequestsStarted,
+      isOnHome,
+      enableSecondaryRequests,
+      hasNeededScannerState,
+      needsScannerState,
+    ],
   );
 
   return (

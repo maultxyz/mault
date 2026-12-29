@@ -517,6 +517,7 @@ export * from "./schemas/card-reservations.schema";
 export * from "./card-reservations";
 export * from "./constants/guest-moderation.constant";
 export * from "./interfaces/guest-moderation.interface";
+export * from "./interfaces/guest-claims.interface";
 export * from "./schemas/guest-moderation.schema";
 export * from "./guest-moderation";
 export * from "./shop-catalog-form";

@@ -14,6 +14,8 @@ export const WIRE_COLOR_HEX: Record<WireColor, string> = {
 
 export const SERVO_CABLE_STRAND_COLORS = ["#f97316", "#ef4444", "#78350f"];
 
+export const SENSOR_CABLE_STRAND_COLORS = ["#ef4444", "#171717", "#ffffff"];
+
 export const DC_PLUG_CABLE_COLOR = "#52525b";
 
 export const WAGO_LEVER_COLOR = "#f97316";
@@ -30,9 +32,9 @@ export const WIRING_CANVAS_FOCUS_MIN_SCALE = 1.6;
 export const WIRING_CANVAS_FIT_PADDING = 60;
 
 export const WIRING_REFERENCE_CONNECTION_PATTERNS: Record<WiringReferenceKey, RegExp> = {
-  i2c: /^(gnd-link|scl|sda|logic-vcc|wago-power-driver)$/,
+  i2c: /^(gnd-link|scl|sda|logic-vcc)$/,
   "servo-power": /^(dc-plug|servo-positive|servo-negative)$/,
-  "ir-sensors": /^sensor-\d+-signal$/,
+  "ir-sensors": /^(sensor-\d+-(signal|cable)|sensor-power-feed|sensor-gnd-feed)$/,
   "channel-map": /^servo-cable-\d+$/,
 };
 export const WIRING_CANVAS_DRAG_THRESHOLD = 4;
@@ -61,7 +63,7 @@ export const WIRING_LAYOUT = {
     plugOverhang: 10,
   },
   channel: { count: 16, strandSpread: 7 },
-  wago: { height: 56, minWidth: 168, entryY: 16, entryPitch: 18, leverWidth: 10, leverGap: 4, leverTop: 6, leverHeight: 8, gap: 30, groundDrop: 60, afterLanes: 40, beforeServos: 40 },
+  wago: { height: 56, minWidth: 168, entryY: 16, entryPitch: 18, leverWidth: 10, leverGap: 4, leverTop: 6, leverHeight: 8, gap: 30, afterLanes: 40, beforeServos: 40 },
   adapter: { width: 170, height: 64, above: 130, positiveOffset: 59 },
   powerSupply: { width: 230, height: 64, gap: 50 },
   servo: { width: 220, height: 34, pitch: 46, firstOffset: 50, gapToColumns: 34 },
@@ -77,4 +79,4 @@ export const WIRING_GROUND_CANDIDATES_PER_SIDE = 2;
 
 export const WIRING_ROUTE_SEARCH_RIGHT_ATTACH_X = 1000;
 
-export const WIRING_ROUTE_SEARCH_TARGET_X = { groundWago: 8000, powerWago: 9000, driver: 10000 };
+export const WIRING_ROUTE_SEARCH_TARGET_X = { groundWago: 8000, driver: 10000 };
