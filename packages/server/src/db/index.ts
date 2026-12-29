@@ -3,7 +3,6 @@ import { drizzle, NodePgSession, NodePgTransaction } from "drizzle-orm/node-post
 import { PgDialect } from "drizzle-orm/pg-core";
 import { Pool, type PoolClient } from "pg";
 import {
-  DB_APP_BOOTSTRAP_POOL_MAX,
   DB_BACKGROUND_LOAD_QUERY_TIMEOUT_MS,
   DB_BACKGROUND_WORK_CONNECTION_TIMEOUT_MS,
   DB_BACKGROUND_WORK_POOL_MAX,
@@ -21,7 +20,6 @@ import {
 } from "../lib/constants/database";
 import * as schema from "./schema";
 import { runAfterCommitCallbacks, trackAfterCommitCallbacks } from "./after-commit";
-import { openSharedAuthTransaction, runWithSharedAuthTransaction } from "./shared-auth-transaction";
 import { TransactionStartClient } from "./transaction-start";
 import type { ConfiguredTransactionOptions } from "../lib/interfaces/transaction-start";
 import { READ_ONLY_TRANSACTION_ERROR_CODE } from "../lib/constants/database";
@@ -59,10 +57,6 @@ export const singleStatementPool = createPool(
   parseInt(process.env.DB_SINGLE_STATEMENT_POOL_MAX ?? String(DB_SINGLE_STATEMENT_POOL_MAX)),
 );
 export const singleStatementDb = drizzle(singleStatementPool, { schema });
-
-export const appBootstrapPool = createPool(
-  parseInt(process.env.DB_APP_BOOTSTRAP_POOL_MAX ?? String(DB_APP_BOOTSTRAP_POOL_MAX)),
-);
 
 export const backgroundLoadPool = createPool(
   parseInt(process.env.DB_BACKGROUND_LOAD_POOL_MAX ?? "4"),
@@ -233,26 +227,13 @@ export function authQuery<T>(
   callback: (tx: Transaction) => Promise<T>,
   transactionSettings: Readonly<Record<string, string>> = {},
 ): Promise<T> {
-  const sharedTransaction = openSharedAuthTransaction(jwtClaims);
-  if (sharedTransaction) return callback(sharedTransaction);
   return authQueryOnPool(pool, jwtClaims, callback, transactionSettings);
-}
-
-export function sharedAuthQuery<T>(jwtClaims: string, callback: () => Promise<T>): Promise<T> {
-  return authQueryOnPool(
-    appBootstrapPool,
-    jwtClaims,
-    (tx) => runWithSharedAuthTransaction(tx, jwtClaims, callback),
-    {},
-  );
 }
 
 export async function authReadQuery<T>(
   jwtClaims: string,
   callback: (tx: Transaction) => Promise<T>,
 ): Promise<T> {
-  const sharedTransaction = openSharedAuthTransaction(jwtClaims);
-  if (sharedTransaction) return callback(sharedTransaction);
   try {
     return await authQueryOnPool(pool, jwtClaims, callback, {}, { isReadOnly: true });
   } catch (error) {

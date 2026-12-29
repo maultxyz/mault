@@ -1,6 +1,4 @@
 import { SERVER_SCAN_ACTOR } from "../lib/constants/scan-actor";
-import { INHERITED_AUTH } from "../lib/constants/inherited-auth";
-import type { InheritedAuthBindings } from "../lib/interfaces/inherited-auth";
 import type { ServerScanBindings } from "../lib/interfaces/scan-actor";
 import { timingSafeEqual } from "node:crypto";
 import { createMiddleware } from "hono/factory";
@@ -49,7 +47,7 @@ export type AppVariables = {
   skipsOrgReadCacheInvalidation: boolean;
   invalidatesOnlyOrgCardReadCaches: boolean;
 };
-export type AppEnv = { Variables: AppVariables; Bindings: ServerScanBindings & InheritedAuthBindings };
+export type AppEnv = { Variables: AppVariables; Bindings: ServerScanBindings };
 
 const userRoleCache = createKeyedCache<string>(
   "auth.userRole",
@@ -204,17 +202,6 @@ export async function getUserDisplayName(userId: string): Promise<string> {
 }
 
 export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
-  const inherited = c.env?.[INHERITED_AUTH];
-  if (inherited) {
-    c.set("jwtClaims", inherited.jwtClaims);
-    c.set("userId", inherited.userId);
-    c.set("userRole", inherited.userRole);
-    c.set("orgId", inherited.orgId);
-    c.set("orgRole", inherited.orgRole);
-    c.set("impersonatedBy", inherited.impersonatedBy);
-    await next();
-    return;
-  }
   const actor = c.env?.[SERVER_SCAN_ACTOR];
   const authHeader = c.req.header("Authorization");
   if (
@@ -285,10 +272,6 @@ function createRequireOrg({
   allowsOrganizationMembershipLock: boolean;
 }) {
   return createMiddleware<AppEnv>(async (c, next) => {
-    if (c.env?.[INHERITED_AUTH] && !isMutatingRequestMethod(c.req.method)) {
-      await next();
-      return;
-    }
     const orgId = c.req.header("X-Org-Id");
     if (!orgId) {
       return c.json(

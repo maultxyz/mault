@@ -12,7 +12,7 @@ import {
   getOrgId,
   refreshAuthTokenRejectedByApi,
 } from "@/lib/auth/session";
-import { API_BASE, APP_ROOT_PATH_PREFIX } from "@/lib/constants/api";
+import { API_BASE } from "@/lib/constants/api";
 import { IMPERSONATION_VIEW_ONLY_TOAST_ID } from "@/lib/constants/toast";
 import { toast } from "@/lib/toast";
 import i18n from "i18next";
@@ -27,10 +27,6 @@ import { AUTH_PROVIDER, SIGNED_OUT_PARAM, SIGN_IN_PATH } from "@/lib/constants/a
 import { setOrgAccessLock } from "@/lib/org-access-lock";
 import { getPlanPreview } from "@/lib/plan-preview";
 import {
-  APP_BOOTSTRAP_PATH,
-  createAppBootstrapReader,
-  type AppBootstrap,
-  type Result,
   IMPERSONATION_VIEW_ONLY_ERROR_CODE,
   ORG_ACCESS_LOCK_HTTP_STATUS,
   PLAN_PREVIEW_HEADER,
@@ -158,29 +154,7 @@ export async function fetchWithAuthRetry(
   };
 }
 
-const readThroughAppBootstrap = createAppBootstrapReader({
-  loadBootstrap: async () =>
-    (await requestJson<Result<AppBootstrap>>(`/api${APP_BOOTSTRAP_PATH}`)).data ?? null,
-});
-
-export async function apiGet<T>(path: string, options: ApiGetOptions = {}): Promise<T> {
-  const loadAlone = () => requestJson<T>(path, options);
-  if (!window.location.pathname.startsWith(APP_ROOT_PATH_PREFIX) || getLinkedPiLocalSession()) return loadAlone();
-  const { orgId } = await getRequestAuth();
-  if (!orgId) return loadAlone();
-  const result = await readThroughAppBootstrap<T>(
-    {
-      path: path.replace(/^\/api/, ""),
-      orgId,
-      sessionKey: JSON.stringify([orgId, getPlanPreview() ?? null, getImpersonationState()?.token ?? null]),
-    },
-    loadAlone,
-  );
-  options.signal?.throwIfAborted();
-  return result;
-}
-
-async function requestJson<T>(path: string, { signal }: ApiGetOptions = {}): Promise<T> {
+export async function apiGet<T>(path: string, { signal }: ApiGetOptions = {}): Promise<T> {
   const { res, wasImpersonating } = await fetchWithAuthRetry(path, { signal });
   await checkResponse(res, wasImpersonating);
   signal?.throwIfAborted();

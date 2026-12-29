@@ -1,11 +1,4 @@
-import {
-  APP_BOOTSTRAP_PATH,
-  createAppBootstrapReader,
-  PLAN_PREVIEW_HEADER,
-  readOrgAccessLock,
-  type AppBootstrap,
-  type Result,
-} from "@magic-vault/shared";
+import { PLAN_PREVIEW_HEADER, readOrgAccessLock } from "@magic-vault/shared";
 import { ApiResultError } from "@/lib/api/api-result-error";
 import { ApiStatusError } from "@/lib/api/api-status-error";
 import { lockOrg } from "@/lib/api/org-access-lock";
@@ -122,23 +115,8 @@ async function apiRequestText(method: "GET" | "POST", path: string, body?: unkno
   return res.text();
 }
 
-const readThroughAppBootstrap = createAppBootstrapReader({
-  loadBootstrap: async () =>
-    (await apiRequest<Result<AppBootstrap>>(`/api${APP_BOOTSTRAP_PATH}`)).data ?? null,
-});
-
 export function apiGet<T>(path: string): Promise<T> {
-  const loadAlone = () => apiRequest<T>(path);
-  const orgId = getActiveOrgId();
-  if (!orgId) return loadAlone();
-  return readThroughAppBootstrap<T>(
-    {
-      path: path.replace(/^\/api/, ""),
-      orgId,
-      sessionKey: JSON.stringify([orgId, getPlanPreviewForSignedInAdmin() ?? null, getSessionToken()]),
-    },
-    loadAlone,
-  );
+  return apiRequest<T>(path);
 }
 
 export function apiPost<T>(path: string, body?: unknown): Promise<T> {

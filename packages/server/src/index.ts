@@ -16,7 +16,7 @@ import { onCollectionCardsChanged } from "./lib/session-stream";
 import { scheduleMarketplaceStockSync } from "./lib/marketplace-sync/stock-sync";
 import { MARKETPLACE_STOCK_SYNC_WRITE_PATHS } from "./lib/constants/marketplace-sync";
 import { syncMarketplaceStockAfterWrites } from "./middleware/marketplace-stock-sync";
-import { APP_BOOTSTRAP_PATH, BLOCKED_GUESTS_PATH, PI_HOSTS_PATH, PI_LINK_DEVICE_PATH } from "@magic-vault/shared";
+import { BLOCKED_GUESTS_PATH, PI_HOSTS_PATH, PI_LINK_DEVICE_PATH } from "@magic-vault/shared";
 import { piUpdateRouter } from "./routes/pi-update";
 import { createPiSerialRouter, createPiSorterRouter } from "./routes/pi-serial";
 import { PI_SERIAL_PATH, PI_SORTER_PATH } from "./lib/constants/pi-serial";
@@ -64,7 +64,6 @@ import { tradeOffersRouter } from "./routes/trade-offers";
 import { cardReservationsRouter } from "./routes/card-reservations";
 import { shareLinksRouter } from "./routes/share-links";
 import { importTemplatesRouter } from "./routes/import-templates";
-import { appBootstrapRoute } from "./routes/app-bootstrap";
 import { sortBinsRouter } from "./routes/bins";
 import { presetWorkflowsRouter } from "./routes/preset-workflows";
 import { botRouter } from "./routes/bot";
@@ -183,7 +182,6 @@ if (process.env.AUTH_PROVIDER === "local") {
 
 app.route("/bot", botRouter);
 app.route("/me", meRouter);
-app.route(APP_BOOTSTRAP_PATH, appBootstrapRoute);
 app.route("/storefront-auth", storefrontAuthRouter);
 app.route("/cards", cardRouter);
 app.route("/bins", sortBinsRouter);

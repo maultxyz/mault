@@ -12,6 +12,20 @@ const STOP_MIN_REQUESTS = 40;
 const RELOAD_CHANCE = 0.1;
 const BUSY_CLIENT_DELAY_MS = 200;
 
+const SHELL_PATHS = [
+  "/feature-flags",
+  "/org-settings",
+  "/bins",
+  "/preset-workflows",
+  "/storage-locations",
+  "/trade-offers?status=pending",
+  "/business/settings",
+  "/business/intake/open",
+  "/business/reservations?view=active",
+  "/billing",
+];
+const SORTER_RESOURCES = ["feeder", "modules", "bin-heights", "bin-routes"];
+
 const USAGE = `Read-only load test for a development instance.
 
   LOAD_TEST_TOKENS=<token,token> LOAD_TEST_ORG_IDS=<org,org> node scripts/load-test.mjs --url=https://dev.example.com
@@ -187,18 +201,23 @@ async function holdStream(account) {
 
 async function openApp(account) {
   await Promise.all([get(account, "app start", "/public/version"), get(account, "app start", "/games")]);
-  const [bootstrap] = await Promise.all([
-    get(account, "app start", "/app-bootstrap"),
+  const [collections, devices] = await Promise.all([
+    get(account, "app start", "/collections"),
+    get(account, "app start", "/devices"),
+    ...SHELL_PATHS.map((path) => get(account, "app start", path)),
     get(account, "app start", "/overview"),
     get(account, "app start", "/overview/widgets?includeCollectionSummaries=false"),
   ]);
+  const deviceGuids = (devices?.data ?? []).map((device) => device.guid);
+  const sorterPaths = deviceGuids.length === 1 ? SORTER_RESOURCES.map((resource) => `/devices/${deviceGuids[0]}/${resource}`) : [];
   await Promise.all([
+    ...sorterPaths.map((path) => get(account, "app start", path)),
     get(account, "app start", "/announcements/active"),
     get(account, "app start", "/feature-highlights"),
     get(account, "app start", "/card-reservations/mine"),
     get(account, "app start", "/trade-offers/outgoing"),
   ]);
-  return (bootstrap?.data?.responses?.["/collections"]?.data ?? []).map((collection) => collection.guid);
+  return (collections?.data ?? []).map((collection) => collection.guid);
 }
 
 function randomBetween(shortest, longest) {
@@ -272,9 +291,6 @@ async function findUsableAccounts() {
     }
     if (usableCount === 0) fail(`Token ${index + 1} can't open any of the organizations in LOAD_TEST_ORG_IDS.`);
   }
-  const bootstrap = await fetch(`${options.apiBase}/app-bootstrap`, { headers: authHeaders(accounts[0]), redirect: "error" });
-  await bootstrap.body?.cancel();
-  if (!bootstrap.ok) fail(`/app-bootstrap answered ${bootstrap.status}. Deploy the branch that adds it first.`);
   return accounts;
 }
 

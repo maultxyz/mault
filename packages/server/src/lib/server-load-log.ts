@@ -1,7 +1,6 @@
 import { monitorEventLoopDelay, performance } from "node:perf_hooks";
 import type { Pool, PoolClient } from "pg";
 import {
-  appBootstrapPool,
   backgroundLoadPool,
   backgroundWorkPool,
   pool,
@@ -59,7 +58,6 @@ export function startServerLoadLog(): void {
   const measuredPools = [
     measurePoolWaits("main", pool),
     measurePoolWaits("singleStatement", singleStatementPool),
-    measurePoolWaits("appBootstrap", appBootstrapPool),
     measurePoolWaits("backgroundWork", backgroundWorkPool),
     measurePoolWaits("backgroundLoad", backgroundLoadPool),
     measurePoolWaits("storedSnapshot", storedSnapshotPool),
