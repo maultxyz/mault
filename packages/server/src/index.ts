@@ -111,6 +111,7 @@ import {
   PUBLIC_API_PATH_PREFIX,
 } from "./lib/constants/api-keys";
 import { loadPlanConfig } from "./lib/plan-config";
+import { startServerLoadLog } from "./lib/server-load-log";
 import { stopServerOnTerminationSignal } from "./lib/server-shutdown";
 import { startWebhookDeliveryWorker } from "./lib/webhooks/queue";
 import { startDeviceOfflineAlerts } from "./lib/device-alerts";
@@ -261,6 +262,7 @@ app.onError((err, c) => {
   return c.json({ success: false, message: "Internal server error." }, 500);
 });
 
+startServerLoadLog();
 loadPlanConfig();
 startWebhookDeliveryWorker();
 startDeviceOfflineAlerts();

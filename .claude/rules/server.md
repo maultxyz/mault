@@ -42,6 +42,8 @@ paths:
 - `/stream` sends `stream_ready` with its id; `POST /stream/:streamId/watch` replaces the watched collections on that open stream. Session loads for one stream share one transaction (`lib/watched-collections.ts`), never one connection each. The `guids` query stays for store apps.
 - On SIGTERM the server stops accepting, waits up to `SHUTDOWN_REQUEST_DRAIN_MS` for open requests and exits (`lib/server-shutdown.ts`, under Docker's 10 s). Live streams are cut, never ended: `react-native-sse` doesn't reconnect after a stream that ends cleanly.
 
+- `lib/server-load-log.ts` logs one `[load]` line a minute while the server is used: event loop delay, open streams, and the wait for each database pool and for card search. A new pool joins its list. It never queries the database.
+
 ## Route handlers, logs and errors
 
 - No try/catch in route handlers: `app.onError` returns the JSON 500 (`/v1` has its own). Catch only to map a specific error.

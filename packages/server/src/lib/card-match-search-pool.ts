@@ -4,6 +4,7 @@ import { Worker } from "node:worker_threads";
 import { nearestCardFaceRows } from "./card-match-nearest";
 import { CardMatchSearchBusyError } from "./card-match-unavailable";
 import { isPiHost } from "./pi-host";
+import { createWaitRecorder } from "./wait-recorder";
 import {
   CARD_MATCH_SEARCH_MAX_WAITING,
   CARD_MATCH_SEARCH_MAX_WORKERS,
@@ -22,7 +23,12 @@ import type {
 
 const workers: CardMatchSearchWorker[] = [];
 const waitingJobs: CardMatchSearchJob[] = [];
+export const cardMatchSearchWaits = createWaitRecorder();
 let nextRequestId = 0;
+
+export function waitingCardMatchSearchCount(): number {
+  return waitingJobs.length;
+}
 
 export function cardMatchSearchWorkerCount(): number {
   const configured = parseInt(
@@ -111,6 +117,7 @@ function startWaitingJobs() {
       (workers.length < cardMatchSearchWorkerCount() ? startWorker() : null);
     if (!idleWorker) return;
     const job = waitingJobs.shift()!;
+    cardMatchSearchWaits.recordWait(performance.now() - job.queuedAt);
     idleWorker.job = job;
     idleWorker.worker.ref();
     idleWorker.worker.postMessage(job.request);
@@ -124,6 +131,7 @@ export function nearestCardFaceRowsOffMainThread(
   { refusesWhenBusy = false }: CardMatchSearchQueueOptions = {},
 ): Promise<NearestCardFaceRow[]> {
   if (refusesWhenBusy && waitingJobs.length >= CARD_MATCH_SEARCH_MAX_WAITING) {
+    cardMatchSearchWaits.recordFailure();
     return Promise.reject(new CardMatchSearchBusyError(waitingJobs.length));
   }
   if (
@@ -139,7 +147,7 @@ export function nearestCardFaceRowsOffMainThread(
     limit,
   };
   return new Promise((resolve, reject) => {
-    waitingJobs.push({ request, resolve, reject });
+    waitingJobs.push({ request, queuedAt: performance.now(), resolve, reject });
     startWaitingJobs();
   });
 }

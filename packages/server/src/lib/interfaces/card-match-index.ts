@@ -72,6 +72,7 @@ export interface CardMatchSearchQueueOptions {
 
 export interface CardMatchSearchJob {
   request: CardMatchWorkerRequest;
+  queuedAt: number;
   resolve: (rows: NearestCardFaceRow[]) => void;
   reject: (error: Error) => void;
 }
