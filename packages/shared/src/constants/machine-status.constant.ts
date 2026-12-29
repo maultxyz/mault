@@ -5,6 +5,7 @@ export const MACHINE_STATUS_EVENT = "machine_status";
 export const MACHINE_REMOVED_EVENT = "machine_removed";
 export const MACHINE_COMMAND_EVENT = "machine_command";
 export const MACHINE_CAMERA_REQUESTED_EVENT = "machine_camera_requested";
+export const SORTERS_CHANGED_EVENT = "sorters_changed";
 
 export const MACHINE_RUN_STATES = [
   "running",
@@ -46,6 +47,7 @@ export const MACHINE_STATUS_STALE_AFTER_MS = 2 * 60 * 1000;
 export const MACHINE_BIN_NEARLY_FULL_SHARE = 0.85;
 export const CARDS_PER_MINUTE_MIN_ELAPSED_MS = 60_000;
 export const MACHINE_STATUS_PUBLISH_DEBOUNCE_MS = 500;
+export const MACHINE_STATUS_PROGRESS_INTERVAL_MS = 5000;
 export const MACHINE_PI_HOST_POLL_MS = 1000;
 
 export const MACHINE_CAMERA_LEASE_MS = 8000;

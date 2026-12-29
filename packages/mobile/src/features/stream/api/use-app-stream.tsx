@@ -25,6 +25,7 @@ import {
   MY_TRADE_OFFERS_CHANGED_EVENT,
   ORG_CARD_STATS_REFRESHED_EVENT,
   PRICES_CHANGED_EVENT,
+  SORTERS_CHANGED_EVENT,
   PI_HOST_STATUS_EVENT,
   applyPiHostStatusEvent,
   isUnknownPiHostStatusEvent,
@@ -57,6 +58,7 @@ import {
 import { OUTGOING_TRADE_OFFERS_QUERY_KEY, TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import { MY_CARD_RESERVATIONS_QUERY_KEY } from "@/lib/constants/card-reservations";
 import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
+import { BUSINESS_FLEET_QUERY_KEY, SORTER_LINKS_QUERY_KEY } from "@/lib/constants/query";
 import { BULK_JOB_NOTICES_QUERY_KEY, BULK_JOBS_QUERY_KEY } from "@/lib/constants/bulk-jobs";
 import { WIDGET_SUMMARY_QUERY_KEY } from "@/lib/constants/widgets";
 import { wasBulkJobStartedHere } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
@@ -114,7 +116,13 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
     let connectAttempt = 0;
     let backgroundedAt: number | null = null;
 
+    const refreshSorters = () => {
+      void queryClient.invalidateQueries({ queryKey: [SORTER_LINKS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: BUSINESS_FLEET_QUERY_KEY });
+    };
+
     const refreshAfterReconnect = () => {
+      refreshSorters();
       void queryClient.invalidateQueries({ queryKey: ["collections"] });
       void queryClient.invalidateQueries({ queryKey: ["org-overview"] });
       void queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY });
@@ -236,6 +244,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         MY_CARD_RESERVATIONS_CHANGED_EVENT,
         () => void queryClient.invalidateQueries({ queryKey: [MY_CARD_RESERVATIONS_QUERY_KEY] }),
       );
+      on(SORTERS_CHANGED_EVENT, refreshSorters);
       on(DEPLOY_STATUS_EVENT, (data) => setDeployNotice(parse<DeployNotice | null>(data)));
       on(PI_HOST_STATUS_EVENT, (data) => {
         const event = parse<PiHostStatusEvent>(data);

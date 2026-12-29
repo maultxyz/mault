@@ -68,6 +68,7 @@ import {
   orgEvents,
   storageLocations,
   webhookEndpoints,
+  webhookEvents,
 } from "../db/schema";
 import { forgetDiscordGuildOrgs } from "./discord/guild-orgs";
 import { purgeOrgContentReports } from "./guest-moderation";
@@ -205,6 +206,7 @@ export async function purgeOrgData(
   await tx.delete(orgApiKeys).where(eq(orgApiKeys.orgId, orgId));
   await tx.delete(statsSyncKeys).where(eq(statsSyncKeys.orgId, orgId));
   await purgePiHostsOfOrg(tx, orgId);
+  await tx.delete(webhookEvents).where(eq(webhookEvents.orgId, orgId));
   await tx.delete(webhookEndpoints).where(eq(webhookEndpoints.orgId, orgId));
   await tx.delete(unmatchedCards).where(eq(unmatchedCards.orgId, orgId));
   await tx.delete(soundRules).where(eq(soundRules.orgId, orgId));

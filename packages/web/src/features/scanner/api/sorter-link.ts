@@ -1,20 +1,21 @@
 import { apiDelete, apiGet, apiPost } from "@/lib/api/client";
+import { SORTER_LINKS_QUERY_KEY } from "@/lib/constants/query";
 import type {
   Result,
   SorterLinkCredentials,
   SorterLinkStatus,
 } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
-import { SORTER_LINKS_REFETCH_MS } from "@magic-vault/shared";
+import { SORTER_STATUS_FALLBACK_REFETCH_MS } from "@magic-vault/shared";
 
 export const sorterLinksQueryOptions = (orgId: string | undefined) =>
   queryOptions({
-    queryKey: ["sorter-links", orgId] as const,
+    queryKey: [SORTER_LINKS_QUERY_KEY, orgId] as const,
     queryFn: () =>
       apiGet<Result<SorterLinkStatus[]>>("/api/devices/sorter-links").then(
         (r) => r.data ?? [],
       ),
-    refetchInterval: SORTER_LINKS_REFETCH_MS,
+    refetchInterval: SORTER_STATUS_FALLBACK_REFETCH_MS,
     enabled: !!orgId,
   });
 

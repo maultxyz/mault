@@ -33,6 +33,7 @@ export const ORG_TABLES_LEFT_OUT_OF_SANDBOXES: readonly string[] = [
   "stats_sync_connections",
   "stats_sync_keys",
   "webhook_endpoints",
+  "webhook_events",
 ];
 
 export const SANDBOX_DELETE_FROM_INSIDE_MESSAGE = "Switch to another organization before deleting this sandbox.";

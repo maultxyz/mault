@@ -4,6 +4,7 @@ import {
 } from "@magic-vault/shared";
 import { and, asc, eq, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 import { backgroundWorkDb } from "../../db";
+import { wakeWebhookEvents } from "../webhooks/event-outbox";
 import { bulkJobs } from "../../db/schema";
 import { createAuditRecorder } from "../audit/audit-log";
 import {
@@ -114,6 +115,7 @@ async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> 
         changesNonCardData: handler.finishChangesNonCardData,
         leavesCardsUnchanged: handler.leavesCardsUnchanged === true,
         afterCommit: () => {
+          wakeWebhookEvents();
           afterChunk();
           afterFinish();
         },
@@ -130,7 +132,10 @@ async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> 
       outcome: "progress",
       changesNonCardData: false,
       leavesCardsUnchanged: handler.leavesCardsUnchanged === true,
-      afterCommit: afterChunk,
+      afterCommit: () => {
+        wakeWebhookEvents();
+        afterChunk();
+      },
     };
   });
 }

@@ -1,6 +1,8 @@
 import { TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import { WIDGET_SUMMARY_QUERY_KEY } from "@/lib/constants/widgets";
 
+export const SORTER_LINKS_QUERY_KEY = "sorter-links";
+export const BUSINESS_FLEET_QUERY_KEY = ["business", "fleet"] as const;
 export const QUERY_STALE_MS = 30_000;
 export const QUERY_GC_MS = 15 * 60_000;
 export const STATS_STALE_MS = 60_000;

@@ -1,6 +1,7 @@
 import { resetPiScanScope } from "@/features/scanner/lib/pi-scan-store";
 import { recordSessionInits } from "@/lib/session-init-registry";
 import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
+import { SORTER_LINKS_QUERY_KEY } from "@/lib/constants/query";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { businessKeys } from "@/features/business/api/business";
@@ -74,6 +75,7 @@ import {
   ORDER_PICK_PROGRESS_REFRESH_MS,
   ORG_CARD_STATS_REFRESHED_EVENT,
   PRICES_CHANGED_EVENT,
+  SORTERS_CHANGED_EVENT,
   STREAM_READY_EVENT,
   streamReconnectDelayMs,
   type OrdersChangedEvent,
@@ -198,8 +200,14 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
           queryClient.invalidateQueries({ queryKey: [OUTGOING_TRADE_OFFERS_QUERY_KEY] });
         const refreshMyCardReservations = () =>
           queryClient.invalidateQueries({ queryKey: [MY_CARD_RESERVATIONS_QUERY_KEY] });
+        const refreshSorters = () => {
+          queryClient.invalidateQueries({ queryKey: [SORTER_LINKS_QUERY_KEY] });
+          queryClient.invalidateQueries({ queryKey: businessKeys.fleet(orgId) });
+        };
+        es.addEventListener(SORTERS_CHANGED_EVENT, refreshSorters);
         if (streamSetupAttempt > 0) {
           es.addEventListener("open", () => {
+            refreshSorters();
             refreshMyTradeOffers();
             refreshMyCardReservations();
             queryClient.invalidateQueries({ queryKey: [RASPBERRY_PIS_QUERY_KEY] });
