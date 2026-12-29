@@ -163,7 +163,7 @@ export async function loadStatsReportSnapshot(
       FROM live
       CROSS JOIN LATERAL (
         SELECT ${groupColumnsOf("cc")},
-          (cc.low_confidence_match OR cc.has_alternative_matches) AS needs_review,
+          ((cc.low_confidence_match OR cc.has_alternative_matches) AND NOT cc.is_reviewed) AS needs_review,
           cc.is_corrected, cc.created_at,
           (CASE WHEN cc.acquisition_currency = ${currency} THEN cc.acquisition_cost END)::float8 AS cost
         FROM collection_cards cc

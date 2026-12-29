@@ -1270,6 +1270,7 @@ export const collectionCards = pgTable(
       table.isCorrected,
       table.lowConfidenceMatch,
       table.hasAlternativeMatches,
+      table.isReviewed,
       table.acquisitionCost,
       table.acquisitionCurrency,
     ),
