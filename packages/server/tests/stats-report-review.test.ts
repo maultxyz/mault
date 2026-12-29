@@ -44,6 +44,7 @@ test("stats report: a reviewed uncertain match no longer counts as needing revie
   await addCard("open", { lowConfidenceMatch: true });
   await addCard("alternatives", { alternativeMatches: [{ cardId: "other" }] });
   await addCard("confirmed", { lowConfidenceMatch: true, isReviewed: true });
+  await addCard("accepted", { alternativeMatches: [{ cardId: "other" }], isReviewed: true });
   await addCard("corrected", { lowConfidenceMatch: true, isCorrected: true });
   await addCard("certain");
 
