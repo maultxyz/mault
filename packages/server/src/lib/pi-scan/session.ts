@@ -1029,6 +1029,7 @@ function matchedScanPlanInput(
     fallbackFoilTypes: context.foilTypes,
     gameKey: context.gameKey,
     isFoilStarDetectionEnabled: context.isFoilStarDetectionEnabled,
+    isYugiohEditionDetectionEnabled: context.isYugiohEditionDetectionEnabled,
     lowConfidenceMatch: matched.lowConfidenceFromOcr,
     diagnostics,
     vectorizedOn: "server",
@@ -1066,6 +1067,7 @@ function routePiCardEarly(
           routing,
         ),
     ),
+    context.isYugiohEditionDetectionEnabled,
   );
   if (!bin) return null;
   showCard(session, card.name, bin.binNumber, true);

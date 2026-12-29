@@ -53,6 +53,10 @@
         "title": "Reconnaissance visuelle",
         "description": "Trouve l'impression exacte à partir de l'image, avec la lecture du texte en renfort."
       },
+      "yugiohEditionDetection": {
+        "title": "Détection des éditions Yu-Gi-Oh!",
+        "description": "Lit 1st Edition et Limited Edition pendant le scan."
+      },
       "phoneScanning": {
         "title": "Scan au téléphone",
         "description": "Scannez à la main avec l'app iOS ou Android, sans trieuse."

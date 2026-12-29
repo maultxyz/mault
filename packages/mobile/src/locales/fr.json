@@ -5500,6 +5500,10 @@
       "editionMarker": "Marque d'édition",
       "setCodeAndRegulationMark": "Code d'extension et marque de régulation",
       "firstEditionStamp": "Tampon 1st Edition",
+      "firstEditionTrainerStamp": "Tampon 1st Edition (Dresseur)",
+      "firstEditionEnergyStamp": "Tampon 1st Edition (Énergie)",
+      "yugiohEditionBelowArt": "Édition Yu-Gi-Oh (sous l'illustration)",
+      "yugiohEditionBottom": "Édition Yu-Gi-Oh (bord inférieur)",
       "foilMarker": "Étoile foil"
     },
     "ocrFields": {

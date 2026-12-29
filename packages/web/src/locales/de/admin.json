@@ -1201,6 +1201,10 @@
         "name": "Repack-Duplikate",
         "description": "Repack-Presets können pro Pack eine feste Anzahl zusätzlicher Kopien jeder Karte erlauben."
       },
+      "yugiohEditionDetection": {
+        "name": "Yu-Gi-Oh-Auflagenerkennung",
+        "description": "Liest 1st Edition und Limited Edition aus dem Scanfoto. Benötigt Yu-Gi-Oh-Auflagen."
+      },
       "yugiohEditions": {
         "name": "Yu-Gi-Oh-Auflagen",
         "description": "Auflage einer Yu-Gi-Oh-Karte festlegen, mit TCGplayer-Preisen."

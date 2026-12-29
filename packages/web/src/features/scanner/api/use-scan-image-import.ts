@@ -38,6 +38,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useYugiohEditionDetection } from "@/features/scanner/api/use-yugioh-edition-detection";
 
 export function useScanImageImport(
   collectionGuid: string | undefined,
@@ -50,6 +51,7 @@ export function useScanImageImport(
   const { data: orgSettings } = useQuery(
     orgSettingsQueryOptions(activeOrg?.id),
   );
+  const isYugiohEditionDetectionEnabled = useYugiohEditionDetection();
   const [items, setItems] = useState<ScanImageImportItem[]>([]);
   const [isRunning, setIsRunning] = useState(false);
   const [hasHaltedOnFailure, setHasHaltedOnFailure] = useState(false);
@@ -77,6 +79,7 @@ export function useScanImageImport(
     gameKey: gameKey || undefined,
     gameFoilTypes: targetGame?.foilTypes ?? [],
     isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
+    isYugiohEditionDetectionEnabled,
   };
   const latestRef = useRef(latest);
   latestRef.current = latest;
@@ -115,6 +118,7 @@ export function useScanImageImport(
         gameKey: targetGameKey,
         gameFoilTypes,
         isFoilStarDetectionEnabled,
+        isYugiohEditionDetectionEnabled,
       } = latestRef.current;
       updateItem(item.id, { status: "identifying" });
       let sourceCanvas: HTMLCanvasElement | null = null;
@@ -184,8 +188,10 @@ export function useScanImageImport(
               isFoil: foilType != null || undefined,
               foilType: foilType ?? undefined,
               stamp:
-                detectedStampOf(outcome.matched?.diagnostics.stampDetection) ??
-                undefined,
+                detectedStampOf(
+                  outcome.matched?.diagnostics.stampDetection,
+                  isYugiohEditionDetectionEnabled,
+                ) ?? undefined,
               scannedAt,
               capturedImageUrl,
               alternativeMatches: outcome.alternativeMatches.length

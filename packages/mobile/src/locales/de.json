@@ -5500,6 +5500,10 @@
       "editionMarker": "Editionsmarkierung",
       "setCodeAndRegulationMark": "Set-Code und Regulierungszeichen",
       "firstEditionStamp": "1st-Edition-Stempel",
+      "firstEditionTrainerStamp": "1st-Edition-Stempel (Trainer)",
+      "firstEditionEnergyStamp": "1st-Edition-Stempel (Energie)",
+      "yugiohEditionBelowArt": "Yu-Gi-Oh-Auflage (unter dem Bild)",
+      "yugiohEditionBottom": "Yu-Gi-Oh-Auflage (unterer Rand)",
       "foilMarker": "Foil-Stern"
     },
     "ocrFields": {

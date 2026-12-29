@@ -7,7 +7,7 @@ import {
 import {
   FIRST_EDITION_STAMP,
   UNLIMITED_EDITION_STAMP,
-} from "../constants/card-stamps.constant";
+} from "../constants/yugioh-editions.constant";
 import {
   POKEMON_FINISH_BASE_LABELS,
   POKEMON_STANDARD_VARIANT_SIZE,

@@ -1201,6 +1201,10 @@
         "name": "Repack duplicates",
         "description": "Repack presets can allow a set number of extra copies per card in each pack."
       },
+      "yugiohEditionDetection": {
+        "name": "Yu-Gi-Oh edition detection",
+        "description": "Reads 1st Edition and Limited Edition from the scan photo. Needs Yu-Gi-Oh editions."
+      },
       "yugiohEditions": {
         "name": "Yu-Gi-Oh editions",
         "description": "Set a Yu-Gi-Oh card's edition, priced from TCGplayer."

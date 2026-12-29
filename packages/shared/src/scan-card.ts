@@ -20,7 +20,10 @@ export function resolveScanCard(
     isLightingFoilDetectionEnabled: input.isLightingFoilDetectionEnabled ?? false,
     isFoilStarDetectionEnabled: input.isFoilStarDetectionEnabled ?? false,
   });
-  const stamp = detectedStampOf(input.diagnostics?.stampDetection);
+  const stamp = detectedStampOf(
+    input.diagnostics?.stampDetection,
+    input.isYugiohEditionDetectionEnabled ?? false,
+  );
   const ruleCard = toRuleCard(card, {
     isFoil: foilType != null,
     foilType,

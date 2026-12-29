@@ -1,4 +1,4 @@
-import { FIRST_EDITION_STAMP } from "./card-stamps.constant";
+import { FIRST_EDITION_STAMP } from "./yugioh-editions.constant";
 import type {
   ConditionField,
   ConditionOperator,

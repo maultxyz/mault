@@ -8,6 +8,10 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "connectedSorters", planLimit: "connectedSorters" },
       { key: "games" },
       { key: "recognition" },
+      {
+        key: "yugiohEditionDetection",
+        releaseFlags: ["yugiohEditions", "yugiohEditionDetection"],
+      },
       { key: "phoneScanning" },
       { key: "desktopApp" },
       { key: "discordRichPresence", releaseFlags: ["discordRichPresence"] },

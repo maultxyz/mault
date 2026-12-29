@@ -1201,6 +1201,10 @@
         "name": "Doublons de repack",
         "description": "Les préréglages de repack peuvent autoriser un nombre fixe de copies supplémentaires de chaque carte par paquet."
       },
+      "yugiohEditionDetection": {
+        "name": "Détection des éditions Yu-Gi-Oh",
+        "description": "Lit 1st Edition et Limited Edition sur la photo scannée. Nécessite les éditions Yu-Gi-Oh."
+      },
       "yugiohEditions": {
         "name": "Éditions Yu-Gi-Oh",
         "description": "Définir l'édition d'une carte Yu-Gi-Oh, avec les prix TCGplayer."
