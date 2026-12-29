@@ -16,6 +16,7 @@ import { SHARE_PREVIEW_ROUTE_PATH } from "../../lib/constants/share-preview";
 import { getPublicApiBaseUrl, getWebUrl } from "../../lib/constants/urls";
 import type { SharePreviewRequest } from "../../lib/interfaces/share-preview";
 import { isOrgSubdomainHostname, orgProfilesOrigin, resolveOrgStorefront } from "../../lib/org-domains";
+import { rejectWhenVisitorRateLimited } from "../../lib/share-link-rate-limit";
 import { findPublicShareLinkTarget } from "../../lib/share-links";
 import { loadSharePreview } from "../../lib/share-preview";
 import { parseSharePreviewPath, renderSharePreviewHtml } from "../../lib/share-preview-html";
@@ -67,6 +68,8 @@ async function bareShareLinkPreviewRequest(
 export const sharePreviewRoute = new Hono<AppEnv>().get(
   `${SHARE_PREVIEW_ROUTE_PATH}/*`,
   async (c) => {
+    const rejection = rejectWhenVisitorRateLimited(c);
+    if (rejection) return rejection;
     const url = new URL(c.req.url);
     const prefixEnd = url.pathname.indexOf(SHARE_PREVIEW_ROUTE_PATH) + SHARE_PREVIEW_ROUTE_PATH.length;
     const sharePath = url.pathname.slice(prefixEnd);

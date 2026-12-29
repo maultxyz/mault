@@ -9,6 +9,7 @@ import { publicReadQuery } from "../../db";
 import { orgSettings } from "../../db/schema";
 import { brandedScanImageResponse } from "../../lib/branded-scan-image";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
+import { EDGE_CACHED_PUBLIC_READ_CACHE_CONTROL } from "../../lib/constants/http-caching";
 import { isOutsideRequestStorefront } from "../../lib/org-domains";
 import { PUBLIC_CARD_NOT_FOUND_MESSAGE } from "../../lib/constants/public-cards";
 import type { PublicCardBrowseRouteOptions } from "../../lib/interfaces/public-cards";
@@ -44,6 +45,7 @@ export function createPublicCardBrowseRoute({
   resolveScope,
   infoExtras,
   readsCache,
+  isEdgeCacheable,
 }: PublicCardBrowseRouteOptions) {
   const loadOnce = createSharedLoads<unknown>();
   const cached = async (
@@ -67,6 +69,12 @@ export function createPublicCardBrowseRoute({
     c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
 
   return new Hono<AppEnv>()
+    .use("*", async (c, next) => {
+      await next();
+      if (c.res.ok && !c.res.headers.has("Cache-Control") && isEdgeCacheable?.(c)) {
+        c.res.headers.set("Cache-Control", EDGE_CACHED_PUBLIC_READ_CACHE_CONTROL);
+      }
+    })
     .get("/", async (c) => {
       const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
