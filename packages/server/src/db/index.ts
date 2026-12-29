@@ -34,7 +34,7 @@ function createPool(
     allowExitOnIdle = false,
   }: { connectionTimeoutMs?: number; queryTimeoutMs?: number; allowExitOnIdle?: boolean } = {},
 ): Pool {
-  return new Pool({
+  const createdPool = new Pool({
     connectionString: process.env.DATABASE_URL!,
     ssl: process.env.DATABASE_SSL !== "false",
     max: maxConnections,
@@ -45,6 +45,11 @@ function createPool(
     keepAlive: true,
     keepAliveInitialDelayMillis: DB_KEEPALIVE_INITIAL_DELAY_MS,
   });
+  createdPool.on("error", () => undefined);
+  createdPool.on("connect", (client) => {
+    client.on("error", (error) => console.error("[db] Lost a database connection:", error.message));
+  });
+  return createdPool;
 }
 
 export const pool = createPool(parseInt(process.env.DB_POOL_MAX ?? "10"));

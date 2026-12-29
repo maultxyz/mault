@@ -20,4 +20,5 @@ paths:
 - `mobile-release.yml` builds iOS and Android (`platform` input); on master it also submits iOS to App Store Connect (store ids from environment variables), while Android is submitted to Google Play by hand. The mobile version is bumped by hand.
 - Published clients only work with mault.xyz: each app's server address is fixed at build time (`MAULT_DESKTOP_APP_URL`, `MOBILE_API_URL`, `MAULT_EXTENSION_DEV_URL`), never a runtime setting, and self-hosted pages don't offer the published apps. Self-hosters build their own.
 - Publishing identity is never committed (`MAULT_DESKTOP_APP_ID`, mobile bundle ids, `EAS_PROJECT_ID`, gitignored `packages/mobile/eas.json`).
+- `scripts/load-test.mjs` (`pnpm load-test --help`) sends only GET requests and refuses any remote instance whose version has no `-dev.` suffix; keep its app start in step with the requests Home sends.
 - Better Stack monitors are owned by `scripts/better-stack-uptime.mjs` (`pnpm uptime:sync`).
