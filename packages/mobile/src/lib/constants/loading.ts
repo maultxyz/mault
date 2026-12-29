@@ -32,9 +32,9 @@ const LOADING_LOGO_FLIP_KEYFRAMES: LoadingLogoKeyframe[] = [
 ];
 
 export const LOADING_LOGO_LAYERS: LoadingLogoLayer[] = [
-  { delayFraction: 0, boxHeight: 110, originX: "34%", originY: "75%", keyframes: LOADING_LOGO_HOP_KEYFRAMES },
-  { delayFraction: 110 / 1800, boxHeight: 110, originX: "57%", originY: "75%", keyframes: LOADING_LOGO_HOP_KEYFRAMES },
-  { delayFraction: 220 / 1800, boxHeight: 72, originX: "74%", originY: "58%", keyframes: LOADING_LOGO_FLIP_KEYFRAMES },
+  { delayFraction: 0, boxHeight: 100, originX: "30%", originY: "73%", keyframes: LOADING_LOGO_HOP_KEYFRAMES },
+  { delayFraction: 110 / 1800, boxHeight: 100, originX: "54%", originY: "73%", keyframes: LOADING_LOGO_HOP_KEYFRAMES },
+  { delayFraction: 220 / 1800, boxHeight: 65, originX: "74%", originY: "58%", keyframes: LOADING_LOGO_FLIP_KEYFRAMES },
 ];
 export const LOADING_LOGO_FOOTER_SIZE = 28;
 export const LOADING_LOGO_PAGE_SIZE = 56;

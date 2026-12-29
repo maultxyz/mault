@@ -114,7 +114,7 @@ export const maultWidgetLayout = (
       {logoUri ? (
         <Image
           uiImage={logoUri}
-          modifiers={[resizable(), aspectRatio({ ratio: 1.61, contentMode: "fit" }), frame({ height: 11 }), accessibilityHidden()]}
+          modifiers={[resizable(), aspectRatio({ ratio: 1.84, contentMode: "fit" }), frame({ height: 11 }), accessibilityHidden()]}
         />
       ) : null}
       {title ? <Text modifiers={[type("caption", "semibold"), foregroundStyle(ink), ...oneLine]}>{title}</Text> : null}

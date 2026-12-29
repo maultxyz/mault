@@ -168,6 +168,9 @@ export const PLAN_GATED_PATHS: readonly PlanGatedPath[] = [
   { pathPrefix: SETTINGS_PATHS.business, feature: "businessTools" },
 ];
 
+export const SIDEBAR_WIDTH_CLASS = { expanded: "w-52", collapsed: "w-10" } as const;
+export const SIDEBAR_WIDTH_TRANSITION_CLASS =
+  "transition-[width] duration-200 motion-reduce:transition-none";
 export const SIDEBAR_EXPANDED_BY_DEFAULT_MEDIA_QUERY = "(min-width: 80rem)";
 
 export const MOBILE_SWIPE_ACTION_WIDTH_PX = 88;
