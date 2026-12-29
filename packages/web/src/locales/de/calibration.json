@@ -290,7 +290,7 @@
       "dropFailed": "Die Karte konnte nicht ins unterste Fach geworfen werden.",
       "cardStuck": "Im ersten Modul steckt eine Karte fest. Entferne sie und starte erneut.",
       "feedFailed": "Die nächste Karte ist nicht angekommen. Prüfe den Einzug und versuche es erneut.",
-      "saveFailed": "Die gemessene Karte konnte nicht gespeichert werden. Prüfe die Verbindung und starte erneut."
+      "saveFailed": "Die letzte Karte konnte nicht gespeichert werden. Prüfe die Verbindung und starte erneut, um sie zu speichern."
     },
     "needMoreCards": "Miss mindestens {{count}} Karten jeder Art, um eine Empfehlung zu erhalten.",
     "resultsHeading": "Ergebnisse",
@@ -312,6 +312,39 @@
     "recommendationInUse": "Empfohlene Einstellungen aktiv",
     "clearSettings": "Einstellungen löschen",
     "unsavedNotice": "Die Einstellungen der Foil-Erkennung wurden geändert. Drücke auf der Kameraseite auf Speichern, um sie beim Scannen zu verwenden.",
+    "outdatedCards_one": "{{count}} frühere Karte zählt nicht, weil jetzt mehrere Fotos gemittelt werden. Miss sie erneut.",
+    "outdatedCards_other": "{{count}} frühere Karten zählen nicht, weil jetzt mehrere Fotos gemittelt werden. Miss sie erneut.",
+    "narrowing": {
+      "measuringAll": "Am schnellsten: erst {{count}} Foils, dann {{count}} Nicht-Foils. Danach werden nur die zwei besten Belichtungen gemessen.",
+      "narrowed": "Jetzt werden nur die besten Belichtungen gemessen: {{exposures}}."
+    },
+    "reusedCards": {
+      "label": "Karten aus einzelnen Spielen einbeziehen",
+      "used_one": "{{count}} Karte aus einzelnen Spielen zählt hier mit.",
+      "used_other": "{{count}} Karten aus einzelnen Spielen zählen hier mit.",
+      "leftOut_one": "{{count}} fehlt, weil sie bei anderen Belichtungen gemessen wurde.",
+      "leftOut_other": "{{count}} fehlen, weil sie bei anderen Belichtungen gemessen wurden."
+    },
+    "byGame": {
+      "label": "Kalibrieren für",
+      "generic": "Alle Spiele (allgemein)",
+      "withOwnSettings": "{{game}} (eigene Einstellungen)",
+      "useGeneric": "Allgemeine Einstellungen verwenden",
+      "genericColumn": "Allgemein",
+      "startOverDescription": "Löscht alle gemessenen Karten der oben gewählten Kalibrierung. Ihre Einstellungen und andere Spiele bleiben.",
+      "status": {
+        "generic": "Gilt für jedes Spiel ohne eigene Einstellungen.",
+        "own": "{{game}} nutzt auf diesem Sortierer eigene Einstellungen.",
+        "fallback": "{{game}} nutzt die allgemeinen Einstellungen, bis du eigene übernimmst.",
+        "none": "{{game}} hat noch keine Einstellungen, daher läuft die Foil-Prüfung nicht."
+      }
+    },
+    "colorShiftMap": {
+      "heading": "Farbänderungskarte von Karte {{number}}",
+      "help": "Helle Bereiche ändern zwischen den LEDs ihre Farbe. Dort ist das Foil.",
+      "map": "Farbänderungskarte von Karte {{number}}, heller bei stärkerer Farbänderung",
+      "regions": "Pokémon-Layout: Illustration {{art}}, unter der Illustration {{outsideArt}}"
+    },
     "log": {
       "heading": "Gemessene Karten",
       "help": "Entferne nur Karten aus dem falschen Stapel. Behalte übersehene Foils, sonst wirken die Ergebnisse zu gut.",

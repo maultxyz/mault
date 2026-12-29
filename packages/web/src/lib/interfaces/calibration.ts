@@ -13,12 +13,14 @@ import type {
   FeederTestFormValues,
   FirmwareLedState,
   FirmwareLedUpdate,
+  FoilColorShiftMap,
   FoilLightingCalibrationCard,
   FoilLightingCalibrationResult,
   FoilLightingCalibrationSample,
   FoilLightingExposureProfile,
   FoilLightingDetectionSettings,
   FoilLightingKey,
+  FoilLightingSettingsByGameKey,
   FoilLightingSettingsEvaluation,
   RgbaImage,
   SerialReply,
@@ -615,12 +617,16 @@ export interface FoilLightingSorter {
 
 export interface FoilLightingSettingsFormValues {
   foilLightingSettings: FoilLightingDetectionSettings | null;
+  foilLightingSettingsByGameKey: FoilLightingSettingsByGameKey;
 }
 
 export interface FoilLightingSettingsDraft {
   isEnabled: boolean;
-  savedSettings: FoilLightingDetectionSettings | null;
+  gameKey: string | null;
+  setGameKey: (gameKey: string | null) => void;
+  gameKeysWithOwnSettings: string[];
   settings: FoilLightingDetectionSettings | null;
+  settingsInUse: FoilLightingDetectionSettings | null;
   isDirty: boolean;
   isSaving: boolean;
   setSettings: (settings: FoilLightingDetectionSettings | null) => void;
@@ -636,6 +642,8 @@ export interface MeasureFoilLightingCardInput {
   drawCurrentFrame: () => void;
   ledBrightness: number;
   cameraExposures: readonly number[];
+  framesPerLed: number;
+  mapCameraExposure: number | null;
   scanCameraExposure: number | null;
   applyCameraExposure: ((cameraExposure: number) => Promise<void>) | null;
   waitMs: (durationMs: number) => Promise<void>;
@@ -646,6 +654,19 @@ export interface MeasureFoilLightingCardInput {
 export interface FoilLightingCardMeasurement {
   profilesByCameraExposure: FoilLightingExposureProfile[];
   cardImage: RgbaImage;
+  colorShiftMap: FoilColorShiftMap;
+}
+
+export interface FoilColorShiftMapPreviewData {
+  cardNumber: number;
+  photoUrl: string | null;
+  mapUrl: string | null;
+  artColorShift: number;
+  outsideArtColorShift: number;
+}
+
+export interface FoilColorShiftMapPreviewProps {
+  preview: FoilColorShiftMapPreviewData;
 }
 
 export interface FoilLightingCardRemovedChange {
@@ -654,6 +675,8 @@ export interface FoilLightingCardRemovedChange {
 }
 
 export interface FoilLightingCalibrationLogProps {
+  showsGames: boolean;
+  showsColorShiftMaps: boolean;
   cards: FoilLightingCalibrationCard[];
   recommendedSettings: FoilLightingDetectionSettings | null;
   onRemovedChange: (change: FoilLightingCardRemovedChange) => void;
@@ -663,6 +686,24 @@ export interface FoilLightingCalibrationCounts {
   foil: number;
   nonFoil: number;
   skipped: number;
+}
+
+export interface FoilLightingReusedCards {
+  usedCount: number;
+  leftOutCount: number;
+}
+
+export interface FoilLightingReusedCardsFieldProps {
+  isIncluded: boolean;
+  reusedCards: FoilLightingReusedCards;
+  disabled: boolean;
+  onIncludedChange: (isIncluded: boolean) => void;
+}
+
+export interface FoilLightingGameSelectProps {
+  draft: FoilLightingSettingsDraft;
+  disabled: boolean;
+  onGameKeyChange: (gameKey: string | null) => void;
 }
 
 export interface FoilLightingCalibrationProps {
@@ -803,6 +844,7 @@ export interface RunFoilLightingStackInput {
   feedFirstCard: () => Promise<FoilLightingNextCardOutcome>;
   measureCard: () => Promise<FoilLightingCalibrationStatus>;
   dropCardAndFeedNext: () => Promise<FoilLightingNextCardOutcome>;
+  finishSavingCard: () => Promise<boolean>;
   isStopRequested: () => boolean;
 }
 

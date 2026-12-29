@@ -3,8 +3,12 @@ import {
   FOIL_FINISH_LABEL,
 } from "./constants/card-export.constant";
 import { cardIsKnownToLackFinish, finishFamily, scanFoilType } from "./card-finishes";
+import { finishFromFoilRegion } from "./foil-color-shift-map";
 import type { CardFinish, PlayingCard } from "./interfaces/card.interface";
-import type { ScanFoilTypeInput } from "./interfaces/foil-detection.interface";
+import type {
+  FoilDetection,
+  ScanFoilTypeInput,
+} from "./interfaces/foil-detection.interface";
 
 export function detectedFoilFamily(
   card: PlayingCard,
@@ -65,6 +69,15 @@ export function comesInFoilAndPlain(card: PlayingCard): boolean {
   return !card.hasNoFoilPrinting && !card.foilOnlyFoilType;
 }
 
+export function needsFoilReview(
+  card: PlayingCard | null | undefined,
+  foilDetection: FoilDetection | null | undefined,
+): boolean {
+  return (
+    foilDetection?.isUncertain === true && !!card && comesInFoilAndPlain(card)
+  );
+}
+
 export function resolveScanFoilType({
   card,
   sessionFoilType,
@@ -74,6 +87,7 @@ export function resolveScanFoilType({
   printedFoilMarker,
   isLightingFoilDetectionEnabled = false,
   isFoilStarDetectionEnabled,
+  orientation = "upright",
 }: ScanFoilTypeInput): string | null {
   const isFoilDetected =
     !card.hasNoFoilPrinting &&
@@ -81,6 +95,14 @@ export function resolveScanFoilType({
       foilDetection?.method === "colorShift" &&
       foilDetection.isFoilDetected === true) ||
       (isFoilStarDetectionEnabled && printedFoilMarker?.marker === "star"));
+  const finishFromRegion =
+    isLightingFoilDetectionEnabled &&
+    !sessionFoilType &&
+    foilDetection?.method === "colorShift" &&
+    (card.foilOnlyFoilType || isFoilDetected)
+      ? finishFromFoilRegion(card, gameKey, foilDetection, orientation)
+      : null;
+  if (finishFromRegion) return scanFoilType(card, finishFromRegion);
   if (sessionFoilType || card.foilOnlyFoilType || !isFoilDetected) {
     return scanFoilType(card, sessionFoilType);
   }

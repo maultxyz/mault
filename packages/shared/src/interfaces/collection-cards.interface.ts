@@ -174,6 +174,7 @@ export type CardSortDirection = "asc" | "desc";
 export interface CollectionCardScanImageUrls {
   capturedImageUrl?: string;
   capturedBackImageUrl?: string;
+  foilMapImageUrl?: string;
 }
 
 export interface CollectionCardDetails {

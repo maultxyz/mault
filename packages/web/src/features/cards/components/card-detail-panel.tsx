@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/tooltip";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Label } from "@/components/ui/label";
+import { FoilReviewPrompt } from "@/features/cards/components/foil-review-prompt";
 import { FinishChoicePrompt } from "@/features/cards/components/finish-choice-prompt";
 import { TokenBackPrompt } from "@/features/cards/components/token-back-prompt";
 import { useCardPricing } from "@/features/business/api/use-business";
@@ -331,6 +332,7 @@ export function CardDetailPanel({
   const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
   const showsFinishPrompts = useFeatureFlag("finishChoicePrompts");
   const showsTokenBackPrompts = useFeatureFlag("tokenBackChoices");
+  const showsFoilReviewPrompts = useFeatureFlag("foilReadingChecks");
   const areRouteReasonsEnabled = useFeatureFlag("routeReasons");
   const isCardPrintingsTableEnabled = useFeatureFlag("cardPrintingsTable");
   const binNumber = binNumberWhileInBin({
@@ -1762,6 +1764,18 @@ export function CardDetailPanel({
               onChoose={(finish) => setCardFoilType(scanId, finish)}
             />
           )}
+          {showsFoilReviewPrompts &&
+            scanId &&
+            lowConfidenceMatch &&
+            !isReviewed &&
+            !editing &&
+            !isShowingActivity && (
+              <FoilReviewPrompt
+                collectionGuid={collection?.guid}
+                scanId={scanId}
+                card={currentCard}
+              />
+            )}
           {showsTokenBackPrompts && scanId && !editing && !isShowingActivity && (
             <TokenBackPrompt
               key={`token-back-${scanId}`}

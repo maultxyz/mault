@@ -19,6 +19,7 @@ export function resolveScanCard(
     printedFoilMarker: input.diagnostics?.printedFoilMarker,
     isLightingFoilDetectionEnabled: input.isLightingFoilDetectionEnabled ?? false,
     isFoilStarDetectionEnabled: input.isFoilStarDetectionEnabled ?? false,
+    orientation: input.diagnostics?.orientation,
   });
   const stamp = detectedStampOf(input.diagnostics?.stampDetection);
   const ruleCard = toRuleCard(card, {

@@ -1166,9 +1166,21 @@
         "name": "Calibrage de la détection foil",
         "description": "Trouve les meilleurs réglages de la vérification foil par LED pour chaque trieur avec des piles foil et non foil."
       },
+      "foilReadingChecks": {
+        "name": "Mesure foil soignée",
+        "description": "Moyenne plusieurs photos par LED et signale les foils incertains. Nécessite un nouveau calibrage."
+      },
+      "foilLightingCalibrationByGame": {
+        "name": "Calibrage foil par jeu",
+        "description": "Garde des réglages de vérification foil par jeu. Les autres utilisent les réglages génériques."
+      },
       "foilCalibrationWizard": {
         "name": "Assistant de calibrage foil",
         "description": "Guide pas à pas dans le calibrage de la détection foil."
+      },
+      "foilColorShiftMap": {
+        "name": "Carte des variations de couleur foil",
+        "description": "Distingue Holo et Reverse Holo Pokémon par la zone foil. Nécessite la détection foil par LED."
       },
       "foilLightingDetection": {
         "name": "Détection des foils par variation de couleur LED",

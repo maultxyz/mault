@@ -6,10 +6,13 @@ import { WorkingGlow } from "@/components/working-glow";
 import { useFoilLightingCalibration } from "@/features/calibration/api/use-foil-lighting-calibration";
 import { useMirroredCanvas } from "@/features/calibration/api/use-mirrored-canvas";
 import { FoilCalibrationWizard } from "@/features/calibration/components/foil-calibration-wizard";
+import { FoilColorShiftMapPreview } from "@/features/calibration/components/foil-color-shift-map-preview";
 import { FoilLightingCalibrationLog } from "@/features/calibration/components/foil-lighting-calibration-log";
 import { FoilLightingCalibrationResults } from "@/features/calibration/components/foil-lighting-calibration-results";
 import { FoilLightingCalibrationStack } from "@/features/calibration/components/foil-lighting-calibration-stack";
 import { FoilLightingExposurePicker } from "@/features/calibration/components/foil-lighting-exposure-picker";
+import { FoilLightingGameSelect } from "@/features/calibration/components/foil-lighting-game-select";
+import { FoilLightingReusedCardsField } from "@/features/calibration/components/foil-lighting-reused-cards-field";
 import { FoilLightingStrictnessField } from "@/features/calibration/components/foil-lighting-strictness-field";
 import { foilCalibrationReadinessChecks } from "@/features/calibration/lib/foil-calibration-wizard";
 import { formatCameraExposure } from "@/features/calibration/lib/foil-lighting-calibration";
@@ -21,6 +24,8 @@ import {
 import type { FoilCalibrationView, FoilLightingCalibrationProps } from "@/lib/interfaces/calibration";
 import {
   FIRMWARE_FEATURE_MIN_VERSIONS,
+  FOIL_LIGHTING_CALIBRATION_NARROWED_EXPOSURE_COUNT,
+  FOIL_LIGHTING_CALIBRATION_NARROWING_CARDS_PER_FINISH,
   evaluateFoilColorShiftSettings,
   foilLightingSharedCameraExposures,
   optimizeFoilColorShiftSettings,
@@ -35,9 +40,11 @@ export function FoilLightingCalibration({
   canCapture,
   draft,
 }: FoilLightingCalibrationProps) {
-  const { t } = useTranslation("calibration");
+  const { t, i18n } = useTranslation("calibration");
   const [isConfirmingStartOver, setIsConfirmingStartOver] = useState(false);
   const isWizardEnabled = useFeatureFlag("foilCalibrationWizard");
+  const showsColorShiftMap = useFeatureFlag("foilColorShiftMap");
+  const isCalibratedByGame = useFeatureFlag("foilLightingCalibrationByGame");
   const [chosenView, setChosenView] = useState<FoilCalibrationView | null>(null);
   const livePreviewRef = useMirroredCanvas(canvasRef);
   const {
@@ -48,12 +55,21 @@ export function FoilLightingCalibration({
     samples,
     counts,
     cardNumberBeingMeasured,
+    colorShiftMapPreview,
     status,
     activeLighting,
     activeCameraExposure,
     cameraExposures,
     chosenCameraExposures,
+    isChoosingCameraExposures,
+    narrowedCameraExposures,
     setChosenCameraExposures,
+    hasOwnCards,
+    hasReusableCards,
+    includesReusedCards,
+    setIncludesReusedCards,
+    reusedCards,
+    outdatedCardCount,
     isCardsLoaded,
     isCardsLoadFailed,
     reloadCards,
@@ -63,11 +79,13 @@ export function FoilLightingCalibration({
     isStopRequested,
     runStack,
     requestStop,
+    forgetRun,
     startOver,
   } = useFoilLightingCalibration(
     canvasRef,
     drawCurrentFrame,
-    draft.settings,
+    draft.settingsInUse,
+    draft.gameKey,
   );
 
   const isRunning = runningFinish !== null;
@@ -124,6 +142,19 @@ export function FoilLightingCalibration({
           status === "hopperEmpty"
         ? t(`foilLightingCalibration.status.${status}`)
         : null;
+  const exposureText =
+    !isChoosingCameraExposures ||
+    cameraExposures.length <= FOIL_LIGHTING_CALIBRATION_NARROWED_EXPOSURE_COUNT
+      ? null
+      : narrowedCameraExposures.length > 0
+        ? t("foilLightingCalibration.narrowing.narrowed", {
+            exposures: new Intl.ListFormat(i18n.language).format(
+              narrowedCameraExposures.map(formatCameraExposure),
+            ),
+          })
+        : t("foilLightingCalibration.narrowing.measuringAll", {
+            count: FOIL_LIGHTING_CALIBRATION_NARROWING_CARDS_PER_FINISH,
+          });
 
   return (
     <>
@@ -147,6 +178,12 @@ export function FoilLightingCalibration({
               </p>
             )}
           </div>
+
+          {isCardsLoaded && isCameraExposureLocked && exposureText && (
+            <p role="status" className="text-xs text-foreground/70">
+              {exposureText}
+            </p>
+          )}
 
           {view === "details" && (
             <>
@@ -209,7 +246,7 @@ export function FoilLightingCalibration({
                   })}
                 </p>
               )}
-              {(cards.length > 0 || counts.skipped > 0) && (
+              {(hasOwnCards || counts.skipped > 0) && (
                 <Button
                   type="button"
                   variant="ghost"
@@ -226,6 +263,31 @@ export function FoilLightingCalibration({
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 md:gap-3">
+          {isCalibratedByGame && (
+            <FoilLightingGameSelect
+              draft={draft}
+              disabled={isRunning || isDeletingCards}
+              onGameKeyChange={(gameKey) => {
+                forgetRun();
+                draft.setGameKey(gameKey);
+              }}
+            />
+          )}
+          {isCalibratedByGame && hasReusableCards && (
+            <FoilLightingReusedCardsField
+              isIncluded={includesReusedCards}
+              reusedCards={reusedCards}
+              disabled={isRunning}
+              onIncludedChange={setIncludesReusedCards}
+            />
+          )}
+          {outdatedCardCount > 0 && (
+            <Callout>
+              {t("foilLightingCalibration.outdatedCards", {
+                count: outdatedCardCount,
+              })}
+            </Callout>
+          )}
           {isCardsLoadFailed && (
             <Callout
               variant="error"
@@ -252,6 +314,7 @@ export function FoilLightingCalibration({
           )}
           {view === "wizard" && isCardsLoaded && (
             <FoilCalibrationWizard
+              key={draft.gameKey}
               readiness={readiness}
               counts={counts}
               runningFinish={runningFinish}
@@ -266,6 +329,9 @@ export function FoilLightingCalibration({
               onStop={requestStop}
               onShowDetails={() => setChosenView("details")}
             />
+          )}
+          {showsColorShiftMap && colorShiftMapPreview && (
+            <FoilColorShiftMapPreview preview={colorShiftMapPreview} />
           )}
           {view === "details" && (
             <>
@@ -304,6 +370,8 @@ export function FoilLightingCalibration({
               )}
               {cards.length > 0 && (
                 <FoilLightingCalibrationLog
+                  showsGames={draft.gameKey === null}
+                  showsColorShiftMaps={showsColorShiftMap}
                   cards={cards}
                   recommendedSettings={recommendation?.settings ?? null}
                   onRemovedChange={setCardRemoved}
@@ -317,7 +385,11 @@ export function FoilLightingCalibration({
         open={isConfirmingStartOver}
         onOpenChange={setIsConfirmingStartOver}
         title={t("foilLightingCalibration.startOverTitle")}
-        description={t("foilLightingCalibration.startOverDescription")}
+        description={t(
+          isCalibratedByGame
+            ? "foilLightingCalibration.byGame.startOverDescription"
+            : "foilLightingCalibration.startOverDescription",
+        )}
         confirmLabel={t("foilLightingCalibration.startOverConfirm")}
         cancelLabel={t("foilLightingCalibration.cancel")}
         destructive

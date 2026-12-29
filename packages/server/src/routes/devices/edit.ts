@@ -21,6 +21,7 @@ import {
 import {
   loadDeviceFieldFlags,
   parseFoilLightingSettings,
+  parseFoilLightingSettingsByGameKey,
   toDevice,
   withFlaggedDeviceFields,
 } from "./shared";
@@ -56,6 +57,7 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
       testOnConnect?: boolean;
       ledBrightness?: number;
       foilLightingSettings?: unknown;
+      foilLightingSettingsByGameKey?: unknown;
     }>();
     const deviceFieldFlags = await loadDeviceFieldFlags(c);
     const ledBrightness =
@@ -68,10 +70,17 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
     const foilLightingSettings = isChangingFoilLightingSettings
       ? parseFoilLightingSettings(body.foilLightingSettings)
       : null;
+    const isChangingFoilLightingSettingsByGameKey =
+      deviceFieldFlags.isFoilLightingCalibrationByGameEnabled &&
+      "foilLightingSettingsByGameKey" in body;
+    const foilLightingSettingsByGameKey = isChangingFoilLightingSettingsByGameKey
+      ? parseFoilLightingSettingsByGameKey(body.foilLightingSettingsByGameKey)
+      : null;
     if (
-      isChangingFoilLightingSettings &&
-      body.foilLightingSettings !== null &&
-      !foilLightingSettings
+      (isChangingFoilLightingSettings &&
+        body.foilLightingSettings !== null &&
+        !foilLightingSettings) ||
+      (isChangingFoilLightingSettingsByGameKey && !foilLightingSettingsByGameKey)
     ) {
       return c.json(
         { success: false, message: "Invalid foil lighting settings." },
@@ -192,6 +201,9 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
         foilLightingSettings: isChangingFoilLightingSettings
           ? foilLightingSettings
           : device.foilLightingSettings,
+        foilLightingSettingsByGameKey: isChangingFoilLightingSettingsByGameKey
+          ? foilLightingSettingsByGameKey
+          : device.foilLightingSettingsByGameKey,
         moduleCount:
           "moduleCount" in body && body.moduleCount != null
             ? Math.min(

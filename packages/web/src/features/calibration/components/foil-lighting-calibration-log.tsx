@@ -3,6 +3,7 @@ import { ScanPhoto } from "@/components/scan-photo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { isReadAsOtherFinish } from "@/features/calibration/lib/foil-lighting-calibration";
+import { gamesQueryOptions } from "@/features/games/api/games";
 import { FOIL_LIGHTING_CALIBRATION_LOG_COLLAPSED_COUNT } from "@/lib/constants/calibration";
 import type { FoilLightingCalibrationLogProps } from "@/lib/interfaces/calibration";
 import { cn } from "@/lib/utils";
@@ -12,10 +13,13 @@ import {
   IconChevronUp,
   IconTrash,
 } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function FoilLightingCalibrationLog({
+  showsGames,
+  showsColorShiftMaps,
   cards,
   recommendedSettings,
   onRemovedChange,
@@ -24,13 +28,18 @@ export function FoilLightingCalibrationLog({
   const headingId = useId();
   const listId = useId();
   const [isShowingAllCards, setIsShowingAllCards] = useState(false);
-  const misreadCardNumbers = useMemo(
+  const { data: games = [] } = useQuery(gamesQueryOptions);
+  const cardLabelOf = (cardNumber: number, gameKey?: string | null) =>
+    gameKey && showsGames
+      ? `${cardNumber} (${games.find(({ key }) => key === gameKey)?.name ?? gameKey})`
+      : String(cardNumber);
+  const misreadCardGuids = useMemo(
     () =>
       new Set(
         recommendedSettings
           ? cards
               .filter((card) => isReadAsOtherFinish(card, recommendedSettings))
-              .map(({ cardNumber }) => cardNumber)
+              .map(({ guid }) => guid)
           : [],
       ),
     [cards, recommendedSettings],
@@ -54,6 +63,9 @@ export function FoilLightingCalibrationLog({
           <InfoTooltip
             description={[
               t("foilLightingCalibration.log.help"),
+              ...(showsColorShiftMaps
+                ? [t("foilLightingCalibration.colorShiftMap.help")]
+                : []),
               t("foilLightingCalibration.keptNotice"),
             ].join(" ")}
           />
@@ -69,18 +81,33 @@ export function FoilLightingCalibrationLog({
         id={listId}
         className="grid border-t sm:grid-cols-2 sm:gap-x-6 2xl:grid-cols-3"
       >
-        {shownCards.map(({ guid, cardNumber, isRemoved, isFoil, thumbnailUrl }) => (
+        {shownCards.map(({ guid, gameKey, cardNumber, isRemoved, isFoil, thumbnailUrl, colorShiftMapUrl }) => (
           <li
             key={guid}
             className="flex items-center gap-2 border-b py-1.5"
           >
-            <div className={cn("w-12 shrink-0", isRemoved && "opacity-40")}>
+            <div
+              className={cn(
+                "flex shrink-0 gap-1",
+                isRemoved && "opacity-40",
+              )}
+            >
               <ScanPhoto
                 src={thumbnailUrl}
                 alt={t("foilLightingCalibration.log.photo", {
-                  number: cardNumber,
+                  number: cardLabelOf(cardNumber, gameKey),
                 })}
+                className={showsColorShiftMaps ? "w-20" : "w-12"}
               />
+              {showsColorShiftMaps && colorShiftMapUrl && (
+                <ScanPhoto
+                  src={colorShiftMapUrl}
+                  alt={t("foilLightingCalibration.colorShiftMap.map", {
+                    number: cardLabelOf(cardNumber, gameKey),
+                  })}
+                  className="w-20"
+                />
+              )}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span
@@ -89,7 +116,9 @@ export function FoilLightingCalibrationLog({
                   isRemoved && "text-foreground/70 line-through",
                 )}
               >
-                {t("foilLightingCalibration.log.card", { number: cardNumber })}
+                {t("foilLightingCalibration.log.card", {
+                  number: cardLabelOf(cardNumber, gameKey),
+                })}
               </span>
               <div className="flex flex-wrap gap-1">
                 <Badge variant="secondary">
@@ -102,7 +131,7 @@ export function FoilLightingCalibrationLog({
                     {t("foilLightingCalibration.log.removed")}
                   </Badge>
                 )}
-                {misreadCardNumbers.has(cardNumber) && (
+                {misreadCardGuids.has(guid) && (
                   <Badge variant="warning">
                     {t(
                       `foilLightingCalibration.log.readAs.${isFoil ? "nonFoil" : "foil"}`,
@@ -116,7 +145,7 @@ export function FoilLightingCalibrationLog({
               variant="ghost"
               aria-label={t(
                 `foilLightingCalibration.log.${isRemoved ? "putBackCard" : "removeCard"}`,
-                { number: cardNumber },
+                { number: cardLabelOf(cardNumber, gameKey) },
               )}
               onClick={() =>
                 onRemovedChange({ cardGuid: guid, isRemoved: !isRemoved })

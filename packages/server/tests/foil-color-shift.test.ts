@@ -277,7 +277,9 @@ test("a kept calibration card must carry colour shifts for every LED pair and a 
   };
   assert.equal(newFoilLightingCalibrationCardSchema.safeParse(card).success, true);
   assert.equal(newFoilLightingCalibrationCardSchema.safeParse({ ...card, thumbnailUrl: null }).success, true);
+  assert.equal(newFoilLightingCalibrationCardSchema.safeParse({ ...card, colorShiftMapUrl: card.thumbnailUrl }).success, true);
   for (const invalid of [
+    { ...card, colorShiftMapUrl: "https://example.com/map.jpg" },
     { ...card, thumbnailUrl: "https://example.com/card.jpg" },
     { ...card, profilesByCameraExposure: [] },
     { ...card, ...sample(true, { [EXPOSURE]: [0.05] }) },

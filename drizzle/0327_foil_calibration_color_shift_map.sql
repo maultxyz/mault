@@ -1,0 +1,1 @@
+ALTER TABLE "foil_lighting_calibration_cards" ADD COLUMN "color_shift_map_url" text;

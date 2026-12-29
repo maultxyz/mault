@@ -46,6 +46,7 @@ import type {
   ReviewGridAttributes,
   ReviewGridCard,
   ScannedCard,
+  ScanOrientation,
   ScanTimelineBlock,
   ScanTimelineGrouping,
   UnmatchedExportCard,
@@ -76,6 +77,12 @@ export interface CardTileCaptionProps {
   isRarityDecorative?: boolean;
   stacksPrices?: boolean;
   className?: string;
+}
+
+export interface FoilReviewPromptProps {
+  collectionGuid: string | undefined;
+  scanId: string;
+  card: PlayingCard | null | undefined;
 }
 
 export interface FinishChoicePromptProps {
@@ -711,6 +718,13 @@ export interface CardTechnicalDetailsProps {
   isReviewed?: boolean;
 }
 
+export interface ScanFoilMapProps {
+  collectionGuid: string | undefined;
+  scanId: string;
+  cardName: string;
+  orientation: ScanOrientation;
+}
+
 export interface ScanDiagnosticsProps {
   diagnostics: MatchedScanDiagnostics;
 }
@@ -1306,6 +1320,7 @@ export interface ReviewQueueRowProps {
 export interface ScanImageUrls {
   capturedImageUrl?: string;
   capturedBackImageUrl?: string;
+  foilMapImageUrl?: string;
 }
 
 export interface UseCardDetailMoveActionsOptions {

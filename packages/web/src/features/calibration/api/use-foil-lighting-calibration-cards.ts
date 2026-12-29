@@ -17,7 +17,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-export function useFoilLightingCalibrationCards() {
+export function useFoilLightingCalibrationCards(gameKey: string | null) {
   const { t } = useTranslation("calibration");
   const { activeOrg } = useOrg();
   const deviceGuid = useDevice()?.guid;
@@ -32,13 +32,17 @@ export function useFoilLightingCalibrationCards() {
   const saveCard = useCallback(
     async (card: NewFoilLightingCalibrationCard) => {
       if (!deviceGuid) throw new Error("No sorter is selected.");
-      const saved = await saveFoilLightingCalibrationCard(deviceGuid, card);
+      const saved = await saveFoilLightingCalibrationCard(
+        deviceGuid,
+        gameKey,
+        card,
+      );
       queryClient.setQueryData<FoilLightingCalibrationCard[]>(
         queryKey,
         (cards = []) => [...cards, saved],
       );
     },
-    [deviceGuid, queryClient, queryKey],
+    [deviceGuid, gameKey, queryClient, queryKey],
   );
 
   const writeRemoved = (cardGuid: string, isRemoved: boolean) =>
@@ -60,8 +64,12 @@ export function useFoilLightingCalibrationCards() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: () => deleteFoilLightingCalibrationCards(deviceGuid!),
-    onSuccess: () => queryClient.setQueryData(queryKey, []),
+    mutationFn: () => deleteFoilLightingCalibrationCards(deviceGuid!, gameKey),
+    onSuccess: () =>
+      queryClient.setQueryData<FoilLightingCalibrationCard[]>(
+        queryKey,
+        (cards) => cards?.filter((card) => (card.gameKey ?? null) !== gameKey),
+      ),
     onError: () => {
       toast.error(t("foilLightingCalibration.cardChangeFailed"));
     },

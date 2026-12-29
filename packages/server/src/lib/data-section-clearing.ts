@@ -14,6 +14,7 @@ import { AUDIT_ACTIONS_READ_BY_OTHER_FEATURES } from "./constants/audit";
 import { DATA_SECTION_CLEARING_BATCH_SIZE } from "./constants/data-sections";
 import { deleteObjectsAndWait } from "./object-storage";
 import { purgeAllDeletedItemsNow } from "./permanent-deletes";
+import { foilMapKeysOf } from "./scan-images";
 
 const sectionsBeingCleared = new Set<DataSectionKey>();
 
@@ -64,7 +65,10 @@ async function clearScanPhotos(): Promise<void> {
         .flatMap((row) => [row.front_key, row.back_key])
         .filter((key): key is string => !!key);
       const usedElsewhere = await keysStillUsedElsewhere(keys);
-      await deleteObjectsAndWait(keys.filter((key) => !usedElsewhere.has(key)));
+      await deleteObjectsAndWait([
+        ...keys.filter((key) => !usedElsewhere.has(key)),
+        ...foilMapKeysOf(keys),
+      ]);
     }
   }
 }

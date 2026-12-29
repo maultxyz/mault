@@ -1,7 +1,9 @@
 import {
   decideReviewAutoCheck,
+  needsFoilReview,
   needsTokenBackChoice,
   type CardsReviewedEvent,
+  type FoilDetection,
   type PlayingCard,
   type ReviewAutoCheckDecision,
   type ReviewAutoCheckOutcome,
@@ -58,6 +60,7 @@ async function loadUnreviewedRows(
       cardId: collectionCards.cardId,
       cardLang: collectionCards.cardLang,
       stamp: collectionCards.stamp,
+      foilDetection: sql<FoilDetection | null>`${collectionCards.diagnostics} -> 'foilDetection'`,
       card: collectionCards.card,
       alternativeMatches: collectionCards.alternativeMatches,
       gameKey: games.key,
@@ -169,8 +172,12 @@ async function reidentifyRows(
   return checked;
 }
 
-async function withUnpairedTokensUnsure(
+async function withOpenQuestionsUnsure(
   checked: CheckedReviewAutoCheckRow[],
+  {
+    keepsUnpairedTokensForReview,
+    keepsUncertainFoilsForReview,
+  }: ReviewAutoCheckRequestContext,
 ): Promise<CheckedReviewAutoCheckRow[]> {
   const cards = await hydrateSavedCards(
     checked.map(({ row }) => ({ gameKey: row.gameKey, lang: row.lang, card: row.card })),
@@ -178,7 +185,10 @@ async function withUnpairedTokensUnsure(
   );
   return checked.map((entry, index) =>
     entry.decision.verdict === "confirmed" &&
-    needsTokenBackChoice({ card: cards[index], stamp: entry.row.stamp })
+    ((keepsUnpairedTokensForReview &&
+      needsTokenBackChoice({ card: cards[index], stamp: entry.row.stamp })) ||
+      (keepsUncertainFoilsForReview &&
+        needsFoilReview(cards[index], entry.row.foilDetection)))
       ? { ...entry, decision: UNSURE_DECISION }
       : entry,
   );
@@ -266,9 +276,10 @@ export async function autoCheckReviewCards(
       loadUnreviewedRows(tx, request),
     );
     const reidentified = await reidentifyRows(rows, rowInputsFromClient(request));
-    const checked = request.keepsUnpairedTokensForReview
-      ? await withUnpairedTokensUnsure(reidentified)
-      : reidentified;
+    const checked =
+      request.keepsUnpairedTokensForReview || request.keepsUncertainFoilsForReview
+        ? await withOpenQuestionsUnsure(reidentified, request)
+        : reidentified;
     const suggestedAlternatives = new Map<string, PlayingCard[] | null>();
     for (const { row, decision } of checked) {
       if (decision.verdict !== "different" || !decision.suggestion?.card)

@@ -107,6 +107,95 @@ test("takes the unlit picture first, then lights each detection LED alone, sendi
   );
 });
 
+test("averages as many new frames per lighting as the calibration did", async () => {
+  const { input, captureCount } = fixture({ cameraFollowsLeds: true });
+  input.detectionSettings = { ...DETECTION_SETTINGS, framesPerLed: 4 };
+  assert.equal((await executeScanFoilLighting(input))?.method, "colorShift");
+  assert.equal(captureCount(), 1 + STATE_COUNT * (2 + 3));
+});
+
+test("a camera that repeats its frame never holds up the averaging", async () => {
+  const { input } = fixture({ cameraFollowsLeds: false });
+  input.detectionSettings = { ...DETECTION_SETTINGS, framesPerLed: 4 };
+  assert.equal((await executeScanFoilLighting(input))?.isFoilDetected, false);
+});
+
+function tintedFixture(redByReading: number[]) {
+  const { input } = fixture({ cameraFollowsLeds: true });
+  const updates: FirmwareLedUpdate[] = [];
+  let readingCount = 0;
+  let litLed = 0;
+  let captureCount = 0;
+  const scanLeds = Array.from({ length: LEDS_PER_STRIP }, () => true);
+  return {
+    readingCount: () => readingCount,
+    input: {
+      ...input,
+      checksUncertainReadings: true,
+      readLedStates: async () => {
+        readingCount++;
+        scanLeds.fill(true);
+        return input.readLedStates();
+      },
+      sendLedUpdate: async (update: FirmwareLedUpdate) => {
+        updates.push(update);
+        if (update.led !== undefined) scanLeds[update.led - 1] = update.on === true;
+        litLed = scanLeds.filter(Boolean).length === 1 ? scanLeds.indexOf(true) + 1 : 0;
+      },
+      captureCard: async () => {
+        const isUnlit = scanLeds.every((isOn) => !isOn);
+        const image = cardImage(isUnlit ? 0 : 120, ++captureCount % 2);
+        const red = redByReading[Math.min(Math.max(readingCount, 1), redByReading.length) - 1];
+        if (litLed === 5) for (let i = 64; i < image.data.length; i += 4) image.data[i] = red;
+        return image;
+      },
+    } satisfies ScanFoilLightingInput,
+  };
+}
+
+async function readingAt(red: number): Promise<number> {
+  const { input } = tintedFixture([red]);
+  const detection = await executeScanFoilLighting({ ...input, checksUncertainReadings: false });
+  return detection?.colorShiftMeasurement?.meanColorShift ?? 0;
+}
+
+test("a reading near the threshold is taken again and flagged when it stays unclear", async () => {
+  const threshold = (await readingAt(160)) * 1.05;
+  const unclear = tintedFixture([160]);
+  const detection = await executeScanFoilLighting({
+    ...unclear.input,
+    detectionSettings: { ...DETECTION_SETTINGS, colorShiftThreshold: threshold },
+  });
+  assert.equal(unclear.readingCount(), 2);
+  assert.equal(detection?.isUncertain, true);
+
+  const settled = tintedFixture([160, 250]);
+  const secondOpinion = await executeScanFoilLighting({
+    ...settled.input,
+    detectionSettings: { ...DETECTION_SETTINGS, colorShiftThreshold: threshold },
+  });
+  assert.equal(settled.readingCount(), 2);
+  assert.equal(secondOpinion?.isUncertain, undefined);
+  assert.equal(secondOpinion?.isFoilDetected, true);
+});
+
+test("a clear reading, or the check switched off, is measured once", async () => {
+  const reading = await readingAt(160);
+  const clear = tintedFixture([160]);
+  await executeScanFoilLighting({
+    ...clear.input,
+    detectionSettings: { ...DETECTION_SETTINGS, colorShiftThreshold: reading / 2 },
+  });
+  assert.equal(clear.readingCount(), 1);
+  const off = tintedFixture([160]);
+  await executeScanFoilLighting({
+    ...off.input,
+    checksUncertainReadings: false,
+    detectionSettings: { ...DETECTION_SETTINGS, colorShiftThreshold: reading },
+  });
+  assert.equal(off.readingCount(), 1);
+});
+
 test("waits the full settle time when the picture never changes", async () => {
   const { input, captureCount } = fixture({ cameraFollowsLeds: false });
   const detection = await executeScanFoilLighting(input);

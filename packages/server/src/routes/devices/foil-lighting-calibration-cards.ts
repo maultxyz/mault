@@ -1,10 +1,11 @@
 import {
   FOIL_LIGHTING_CALIBRATION_MAX_CARDS_PER_SORTER,
+  foilLightingGameKeySchema,
   newFoilLightingCalibrationCardSchema,
   type FoilLightingCalibrationCard,
 } from "@magic-vault/shared";
-import { and, asc, count, eq } from "drizzle-orm";
-import { Hono } from "hono";
+import { and, asc, count, eq, isNull } from "drizzle-orm";
+import { Hono, type Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { authQuery } from "../../db";
 import { foilLightingCalibrationCards } from "../../db/schema";
@@ -21,12 +22,30 @@ import {
 import { loadDeviceFieldFlags } from "./shared";
 
 const requireFoilLightingCalibration = createMiddleware<AppEnv>(async (c, next) => {
-  const { isFoilLightingCalibrationEnabled } = await loadDeviceFieldFlags(c);
-  if (!isFoilLightingCalibrationEnabled) {
+  const { isFoilLightingCalibrationEnabled, isFoilLightingCalibrationByGameEnabled } =
+    await loadDeviceFieldFlags(c);
+  const gameKey = calibrationGameKeyOf(c);
+  if (
+    !isFoilLightingCalibrationEnabled ||
+    (gameKey !== null && !isFoilLightingCalibrationByGameEnabled)
+  ) {
     return c.json({ success: false, message: "Not found." }, 404);
+  }
+  if (gameKey !== null && !foilLightingGameKeySchema.safeParse(gameKey).success) {
+    return c.json({ success: false, message: "Invalid game." }, 400);
   }
   await next();
 });
+
+function calibrationGameKeyOf(c: Context<AppEnv>): string | null {
+  return c.req.query("gameKey") ?? null;
+}
+
+function isCalibrationGameSql(gameKey: string | null) {
+  return gameKey === null
+    ? isNull(foilLightingCalibrationCards.gameKey)
+    : eq(foilLightingCalibrationCards.gameKey, gameKey);
+}
 
 function toCalibrationCard(
   row: typeof foilLightingCalibrationCards.$inferSelect,
@@ -35,16 +54,19 @@ function toCalibrationCard(
     cardNumber: row.cardNumber,
     isFoil: row.isFoil,
     thumbnailUrl: row.thumbnailUrl,
+    colorShiftMapUrl: row.colorShiftMapUrl,
     profilesByCameraExposure: row.profilesByCameraExposure,
   });
   if (!parsed.success) return [];
   return [
     {
       guid: row.guid,
+      gameKey: row.gameKey,
       cardNumber: row.cardNumber,
       isFoil: row.isFoil,
       isRemoved: row.isRemoved,
       thumbnailUrl: row.thumbnailUrl,
+      colorShiftMapUrl: row.colorShiftMapUrl,
       profilesByCameraExposure: parsed.data.profilesByCameraExposure,
     },
   ];
@@ -55,6 +77,7 @@ export const foilLightingCalibrationCardsRouter = new Hono<AppEnv>()
   .get("/", async (c) => {
     const orgId = c.get("orgId");
     const deviceGuid = c.req.param("guid") as string;
+    const { isFoilLightingCalibrationByGameEnabled } = await loadDeviceFieldFlags(c);
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const device = await getDeviceByGuid(tx, orgId, deviceGuid);
       if (!device) return CALIBRATION_DEVICE_NOT_FOUND;
@@ -65,6 +88,9 @@ export const foilLightingCalibrationCardsRouter = new Hono<AppEnv>()
           and(
             eq(foilLightingCalibrationCards.orgId, orgId),
             eq(foilLightingCalibrationCards.deviceId, device.id),
+            isFoilLightingCalibrationByGameEnabled
+              ? undefined
+              : isCalibrationGameSql(null),
           ),
         )
         .orderBy(asc(foilLightingCalibrationCards.id));
@@ -85,8 +111,13 @@ export const foilLightingCalibrationCardsRouter = new Hono<AppEnv>()
     if (!card.success) {
       return c.json({ success: false, message: "Invalid calibration card." }, 400);
     }
-    const { cardNumber, isFoil, thumbnailUrl, profilesByCameraExposure } =
-      card.data;
+    const {
+      cardNumber,
+      isFoil,
+      thumbnailUrl,
+      colorShiftMapUrl,
+      profilesByCameraExposure,
+    } = card.data;
     const result = await auditedQuery(c, async (tx, audit) => {
       const device = await getDeviceByGuid(tx, orgId, deviceGuid);
       if (!device) return CALIBRATION_DEVICE_NOT_FOUND;
@@ -110,9 +141,11 @@ export const foilLightingCalibrationCardsRouter = new Hono<AppEnv>()
         .values({
           orgId,
           deviceId: device.id,
+          gameKey: calibrationGameKeyOf(c),
           cardNumber,
           isFoil,
           thumbnailUrl,
+          colorShiftMapUrl,
           profilesByCameraExposure,
         })
         .returning();
@@ -120,7 +153,7 @@ export const foilLightingCalibrationCardsRouter = new Hono<AppEnv>()
         entityType: "foilColorShiftCalibration",
         entityId: device.id,
         action: CONFIG_AUDIT_ACTIONS.foilColorShiftCalibration.cardAdded,
-        after: { cardNumber, isFoil },
+        after: { cardNumber, isFoil, gameKey: calibrationGameKeyOf(c) },
       });
       return {
         success: true,
@@ -183,6 +216,7 @@ export const foilLightingCalibrationCardsRouter = new Hono<AppEnv>()
           and(
             eq(foilLightingCalibrationCards.orgId, orgId),
             eq(foilLightingCalibrationCards.deviceId, device.id),
+            isCalibrationGameSql(calibrationGameKeyOf(c)),
           ),
         )
         .returning({ id: foilLightingCalibrationCards.id });
@@ -191,7 +225,7 @@ export const foilLightingCalibrationCardsRouter = new Hono<AppEnv>()
           entityType: "foilColorShiftCalibration",
           entityId: device.id,
           action: CONFIG_AUDIT_ACTIONS.foilColorShiftCalibration.cleared,
-          before: { cardCount: deletedCards.length },
+          before: { cardCount: deletedCards.length, gameKey: calibrationGameKeyOf(c) },
         });
       }
       return { success: true, message: "Deleted calibration cards." };

@@ -1,4 +1,6 @@
 import {
+  FOIL_FINISH_REGIONS_BY_GAME_KEY,
+  FOIL_LIGHTING_CAPTURES_PER_AVERAGED_FRAME,
   FOIL_LIGHTING_DETECTION_BRIGHTNESS,
   FOIL_LIGHTING_DETECTION_MAX_SETTLE_MS,
   FOIL_LIGHTING_DETECTION_POLL_MS,
@@ -7,20 +9,35 @@ import {
   FOIL_LIGHTING_FRAME_DIFFERENCE_BLOCK_SIZE,
   FOIL_LIGHTING_FRAME_DIFFERENCE_STRIDE,
   FOIL_LIGHTING_STATES,
+  FOIL_LIGHTING_STILL_PICTURE_FRAME_COUNT,
+  FOIL_LIGHTING_STILL_PICTURE_MAX_DIFFERENCE,
+  FOIL_LIGHTING_STILL_PICTURE_MAX_WAIT_MS,
+  FOIL_LIGHTING_STILL_PICTURE_MIN_WAIT_MS,
+  FOIL_LIGHTING_STILL_PICTURE_POLL_MS,
 } from "./constants/foil-lighting.constant";
-import { detectFoilFromColorShift } from "./foil-color-shift";
+import {
+  averagedFoilAnalysisPixels,
+  combinedFoilMeasurement,
+  foilDetectionFromMeasurement,
+  isUncertainFoilMeasurement,
+  measureFoilColorShiftPixels,
+} from "./foil-color-shift";
 import { foilLightingLedUpdates, ledUpdatesToRestore } from "./foil-lighting";
 import type {
   FirmwareLedState,
   FirmwareLedUpdate,
 } from "./interfaces/firmware.interface";
-import type { FoilLightingKey } from "./interfaces/foil-lighting.interface";
+import type {
+  FoilColorShiftMapMeasurement,
+  FoilLightingKey,
+} from "./interfaces/foil-lighting.interface";
 import type {
   CaptureFoilLightingCardsInput,
   FoilLightingCardCaptures,
   FoilLightingCheckNeed,
   ScanFoilLightingInput,
   ScanFoilLightingResult,
+  WaitUntilPictureIsStillInput,
 } from "./interfaces/scan-foil-lighting.interface";
 import type { RgbaImage } from "./interfaces/vision-model.interface";
 import { supportsSorterLeds } from "./sorter-leds";
@@ -71,6 +88,35 @@ export function lightingFrameDifference(
     }
   }
   return comparedCount === 0 ? 0 : totalDifference / comparedCount;
+}
+
+export async function waitUntilPictureIsStill({
+  captureFrame,
+  waitMs,
+}: WaitUntilPictureIsStillInput): Promise<void> {
+  const startedAtMs = performance.now();
+  let waitedMs = FOIL_LIGHTING_STILL_PICTURE_MIN_WAIT_MS;
+  await waitMs(FOIL_LIGHTING_STILL_PICTURE_MIN_WAIT_MS);
+  let earlierFrame = await captureFrame();
+  let stillFrameCount = 0;
+  while (
+    Math.max(waitedMs, performance.now() - startedAtMs) <
+    FOIL_LIGHTING_STILL_PICTURE_MAX_WAIT_MS
+  ) {
+    waitedMs += FOIL_LIGHTING_STILL_PICTURE_POLL_MS;
+    await waitMs(FOIL_LIGHTING_STILL_PICTURE_POLL_MS);
+    const frame = await captureFrame();
+    const difference =
+      frame && earlierFrame ? lightingFrameDifference(frame, earlierFrame) : null;
+    if (difference === 0) continue;
+    earlierFrame = frame;
+    stillFrameCount =
+      difference !== null &&
+      difference <= FOIL_LIGHTING_STILL_PICTURE_MAX_DIFFERENCE
+        ? stillFrameCount + 1
+        : 0;
+    if (stillFrameCount >= FOIL_LIGHTING_STILL_PICTURE_FRAME_COUNT) return;
+  }
 }
 
 function changedLedUpdates(
@@ -160,7 +206,29 @@ export async function captureFoilLightingCards(
     }
   };
 
-  const cardByLighting = new Map<FoilLightingKey, RgbaImage>();
+  const captureAveragedPixels = async (
+    settledCard: RgbaImage,
+  ): Promise<Float32Array | null> => {
+    const frames = [settledCard];
+    const frameCount = input.framesPerLed ?? 1;
+    for (
+      let capturesLeft =
+        (frameCount - 1) * FOIL_LIGHTING_CAPTURES_PER_AVERAGED_FRAME;
+      frames.length < frameCount && capturesLeft > 0;
+      capturesLeft--
+    ) {
+      await input.delay(FOIL_LIGHTING_DETECTION_POLL_MS);
+      if (!active()) return null;
+      const card = await input.captureCard();
+      if (!card) return null;
+      if (lightingFrameDifference(card, frames[frames.length - 1]) > 0) {
+        frames.push(card);
+      }
+    }
+    return averagedFoilAnalysisPixels(frames);
+  };
+
+  const pixelsByLighting = new Map<FoilLightingKey, Float32Array>();
   let isDetectionCameraExposureApplied = false;
   try {
     let previousCard = await input.captureCard();
@@ -185,7 +253,9 @@ export async function captureFoilLightingCards(
       );
       const settledCard = await captureSettledCard(previousCard);
       if (!settledCard) return null;
-      cardByLighting.set(key, settledCard);
+      const pixels = await captureAveragedPixels(settledCard);
+      if (!pixels) return null;
+      pixelsByLighting.set(key, pixels);
       previousCard = settledCard;
     }
   } finally {
@@ -201,12 +271,12 @@ export async function captureFoilLightingCards(
     }
   }
 
-  const unlit = cardByLighting.get(FOIL_LIGHTING_DETECTION_UNLIT_KEY);
-  if (!unlit) return null;
+  const unlitPixels = pixelsByLighting.get(FOIL_LIGHTING_DETECTION_UNLIT_KEY);
+  if (!unlitPixels) return null;
   return {
-    unlit,
-    litBySingleLed: input.litLedKeys.flatMap(
-      (key) => cardByLighting.get(key) ?? [],
+    unlitPixels,
+    litPixelsBySingleLed: input.litLedKeys.flatMap(
+      (key) => pixelsByLighting.get(key) ?? [],
     ),
   };
 }
@@ -225,14 +295,48 @@ export async function executeScanFoilLighting(
     !supportsSorterLeds(input.firmwareVersion)
   )
     return null;
-  const captures = await captureFoilLightingCards({
-    ...input,
-    litLedKeys: detectionSettings.litLedKeys,
-  });
-  if (!captures) return null;
-  return detectFoilFromColorShift(
-    captures.litBySingleLed,
-    captures.unlit,
-    detectionSettings,
-  );
+  const measureCard = async (): Promise<FoilColorShiftMapMeasurement | null> => {
+    const captures = await captureFoilLightingCards({
+      ...input,
+      litLedKeys: detectionSettings.litLedKeys,
+      framesPerLed: detectionSettings.framesPerLed,
+    });
+    return (
+      captures &&
+      measureFoilColorShiftPixels(
+        captures.litPixelsBySingleLed,
+        captures.unlitPixels,
+      )
+    );
+  };
+  let measurement = await measureCard();
+  if (!measurement) return null;
+  let isUncertain = false;
+  if (
+    input.checksUncertainReadings &&
+    isUncertainFoilMeasurement(measurement, detectionSettings)
+  ) {
+    await waitUntilPictureIsStill({
+      captureFrame: input.captureCard,
+      waitMs: input.delay,
+    });
+    const secondMeasurement =
+      input.isActive?.() === false ? null : await measureCard();
+    if (input.isActive?.() === false) return null;
+    if (secondMeasurement) {
+      measurement = combinedFoilMeasurement(measurement, secondMeasurement);
+    }
+    isUncertain = isUncertainFoilMeasurement(measurement, detectionSettings);
+  }
+  input.onColorShiftMap?.(measurement.map);
+  return {
+    ...foilDetectionFromMeasurement(
+      measurement,
+      detectionSettings,
+      input.measuresFinishRegions
+        ? FOIL_FINISH_REGIONS_BY_GAME_KEY[input.gameKey]
+        : null,
+    ),
+    ...(isUncertain && { isUncertain }),
+  };
 }

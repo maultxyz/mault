@@ -9,6 +9,11 @@ import { queryOptions } from "@tanstack/react-query";
 const cardsPath = (deviceGuid: string) =>
   `/api/devices/${deviceGuid}/foil-lighting-calibration-cards`;
 
+const cardsPathForGame = (deviceGuid: string, gameKey: string | null) =>
+  gameKey === null
+    ? cardsPath(deviceGuid)
+    : `${cardsPath(deviceGuid)}?gameKey=${encodeURIComponent(gameKey)}`;
+
 async function dataOrThrow<T>(request: Promise<Result<T>>): Promise<T | undefined> {
   const result = await request;
   if (!result.success) throw new Error(result.message);
@@ -31,10 +36,14 @@ export const foilLightingCalibrationCardsQueryOptions = (
 
 export async function saveFoilLightingCalibrationCard(
   deviceGuid: string,
+  gameKey: string | null,
   card: NewFoilLightingCalibrationCard,
 ): Promise<FoilLightingCalibrationCard> {
   const saved = await dataOrThrow(
-    apiPost<Result<FoilLightingCalibrationCard>>(cardsPath(deviceGuid), card),
+    apiPost<Result<FoilLightingCalibrationCard>>(
+      cardsPathForGame(deviceGuid, gameKey),
+      card,
+    ),
   );
   if (!saved) throw new Error("The saved calibration card is missing.");
   return saved;
@@ -52,6 +61,9 @@ export async function saveFoilLightingCalibrationCardRemoved(
 
 export async function deleteFoilLightingCalibrationCards(
   deviceGuid: string,
+  gameKey: string | null,
 ): Promise<void> {
-  await dataOrThrow(apiDelete<Result<void>>(cardsPath(deviceGuid)));
+  await dataOrThrow(
+    apiDelete<Result<void>>(cardsPathForGame(deviceGuid, gameKey)),
+  );
 }

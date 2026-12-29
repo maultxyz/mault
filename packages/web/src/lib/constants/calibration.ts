@@ -30,6 +30,7 @@ import {
 } from "@tabler/icons-react";
 import {
   type FoilLightingCalibrationCard,
+  type FoilLightingSettingsByGameKey,
   type FirmwareFeature,
   SERVO_PULSE_MAX,
   SERVO_PULSE_MIN,
@@ -245,9 +246,11 @@ export const FOIL_CALIBRATION_WIZARD_STEPS: readonly FoilCalibrationWizardStep[]
   "review",
 ];
 export const FOIL_CALIBRATION_WIZARD_SUGGESTED_CARDS_PER_FINISH = 15;
-export const FOIL_LIGHTING_CALIBRATION_EXPOSURE_SETTLE_MS = 1000;
 export const FOIL_LIGHTING_CALIBRATION_THUMBNAIL_WIDTH = 160;
 export const FOIL_LIGHTING_CALIBRATION_THUMBNAIL_QUALITY = 0.8;
 export const FOIL_LIGHTING_STRICTNESS_STEP_SIZE = 0.05;
 export const FOIL_LIGHTING_STRICTNESS_STEP_COUNT = 125;
+export const FOIL_LIGHTING_ALL_GAMES = "all";
+export const GAME_KEYS_WITHOUT_FOIL_LIGHTING_CHECK: readonly string[] = ["yugioh"];
+export const NO_FOIL_LIGHTING_SETTINGS_BY_GAME_KEY: FoilLightingSettingsByGameKey = {};
 export const NO_FOIL_LIGHTING_CALIBRATION_CARDS: FoilLightingCalibrationCard[] = [];

@@ -125,6 +125,18 @@
         "title": "Doppelseitige Spielsteine",
         "description": "Wähle die Rückseite eines Magic-Spielsteins für das richtige Produkt und den richtigen Preis."
       },
+      "foilReadingChecks": {
+        "title": "Sorgfältige Foil-Messung",
+        "description": "Unklare Foils werden zweimal gemessen und bei Bedarf zur Prüfung markiert."
+      },
+      "foilCalibrationByGame": {
+        "title": "Foil-Kalibrierung pro Spiel",
+        "description": "Stimme die Foil-Prüfung auf ein Spiel ab. Andere Spiele nutzen die allgemeinen Einstellungen."
+      },
+      "foilColorShiftMap": {
+        "title": "Erkennung von Holo und Reverse Holo",
+        "description": "Kalibrierte Sortierer mit LED-Streifen erkennen, welcher Teil einer Pokémon-Karte Foil ist."
+      },
       "finishChoicePrompts": {
         "title": "Auswahl des Foil-Musters",
         "description": "Mault markiert Foils mit mehreren Mustern, damit du das richtige wählst."

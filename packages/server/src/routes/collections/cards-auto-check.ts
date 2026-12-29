@@ -57,6 +57,7 @@ export const autoCheckReviewCardsRoute = new Hono<AppEnv>().post(
         (clientDoesVisionWork("ocr") ||
           isFeatureEnabled("desktopLocalOcr", { orgId, isStaff })),
       keepsUnpairedTokensForReview: isFeatureEnabled("tokenBackChoices", { orgId, isStaff }),
+      keepsUncertainFoilsForReview: isFeatureEnabled("foilReadingChecks", { orgId, isStaff }),
     });
     const data: ReviewAutoCheckResult = { outcomes };
     return c.json({ success: true, data });

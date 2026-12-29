@@ -125,6 +125,18 @@
         "title": "Double-sided tokens",
         "description": "Choose what is on the back of a Magic token to get the right product and price."
       },
+      "foilReadingChecks": {
+        "title": "Careful foil readings",
+        "description": "Unclear foils are measured twice, then flagged for review if still unclear."
+      },
+      "foilCalibrationByGame": {
+        "title": "Foil calibration per game",
+        "description": "Tune a sorter's foil check for one game. Other games use the generic settings."
+      },
+      "foilColorShiftMap": {
+        "title": "Holo and Reverse Holo detection",
+        "description": "Calibrated sorters with LED strips see which part of a Pokémon card is foil."
+      },
       "finishChoicePrompts": {
         "title": "Foil pattern choices",
         "description": "Mault flags foils that come in several patterns, so you can pick the right one."

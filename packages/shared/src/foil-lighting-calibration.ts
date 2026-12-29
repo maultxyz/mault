@@ -7,6 +7,8 @@ import {
   FOIL_LIGHTING_CALIBRATION_LED_COUNT_PENALTY,
   FOIL_LIGHTING_CALIBRATION_MIN_CARDS_PER_FINISH,
   FOIL_LIGHTING_CALIBRATION_MIN_LIT_LEDS,
+  FOIL_LIGHTING_CALIBRATION_NARROWED_EXPOSURE_COUNT,
+  FOIL_LIGHTING_CALIBRATION_NARROWING_CARDS_PER_FINISH,
   FOIL_LIGHTING_DETECTION_CAMERA_EXPOSURE,
   FOIL_LIGHTING_SINGLE_LED_KEYS,
 } from "./constants/foil-lighting.constant";
@@ -16,8 +18,10 @@ import type {
   FoilLightingCalibrationSample,
   FoilLightingCardProfile,
   FoilLightingDetectionSettings,
+  FoilLightingExposureProfile,
   FoilLightingSettingsEvaluation,
   FoilLightingSingleLedKey,
+  SorterFoilLightingSettings,
 } from "./interfaces/foil-lighting.interface";
 
 interface ThresholdChoice {
@@ -30,6 +34,18 @@ interface SettingsCandidate {
   cost: number;
 }
 
+export function foilLightingSettingsForGame(
+  sorter: SorterFoilLightingSettings | null | undefined,
+  gameKey: string | null | undefined,
+): FoilLightingDetectionSettings | null {
+  const byGameKey = sorter?.foilLightingSettingsByGameKey;
+  const ownSettings =
+    gameKey && byGameKey && Object.hasOwn(byGameKey, gameKey)
+      ? byGameKey[gameKey]
+      : null;
+  return ownSettings ?? sorter?.foilLightingSettings ?? null;
+}
+
 export function foilLightingDetectionCameraExposure(
   settings: FoilLightingDetectionSettings | null | undefined,
   scanCameraExposure: number,
@@ -40,15 +56,33 @@ export function foilLightingDetectionCameraExposure(
   );
 }
 
+function framesPerLedOf(measured: { framesPerLed?: number }): number {
+  return measured.framesPerLed ?? 1;
+}
+
+export function isMeasuredWithFramesPerLed(
+  sample: FoilLightingCalibrationSample,
+  framesPerLed: number,
+): boolean {
+  return sample.profilesByCameraExposure.every(
+    (entry) => framesPerLedOf(entry) === framesPerLed,
+  );
+}
+
+function exposureProfileAt(
+  sample: FoilLightingCalibrationSample,
+  cameraExposure: number,
+): FoilLightingExposureProfile | undefined {
+  return sample.profilesByCameraExposure.find(
+    (entry) => entry.cameraExposure === cameraExposure,
+  );
+}
+
 function profileAtCameraExposure(
   sample: FoilLightingCalibrationSample,
   cameraExposure: number,
 ): FoilLightingCardProfile | null {
-  return (
-    sample.profilesByCameraExposure.find(
-      (entry) => entry.cameraExposure === cameraExposure,
-    )?.profile ?? null
-  );
+  return exposureProfileAt(sample, cameraExposure)?.profile ?? null;
 }
 
 export function foilLightingSharedCameraExposures(
@@ -78,8 +112,9 @@ export function evaluateFoilColorShiftSettings(
     highestNonFoilColorShift: 0,
   };
   for (const sample of samples) {
-    const profile = profileAtCameraExposure(sample, cameraExposure);
-    if (!profile) return null;
+    const entry = exposureProfileAt(sample, cameraExposure);
+    if (!entry || framesPerLedOf(entry) !== framesPerLedOf(settings)) return null;
+    const { profile } = entry;
     const colorShift = foilColorShiftOf(profile, settings.litLedKeys);
     if (colorShift === null) return null;
     const isDetectedFoil = colorShift >= settings.colorShiftThreshold;
@@ -226,31 +261,108 @@ function bestCandidateAtCameraExposure(
   return best;
 }
 
+function hasCardsOfEachFinish(
+  samples: FoilLightingCalibrationSample[],
+  cardsPerFinish: number,
+): boolean {
+  const foilCount = samples.filter((sample) => sample.isFoil).length;
+  return (
+    foilCount >= cardsPerFinish && samples.length - foilCount >= cardsPerFinish
+  );
+}
+
+function candidatesBestFirst(
+  samples: FoilLightingCalibrationSample[],
+): SettingsCandidate[] {
+  return foilLightingSharedCameraExposures(samples)
+    .flatMap((cameraExposure) => {
+      const profilesOf = (isFoil: boolean) =>
+        samples.flatMap((sample) =>
+          sample.isFoil === isFoil
+            ? (profileAtCameraExposure(sample, cameraExposure) ?? [])
+            : [],
+        );
+      return (
+        bestCandidateAtCameraExposure(
+          profilesOf(true),
+          profilesOf(false),
+          cameraExposure,
+        ) ?? []
+      );
+    })
+    .sort((first, second) => first.cost - second.cost);
+}
+
+export function narrowedFoilLightingCameraExposures(
+  samples: FoilLightingCalibrationSample[],
+): number[] | null {
+  if (
+    !hasCardsOfEachFinish(
+      samples,
+      FOIL_LIGHTING_CALIBRATION_NARROWING_CARDS_PER_FINISH,
+    )
+  )
+    return null;
+  const shared = foilLightingSharedCameraExposures(samples);
+  if (shared.length <= FOIL_LIGHTING_CALIBRATION_NARROWED_EXPOSURE_COUNT) {
+    return shared;
+  }
+  return candidatesBestFirst(samples)
+    .slice(0, FOIL_LIGHTING_CALIBRATION_NARROWED_EXPOSURE_COUNT)
+    .flatMap((candidate) => candidate.settings.cameraExposure ?? [])
+    .sort((lower, higher) => lower - higher);
+}
+
+export function comparableFoilLightingSamples<
+  Sample extends FoilLightingCalibrationSample,
+>(ownSamples: Sample[], reusedSamples: Sample[]): Sample[] {
+  const candidateExposures =
+    ownSamples.length > 0
+      ? foilLightingSharedCameraExposures(ownSamples)
+      : [
+          ...new Set(
+            reusedSamples.flatMap((sample) =>
+              sample.profilesByCameraExposure.map(
+                (entry) => entry.cameraExposure,
+              ),
+            ),
+          ),
+        ].sort((lower, higher) => lower - higher);
+  let best: Sample[] = [];
+  let bestSmallerStack = -1;
+  for (const cameraExposure of candidateExposures) {
+    const measured = reusedSamples.filter((sample) =>
+      profileAtCameraExposure(sample, cameraExposure),
+    );
+    const together = [...ownSamples, ...measured];
+    const foilCount = together.filter((sample) => sample.isFoil).length;
+    const smallerStack = Math.min(foilCount, together.length - foilCount);
+    if (
+      smallerStack > bestSmallerStack ||
+      (smallerStack === bestSmallerStack && measured.length > best.length)
+    ) {
+      best = measured;
+      bestSmallerStack = smallerStack;
+    }
+  }
+  return best;
+}
+
 export function optimizeFoilColorShiftSettings(
   samples: FoilLightingCalibrationSample[],
 ): FoilLightingCalibrationResult | null {
-  const foilSamples = samples.filter((sample) => sample.isFoil);
-  const nonFoilSamples = samples.filter((sample) => !sample.isFoil);
   if (
-    foilSamples.length < FOIL_LIGHTING_CALIBRATION_MIN_CARDS_PER_FINISH ||
-    nonFoilSamples.length < FOIL_LIGHTING_CALIBRATION_MIN_CARDS_PER_FINISH
+    !hasCardsOfEachFinish(
+      samples,
+      FOIL_LIGHTING_CALIBRATION_MIN_CARDS_PER_FINISH,
+    )
   )
     return null;
 
-  let best: SettingsCandidate | null = null;
-  for (const cameraExposure of foilLightingSharedCameraExposures(samples)) {
-    const profilesAt = (finishSamples: FoilLightingCalibrationSample[]) =>
-      finishSamples.flatMap(
-        (sample) => profileAtCameraExposure(sample, cameraExposure) ?? [],
-      );
-    const candidate = bestCandidateAtCameraExposure(
-      profilesAt(foilSamples),
-      profilesAt(nonFoilSamples),
-      cameraExposure,
-    );
-    if (candidate && (!best || candidate.cost < best.cost)) best = candidate;
-  }
+  const [best] = candidatesBestFirst(samples);
   if (!best) return null;
+  const framesPerLed = samples[0].profilesByCameraExposure[0]?.framesPerLed;
+  if (framesPerLed !== undefined) best.settings.framesPerLed = framesPerLed;
   const evaluation = evaluateFoilColorShiftSettings(
     samples,
     best.settings,

@@ -1,5 +1,8 @@
 import type { SerialReply } from "./serial-session.interface";
-import type { FoilLightingDetectionSettings } from "./foil-lighting.interface";
+import type {
+  FoilLightingDetectionSettings,
+  FoilLightingSettingsByGameKey,
+} from "./foil-lighting.interface";
 import type { ChannelLayout } from "./module-configs.interface";
 import type { ScanRegion } from "./scanner.interface";
 
@@ -22,6 +25,7 @@ export interface DevicePatch {
   testOnConnect?: boolean;
   ledBrightness?: number;
   foilLightingSettings?: FoilLightingDetectionSettings | null;
+  foilLightingSettingsByGameKey?: FoilLightingSettingsByGameKey;
 }
 
 export interface Device {
@@ -44,6 +48,7 @@ export interface Device {
   testOnConnect: boolean;
   ledBrightness?: number;
   foilLightingSettings?: FoilLightingDetectionSettings | null;
+  foilLightingSettingsByGameKey?: FoilLightingSettingsByGameKey;
   createdAt: string;
   updatedAt: string;
 }

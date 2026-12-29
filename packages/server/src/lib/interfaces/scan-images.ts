@@ -1,13 +1,15 @@
 export type ScanImageKind = "cards" | "unmatched";
 
-export type { ScanImageSide } from "@magic-vault/shared";
+import type { ScanImageSide } from "@magic-vault/shared";
+
+export type { ScanImageSide };
 
 export interface ScanImageTarget {
   orgId: string;
   collectionGuid: string;
   scanId: string;
   kind: ScanImageKind;
-  side?: ScanImageSide;
+  side?: ScanImageSide | "foilMap";
 }
 
 export interface StoredScanImage {

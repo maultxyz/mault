@@ -5,7 +5,9 @@ import {
   DEFAULT_MATCHES_NEEDED,
   SORTER_LED_DEFAULT_BRIGHTNESS,
   foilLightingDetectionSettingsSchema,
+  foilLightingSettingsByGameKeySchema,
   type FoilLightingDetectionSettings,
+  type FoilLightingSettingsByGameKey,
 } from "@magic-vault/shared";
 import type { Context } from "hono";
 import { isFeatureEnabled } from "../../lib/feature-flags";
@@ -27,16 +29,20 @@ export async function loadDeviceFieldFlags(
     orgId: c.get("orgId"),
     isStaff: await isPlatformStaff(c.get("userId")),
   };
+  const isFoilLightingCalibrationEnabled = isFeatureEnabled(
+    "foilLightingCalibration",
+    audience,
+  );
   return {
     isSorterLedsEnabled: isFeatureEnabled("sorterLeds", audience),
     isCaptureStillCardTimeoutEnabled: isFeatureEnabled(
       "captureStillCardTimeout",
       audience,
     ),
-    isFoilLightingCalibrationEnabled: isFeatureEnabled(
-      "foilLightingCalibration",
-      audience,
-    ),
+    isFoilLightingCalibrationEnabled,
+    isFoilLightingCalibrationByGameEnabled:
+      isFoilLightingCalibrationEnabled &&
+      isFeatureEnabled("foilLightingCalibrationByGame", audience),
     isOverlappingRoutesEnabled: isFeatureEnabled("overlappingRoutes", audience),
   };
 }
@@ -46,6 +52,7 @@ export function withFlaggedDeviceFields<
     ledBrightness: number;
     captureStillCardTimeoutMs: number;
     foilLightingSettings: FoilLightingDetectionSettings | null;
+    foilLightingSettingsByGameKey: FoilLightingSettingsByGameKey;
     overlappingRoutes: boolean;
   },
 >(device: T, flags: DeviceFieldFlags) {
@@ -53,6 +60,7 @@ export function withFlaggedDeviceFields<
     ledBrightness,
     captureStillCardTimeoutMs,
     foilLightingSettings,
+    foilLightingSettingsByGameKey,
     overlappingRoutes,
     ...withoutFlaggedFields
   } = device;
@@ -63,6 +71,9 @@ export function withFlaggedDeviceFields<
       ? { captureStillCardTimeoutMs }
       : {}),
     ...(flags.isFoilLightingCalibrationEnabled ? { foilLightingSettings } : {}),
+    ...(flags.isFoilLightingCalibrationByGameEnabled
+      ? { foilLightingSettingsByGameKey }
+      : {}),
     ...(flags.isOverlappingRoutesEnabled ? { overlappingRoutes } : {}),
   };
 }
@@ -71,6 +82,13 @@ export function parseFoilLightingSettings(
   value: unknown,
 ): FoilLightingDetectionSettings | null {
   const parsed = foilLightingDetectionSettingsSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+export function parseFoilLightingSettingsByGameKey(
+  value: unknown,
+): FoilLightingSettingsByGameKey | null {
+  const parsed = foilLightingSettingsByGameKeySchema.safeParse(value);
   return parsed.success ? parsed.data : null;
 }
 
@@ -96,6 +114,7 @@ export function toDevice(row: {
   testOnConnect: boolean;
   ledBrightness: number | null;
   foilLightingSettings: unknown;
+  foilLightingSettingsByGameKey: unknown;
   createdAt: Date;
   updatedAt: Date;
 }) {
@@ -122,6 +141,8 @@ export function toDevice(row: {
     testOnConnect: row.testOnConnect,
     ledBrightness: row.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS,
     foilLightingSettings: parseFoilLightingSettings(row.foilLightingSettings),
+    foilLightingSettingsByGameKey:
+      parseFoilLightingSettingsByGameKey(row.foilLightingSettingsByGameKey) ?? {},
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

@@ -24,6 +24,10 @@ export function TechnicalDetailRow({ label, children }: TechnicalDetailRowProps)
 
 export function ScanDiagnosticRows({ diagnostics }: ScanDiagnosticsProps) {
   const { t } = useTranslation("cards");
+  const foilRegions =
+    diagnostics.foilDetection?.colorShiftMeasurement?.finishRegionsByOrientation?.[
+      diagnostics.orientation
+    ];
   return (
     <>
       <TechnicalDetailRow label={t("technicalDetails.vectorizedOn")}>
@@ -98,6 +102,17 @@ export function ScanDiagnosticRows({ diagnostics }: ScanDiagnosticsProps) {
               ),
             },
           )}
+          {diagnostics.foilDetection.isUncertain && (
+            <> {t("technicalDetails.foilUnclear")}</>
+          )}
+        </TechnicalDetailRow>
+      )}
+      {foilRegions && (
+        <TechnicalDetailRow label={t("technicalDetails.foilRegion")}>
+          {t(`technicalDetails.foilRegionValue.${foilRegions.foilRegion ?? "unclear"}`, {
+            art: foilRegions.artColorShift.toFixed(3),
+            outsideArt: foilRegions.outsideArtColorShift.toFixed(3),
+          })}
         </TechnicalDetailRow>
       )}
     </>

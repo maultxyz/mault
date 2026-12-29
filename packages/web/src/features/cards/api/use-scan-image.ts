@@ -35,6 +35,16 @@ export function useScanImage(
   });
 }
 
+export function useScanFoilMapImage(
+  collectionGuid: string | undefined,
+  scanId: string | undefined,
+) {
+  return useQuery({
+    ...scanImageQueryOptions(collectionGuid, scanId),
+    select: (images) => images.foilMapImageUrl,
+  });
+}
+
 export function useScanBackImage(
   collectionGuid: string | undefined,
   scanId: string | undefined,

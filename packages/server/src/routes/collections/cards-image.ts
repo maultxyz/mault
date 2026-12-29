@@ -8,6 +8,7 @@ import {
   resolveBackScanImageUrl,
   resolveScanImageUrl,
 } from "../../lib/scan-images";
+import { resolveFoilMapImageUrl } from "../../lib/scan-foil-map";
 import { watermarksScanImageDownloads } from "../../lib/scan-image-watermark";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
@@ -26,6 +27,7 @@ export const collectionCardImageRoute = new Hono<AppEnv>().get(
           capturedImageKey: true,
           capturedBackImageDataUrl: true,
           capturedBackImageKey: true,
+          diagnostics: true,
         },
       });
       if (!existing) return { success: false, message: "Card not found." };
@@ -34,6 +36,7 @@ export const collectionCardImageRoute = new Hono<AppEnv>().get(
         data: {
           capturedImageUrl: await resolveScanImageUrl(existing),
           capturedBackImageUrl: await resolveBackScanImageUrl(existing),
+          foilMapImageUrl: await resolveFoilMapImageUrl(existing),
         },
       };
     });

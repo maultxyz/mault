@@ -10,6 +10,7 @@ import {
   TechnicalDetailRow as Row,
   formatDiagnosticNumber as formatNumber,
 } from "@/features/cards/components/scan-diagnostics-details";
+import { ScanFoilMap } from "@/features/cards/components/scan-foil-map";
 import type { CardTechnicalDetailsProps } from "@/lib/interfaces/cards";
 import { matchPercent } from "@/lib/utils";
 import { IconCopy } from "@tabler/icons-react";
@@ -87,7 +88,15 @@ export function CardTechnicalDetails({
           {t("technicalDetails.noDiagnostics")}
         </p>
       ) : (
-        <ScanDiagnosticsSections diagnostics={diagnostics} />
+        <>
+          <ScanFoilMap
+            collectionGuid={guid}
+            scanId={scanId}
+            cardName={card.name}
+            orientation={diagnostics.orientation}
+          />
+          <ScanDiagnosticsSections diagnostics={diagnostics} />
+        </>
       )}
 
       <DetailSection title={t("technicalDetails.cardJson")}>

@@ -1,6 +1,7 @@
 import {
   FOIL_COLOR_SHIFT_CLIPPING_FADE_EXPONENT,
   FOIL_COLOR_SHIFT_HALF_WEIGHT_LED_LIGHT,
+  FOIL_COLOR_SHIFT_UNCERTAIN_RATIO,
   FOIL_LIGHTING_ANALYSIS_HEIGHT,
   FOIL_LIGHTING_ANALYSIS_WIDTH,
   FOIL_LIGHTING_EDGE_MARGIN_X,
@@ -9,11 +10,14 @@ import {
 } from "./constants/foil-lighting.constant";
 import type { FoilDetection } from "./interfaces/foil-detection.interface";
 import type {
+  FoilColorShiftMapMeasurement,
+  FoilFinishRegions,
   FoilLightingCardProfile,
   FoilLightingDetectionSettings,
   FoilLightingSingleLedKey,
 } from "./interfaces/foil-lighting.interface";
 import type { RgbaImage } from "./interfaces/vision-model.interface";
+import { readFoilFinishRegions } from "./foil-color-shift-map";
 
 const LINEAR_LIGHT_BY_LEVEL = Float32Array.from({ length: 256 }, (_, level) => {
   const channel = level / 255;
@@ -22,11 +26,32 @@ const LINEAR_LIGHT_BY_LEVEL = Float32Array.from({ length: 256 }, (_, level) => {
     : ((channel + 0.055) / 1.055) ** 2.4;
 });
 
+function linearLightAt(level: number): number {
+  const lowerLevel = Math.floor(level);
+  const lowerLight = LINEAR_LIGHT_BY_LEVEL[lowerLevel];
+  return lowerLevel === level
+    ? lowerLight
+    : lowerLight +
+        (level - lowerLevel) *
+          (LINEAR_LIGHT_BY_LEVEL[lowerLevel + 1] - lowerLight);
+}
+
 const ANALYSIS_PIXEL_COUNT =
   FOIL_LIGHTING_ANALYSIS_WIDTH * FOIL_LIGHTING_ANALYSIS_HEIGHT;
 
-function analysisPixels(image: RgbaImage): Uint8Array {
-  const pixels = new Uint8Array(ANALYSIS_PIXEL_COUNT * 3);
+export function averagedFoilAnalysisPixels(images: RgbaImage[]): Float32Array {
+  const pixels = new Float32Array(ANALYSIS_PIXEL_COUNT * 3);
+  for (const image of images) addAnalysisPixels(pixels, image);
+  for (let index = 0; index < pixels.length; index++) {
+    pixels[index] =
+      images.length === 1
+        ? Math.round(pixels[index])
+        : pixels[index] / images.length;
+  }
+  return pixels;
+}
+
+function addAnalysisPixels(pixels: Float32Array, image: RgbaImage): void {
   const redOffset = image.channelOrder === "bgra" ? 2 : 0;
   const blueOffset = 2 - redOffset;
   for (let y = 0; y < FOIL_LIGHTING_ANALYSIS_HEIGHT; y++) {
@@ -54,12 +79,11 @@ function analysisPixels(image: RgbaImage): Uint8Array {
       }
       const sampleCount = (bottom - top) * (right - left);
       const target = (y * FOIL_LIGHTING_ANALYSIS_WIDTH + x) * 3;
-      pixels[target] = Math.round(red / sampleCount);
-      pixels[target + 1] = Math.round(green / sampleCount);
-      pixels[target + 2] = Math.round(blue / sampleCount);
+      pixels[target] += red / sampleCount;
+      pixels[target + 1] += green / sampleCount;
+      pixels[target + 2] += blue / sampleCount;
     }
   }
-  return pixels;
 }
 
 function isInsideCardFace(pixelIndex: number): boolean {
@@ -73,7 +97,7 @@ function isInsideCardFace(pixelIndex: number): boolean {
   );
 }
 
-function maxChannel(pixels: Uint8Array, offset: number): number {
+function maxChannel(pixels: Float32Array, offset: number): number {
   return Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
 }
 
@@ -96,8 +120,8 @@ export function ledPairIndex(
 }
 
 function chromaticityByPixel(
-  lit: Uint8Array,
-  unlit: Uint8Array,
+  lit: Float32Array,
+  unlit: Float32Array,
 ): { redShares: Float32Array; greenShares: Float32Array; weights: Float32Array } {
   const redShares = new Float32Array(ANALYSIS_PIXEL_COUNT);
   const greenShares = new Float32Array(ANALYSIS_PIXEL_COUNT);
@@ -107,17 +131,15 @@ function chromaticityByPixel(
     const offset = pixelIndex * 3;
     const red = Math.max(
       0,
-      LINEAR_LIGHT_BY_LEVEL[lit[offset]] - LINEAR_LIGHT_BY_LEVEL[unlit[offset]],
+      linearLightAt(lit[offset]) - linearLightAt(unlit[offset]),
     );
     const green = Math.max(
       0,
-      LINEAR_LIGHT_BY_LEVEL[lit[offset + 1]] -
-        LINEAR_LIGHT_BY_LEVEL[unlit[offset + 1]],
+      linearLightAt(lit[offset + 1]) - linearLightAt(unlit[offset + 1]),
     );
     const blue = Math.max(
       0,
-      LINEAR_LIGHT_BY_LEVEL[lit[offset + 2]] -
-        LINEAR_LIGHT_BY_LEVEL[unlit[offset + 2]],
+      linearLightAt(lit[offset + 2]) - linearLightAt(unlit[offset + 2]),
     );
     const light = red + green + blue;
     if (light === 0) continue;
@@ -128,16 +150,27 @@ function chromaticityByPixel(
   return { redShares, greenShares, weights };
 }
 
-export function measureColorShiftByFramePair(
+export function measureFoilColorShiftMap(
   litFrames: RgbaImage[],
   unlitFrame: RgbaImage,
-): number[] | null {
-  if (litFrames.length < 2) return null;
-  const unlit = analysisPixels(unlitFrame);
-  const chromaticities = litFrames.map((frame) =>
-    chromaticityByPixel(analysisPixels(frame), unlit),
+): FoilColorShiftMapMeasurement | null {
+  return measureFoilColorShiftPixels(
+    litFrames.map((frame) => averagedFoilAnalysisPixels([frame])),
+    averagedFoilAnalysisPixels([unlitFrame]),
+  );
+}
+
+export function measureFoilColorShiftPixels(
+  litPixels: Float32Array[],
+  unlitPixels: Float32Array,
+): FoilColorShiftMapMeasurement | null {
+  if (litPixels.length < 2) return null;
+  const chromaticities = litPixels.map((pixels) =>
+    chromaticityByPixel(pixels, unlitPixels),
   );
   const pairShifts: number[] = [];
+  const weightedShifts = new Float32Array(ANALYSIS_PIXEL_COUNT);
+  const weights = new Float32Array(ANALYSIS_PIXEL_COUNT);
   for (let lower = 0; lower < chromaticities.length; lower++) {
     for (let higher = lower + 1; higher < chromaticities.length; higher++) {
       const first = chromaticities[lower];
@@ -151,13 +184,63 @@ export function measureColorShiftByFramePair(
           first.redShares[pixelIndex] - second.redShares[pixelIndex];
         const greenDifference =
           first.greenShares[pixelIndex] - second.greenShares[pixelIndex];
-        weightedShiftSum += weight * Math.hypot(redDifference, greenDifference);
+        const weightedShift = weight * Math.hypot(redDifference, greenDifference);
+        weightedShiftSum += weightedShift;
         weightSum += weight;
+        weightedShifts[pixelIndex] += weightedShift;
+        weights[pixelIndex] += weight;
       }
       pairShifts.push(weightSum === 0 ? 0 : weightedShiftSum / weightSum);
     }
   }
-  return pairShifts;
+  return {
+    pairShifts,
+    map: {
+      width: FOIL_LIGHTING_ANALYSIS_WIDTH,
+      height: FOIL_LIGHTING_ANALYSIS_HEIGHT,
+      weightedShifts,
+      weights,
+    },
+  };
+}
+
+export function combinedFoilMeasurement(
+  first: FoilColorShiftMapMeasurement,
+  second: FoilColorShiftMapMeasurement,
+): FoilColorShiftMapMeasurement {
+  return {
+    pairShifts: first.pairShifts.map(
+      (shift, index) => (shift + second.pairShifts[index]) / 2,
+    ),
+    map: {
+      ...first.map,
+      weightedShifts: first.map.weightedShifts.map(
+        (shift, index) => shift + second.map.weightedShifts[index],
+      ),
+      weights: first.map.weights.map(
+        (weight, index) => weight + second.map.weights[index],
+      ),
+    },
+  };
+}
+
+export function isUncertainFoilMeasurement(
+  measurement: FoilColorShiftMapMeasurement,
+  settings: FoilLightingDetectionSettings,
+): boolean {
+  const foilScore =
+    meanOfPairShifts(measurement.pairShifts) / settings.colorShiftThreshold;
+  return (
+    foilScore >= 1 / FOIL_COLOR_SHIFT_UNCERTAIN_RATIO &&
+    foilScore <= FOIL_COLOR_SHIFT_UNCERTAIN_RATIO
+  );
+}
+
+export function measureColorShiftByFramePair(
+  litFrames: RgbaImage[],
+  unlitFrame: RgbaImage,
+): number[] | null {
+  return measureFoilColorShiftMap(litFrames, unlitFrame)?.pairShifts ?? null;
 }
 
 export function meanOfPairShifts(pairShifts: readonly number[]): number {
@@ -194,15 +277,44 @@ export function detectFoilFromColorShift(
   litFrames: RgbaImage[],
   unlitFrame: RgbaImage,
   settings: FoilLightingDetectionSettings,
+  finishRegions?: FoilFinishRegions | null,
 ): FoilDetection | null {
-  const pairShifts = measureColorShiftByFramePair(litFrames, unlitFrame);
-  if (!pairShifts) return null;
-  const meanColorShift = meanOfPairShifts(pairShifts);
+  const measurement = measureFoilColorShiftMap(litFrames, unlitFrame);
+  return (
+    measurement &&
+    foilDetectionFromMeasurement(measurement, settings, finishRegions)
+  );
+}
+
+export function foilDetectionFromMeasurement(
+  measurement: FoilColorShiftMapMeasurement,
+  settings: FoilLightingDetectionSettings,
+  finishRegions?: FoilFinishRegions | null,
+): FoilDetection {
+  const meanColorShift = meanOfPairShifts(measurement.pairShifts);
   const foilScore = meanColorShift / settings.colorShiftThreshold;
   return {
     method: "colorShift",
     foilScore,
     isFoilDetected: foilScore >= 1,
-    colorShiftMeasurement: { meanColorShift },
+    colorShiftMeasurement: {
+      meanColorShift,
+      ...(finishRegions && {
+        finishRegionsByOrientation: {
+          upright: readFoilFinishRegions(
+            measurement.map,
+            finishRegions,
+            "upright",
+            settings.colorShiftThreshold,
+          ),
+          rotated: readFoilFinishRegions(
+            measurement.map,
+            finishRegions,
+            "rotated",
+            settings.colorShiftThreshold,
+          ),
+        },
+      }),
+    },
   };
 }

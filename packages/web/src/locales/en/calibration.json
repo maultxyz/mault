@@ -290,7 +290,7 @@
       "dropFailed": "The card could not be dropped into the bottom bin.",
       "cardStuck": "A card is stuck in the first module. Clear it, then start again.",
       "feedFailed": "The next card did not arrive. Check the feeder and try again.",
-      "saveFailed": "The measured card couldn't be saved. Check your connection, then start again."
+      "saveFailed": "The last card couldn't be saved. Check your connection, then start again to save it."
     },
     "needMoreCards": "Measure at least {{count}} cards of each kind to get a recommendation.",
     "resultsHeading": "Results",
@@ -312,6 +312,39 @@
     "recommendationInUse": "Recommended settings in use",
     "clearSettings": "Clear settings",
     "unsavedNotice": "Foil detection settings changed. Press Save on the Camera page to use them for scanning.",
+    "outdatedCards_one": "{{count}} earlier card isn't counted, because readings now average several photos. Measure it again.",
+    "outdatedCards_other": "{{count}} earlier cards aren't counted, because readings now average several photos. Measure them again.",
+    "narrowing": {
+      "measuringAll": "Fastest: run {{count}} foils, then {{count}} non-foils. After that, only the best two exposures are measured.",
+      "narrowed": "Now measuring only the best exposures: {{exposures}}."
+    },
+    "reusedCards": {
+      "label": "Include cards measured for single games",
+      "used_one": "{{count}} card from single games counts here too.",
+      "used_other": "{{count}} cards from single games count here too.",
+      "leftOut_one": "{{count}} is left out because it was measured at other exposures.",
+      "leftOut_other": "{{count}} are left out because they were measured at other exposures."
+    },
+    "byGame": {
+      "label": "Calibrate for",
+      "generic": "All games (generic)",
+      "withOwnSettings": "{{game}} (own settings)",
+      "useGeneric": "Use generic settings",
+      "genericColumn": "Generic",
+      "startOverDescription": "Deletes every measured card in the calibration selected above. Its settings and other games stay.",
+      "status": {
+        "generic": "Used for every game without its own settings.",
+        "own": "{{game}} uses its own settings on this sorter.",
+        "fallback": "{{game}} uses the generic settings until you apply its own.",
+        "none": "{{game}} has no settings yet, so its foil check doesn't run."
+      }
+    },
+    "colorShiftMap": {
+      "heading": "Color change map of card {{number}}",
+      "help": "Bright areas change color between LEDs, which is where the foil is.",
+      "map": "Color change map of card {{number}}, brighter where the color changes more",
+      "regions": "Pokémon layout: artwork {{art}}, below the artwork {{outsideArt}}"
+    },
     "log": {
       "heading": "Measured cards",
       "help": "Remove only cards from the wrong stack. Keep missed foils, or results look too good.",

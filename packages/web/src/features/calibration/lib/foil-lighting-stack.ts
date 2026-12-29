@@ -56,6 +56,9 @@ export async function runFoilLightingStack(
     const outcome = await input.measureCard();
     if (outcome !== "measured") return outcome;
     nextCard = await input.dropCardAndFeedNext();
+    const isSaved = await input.finishSavingCard();
+    if (nextCard !== "cardReady" && nextCard !== "hopperEmpty") return nextCard;
+    if (!isSaved) return "saveFailed";
     if (nextCard === "cardReady" && input.isStopRequested()) {
       return "stackStopped";
     }

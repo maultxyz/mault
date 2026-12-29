@@ -58,10 +58,12 @@ describe("runFoilLightingStack", () => {
     measurements?: FoilLightingCalibrationStatus[];
     nextCards: FoilLightingNextCardOutcome[];
     stopAfterMeasuredCount?: number;
+    saves?: boolean[];
   }) {
     const events: string[] = [];
     const measurements = [...(steps.measurements ?? [])];
     const nextCards = [...steps.nextCards];
+    const saves = [...(steps.saves ?? [])];
     let measuredCount = 0;
     return {
       events,
@@ -79,6 +81,7 @@ describe("runFoilLightingStack", () => {
           events.push("next");
           return nextCards.shift() ?? "hopperEmpty";
         },
+        finishSavingCard: async () => saves.shift() ?? true,
         isStopRequested: () => measuredCount === steps.stopAfterMeasuredCount,
       },
     };
@@ -100,6 +103,22 @@ describe("runFoilLightingStack", () => {
     const { events, input } = stack({ measurements: ["cameraFailed"], nextCards: [] });
     await expect(runFoilLightingStack(input)).resolves.toBe("cameraFailed");
     expect(events).toEqual(["first", "measure"]);
+  });
+
+  it("stops before measuring another card when a save failed", async () => {
+    const { events, input } = stack({
+      nextCards: ["cardReady", "cardReady"],
+      saves: [true, false],
+    });
+    await expect(runFoilLightingStack(input)).resolves.toBe("saveFailed");
+    expect(events).toEqual(["first", "measure", "next", "measure", "next"]);
+  });
+
+  it("reports a failed save of the last card, but a jam first", async () => {
+    const last = stack({ nextCards: ["hopperEmpty"], saves: [false] });
+    await expect(runFoilLightingStack(last.input)).resolves.toBe("saveFailed");
+    const jammed = stack({ nextCards: ["cardStuck"], saves: [false] });
+    await expect(runFoilLightingStack(jammed.input)).resolves.toBe("cardStuck");
   });
 
   it("stops at a jam", async () => {

@@ -282,6 +282,10 @@
     "orderSortNotOnList": "Elle n’est pas dans ce passage de RI, elle est donc allée dans le bac {{bin}}",
     "orderSortAllCopiesScanned": "Tous les exemplaires de ce passage de RI étaient déjà triés, elle est donc allée dans le bac {{bin}}"
   },
+  "foilReview": {
+    "title": "Vérification foil incertaine",
+    "description": "Vérifiez si cette carte est foil, changez la finition si besoin, puis confirmez la carte."
+  },
   "tokenBack": {
     "badge": "Choisir l'autre face",
     "title": "Qu'y a-t-il sur l'autre face ?",
@@ -450,6 +454,7 @@
     "copyFailed": "Impossible de copier le JSON de la carte.",
     "foilDetection": "Détection des foils",
     "foilDetected": "Foil ({{method}} {{score}})",
+    "foilUnclear": "Incertain, signalé pour vérification.",
     "foilNotDetected": "Pas foil ({{method}} {{score}})",
     "printingMarks": "Marques d'impression",
     "printingMarksChanged": "Impression modifiée (indice {{evidence}})",
@@ -477,6 +482,16 @@
     },
     "stampDetection": "Détection de tampon",
     "noStampDetected": "Aucun tampon trouvé",
+    "foilMap": "Carte des variations de couleur",
+    "foilMapPhoto": "Photo du scan de {{name}}",
+    "foilMapImage": "Variations de couleur de {{name}}, plus claires là où la couleur change davantage",
+    "foilMapHint": "Les zones claires changent de couleur selon la LED : c'est là que se trouve le foil.",
+    "foilRegion": "Zone foil",
+    "foilRegionValue": {
+      "art": "Illustration ({{art}} contre {{outsideArt}} en dessous)",
+      "outsideArt": "Hors de l'illustration ({{outsideArt}} contre {{art}} dedans)",
+      "unclear": "Incertaine (illustration {{art}}, en dessous {{outsideArt}})"
+    },
     "foilMethod": {
       "rainbow": "score arc-en-ciel",
       "nudge": "variation au déplacement",

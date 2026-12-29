@@ -1,5 +1,6 @@
 import {
   DEFAULT_CARD_CONDITION,
+  needsFoilReview,
   needsTokenBackChoice,
   parseScanRouteReason,
   toCardCondition,
@@ -68,6 +69,7 @@ import { STORAGE_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { STORAGE_LOCATION_NOT_FOUND_MESSAGE } from "../../lib/constants/storage-locations";
 import { boundedScanDiagnostics } from "../../lib/scan-diagnostics";
+import { foilMapDataUrl, withStoredFoilMap } from "../../lib/scan-foil-map";
 
 export const addCollectionCardRoute = new Hono<AppEnv>().post(
   "/:guid/cards",
@@ -118,7 +120,9 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
     const lowConfidenceMatch =
       requestedLowConfidenceMatch ||
       (isFeatureEnabled("tokenBackChoices", { orgId, isStaff }) &&
-        needsTokenBackChoice({ card, stamp }));
+        needsTokenBackChoice({ card, stamp })) ||
+      (isFeatureEnabled("foilReadingChecks", { orgId, isStaff }) &&
+        needsFoilReview(card, diagnostics?.foilDetection));
     const isSorterScan =
       scannedWithSorter !== false || !isFeatureEnabled("sorterOnlyScanLocks", { orgId, isStaff });
 
@@ -172,6 +176,10 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
           { orgId, collectionGuid: guid, scanId, kind: "cards", side: "back" },
           capturedBackImageUrl,
         ),
+        storeScanImage(
+          { orgId, collectionGuid: guid, scanId, kind: "cards", side: "foilMap" },
+          capturedImageUrl ? foilMapDataUrl(diagnostics) : null,
+        ),
       ]),
     );
     storedImagesRequest.catch(() => undefined);
@@ -190,12 +198,13 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
     let countsDailyScanAfterCommit = false;
     let dailyScanPlan: string | undefined;
     const deleteStoredImages = async () => {
-      const [storedImage, storedBackImage] = await storedImagesRequest;
-      deleteScanImages([storedImage.key, storedBackImage.key]);
+      const [storedImage, storedBackImage, storedFoilMap] = await storedImagesRequest;
+      deleteScanImages([storedImage.key, storedBackImage.key, storedFoilMap.key]);
     };
     try {
-      const [[storedImage, storedBackImage], prefetchedSnapshots] =
+      const [[storedImage, storedBackImage, storedFoilMap], prefetchedSnapshots] =
         await Promise.all([storedImagesRequest, prefetchedSnapshotsRequest]);
+      if (!storedImage.key) deleteScanImages([storedFoilMap.key]);
       const { result, collectionName, gameName, gameId } = await auditedQuery<{
         result: AddCardResult;
         collectionName: string | undefined;
@@ -423,7 +432,9 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
             alternativeMatches: saved.alternativeMatches,
             lowConfidenceMatch: lowConfidenceMatch ?? false,
             routeReason,
-            diagnostics: boundedScanDiagnostics(diagnostics),
+            diagnostics: boundedScanDiagnostics(
+              withStoredFoilMap(diagnostics, storedImage, storedFoilMap),
+            ),
             scannedByUserId: userId,
             scannedByDeviceId,
             intakeLotId,

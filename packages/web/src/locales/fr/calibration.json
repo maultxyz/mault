@@ -290,7 +290,7 @@
       "dropFailed": "La carte n'a pas pu être déposée dans le bac du bas.",
       "cardStuck": "Une carte est coincée dans le premier module. Retirez-la puis relancez.",
       "feedFailed": "La carte suivante n'est pas arrivée. Vérifiez le chargeur et réessayez.",
-      "saveFailed": "La carte mesurée n'a pas pu être enregistrée. Vérifiez votre connexion puis relancez."
+      "saveFailed": "La dernière carte n'a pas pu être enregistrée. Vérifiez votre connexion, puis relancez pour l'enregistrer."
     },
     "needMoreCards": "Mesurez au moins {{count}} cartes de chaque type pour obtenir une recommandation.",
     "resultsHeading": "Résultats",
@@ -312,6 +312,39 @@
     "recommendationInUse": "Réglages recommandés utilisés",
     "clearSettings": "Effacer les réglages",
     "unsavedNotice": "Les réglages de détection foil ont changé. Appuyez sur Enregistrer sur la page Caméra pour les utiliser pendant le scan.",
+    "outdatedCards_one": "{{count}} carte précédente ne compte pas, car plusieurs photos sont maintenant moyennées. Mesurez-la à nouveau.",
+    "outdatedCards_other": "{{count}} cartes précédentes ne comptent pas, car plusieurs photos sont maintenant moyennées. Mesurez-les à nouveau.",
+    "narrowing": {
+      "measuringAll": "Le plus rapide : {{count}} foils, puis {{count}} non foils. Ensuite, seules les deux meilleures expositions sont mesurées.",
+      "narrowed": "Seules les meilleures expositions sont mesurées : {{exposures}}."
+    },
+    "reusedCards": {
+      "label": "Inclure les cartes mesurées pour un seul jeu",
+      "used_one": "{{count}} carte d'un seul jeu compte aussi ici.",
+      "used_other": "{{count}} cartes d'un seul jeu comptent aussi ici.",
+      "leftOut_one": "{{count}} est exclue, car mesurée à d'autres expositions.",
+      "leftOut_other": "{{count}} sont exclues, car mesurées à d'autres expositions."
+    },
+    "byGame": {
+      "label": "Calibrer pour",
+      "generic": "Tous les jeux (générique)",
+      "withOwnSettings": "{{game}} (réglages propres)",
+      "useGeneric": "Utiliser les réglages génériques",
+      "genericColumn": "Générique",
+      "startOverDescription": "Supprime toutes les cartes mesurées du calibrage choisi ci-dessus. Ses réglages et les autres jeux restent.",
+      "status": {
+        "generic": "Utilisé pour chaque jeu sans réglages propres.",
+        "own": "{{game}} utilise ses propres réglages sur ce trieur.",
+        "fallback": "{{game}} utilise les réglages génériques jusqu'à ce que vous appliquiez les siens.",
+        "none": "{{game}} n'a pas encore de réglages, sa vérification foil ne fonctionne donc pas."
+      }
+    },
+    "colorShiftMap": {
+      "heading": "Carte des variations de couleur de la carte {{number}}",
+      "help": "Les zones claires changent de couleur selon la LED : c'est là que se trouve le foil.",
+      "map": "Variations de couleur de la carte {{number}}, plus claires là où la couleur change davantage",
+      "regions": "Disposition Pokémon : illustration {{art}}, sous l'illustration {{outsideArt}}"
+    },
     "log": {
       "heading": "Cartes mesurées",
       "help": "Retirez seulement les cartes de la mauvaise pile. Gardez les foils manquées, sinon les résultats semblent trop bons.",

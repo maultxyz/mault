@@ -39,6 +39,7 @@ import type {
   PurgedParentRows,
 } from "./interfaces/deleted-items-purge";
 import { deleteObjectsAndWait } from "./object-storage";
+import { foilMapKeysOf } from "./scan-images";
 import { keepCardsLeavingIntakes } from "./removed-cards";
 import { deleteShortLinks } from "./shortener-client";
 
@@ -357,6 +358,7 @@ export async function purgeExpiredDeletedItems(
       }
       addCounts(report.purged, { [parent.label]: 1, ...purged.childCounts });
       report.storedObjectsRemoved += await deleteObjectsAndWait(purged.storedObjectKeys);
+      await deleteObjectsAndWait(foilMapKeysOf(purged.storedObjectKeys));
     }
   }
 

@@ -8,9 +8,13 @@ import {
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useQuery: () => ({ data: [{ key: "pokemon", name: "Pokémon" }] }),
+}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: { number?: number }) =>
+    t: (key: string, options?: { number?: number | string }) =>
       [key.split(".").slice(2).join("."), options?.number].filter(Boolean).join(" "),
   }),
 }));
@@ -46,6 +50,8 @@ const card = (
 it("marks only the cards that read as the other kind, newest first", () => {
   render(
     <FoilLightingCalibrationLog
+      showsGames
+      showsColorShiftMaps
       cards={[card(1, true, 0.05), card(2, true, 0), card(3, false, 0.05)]}
       recommendedSettings={settings}
       onRemovedChange={vi.fn()}
@@ -61,6 +67,8 @@ it("removes a card and puts a removed one back", () => {
   const onRemovedChange = vi.fn();
   render(
     <FoilLightingCalibrationLog
+      showsGames
+      showsColorShiftMaps
       cards={[card(1, true, 0.05), card(2, true, 0, true)]}
       recommendedSettings={null}
       onRemovedChange={onRemovedChange}
@@ -78,6 +86,8 @@ it("shows only the newest cards until every card is asked for", () => {
   const cardCount = FOIL_LIGHTING_CALIBRATION_LOG_COLLAPSED_COUNT + 2;
   render(
     <FoilLightingCalibrationLog
+      showsGames
+      showsColorShiftMaps
       cards={Array.from({ length: cardCount }, (_, index) => card(index + 1, true, 50))}
       recommendedSettings={null}
       onRemovedChange={vi.fn()}
@@ -93,4 +103,44 @@ it("shows only the newest cards until every card is asked for", () => {
     "aria-expanded",
     "true",
   );
+});
+
+it("shows a card's color change map beside its photo only while maps are on", () => {
+  const cards = [
+    { ...card(1, true, 0.05), colorShiftMapUrl: "data:image/jpeg;base64,AAAA" },
+    card(2, true, 0.05),
+  ];
+  const log = (showsColorShiftMaps: boolean) => (
+    <FoilLightingCalibrationLog
+      showsGames
+      showsColorShiftMaps={showsColorShiftMaps}
+      cards={cards}
+      recommendedSettings={null}
+      onRemovedChange={vi.fn()}
+    />
+  );
+  const { rerender } = render(log(true));
+  expect(screen.getByAltText("map 1")).toBeInTheDocument();
+  expect(screen.queryByAltText("map 2")).toBeNull();
+  rerender(log(false));
+  expect(screen.queryByAltText("map 1")).toBeNull();
+});
+
+it("tells apart two cards with the same number from different calibrations", () => {
+  render(
+    <FoilLightingCalibrationLog
+      showsGames
+      showsColorShiftMaps={false}
+      cards={[
+        card(1, true, 0.05),
+        { ...card(1, true, 0), guid: "pokemon-1", gameKey: "pokemon" },
+      ]}
+      recommendedSettings={settings}
+      onRemovedChange={vi.fn()}
+    />,
+  );
+  const [reused, own] = screen.getAllByRole("listitem");
+  expect(within(reused).getByText("card 1 (Pokémon)")).toBeInTheDocument();
+  expect(within(reused).getByText("readAs.nonFoil")).toBeInTheDocument();
+  expect(within(own).queryByText(/readAs/)).toBeNull();
 });

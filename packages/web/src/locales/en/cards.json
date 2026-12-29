@@ -282,6 +282,10 @@
     "orderSortNotOnList": "It isn't on this RI pass, so it went to bin {{bin}}",
     "orderSortAllCopiesScanned": "Every copy on this RI pass was already sorted, so it went to bin {{bin}}"
   },
+  "foilReview": {
+    "title": "Foil check was unclear",
+    "description": "Check whether this card is foil, change the finish if needed, then confirm the card."
+  },
   "tokenBack": {
     "badge": "Choose other side",
     "title": "What is on the other side?",
@@ -450,6 +454,7 @@
     "copyFailed": "Couldn't copy the card JSON.",
     "foilDetection": "Foil detection",
     "foilDetected": "Foil ({{method}} {{score}})",
+    "foilUnclear": "Unclear, flagged for review.",
     "foilNotDetected": "Not foil ({{method}} {{score}})",
     "printingMarks": "Printing marks",
     "printingMarksChanged": "Changed the printing (evidence {{evidence}})",
@@ -477,6 +482,16 @@
     },
     "stampDetection": "Stamp detection",
     "noStampDetected": "No stamp found",
+    "foilMap": "Foil color change map",
+    "foilMapPhoto": "Scan photo of {{name}}",
+    "foilMapImage": "Color change map of {{name}}, brighter where the color changes more",
+    "foilMapHint": "Bright areas change color between LEDs, which is where the foil is.",
+    "foilRegion": "Foil area",
+    "foilRegionValue": {
+      "art": "Artwork ({{art}} against {{outsideArt}} below it)",
+      "outsideArt": "Outside the artwork ({{outsideArt}} against {{art}} in it)",
+      "unclear": "Unclear (artwork {{art}}, below it {{outsideArt}})"
+    },
     "foilMethod": {
       "rainbow": "rainbow score",
       "nudge": "nudge change",

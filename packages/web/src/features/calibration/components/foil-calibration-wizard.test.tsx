@@ -41,8 +41,11 @@ const recommendation: FoilLightingCalibrationResult = {
 
 const draft = (overrides: Partial<FoilLightingSettingsDraft> = {}): FoilLightingSettingsDraft => ({
   isEnabled: true,
-  savedSettings: null,
+  gameKey: null,
+  setGameKey: vi.fn(),
+  gameKeysWithOwnSettings: [],
   settings: null,
+  settingsInUse: null,
   isDirty: false,
   isSaving: false,
   setSettings: vi.fn(),

@@ -281,6 +281,7 @@ export * from "./constants/scan-photo.constant";
 export * from "./foil-lighting";
 export * from "./foil-lighting-calibration";
 export * from "./foil-color-shift";
+export * from "./foil-color-shift-map";
 export * from "./schemas/foil-lighting.schema";
 export * from "./led-rules";
 export * from "./led-rules-export";

@@ -282,6 +282,10 @@
     "orderSortNotOnList": "Sie steht nicht in diesem RI-Durchgang und kam deshalb in Fach {{bin}}",
     "orderSortAllCopiesScanned": "Alle Kopien dieses RI-Durchgangs waren schon sortiert, deshalb kam sie in Fach {{bin}}"
   },
+  "foilReview": {
+    "title": "Foil-Prüfung war unklar",
+    "description": "Prüfe, ob diese Karte Foil ist, ändere bei Bedarf die Ausführung und bestätige dann die Karte."
+  },
   "tokenBack": {
     "badge": "Rückseite wählen",
     "title": "Was ist auf der anderen Seite?",
@@ -450,6 +454,7 @@
     "copyFailed": "Karten-JSON konnte nicht kopiert werden.",
     "foilDetection": "Foil-Erkennung",
     "foilDetected": "Foil ({{method}} {{score}})",
+    "foilUnclear": "Unklar, zur Prüfung markiert.",
     "foilNotDetected": "Kein Foil ({{method}} {{score}})",
     "printingMarks": "Druckmerkmale",
     "printingMarksChanged": "Druck geändert (Beleg {{evidence}})",
@@ -477,6 +482,16 @@
     },
     "stampDetection": "Stempelerkennung",
     "noStampDetected": "Kein Stempel gefunden",
+    "foilMap": "Farbänderungskarte",
+    "foilMapPhoto": "Scanfoto von {{name}}",
+    "foilMapImage": "Farbänderungskarte von {{name}}, heller bei stärkerer Farbänderung",
+    "foilMapHint": "Helle Bereiche ändern zwischen den LEDs ihre Farbe. Dort ist das Foil.",
+    "foilRegion": "Foil-Bereich",
+    "foilRegionValue": {
+      "art": "Illustration ({{art}} gegenüber {{outsideArt}} darunter)",
+      "outsideArt": "Außerhalb der Illustration ({{outsideArt}} gegenüber {{art}} darin)",
+      "unclear": "Unklar (Illustration {{art}}, darunter {{outsideArt}})"
+    },
     "foilMethod": {
       "rainbow": "Regenbogenwert",
       "nudge": "Änderung beim Anstoßen",

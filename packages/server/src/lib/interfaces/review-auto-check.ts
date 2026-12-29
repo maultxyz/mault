@@ -1,5 +1,6 @@
 import type {
   PlayingCard,
+  FoilDetection,
   ReviewAutoCheckClientInput,
   ReviewAutoCheckDecision,
 } from "@magic-vault/shared";
@@ -13,6 +14,7 @@ export interface ReviewAutoCheckRequestContext {
   usesClientEmbeddings: boolean;
   usesClientOcrReadouts: boolean;
   keepsUnpairedTokensForReview: boolean;
+  keepsUncertainFoilsForReview: boolean;
 }
 
 export interface ReviewAutoCheckRowInputs {
@@ -25,6 +27,7 @@ export interface ReviewAutoCheckRow {
   cardId: string;
   cardLang: string | null;
   stamp: string | null;
+  foilDetection: FoilDetection | null;
   card: PlayingCard;
   alternativeMatches: PlayingCard[] | null;
   gameKey: string | null;

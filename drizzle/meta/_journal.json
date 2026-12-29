@@ -2290,6 +2290,20 @@
       "when": 1798399276891,
       "tag": "0326_match_confidence_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 327,
+      "version": "7",
+      "when": 1798507704718,
+      "tag": "0327_foil_calibration_color_shift_map",
+      "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1798512139031,
+      "tag": "0328_foil_calibration_by_game",
+      "breakpoints": true
     }
   ]
 }

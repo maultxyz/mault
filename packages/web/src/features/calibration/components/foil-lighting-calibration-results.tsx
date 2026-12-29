@@ -38,7 +38,8 @@ export function FoilLightingCalibrationResults({
 }: FoilLightingCalibrationResultsProps) {
   const { t } = useTranslation("calibration");
   const headingId = useId();
-  const settingsInUse = draft.settings;
+  const { settingsInUse } = draft;
+  const usesGenericSettings = draft.gameKey !== null && draft.settings === null;
   const cameraExposureInUse = detectionCameraExposureFor(settingsInUse);
   const evaluationInUse = useMemo(
     () =>
@@ -65,8 +66,8 @@ export function FoilLightingCalibrationResults({
   }
 
   const isRecommendationInUse =
-    settingsInUse !== null &&
-    areSameFoilLightingSettings(settingsInUse, recommendation.settings);
+    draft.settings !== null &&
+    areSameFoilLightingSettings(draft.settings, recommendation.settings);
   const cardCountsText = (
     errorCount: number | undefined,
     cardCount: number,
@@ -129,7 +130,8 @@ export function FoilLightingCalibrationResults({
         [
           JSON.stringify(
             cards.map(
-              ({ cardNumber, isFoil, isRemoved, profilesByCameraExposure }) => ({
+              ({ gameKey, cardNumber, isFoil, isRemoved, profilesByCameraExposure }) => ({
+                gameKey: gameKey ?? null,
                 cardNumber,
                 isFoil,
                 isRemoved,
@@ -158,7 +160,9 @@ export function FoilLightingCalibrationResults({
             </TableHead>
             {inUseColumn && (
               <TableHead scope="col">
-                {t("foilLightingCalibration.inUseColumn")}
+                {usesGenericSettings
+                  ? t("foilLightingCalibration.byGame.genericColumn")
+                  : t("foilLightingCalibration.inUseColumn")}
               </TableHead>
             )}
             <TableHead scope="col">
@@ -208,7 +212,7 @@ export function FoilLightingCalibrationResults({
             ? t("foilLightingCalibration.recommendationInUse")
             : t("foilLightingCalibration.useRecommendation")}
         </Button>
-        {settingsInUse && (
+        {draft.settings && (
           <Button
             type="button"
             variant="outline"
@@ -217,7 +221,9 @@ export function FoilLightingCalibrationResults({
             }}
           >
             <IconRestore />
-            {t("foilLightingCalibration.clearSettings")}
+            {draft.gameKey === null
+              ? t("foilLightingCalibration.clearSettings")
+              : t("foilLightingCalibration.byGame.useGeneric")}
           </Button>
         )}
         <Button type="button" variant="ghost" onClick={downloadMeasurements}>

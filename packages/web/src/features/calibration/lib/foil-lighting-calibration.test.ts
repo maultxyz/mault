@@ -14,6 +14,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("@/features/scanner/lib/cornelius", () => ({ detectCardCorners: vi.fn() }));
 vi.mock("@/features/scanner/lib/card-image-search", () => ({
+  readCanvasPixels: () => null,
   captureCardImageAtContour: (_canvas: unknown, refreshFrame: () => void) => {
     refreshFrame();
     return {
@@ -52,6 +53,8 @@ function harness() {
       drawCurrentFrame: () => {},
       ledBrightness: 120,
       cameraExposures: [SCAN_EXPOSURE, 1250],
+      framesPerLed: 1,
+      mapCameraExposure: SCAN_EXPOSURE,
       scanCameraExposure: SCAN_EXPOSURE,
       applyCameraExposure: async (cameraExposure: number) => {
         events.push(`exposure ${cameraExposure}`);
@@ -88,6 +91,13 @@ it("measures every exposure the way a scan does, from the scan lighting and expo
     `exposure ${SCAN_EXPOSURE}`,
   ]);
   expect(events.at(-1)).toBe("scan lighting");
+});
+
+it("keeps how many photos each LED was averaged over with the readings", async () => {
+  const averaged = await measureFoilLightingCard({ ...harness().input, framesPerLed: 4 });
+  expect(averaged?.profilesByCameraExposure.map((entry) => entry.framesPerLed)).toEqual([4, 4]);
+  const single = await measureFoilLightingCard(harness().input);
+  expect(single?.profilesByCameraExposure[0]).not.toHaveProperty("framesPerLed");
 });
 
 it("skips a card whose outline isn't found", async () => {

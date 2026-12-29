@@ -1166,9 +1166,21 @@
         "name": "Foil detection calibration",
         "description": "Finds the best LED foil check settings per sorter from foil and non-foil stacks."
       },
+      "foilReadingChecks": {
+        "name": "Careful foil readings",
+        "description": "Averages several photos per LED and flags unclear foils for review. Needs a new calibration."
+      },
+      "foilLightingCalibrationByGame": {
+        "name": "Foil calibration per game",
+        "description": "Lets a sorter keep foil check settings per game. Others use the generic ones."
+      },
       "foilCalibrationWizard": {
         "name": "Foil calibration wizard",
         "description": "Guides you step by step through the foil detection calibration."
+      },
+      "foilColorShiftMap": {
+        "name": "Foil color change map",
+        "description": "Tells Pokémon Holo from Reverse Holo by foil area. Needs Foil detection by LED color shift."
       },
       "foilLightingDetection": {
         "name": "Foil detection by LED color shift",

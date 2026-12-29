@@ -1,6 +1,7 @@
 import type { FirmwareLedState, FirmwareLedUpdate } from "./firmware.interface";
 import type { FoilDetection } from "./foil-detection.interface";
 import type {
+  FoilColorShiftMap,
   FoilLightingDetectionSettings,
   FoilLightingKey,
   FoilLightingSingleLedKey,
@@ -28,11 +29,17 @@ export interface FoilLightingCaptureAdapter {
 
 export interface CaptureFoilLightingCardsInput extends FoilLightingCaptureAdapter {
   litLedKeys: readonly FoilLightingSingleLedKey[];
+  framesPerLed?: number;
+}
+
+export interface WaitUntilPictureIsStillInput {
+  captureFrame: () => Promise<RgbaImage | null>;
+  waitMs: (durationMs: number) => Promise<void>;
 }
 
 export interface FoilLightingCardCaptures {
-  unlit: RgbaImage;
-  litBySingleLed: RgbaImage[];
+  unlitPixels: Float32Array;
+  litPixelsBySingleLed: Float32Array[];
 }
 
 export interface ScanFoilLightingInput
@@ -43,6 +50,9 @@ export interface ScanFoilLightingInput
   firmwareVersion: string | null | undefined;
   isCameraExposureLocked: boolean;
   detectionSettings?: FoilLightingDetectionSettings;
+  measuresFinishRegions?: boolean;
+  checksUncertainReadings?: boolean;
+  onColorShiftMap?: (map: FoilColorShiftMap) => void;
 }
 
 export type ScanFoilLightingResult = FoilDetection | null;

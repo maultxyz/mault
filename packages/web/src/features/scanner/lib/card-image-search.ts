@@ -153,7 +153,7 @@ async function searchOrientationText(
   }
 }
 
-function readCanvasPixels(canvas: HTMLCanvasElement): ImageData | null {
+export function readCanvasPixels(canvas: HTMLCanvasElement): ImageData | null {
   if (!canvas.width || !canvas.height) return null;
   return (
     canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height) ??

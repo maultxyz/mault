@@ -36,6 +36,26 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "reviewQueue" },
       { key: "swipeReview", releaseFlags: ["swipeReview"] },
       { key: "finishChoicePrompts", releaseFlags: ["finishChoicePrompts"] },
+      {
+        key: "foilColorShiftMap",
+        releaseFlags: ["foilLightingDetection", "foilLightingCalibration", "foilColorShiftMap"],
+      },
+      {
+        key: "foilCalibrationByGame",
+        releaseFlags: [
+          "foilLightingDetection",
+          "foilLightingCalibration",
+          "foilLightingCalibrationByGame",
+        ],
+      },
+      {
+        key: "foilReadingChecks",
+        releaseFlags: [
+          "foilLightingDetection",
+          "foilLightingCalibration",
+          "foilReadingChecks",
+        ],
+      },
       { key: "tokenBackChoices", releaseFlags: ["tokenBackChoices"] },
       { key: "reviewAutoCheck", planFeature: "reviewAutoCheck" },
       { key: "bulkMoveRules", releaseFlags: ["bulkMoveRules"] },

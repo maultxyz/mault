@@ -125,6 +125,18 @@
         "title": "Jetons double face",
         "description": "Choisissez le dos d'un jeton Magic pour obtenir le bon produit et le bon prix."
       },
+      "foilReadingChecks": {
+        "title": "Mesure foil soignée",
+        "description": "Les foils incertains sont mesurés deux fois, puis signalés s'ils le restent."
+      },
+      "foilCalibrationByGame": {
+        "title": "Calibrage foil par jeu",
+        "description": "Ajustez la vérification foil pour un jeu. Les autres utilisent les réglages génériques."
+      },
+      "foilColorShiftMap": {
+        "title": "Détection Holo et Reverse Holo",
+        "description": "Les trieurs calibrés avec bande LED voient quelle partie d'une carte Pokémon est foil."
+      },
       "finishChoicePrompts": {
         "title": "Choix du motif foil",
         "description": "Mault signale les cartes foil à plusieurs motifs, pour que vous choisissiez le bon."

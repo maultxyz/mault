@@ -28,6 +28,7 @@ import type {
   LoadedCollectionCardDetails,
 } from "./interfaces/collection-card-details";
 import { loadOrgPricing } from "./price-source";
+import { resolveFoilMapImageUrl } from "./scan-foil-map";
 import { applyCardPricesToScans } from "./card-search/card-prices";
 import { hydrateSavedScans } from "./saved-cards";
 import { resolveBackScanImageUrl, resolveScanImageUrl } from "./scan-images";
@@ -178,6 +179,7 @@ export async function loadCollectionCardDetails(
       images: {
         capturedImageUrl: await resolveScanImageUrl(row),
         capturedBackImageUrl: await resolveBackScanImageUrl(row),
+        foilMapImageUrl: await resolveFoilMapImageUrl(row),
       },
       location: row.locationGuid
         ? {

@@ -5,14 +5,18 @@ import {
 import { useDevice } from "@/features/calibration/api/use-device";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { NO_FOIL_LIGHTING_SETTINGS_BY_GAME_KEY } from "@/lib/constants/calibration";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 import type {
   FoilLightingSettingsDraft,
   FoilLightingSettingsFormValues,
 } from "@/lib/interfaces/calibration";
-import type { FoilLightingDetectionSettings } from "@magic-vault/shared";
+import {
+  foilLightingSettingsForGame,
+  type FoilLightingDetectionSettings,
+} from "@magic-vault/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 export function useFoilLightingSettingsDraft(): FoilLightingSettingsDraft {
@@ -21,24 +25,57 @@ export function useFoilLightingSettingsDraft(): FoilLightingSettingsDraft {
   const device = useDevice();
   const queryClient = useQueryClient();
   const [isSaving, setIsSaving] = useState(false);
-  const savedSettings = device?.foilLightingSettings ?? null;
+  const [gameKey, setGameKey] = useState<string | null>(null);
+  const savedGenericSettings = device?.foilLightingSettings ?? null;
+  const savedSettingsByGameKey =
+    device?.foilLightingSettingsByGameKey ??
+    NO_FOIL_LIGHTING_SETTINGS_BY_GAME_KEY;
+  const savedValues = useMemo<FoilLightingSettingsFormValues>(
+    () => ({
+      foilLightingSettings: savedGenericSettings,
+      foilLightingSettingsByGameKey: savedSettingsByGameKey,
+    }),
+    [savedGenericSettings, savedSettingsByGameKey],
+  );
   const { watch, setValue, reset, formState } =
     useForm<FoilLightingSettingsFormValues>({
-      defaultValues: { foilLightingSettings: savedSettings },
-      values: { foilLightingSettings: savedSettings },
+      defaultValues: savedValues,
+      values: savedValues,
       resetOptions: { keepDirtyValues: true },
     });
-  const settings = watch("foilLightingSettings");
+  const [genericSettings, settingsByGameKey] = watch([
+    "foilLightingSettings",
+    "foilLightingSettingsByGameKey",
+  ]);
+  const settings =
+    gameKey === null ? genericSettings : (settingsByGameKey[gameKey] ?? null);
+  const settingsInUse = foilLightingSettingsForGame(
+    {
+      foilLightingSettings: genericSettings,
+      foilLightingSettingsByGameKey: settingsByGameKey,
+    },
+    gameKey,
+  );
 
   const setSettings = useCallback(
-    (next: FoilLightingDetectionSettings | null) =>
-      setValue("foilLightingSettings", next, { shouldDirty: true }),
-    [setValue],
+    (next: FoilLightingDetectionSettings | null) => {
+      if (gameKey === null) {
+        setValue("foilLightingSettings", next, { shouldDirty: true });
+        return;
+      }
+      const { [gameKey]: _replaced, ...otherGames } = settingsByGameKey;
+      setValue(
+        "foilLightingSettingsByGameKey",
+        next ? { ...otherGames, [gameKey]: next } : otherGames,
+        { shouldDirty: true },
+      );
+    },
+    [gameKey, setValue, settingsByGameKey],
   );
 
   const discard = useCallback(
-    () => reset({ foilLightingSettings: savedSettings }, DISCARD_RESET_OPTIONS),
-    [reset, savedSettings],
+    () => reset(savedValues, DISCARD_RESET_OPTIONS),
+    [reset, savedValues],
   );
 
   const commit = useCallback(async () => {
@@ -46,12 +83,16 @@ export function useFoilLightingSettingsDraft(): FoilLightingSettingsDraft {
     setIsSaving(true);
     try {
       const result = await saveDevice(device.guid, {
-        foilLightingSettings: settings,
+        foilLightingSettings: genericSettings,
+        foilLightingSettingsByGameKey: settingsByGameKey,
       });
       if (!result.success) throw new Error(result.message);
       if (result.data) writeDeviceToCache(queryClient, activeOrg?.id, result.data);
       reset({
-        foilLightingSettings: result.data?.foilLightingSettings ?? settings,
+        foilLightingSettings:
+          result.data?.foilLightingSettings ?? genericSettings,
+        foilLightingSettingsByGameKey:
+          result.data?.foilLightingSettingsByGameKey ?? settingsByGameKey,
       });
     } finally {
       setIsSaving(false);
@@ -60,7 +101,8 @@ export function useFoilLightingSettingsDraft(): FoilLightingSettingsDraft {
     isEnabled,
     device?.guid,
     formState.isDirty,
-    settings,
+    genericSettings,
+    settingsByGameKey,
     queryClient,
     activeOrg?.id,
     reset,
@@ -68,8 +110,11 @@ export function useFoilLightingSettingsDraft(): FoilLightingSettingsDraft {
 
   return {
     isEnabled,
-    savedSettings,
+    gameKey,
+    setGameKey,
+    gameKeysWithOwnSettings: Object.keys(settingsByGameKey),
     settings,
+    settingsInUse,
     isDirty: isEnabled && formState.isDirty,
     isSaving,
     setSettings,

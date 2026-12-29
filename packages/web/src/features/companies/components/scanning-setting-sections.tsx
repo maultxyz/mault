@@ -76,7 +76,11 @@ export function FoilDetectionSettingSection({ draft }: OrgSettingsDraftSectionPr
     enabled: !!activeOrg && visibility.showsFoilLightingCheck && foilLightingCheckField.value,
   });
   const uncalibratedSorterNames = (devices ?? [])
-    .filter((device) => !device.foilLightingSettings)
+    .filter(
+      (device) =>
+        !device.foilLightingSettings &&
+        Object.keys(device.foilLightingSettingsByGameKey ?? {}).length === 0,
+    )
     .map((device) => device.name);
   return (
     <SettingsSection

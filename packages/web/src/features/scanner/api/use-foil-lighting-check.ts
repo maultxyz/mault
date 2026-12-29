@@ -9,6 +9,7 @@ import {
   clampToCameraRange,
   trackImageControlRange,
 } from "@/features/scanner/lib/camera-image-controls";
+import { encodeImageAsJpeg } from "@/features/scanner/lib/encode-image-data";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useSerial } from "@/features/scanner/api/use-serial";
 import { useSorterLedControl } from "@/features/scanner/api/use-sorter-led-control";
@@ -27,10 +28,14 @@ import {
   logFoilLightingStripAtStart,
 } from "@/features/scanner/lib/foil-lighting-log";
 import {
+  FOIL_COLOR_SHIFT_MAP_JPEG_QUALITY,
   GET_LEDS_COMMAND,
   SORTER_LED_DEFAULT_BRIGHTNESS,
   executeScanFoilLighting,
+  finishRegionsForCard,
+  foilColorShiftMapImage,
   foilLightingDetectionCameraExposure,
+  foilLightingSettingsForGame,
   sorterLedCommands,
   parseSerialReply,
   needsFoilLightingCheck,
@@ -44,6 +49,8 @@ import { useMemo, useRef } from "react";
 export function useFoilLightingCheck(): FoilLightingCheck | undefined {
   const isMobile = useIsMobile();
   const isFoilLightingDetectionEnabled = useFeatureFlag("foilLightingDetection");
+  const isFinishRegionEnabled = useFeatureFlag("foilColorShiftMap");
+  const checksUncertainReadings = useFeatureFlag("foilReadingChecks");
   const { isReady, firmwareVersion, sendRequest, runWhenIdle } = useSerial();
   const { imageControlValues, stream } = useCameraContext();
   const isSorterLedsEnabled = useFeatureFlag("sorterLeds");
@@ -55,11 +62,15 @@ export function useFoilLightingCheck(): FoilLightingCheck | undefined {
   const { data: orgSettings } = useQuery(
     orgSettingsQueryOptions(activeOrg?.id),
   );
+  const detectionSettings = foilLightingSettingsForGame(
+    device,
+    activeCollection?.game?.key,
+  );
   const isEnabled =
     isFoilLightingDetectionEnabled &&
     !isMobile &&
     orgSettings?.foilLightingCheckEnabled === true &&
-    !!device?.foilLightingSettings;
+    detectionSettings !== null;
 
   const latest = {
     isReady,
@@ -69,10 +80,12 @@ export function useFoilLightingCheck(): FoilLightingCheck | undefined {
     scanCameraExposure: imageControlValues.exposure,
     stream,
     isSorterLedsEnabled,
+    isFinishRegionEnabled,
+    checksUncertainReadings,
     isScanLightingOn,
     scanLightingBrightness:
       device?.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS,
-    detectionSettings: device?.foilLightingSettings ?? undefined,
+    detectionSettings: detectionSettings ?? undefined,
     forceFoilType,
     gameKey: activeCollection?.game?.key ?? null,
     isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
@@ -84,7 +97,11 @@ export function useFoilLightingCheck(): FoilLightingCheck | undefined {
     isNeededFor: (card, printedFoilMarker) =>
       needsFoilLightingCheck({
         forceFoilType: latestRef.current.forceFoilType,
-        foilOnlyFoilType: card.foilOnlyFoilType,
+        foilOnlyFoilType:
+          latestRef.current.isFinishRegionEnabled &&
+          finishRegionsForCard(card, card.gameKey ?? latestRef.current.gameKey)
+            ? null
+            : card.foilOnlyFoilType,
         hasNoFoilPrinting: card.hasNoFoilPrinting,
         isFoilAlreadyDetected:
           latestRef.current.isFoilStarDetectionEnabled &&
@@ -165,6 +182,7 @@ export function useFoilLightingCheck(): FoilLightingCheck | undefined {
           await delay(FOIL_LIGHTING_IDLE_RETRY_MS);
         }
       };
+      let colorShiftMapUrl: string | null = null;
       try {
         const idleOutcome = await runOnceSorterIsIdle(() =>
           executeScanFoilLighting({
@@ -174,6 +192,20 @@ export function useFoilLightingCheck(): FoilLightingCheck | undefined {
             firmwareVersion: current.firmwareVersion,
             isCameraExposureLocked: scanCameraExposure !== null,
             detectionSettings: current.detectionSettings,
+            measuresFinishRegions: current.isFinishRegionEnabled,
+            checksUncertainReadings: current.checksUncertainReadings,
+            onColorShiftMap: current.isFinishRegionEnabled
+              ? (map) => {
+                  colorShiftMapUrl = encodeImageAsJpeg(
+                    foilColorShiftMapImage(
+                      map,
+                      current.detectionSettings?.colorShiftThreshold,
+                    ),
+                    map.width,
+                    FOIL_COLOR_SHIFT_MAP_JPEG_QUALITY,
+                  );
+                }
+              : undefined,
             applyDetectionCameraExposure:
               detectionCameraExposure !== null &&
               detectionCameraExposure !== scanCameraExposure
@@ -222,8 +254,24 @@ export function useFoilLightingCheck(): FoilLightingCheck | undefined {
         }
         if (detection.colorShiftMeasurement) {
           scanLog(
-            `[foil-lighting] mean color shift ${detection.colorShiftMeasurement.meanColorShift.toFixed(4)} score ${detection.foilScore?.toFixed(2)} foil ${detection.isFoilDetected}`,
+            `[foil-lighting] mean color shift ${detection.colorShiftMeasurement.meanColorShift.toFixed(4)} score ${detection.foilScore?.toFixed(2)} foil ${detection.isFoilDetected}${detection.isUncertain ? ", still unclear after a second reading" : ""}`,
           );
+          const regions =
+            detection.colorShiftMeasurement.finishRegionsByOrientation?.upright;
+          if (regions) {
+            scanLog(
+              `[foil-lighting] artwork color shift ${regions.artColorShift.toFixed(4)} outside ${regions.outsideArtColorShift.toFixed(4)} foil region ${regions.foilRegion ?? "unclear"}`,
+            );
+          }
+        }
+        if (colorShiftMapUrl && detection.colorShiftMeasurement) {
+          return {
+            ...detection,
+            colorShiftMeasurement: {
+              ...detection.colorShiftMeasurement,
+              mapImageUrl: colorShiftMapUrl,
+            },
+          };
         }
         return detection;
       } catch (error) {

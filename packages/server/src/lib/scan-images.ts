@@ -1,6 +1,8 @@
 import { OBJECT_STORAGE_ENABLED } from "./constants/object-storage";
 import { dataSectionIsOn } from "./data-sections";
 import {
+  SCAN_CARD_PHOTO_KEY_PATTERN,
+  SCAN_FOIL_MAP_KEY_SUFFIX,
   SCAN_IMAGE_CONTENT_TYPE_PATTERN,
   SCAN_IMAGE_MAX_BYTES,
   SCAN_IMAGE_TEXT_MAX_LENGTH,
@@ -43,8 +45,19 @@ function scanImageKey({
   kind,
   side = "front",
 }: ScanImageTarget): string {
-  const suffix = side === "back" ? "-back" : "";
-  return `${collectionScanImagePrefix(orgId, collectionGuid, kind)}${scanId}${suffix}.jpg`;
+  const base = `${collectionScanImagePrefix(orgId, collectionGuid, kind)}${scanId}`;
+  if (side === "foilMap") return `${base}${SCAN_FOIL_MAP_KEY_SUFFIX}`;
+  return `${base}${side === "back" ? "-back" : ""}.jpg`;
+}
+
+export function foilMapKeyOf(photoKey: string): string | null {
+  return SCAN_CARD_PHOTO_KEY_PATTERN.test(photoKey)
+    ? photoKey.replace(SCAN_CARD_PHOTO_KEY_PATTERN, `$1${SCAN_FOIL_MAP_KEY_SUFFIX}`)
+    : null;
+}
+
+export function foilMapKeysOf(photoKeys: (string | null)[]): string[] {
+  return photoKeys.flatMap((key) => (key && foilMapKeyOf(key)) || []);
 }
 
 export async function storeScanImage(
@@ -117,7 +130,7 @@ export function loadScanImageSide(
 }
 
 export function deleteScanImages(keys: (string | null)[]): void {
-  deleteObjects(keys);
+  deleteObjects([...keys, ...foilMapKeysOf(keys)]);
 }
 
 export function deleteScanImagePrefix(prefix: string): void {

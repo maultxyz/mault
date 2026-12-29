@@ -1166,9 +1166,21 @@
         "name": "Foil-Erkennung kalibrieren",
         "description": "Ermittelt pro Sortierer mit Foil- und Nicht-Foil-Stapeln die besten Einstellungen der LED-Foil-Prüfung."
       },
+      "foilReadingChecks": {
+        "name": "Sorgfältige Foil-Messung",
+        "description": "Mittelt mehrere Fotos pro LED und markiert unklare Foils zur Prüfung. Braucht eine neue Kalibrierung."
+      },
+      "foilLightingCalibrationByGame": {
+        "name": "Foil-Kalibrierung pro Spiel",
+        "description": "Speichert Einstellungen der Foil-Prüfung pro Spiel. Andere Spiele nutzen die allgemeinen."
+      },
       "foilCalibrationWizard": {
         "name": "Assistent für die Foil-Kalibrierung",
         "description": "Führt Schritt für Schritt durch die Kalibrierung der Foil-Erkennung."
+      },
+      "foilColorShiftMap": {
+        "name": "Farbänderungskarte für Foils",
+        "description": "Unterscheidet Pokémon Holo und Reverse Holo am Foil-Bereich. Braucht Foil-Erkennung per LED-Farbverschiebung."
       },
       "foilLightingDetection": {
         "name": "Foil-Erkennung per LED-Farbverschiebung",

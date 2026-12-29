@@ -1,7 +1,9 @@
-import { captureCardImageAtContour } from "@/features/scanner/lib/card-image-search";
+import {
+  captureCardImageAtContour,
+  readCanvasPixels,
+} from "@/features/scanner/lib/card-image-search";
 import { detectCardCorners } from "@/features/scanner/lib/cornelius";
 import {
-  FOIL_LIGHTING_CALIBRATION_EXPOSURE_SETTLE_MS,
   FOIL_LIGHTING_STRICTNESS_STEP_COUNT,
   FOIL_LIGHTING_STRICTNESS_STEP_SIZE,
 } from "@/lib/constants/calibration";
@@ -16,8 +18,10 @@ import {
   FOIL_LIGHTING_SINGLE_LED_KEYS,
   captureFoilLightingCards,
   evaluateFoilColorShiftSettings,
-  measureColorShiftByFramePair,
+  measureFoilColorShiftPixels,
   sorterLedCommands,
+  waitUntilPictureIsStill,
+  type FoilColorShiftMap,
   type FoilLightingCalibrationSample,
   type FoilLightingDetectionSettings,
   type FoilLightingExposureProfile,
@@ -54,6 +58,7 @@ export function areSameFoilLightingSettings(
   return (
     first.cameraExposure === second.cameraExposure &&
     first.colorShiftThreshold === second.colorShiftThreshold &&
+    (first.framesPerLed ?? 1) === (second.framesPerLed ?? 1) &&
     first.litLedKeys.join() === second.litLedKeys.join()
   );
 }
@@ -80,6 +85,8 @@ export async function measureFoilLightingCard({
   drawCurrentFrame,
   ledBrightness,
   cameraExposures,
+  framesPerLed,
+  mapCameraExposure,
   scanCameraExposure,
   applyCameraExposure,
   waitMs,
@@ -91,7 +98,13 @@ export async function measureFoilLightingCard({
     brightness: ledBrightness,
   }).map((command) => command.setLed);
   for (const update of scanLighting) await sorter.sendLedUpdate(update);
-  await waitMs(FOIL_LIGHTING_CALIBRATION_EXPOSURE_SETTLE_MS);
+  await waitUntilPictureIsStill({
+    captureFrame: async () => {
+      drawCurrentFrame();
+      return readCanvasPixels(canvas);
+    },
+    waitMs,
+  });
   drawCurrentFrame();
   const { cardPresent, contour } = await detectCardCorners(canvas, 0);
   if (!cardPresent || !contour) return null;
@@ -107,16 +120,20 @@ export async function measureFoilLightingCard({
   if (!cardImage) return null;
 
   const profilesByCameraExposure: FoilLightingExposureProfile[] = [];
+  let colorShiftMap: FoilColorShiftMap | null = null;
   for (const [index, cameraExposure] of cameraExposures.entries()) {
     onCameraExposureChange(cameraExposure);
     onLightingChange(null);
-    if (index > 0) await waitMs(FOIL_LIGHTING_CALIBRATION_EXPOSURE_SETTLE_MS);
+    if (index > 0) {
+      await waitUntilPictureIsStill({ captureFrame: captureCard, waitMs });
+    }
     const isExposureChanged =
       applyCameraExposure !== null &&
       scanCameraExposure !== null &&
       cameraExposure !== scanCameraExposure;
     const captures = await captureFoilLightingCards({
       litLedKeys: FOIL_LIGHTING_SINGLE_LED_KEYS,
+      framesPerLed,
       readLedStates: sorter.readLedStates,
       sendLedUpdate: sorter.sendLedUpdate,
       captureCard,
@@ -130,16 +147,23 @@ export async function measureFoilLightingCard({
         : undefined,
       scanLightingAfterDetection: () => scanLighting,
     });
-    const colorShiftByLedPair =
+    const colorShift =
       captures &&
-      measureColorShiftByFramePair(captures.litBySingleLed, captures.unlit);
-    if (!colorShiftByLedPair) return null;
+      measureFoilColorShiftPixels(
+        captures.litPixelsBySingleLed,
+        captures.unlitPixels,
+      );
+    if (!colorShift) return null;
+    if (!colorShiftMap || cameraExposure === mapCameraExposure) {
+      colorShiftMap = colorShift.map;
+    }
     profilesByCameraExposure.push({
       cameraExposure,
-      profile: { colorShiftByLedPair },
+      ...(framesPerLed > 1 && { framesPerLed }),
+      profile: { colorShiftByLedPair: colorShift.pairShifts },
     });
   }
-  return { profilesByCameraExposure, cardImage };
+  return colorShiftMap && { profilesByCameraExposure, cardImage, colorShiftMap };
 }
 
 export function strictnessStepOf(colorShiftThreshold: number): number {
