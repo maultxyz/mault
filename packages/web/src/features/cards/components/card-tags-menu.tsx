@@ -24,7 +24,6 @@ import { useTranslation } from "react-i18next";
 
 export function CardTagsMenu({
   scanId,
-  isDownloaded,
   marketplaceListings,
   isReadyToList,
   isReviewed,
@@ -36,7 +35,6 @@ export function CardTagsMenu({
   const { setCardTags } = useCardDetailActions();
   const [sheetOpen, setSheetOpen] = useState(false);
   const tagFlags = {
-    isDownloaded,
     reviewed: isReviewed,
     autoReviewed: isAutoReviewed,
     corrected: wasCorrected,

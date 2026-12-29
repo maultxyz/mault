@@ -177,3 +177,12 @@ test("a then-by sort adds a second key after the first", () => {
   );
   assert.equal(cardSortKeySql("$duplicates-desc,cmc-asc", scope), null);
 });
+
+test("the export filter reads the downloaded column, and old apps' hide downloaded still works", () => {
+  const sqlFor = (filters: object) =>
+    dialect.sqlToQuery(cardFilterSql(parseCardsQuery({ filters: JSON.stringify(filters) }))).sql;
+  assert.match(sqlFor({ exportStatus: "exported" }), /(?<!NOT )cc\.is_downloaded/);
+  assert.match(sqlFor({ exportStatus: "notExported" }), /NOT cc\.is_downloaded/);
+  assert.match(sqlFor({ hideDownloaded: true }), /NOT cc\.is_downloaded/);
+  assert.doesNotMatch(sqlFor({ hideDownloaded: false }), /is_downloaded/);
+});

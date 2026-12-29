@@ -20,6 +20,7 @@ import {
   type CardFilters,
   type CardStatsAggregate,
   type CollectionCardsQuery,
+  setCardKey,
   type CollectionCopyCountsResponse,
   type FieldMeta,
   type GroupedScannedCard,
@@ -30,6 +31,7 @@ import {
   SORTABLE_FIELD_TYPES,
   toConditionMultipliers,
   toPriceSource,
+  EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
   MARKETPLACE_KEYS,
   MARKETPLACE_LISTING_STATES,
@@ -112,29 +114,35 @@ const cardFilterValuesSchema = z
 
 const cardFilterPriceBoundSchema = z.number().finite().min(0).nullable().default(null);
 
-const cardFiltersSchema = z.object({
-  colors: z.array(z.string()).default([]),
-  colorMatch: z.enum(CARD_COLOR_MATCHES).optional(),
-  fieldConditions: z.array(binConditionSchema).max(CARD_FIELD_CONDITIONS_MAX).optional(),
-  rarities: z.array(z.string()).default([]),
-  bins: z.array(z.number().int().nullable()).default([]),
-  needsAttention: z.boolean().default(false),
-  hideDownloaded: z.boolean().default(false),
-  sets: z.array(z.string()).default([]),
-  minMatchPercent: z.number().min(0).max(100).default(0),
-  foilTypes: z.array(z.string()).default([]),
-  conditions: cardFilterValuesSchema,
-  languages: cardFilterValuesSchema,
-  finish: z.enum(PUBLIC_CARD_FINISHES).default("all"),
-  minPrice: cardFilterPriceBoundSchema,
-  maxPrice: cardFilterPriceBoundSchema,
-  intakeLotGuid: z.string().uuid().nullable().default(null),
-  listingReadiness: z.enum(LISTING_READINESS_FILTERS).nullable().default(null),
-  marketplaceListing: z
-    .object({ marketplace: z.enum(MARKETPLACE_KEYS), state: z.enum(MARKETPLACE_LISTING_STATES) })
-    .nullable()
-    .default(null),
-});
+const cardFiltersSchema = z
+  .object({
+    colors: z.array(z.string()).default([]),
+    colorMatch: z.enum(CARD_COLOR_MATCHES).optional(),
+    fieldConditions: z.array(binConditionSchema).max(CARD_FIELD_CONDITIONS_MAX).optional(),
+    rarities: z.array(z.string()).default([]),
+    bins: z.array(z.number().int().nullable()).default([]),
+    needsAttention: z.boolean().default(false),
+    hideDownloaded: z.boolean().default(false),
+    sets: z.array(z.string()).default([]),
+    minMatchPercent: z.number().min(0).max(100).default(0),
+    foilTypes: z.array(z.string()).default([]),
+    conditions: cardFilterValuesSchema,
+    languages: cardFilterValuesSchema,
+    finish: z.enum(PUBLIC_CARD_FINISHES).default("all"),
+    minPrice: cardFilterPriceBoundSchema,
+    maxPrice: cardFilterPriceBoundSchema,
+    intakeLotGuid: z.string().uuid().nullable().default(null),
+    listingReadiness: z.enum(LISTING_READINESS_FILTERS).nullable().default(null),
+    exportStatus: z.enum(EXPORT_STATUS_FILTERS).nullable().default(null),
+    marketplaceListing: z
+      .object({ marketplace: z.enum(MARKETPLACE_KEYS), state: z.enum(MARKETPLACE_LISTING_STATES) })
+      .nullable()
+      .default(null),
+  })
+  .transform(({ hideDownloaded, ...filters }) => ({
+    ...filters,
+    exportStatus: filters.exportStatus ?? (hideDownloaded ? ("notExported" as const) : null),
+  }));
 
 const binWindowsSchema = z.array(
   z.object({
@@ -365,8 +373,8 @@ export function cardFilterSql(
     );
   }
 
-  if (filters.hideDownloaded) {
-    conditions.push(sql`NOT cc.is_downloaded`);
+  if (filters.exportStatus) {
+    conditions.push(filters.exportStatus === "exported" ? sql`cc.is_downloaded` : sql`NOT cc.is_downloaded`);
   }
 
   if (filters.sets.length > 0) {
@@ -1441,6 +1449,48 @@ export async function loadBinContents(
 }
 
 export async function loadCollectionCopyCounts(
+  tx: Transaction,
+  collectionId: number,
+  { includesSetCards }: { includesSetCards: boolean },
+): Promise<CollectionCopyCountsResponse> {
+  const counts = await loadPrintingAndNameCopyCounts(tx, collectionId);
+  return includesSetCards
+    ? { ...counts, setCards: await loadSetCardCopyCounts(tx, collectionId) }
+    : counts;
+}
+
+async function loadSetCardCopyCounts(
+  tx: Transaction,
+  collectionId: number,
+): Promise<[string, number][]> {
+  const result = await tx.execute(sql`
+    SELECT cc.card_id, cc.card_set, cc.card_collector_number,
+      min(cc.card_name) AS card_name, count(*)::int AS copies
+    FROM collection_cards cc
+    WHERE cc.collection_id = ${collectionId}
+    GROUP BY cc.card_id, cc.card_set, cc.card_collector_number
+  `);
+  const rows = result.rows as unknown as {
+    card_id: string;
+    card_set: string | null;
+    card_collector_number: string | null;
+    card_name: string | null;
+    copies: number;
+  }[];
+  const copiesByKey = new Map<string, number>();
+  for (const row of rows) {
+    const key = setCardKey({
+      id: row.card_id,
+      set: row.card_set,
+      collectorNumber: row.card_collector_number,
+      name: row.card_name,
+    });
+    if (key) copiesByKey.set(key, (copiesByKey.get(key) ?? 0) + row.copies);
+  }
+  return [...copiesByKey];
+}
+
+async function loadPrintingAndNameCopyCounts(
   tx: Transaction,
   collectionId: number,
 ): Promise<CollectionCopyCountsResponse> {

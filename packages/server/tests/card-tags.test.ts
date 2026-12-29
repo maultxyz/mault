@@ -2,10 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   cardTagNameKey,
+  cardTagsFor,
   cardTagsSetOn,
   setCardTagsRequestSchema,
   withCardTags,
 } from "@magic-vault/shared";
+
+test("the deprecated downloaded tag is not offered", () => {
+  assert.deepEqual(cardTagsFor(false, {}), ["reviewed", "corrected"]);
+});
 
 test("turning a tag off only resets that tag", () => {
   const card = { isDownloaded: true, reviewed: true, corrected: true, lowConfidenceMatch: false };

@@ -21,7 +21,7 @@ import { invalidateCollectionCards, updateCollectionCard } from "@/features/coll
 import { binSetsQueryOptions } from "@/features/devices/api/devices";
 import { getCardById } from "@/features/scanner/api/card-search";
 import { fetchCollectionCopyCounts } from "@/features/scanner/api/bin-counts";
-import { useCollectionCopyRulesEnabled } from "@/features/rules/api/use-collection-copy-rule-fields";
+import { useCollectionCopyCountsEnabled } from "@/features/rules/api/use-collection-copy-rule-fields";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { markPickListFound, saveBinConfig } from "@/features/rules/api/bin-sets";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
@@ -78,9 +78,9 @@ export function useCardCorrection(guid: string): CardCorrection {
     !wasBinEmptiedSinceScan(entry) &&
     canCorrectionChangeBin(entry, rules.activeSet);
 
-  const isCollectionCopyRulesEnabled = useCollectionCopyRulesEnabled();
+  const needsCollectionCopyCounts = useCollectionCopyCountsEnabled();
   const loadCollectionCopies = (): Promise<CollectionCopyCounter | null> =>
-    isCollectionCopyRulesEnabled && usesCollectionCopyRules(rules.bins)
+    needsCollectionCopyCounts && usesCollectionCopyRules(rules.bins)
       ? fetchCollectionCopyCounts(guid)
           .then((counts) => new CollectionCopyCounter(counts))
           .catch((error: unknown) => {

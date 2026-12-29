@@ -13,6 +13,7 @@ import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { useActiveShareLinkCount } from "@/features/share-links/api/use-active-share-link-count";
+import { useSetCompletionEnabled } from "@/features/set-completion/api/set-completion";
 import { useScanLocks } from "@/features/stream/api/use-app-stream";
 import { useToast } from "@/components/ui/toast-provider";
 import { useSession } from "@/lib/auth/session";
@@ -35,6 +36,7 @@ export function useCollectionActions({
   const canGiveUpSession = useQuery(billingQueryOptions(orgId)).data?.featureFlags?.mobileGiveUpSession === true;
   const isCatchUpEnabled = useMobileCatchUpEnabled();
   const hasScanTools = useMobileScanToolsEnabled();
+  const isSetCompletionEnabled = useSetCompletionEnabled();
   const locks = useScanLocks();
   const { user } = useSession();
   const { showToast } = useToast();
@@ -77,6 +79,7 @@ export function useCollectionActions({
     },
     { value: "addCard", label: t("collections.addCard") },
     ...(hasScanTools ? [{ value: "quickAdd", label: t("quickAdd.button") }] : []),
+    ...(isSetCompletionEnabled ? [{ value: "setCompletion", label: t("setCompletion.title") }] : []),
     { value: "edit", label: t("collections.edit") },
     { value: "importCsv", label: t("collections.importCsv.button") },
     { value: "empty", label: t("collections.empty") },
@@ -93,6 +96,8 @@ export function useCollectionActions({
       router.push({ pathname: "/add-card", params: { addToCollection: collection.guid } });
     } else if (action === "quickAdd") {
       router.push({ pathname: "/quick-add", params: { collectionGuid: collection.guid } });
+    } else if (action === "setCompletion") {
+      router.navigate({ pathname: "/collections", params: { view: "sets", collection: collection.guid } });
     } else if (action === "edit") {
       router.push({ pathname: "/collection-edit", params: { guid: collection.guid } });
     } else if (action === "importCsv") {

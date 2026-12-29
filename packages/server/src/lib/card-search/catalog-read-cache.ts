@@ -35,28 +35,37 @@ export function clearCatalogReadCaches(): void {
   for (const cache of catalogSearchCaches) cache.clear();
 }
 
-export async function loadThroughStoredCardCache(
-  cacheKeyOfCardId: (cardId: string) => string,
-  cardIds: string[],
-  loadMissingCards: (missingCardIds: string[]) => Promise<Map<string, PlayingCard>>,
-): Promise<Map<string, PlayingCard>> {
-  const missingCardIds: string[] = [];
-  let missingCardsLoad: Promise<Map<string, PlayingCard>> | null = null;
-  const loadMissingOnce = () => (missingCardsLoad ??= loadMissingCards(missingCardIds));
-  const cards = await Promise.all(
-    cardIds.map((cardId) =>
-      storedCardCache.get(cacheKeyOfCardId(cardId), () => {
-        missingCardIds.push(cardId);
+export async function loadBatchThroughCache<T>(
+  cache: Pick<KeyedCache<T | null>, "get">,
+  cacheKeyOf: (id: string) => string,
+  ids: string[],
+  loadMissing: (missingIds: string[]) => Promise<Map<string, T>>,
+): Promise<Map<string, T>> {
+  const missingIds: string[] = [];
+  let missingLoad: Promise<Map<string, T>> | null = null;
+  const loadMissingOnce = () => (missingLoad ??= loadMissing(missingIds));
+  const values = await Promise.all(
+    ids.map((id) =>
+      cache.get(cacheKeyOf(id), () => {
+        missingIds.push(id);
         return Promise.resolve()
           .then(loadMissingOnce)
-          .then((loaded) => loaded.get(cardId) ?? null);
+          .then((loaded) => loaded.get(id) ?? null);
       }),
     ),
   );
   return new Map(
-    cardIds.flatMap((cardId, index) => {
-      const card = cards[index];
-      return card ? [[cardId, card] as const] : [];
+    ids.flatMap((id, index) => {
+      const value = values[index];
+      return value ? [[id, value] as const] : [];
     }),
   );
+}
+
+export function loadThroughStoredCardCache(
+  cacheKeyOfCardId: (cardId: string) => string,
+  cardIds: string[],
+  loadMissingCards: (missingCardIds: string[]) => Promise<Map<string, PlayingCard>>,
+): Promise<Map<string, PlayingCard>> {
+  return loadBatchThroughCache(storedCardCache, cacheKeyOfCardId, cardIds, loadMissingCards);
 }

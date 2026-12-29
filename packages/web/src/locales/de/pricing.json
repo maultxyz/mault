@@ -117,6 +117,10 @@
         "title": "Sammlungsstatistiken",
         "description": "Kartenanzahl, Gesamtwert und Diagramme für jede Sammlung."
       },
+      "setCompletion": {
+        "title": "Set-Fortschritt",
+        "description": "Sieh, welche Karten oder Playsets eines Sets du hast, und sortiere fehlende aus."
+      },
       "reviewQueue": {
         "title": "Prüfung unsicherer Karten",
         "description": "Mault markiert unsichere Treffer. Nur die musst du prüfen."
@@ -148,6 +152,10 @@
       "exportRules": {
         "title": "Export nach Regeln",
         "description": "Exportiere nur Karten, die zu deinen Regeln für Farbe, Seltenheit, Preis und mehr passen."
+      },
+      "exportedCardsFilter": {
+        "title": "Bereits exportierte Karten finden",
+        "description": "Filtere eine Sammlung nach exportierten oder nie exportierten Karten."
       },
       "scanPileExport": {
         "title": "Export aus dem Scan-Stapel",

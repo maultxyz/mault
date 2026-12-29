@@ -226,7 +226,6 @@ export function CardDetailPanel({
   wasCorrected = false,
   isReviewed = false,
   isAutoReviewed = false,
-  isDownloaded = false,
   marketplaceListings,
   isReadyToList,
   storageLocation,
@@ -1472,7 +1471,6 @@ export function CardDetailPanel({
           )}
           <CardTagsMenu
             scanId={scanId}
-            isDownloaded={isDownloaded}
             marketplaceListings={marketplaceListings}
             isReadyToList={isReadyToList}
             isReviewed={isReviewed}
@@ -1699,7 +1697,6 @@ export function CardDetailPanel({
                     {scanId ? (
                       <CardTagsMenu
                         scanId={scanId}
-                        isDownloaded={isDownloaded}
                         marketplaceListings={marketplaceListings}
                         isReadyToList={isReadyToList}
                         isReviewed={isReviewed}

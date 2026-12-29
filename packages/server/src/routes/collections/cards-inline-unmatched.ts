@@ -24,7 +24,10 @@ export function showsInlineUnmatchedCards(query: CollectionCardsQuery): boolean 
     (!query.sort || query.sort === DEFAULT_CARD_SORT) &&
     isUnfilteredCardsQuery({
       ...query,
-      filters: { ...query.filters, hideDownloaded: false },
+      filters: {
+        ...query.filters,
+        exportStatus: query.filters.exportStatus === "notExported" ? null : query.filters.exportStatus,
+      },
     })
   );
 }

@@ -21,7 +21,7 @@ import { PiScanStartError } from "../../lib/pi-scan/errors";
 import { loadScanHostContext } from "../../lib/scan-host/context";
 import { isSorterLedsEnabledFor } from "../devices/shared";
 import { isLedRulesEnabledFor, isSoundAndLightRulesEnabledFor } from "../led-rules/shared";
-import { isCollectionCopyRulesEnabledFor } from "../collections/cards-copy-counts";
+import { isCollectionCopyRulesEnabledFor, isSetCompletionEnabledFor } from "../collections/cards-copy-counts";
 import { acquireHostScanLock, releaseHostScanLock } from "../../lib/scan-lock";
 import { activateScanCollection, activateScanPreset } from "../../lib/scan-targets";
 import { emitToOrg } from "../../lib/session-stream";
@@ -76,6 +76,7 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
     isLedRulesEnabled: await isLedRulesEnabledFor(c),
     isSoundAndLightRulesEnabled: await isSoundAndLightRulesEnabledFor(c),
     isCollectionCopyRulesEnabled: await isCollectionCopyRulesEnabledFor(c),
+    isSetCompletionEnabled: await isSetCompletionEnabledFor(c),
     isCardLanguageRulesEnabled: isFeatureEnabled("cardLanguageRules", {
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),

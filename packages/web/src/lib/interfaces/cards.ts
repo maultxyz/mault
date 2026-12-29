@@ -633,7 +633,6 @@ export interface ScannedCardItemProps {
   stamp?: string | null;
   condition?: CardCondition;
   language?: string | null;
-  isDownloaded?: boolean;
   marketplaceListings?: CardMarketplaceListings;
   isReadyToList?: boolean;
   quantity?: number;
@@ -653,7 +652,6 @@ export interface ScannedCardTableRow {
   foilType?: string;
   stamp?: string;
   condition?: CardCondition;
-  isDownloaded?: boolean;
   marketplaceListings?: CardMarketplaceListings;
   isReadyToList?: boolean;
   hasAlternatives?: boolean;
@@ -899,7 +897,6 @@ export interface MarketplaceListedBadgesProps {
 
 export interface CardTagsMenuProps {
   scanId: string;
-  isDownloaded?: boolean;
   marketplaceListings?: CardMarketplaceListings;
   isReadyToList?: boolean;
   isReviewed?: boolean;
@@ -919,7 +916,6 @@ export interface CardDetailPanelProps {
   wasCorrected?: boolean;
   isReviewed?: boolean;
   isAutoReviewed?: boolean;
-  isDownloaded?: boolean;
   marketplaceListings?: CardMarketplaceListings;
   isReadyToList?: boolean;
   isFoil?: boolean;
@@ -1112,6 +1108,10 @@ export interface CardTextFilterProps {
   onChange: (text: string) => void;
 }
 
+export interface AppliedCardFiltersProps extends CardFilterPanelProps {
+  onClearAll?: () => void;
+}
+
 export interface CardResultsHeaderProps extends CardFilterPanelProps, CardSortSelectProps {
   scanTimeline?: CardScanTimeline;
 }
@@ -1120,6 +1120,7 @@ export interface CardFilterSidebarProps extends CardFilterPanelProps {
   stickyTop: string;
   scrollAreaPaddingBottom?: string;
   className?: string;
+  leadingFilters?: ReactNode;
 }
 
 export interface CardSortSelectProps {

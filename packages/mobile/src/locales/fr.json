@@ -37,6 +37,7 @@
     "collections": "Collections",
     "scan": "Scanner",
     "sorter": "Trieuse",
+    "sets": "Extensions",
     "stats": "Statistiques",
     "storage": "Rangement",
     "trades": "Échanges",
@@ -385,6 +386,85 @@
   },
   "monitor": {
     "scanError": "Erreur de scan"
+  },
+  "setCompletion": {
+    "title": "Progression des extensions",
+    "game": "Jeu",
+    "collection": "Collection",
+    "allCollections": "Toutes les collections {{game}}",
+    "morePlaces_one": "+{{count}} autre endroit",
+    "morePlaces_other": "+{{count}} autres endroits",
+    "loadFailed": "Impossible de charger les extensions. Réessayez dans un instant.",
+    "noSetsTitle": "Aucune extension",
+    "noSetsDescription": "Le catalogue de ce jeu n'a aucune extension dans la langue de cette collection.",
+    "noCollectionTitle": "Aucune collection avec extensions",
+    "noCollectionDescription": "Créez une collection pour un seul jeu afin de suivre ses extensions.",
+    "searchSets": "Rechercher une extension",
+    "searchCards": "Rechercher par nom ou numéro",
+    "show": "Afficher",
+    "sortBy": "Trier par",
+    "filters": "Filtres",
+    "filtersWithCount": "Filtres ({{count}})",
+    "noRarity": "Sans rareté",
+    "byRarity": "Par rareté",
+    "noMatches": "Rien ne correspond à ces filtres",
+    "clearFilters": "Effacer les filtres",
+    "percent": "{{percent}} %",
+    "progress": "{{owned}} sur {{total}}",
+    "copies_one": "{{count}} exemplaire",
+    "copies_other": "{{count}} exemplaires",
+    "shownSets_one": "{{count}} extension",
+    "shownSets_other": "{{count}} extensions",
+    "shownCards_one": "{{count}} carte",
+    "shownCards_other": "{{count}} cartes",
+    "stats": {
+      "extraCopies": "Exemplaires en plus",
+      "cost": "Coût pour terminer",
+      "unpriced_one": "{{count}} carte sans prix",
+      "unpriced_other": "{{count}} cartes sans prix",
+      "ownedValue": "Valeur possédée",
+      "wholeSet": "Extension complète",
+      "details": "Détails",
+      "mostValuableMissing": "Manquantes les plus chères",
+      "toFinish": "{{price}} pour terminer",
+      "copiesNeeded_one": "{{count}} manquant",
+      "copiesNeeded_other": "{{count}} manquants",
+      "showMissing": "Afficher les cartes manquantes",
+      "cardsOwned": "Cartes possédées"
+    },
+    "goal": {
+      "label": "Décompte",
+      "single": "Un de chaque",
+      "playset": "Playset ({{size}})"
+    },
+    "playsetOwnership": {
+      "owned": "Playset complet",
+      "missing": "Incomplet"
+    },
+    "cardsProgress": "{{owned}} sur {{total}} cartes",
+    "status": {
+      "all": "Toutes les extensions",
+      "started": "En cours",
+      "complete": "Complètes",
+      "notStarted": "Pas commencées"
+    },
+    "sort": {
+      "completion": "Les plus complètes",
+      "name": "Nom",
+      "owned": "Le plus de cartes",
+      "missing": "Le moins de manquantes"
+    },
+    "ownership": {
+      "all": "Toutes les cartes",
+      "owned": "Possédées",
+      "missing": "Manquantes"
+    },
+    "cardSort": {
+      "number": "Numéro",
+      "name": "Nom",
+      "copies": "Le plus d'exemplaires"
+    },
+    "clearSearch": "Effacer la recherche"
   },
   "stats": {
     "title": "Statistiques",
@@ -1738,7 +1818,11 @@
       "noBin": "Aucun bac",
       "status": "Statut",
       "needsReview": "À vérifier",
-      "hideDownloaded": "Masquer les téléchargées",
+      "exportStatus": {
+        "heading": "Déjà exportées",
+        "exported": "Exportées",
+        "notExported": "Jamais exportées"
+      },
       "reset": "Réinitialiser",
       "finish": "Finition",
       "finishes": {
@@ -2061,6 +2145,8 @@
       "cardKingdomBuylist": "Sur la liste de rachat Card Kingdom",
       "cardKingdomBuylistPrice": "Prix de rachat Card Kingdom (USD)",
       "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
+      "missingFromSet": "Manquante dans son extension",
+      "missingFromPlayset": "Manquante dans son playset",
       "collectionNameCopies": "Exemplaires dans la collection (même nom)",
       "binPrintingCopies": "Exemplaires dans le bac avec la même impression",
       "binNameCopies": "Exemplaires dans le bac avec le même nom",

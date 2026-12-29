@@ -161,6 +161,91 @@
     "confirm": "Déplacer les cartes",
     "continue": "Continuer"
   },
+  "setCompletion": {
+    "title": "Progression des extensions",
+    "subtitle": "Voyez ce que vous avez de chaque extension et où c'est rangé.",
+    "back": "Retour à toutes les extensions",
+    "game": "Jeu",
+    "collection": "Collection",
+    "allCollections": "Toutes les collections {{game}}",
+    "morePlaces_one": "+{{count}} autre endroit",
+    "morePlaces_other": "+{{count}} autres endroits",
+    "place": {
+      "collection": "Collection",
+      "storage": "Emplacement de stockage"
+    },
+    "loadFailed": "Impossible de charger les extensions. Réessayez dans un instant.",
+    "noSetsTitle": "Aucune extension",
+    "noSetsDescription": "Le catalogue de ce jeu n'a aucune extension dans la langue de cette collection.",
+    "noCollectionTitle": "Aucune collection avec extensions",
+    "noCollectionDescription": "Créez une collection pour un seul jeu afin de suivre ses extensions.",
+    "searchSets": "Rechercher une extension",
+    "searchCards": "Rechercher par nom ou numéro",
+    "show": "Afficher",
+    "sortBy": "Trier par",
+    "noRarity": "Sans rareté",
+    "byRarity": "Par rareté",
+    "noMatches": "Rien ne correspond à ces filtres",
+    "clearFilters": "Effacer les filtres",
+    "percent": "{{percent}} %",
+    "progress": "{{owned}} sur {{total}}",
+    "copies_one": "{{count}} exemplaire",
+    "copies_other": "{{count}} exemplaires",
+    "shownSets_one": "{{count}} extension",
+    "shownSets_other": "{{count}} extensions",
+    "shownCards_one": "{{count}} carte",
+    "shownCards_other": "{{count}} cartes",
+    "stats": {
+      "extraCopies": "Exemplaires en plus",
+      "cost": "Coût pour terminer",
+      "unpriced_one": "{{count}} carte sans prix",
+      "unpriced_other": "{{count}} cartes sans prix",
+      "ownedValue": "Valeur possédée",
+      "wholeSet": "Extension complète",
+      "details": "Détails",
+      "mostValuableMissing": "Manquantes les plus chères",
+      "toFinish": "{{price}} pour terminer",
+      "copiesNeeded_one": "{{count}} manquant",
+      "copiesNeeded_other": "{{count}} manquants",
+      "showMissing": "Afficher les cartes manquantes",
+      "cardsOwned": "Cartes possédées",
+      "cardsOwnedDetail": "{{percent}} % de {{total}} cartes",
+      "ofSets_one": "Sur {{count}} extension",
+      "ofSets_other": "Sur {{count}} extensions"
+    },
+    "goal": {
+      "label": "Décompte",
+      "single": "Un de chaque",
+      "playset": "Playset ({{size}})"
+    },
+    "playsetOwnership": {
+      "owned": "Playset complet",
+      "missing": "Incomplet"
+    },
+    "cardsProgress": "{{owned}} sur {{total}} cartes",
+    "status": {
+      "all": "Toutes les extensions",
+      "started": "En cours",
+      "complete": "Complètes",
+      "notStarted": "Pas commencées"
+    },
+    "sort": {
+      "completion": "Les plus complètes",
+      "name": "Nom",
+      "owned": "Le plus de cartes",
+      "missing": "Le moins de manquantes"
+    },
+    "ownership": {
+      "all": "Toutes les cartes",
+      "owned": "Possédées",
+      "missing": "Manquantes"
+    },
+    "cardSort": {
+      "number": "Numéro",
+      "name": "Nom",
+      "copies": "Le plus d'exemplaires"
+    }
+  },
   "privateCollection": {
     "label": "Collection privée",
     "description": "Garde ces cartes en dehors d'Achat & vente : commandes, recalcul des prix, marketplaces, échanges et catalogues."

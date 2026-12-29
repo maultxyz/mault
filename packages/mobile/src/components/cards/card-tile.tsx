@@ -10,6 +10,7 @@ import { Pill } from "@/components/ui/pill";
 import { PressableScale } from "@/components/ui/pressable-scale";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO, NO_EXTRA_CAPTIONS, NO_LISTED_MARKETPLACES } from "@/lib/constants/collections";
+import { SET_COMPLETION_MISSING_CARD_OPACITY } from "@/lib/constants/set-completion";
 import { FOIL_FRAME_WIDTH } from "@/lib/constants/ui";
 import { CARD_ART_BADGE_RADIUS, CARD_ART_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import type { CardTileProps } from "@/lib/interfaces/ui";
@@ -30,6 +31,7 @@ export const CardTile = memo(function CardTile({
   reroutedLabel = null,
   needsFinishChoice = false,
   needsTokenBack = false,
+  isArtDimmed = false,
   selected = false,
   disabled = false,
   onPress,
@@ -70,7 +72,7 @@ export const CardTile = memo(function CardTile({
       onPress={onPress}
       onPressIn={onPressIn}
       onLongPress={onLongPress}
-      style={{ flex: 1, minWidth: 0, gap: 6 }}
+      style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}
     >
       <View
         style={{
@@ -82,7 +84,7 @@ export const CardTile = memo(function CardTile({
           borderWidth: selected || reviewStatus === "needsAttention" ? 2 : 0,
           borderStyle: !selected && reviewStatus === "needsAttention" ? "dashed" : "solid",
           borderColor: selected ? colors.primary : colors.warningForeground,
-          opacity: disabled ? 0.5 : 1,
+          opacity: isArtDimmed ? SET_COMPLETION_MISSING_CARD_OPACITY : disabled ? 0.5 : 1,
         }}
       >
         {isFoil ? <FoilGradient borderRadius={CARD_ART_RADIUS} /> : null}

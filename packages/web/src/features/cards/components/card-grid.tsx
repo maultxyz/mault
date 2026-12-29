@@ -1,6 +1,5 @@
 import type { CardGridProps, SelectToggleOptions } from "@/lib/interfaces/cards";
 import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
-import { useHiddenDownloadedCount } from "@/features/cards/api/use-hidden-downloaded-count";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { SelectionActionBar } from "@/components/selection-action-bar";
@@ -131,7 +130,6 @@ import {
 import {
   IconAlbum,
   IconBox,
-  IconDownload,
   IconFileImport,
   IconPhotoUp,
   IconTextScan2,
@@ -690,10 +688,6 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     void fetchNextScanTimelinePage();
   }, [fetchNextScanTimelinePage]);
   const totalCards = pageData?.totalCards ?? 0;
-  const hiddenDownloadedCount = useHiddenDownloadedCount(
-    cardsQuery,
-    !!pageData && totalCards === 0,
-  );
   const pageCount = pageData
     ? Math.max(1, Math.ceil(pageData.totalEntries / pageData.pageSize))
     : 1;
@@ -1194,7 +1188,6 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         wasCorrected={openEntry.corrected}
         isReviewed={openEntry.reviewed}
         isAutoReviewed={openEntry.autoReviewed}
-        isDownloaded={openEntry.isDownloaded}
         marketplaceListings={canListOnMarketplaces ? openEntry.marketplaceListings : undefined}
         isReadyToList={canListOnMarketplaces && openEntry.isReadyToList}
         storageLocation={openEntry.storageLocation}
@@ -1271,7 +1264,6 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     foilType: entry.foilType,
     stamp: entry.stamp,
     condition: entry.condition,
-    isDownloaded: entry.isDownloaded,
     marketplaceListings: canListOnMarketplaces ? entry.marketplaceListings : undefined,
     isReadyToList: canListOnMarketplaces && entry.isReadyToList,
     hasAlternatives: hasAlternativeMatches(entry),
@@ -1475,23 +1467,9 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         <EmptyState
           className="flex-1"
           title={t("cardGrid.noCardsMatchFilters")}
-          description={
-            hiddenDownloadedCount > 0
-              ? t("cardGrid.downloadedHidden", {
-                  count: hiddenDownloadedCount,
-                })
-              : t("cardGrid.tryAdjusting")
-          }
+          description={t("cardGrid.tryAdjusting")}
           action={
-            hiddenDownloadedCount > 0 ? (
-              <Button
-                variant="outline"
-                onClick={() => setFilters({ ...filters, hideDownloaded: false })}
-              >
-                <IconDownload />
-                {t("cardFilterPopover.showDownloadedCards")}
-              </Button>
-            ) : activeFilterCount > 0 ? (
+            activeFilterCount > 0 ? (
               <Button
                 variant="outline"
                 onClick={() => setFilters(EMPTY_CARD_FILTERS)}

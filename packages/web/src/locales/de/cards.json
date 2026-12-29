@@ -154,8 +154,6 @@
     "minMatch": "Min. Übereinstimmung",
     "status": "Status",
     "needsAttention": "Benötigt Aufmerksamkeit",
-    "showDownloadedCards": "Heruntergeladene Karten anzeigen",
-    "hideDownloadedCards": "Heruntergeladene Karten ausblenden",
     "sets": "Editionen",
     "resetFilters": "Filter zurücksetzen",
     "unmatched": "Nicht erkannt",
@@ -194,8 +192,6 @@
     "deleteCardsTitle_other": "{{count}} Karten löschen?",
     "deleteCardsDescription_one": "Entfernt die ausgewählte Karte dauerhaft aus deiner Sammlung. Das kann nicht rückgängig gemacht werden.",
     "deleteCardsDescription_other": "Entfernt die ausgewählten Karten dauerhaft aus deiner Sammlung. Das kann nicht rückgängig gemacht werden.",
-    "downloadedHidden_one": "1 heruntergeladene Karte wird vom Download-Filter ausgeblendet.",
-    "downloadedHidden_other": "{{count}} heruntergeladene Karten werden vom Download-Filter ausgeblendet.",
     "moveToLocation": "Verschieben",
     "exporting": "Wird exportiert",
     "pendingScanSaving": "Wird gespeichert",
@@ -339,7 +335,6 @@
     "mostValuable": "Wertvollste",
     "byRarity": "Nach Seltenheit",
     "topSets": "Top-Editionen",
-    "includePreviouslyDownloaded": "Bereits heruntergeladene einschließen",
     "applyGridFilters": "Aktive Filter anwenden ({{count}})",
     "close": "Schließen",
     "download": "Herunterladen ({{count}})",
@@ -403,7 +398,6 @@
   "edition": "Auflage",
   "editionNone": "Nicht festgelegt",
   "language": "Sprache",
-  "downloaded": "Heruntergeladen",
   "technicalDetails": {
     "toggle": "Technische Details",
     "match": "Treffer",
@@ -1120,6 +1114,13 @@
     "filters": {
       "listed": "Eingestellt",
       "unlisted": "Nicht eingestellt"
+    }
+  },
+  "exportStatus": {
+    "heading": "Bereits exportiert",
+    "filters": {
+      "exported": "Exportiert",
+      "notExported": "Nie exportiert"
     }
   },
   "listingReadiness": {

@@ -30,9 +30,12 @@ import {
 import { MONITOR_OPEN_CARD_PARAM, SCANNER_PATH } from "@/lib/constants/scanner";
 import { CARD_GRID_CLASS } from "@/lib/constants/card-grid";
 import { STATS_COLLECTION_PARAM, STATS_PATH } from "@/lib/constants/stats";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { SET_COMPLETION_FLAG, setCompletionPath } from "@/lib/constants/set-completion";
 import {
   IconAlbum,
   IconArrowsSplit2,
+  IconCards,
   IconChartBar,
   IconPlayerPlay,
 } from "@tabler/icons-react";
@@ -84,6 +87,7 @@ function DesktopCollectionPage() {
   const collection =
     collections.find((candidate) => candidate.guid === collectionGuid) ?? null;
   const unmatchedView = useUnmatchedView();
+  const isSetCompletionEnabled = useFeatureFlag(SET_COMPLETION_FLAG);
   const isActive = !!collectionGuid && collectionGuid === activeCollection?.guid;
   const navigate = useNavigate();
   const [wasActivatedHere, setWasActivatedHere] = useState(false);
@@ -237,7 +241,19 @@ function DesktopCollectionPage() {
                 </Link>
               }
             />
-            <ShareMonitorLinkDialog collectionGuid={collection.guid} />
+            {isSetCompletionEnabled && !!collection.game && !collection.sortsByGame && (
+              <Button
+                variant="outline"
+                nativeButton={false}
+                role="link"
+                render={
+                  <Link to={setCompletionPath(collection.guid)}>
+                    <IconCards />
+                    {t("setCompletion.title")}
+                  </Link>
+                }
+              />
+            )}
             {!isActive && (
               <Button
                 variant="outline"
@@ -248,6 +264,7 @@ function DesktopCollectionPage() {
                 {t("page.setActiveCollection")}
               </Button>
             )}
+            <ShareMonitorLinkDialog collectionGuid={collection.guid} />
             {!isActive && (
               <CollectionValueCard collectionGuid={collection.guid} />
             )}

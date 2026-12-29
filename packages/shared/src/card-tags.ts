@@ -3,7 +3,7 @@ import type {
   CardTagFlags,
   CardTagNameKey,
 } from "./interfaces/card-tags.interface";
-import { BUSINESS_CARD_TAGS, CARD_TAGS, READY_TO_LIST_CARD_TAG } from "./constants/card-tags.constant";
+import { BUSINESS_CARD_TAGS, CARD_TAGS, DEPRECATED_CARD_TAGS, READY_TO_LIST_CARD_TAG } from "./constants/card-tags.constant";
 import type { ResolvedFeatureFlags } from "./interfaces/feature-flags.interface";
 import {
   isMarketplaceReleased,
@@ -21,6 +21,7 @@ export function cardTagsFor(
   featureFlags: Partial<ResolvedFeatureFlags> | null | undefined,
 ): readonly CardTag[] {
   return CARD_TAGS.filter((tag) => {
+    if (DEPRECATED_CARD_TAGS.includes(tag)) return false;
     if (!isBusinessCardTag(tag)) return true;
     if (!hasBusinessTools) return false;
     const marketplace = marketplaceByListedTag(tag);

@@ -19,9 +19,10 @@ import type {
 import type { Collection } from "@magic-vault/shared";
 import { releaseScanLock } from "@/features/collections/api/collections";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { SET_COMPLETION_FLAG, setCompletionPath } from "@/lib/constants/set-completion";
 import { useCollectionLocks } from "@/lib/app-stream";
 import { toast } from "@/lib/toast";
-import { IconDots, IconDownload, IconEdit, IconEraser, IconLockOpen, IconTrash } from "@tabler/icons-react";
+import { IconCards, IconDots, IconDownload, IconEdit, IconEraser, IconLockOpen, IconTrash } from "@tabler/icons-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -63,6 +64,7 @@ export function MobileCollectionActionsMenu({
     ? { guid: collection.guid, name: collection.name }
     : null;
   const canGiveUpSession = useFeatureFlag("mobileGiveUpSession");
+  const isSetCompletionEnabled = useFeatureFlag(SET_COMPLETION_FLAG);
   const { locks, currentUserId } = useCollectionLocks();
   const ownsSession =
     canGiveUpSession && !!collection && locks[collection.guid]?.userId === currentUserId;
@@ -101,6 +103,12 @@ export function MobileCollectionActionsMenu({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
+          )}
+          {isSetCompletionEnabled && !!collection?.game && !collection.sortsByGame && (
+            <DropdownMenuItem onClick={() => navigate(setCompletionPath(collection.guid))}>
+              <IconCards />
+              {t("setCompletion.title")}
+            </DropdownMenuItem>
           )}
           {!!collection?.cardCount && (
             <DropdownMenuItem onClick={() => setIsExportOpen(true)}>

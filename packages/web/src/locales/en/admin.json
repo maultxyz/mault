@@ -1561,6 +1561,14 @@
         "name": "Export the pile",
         "description": "Export pile cards on phones without filing them into a collection."
       },
+      "setCompletion": {
+        "name": "Set completion",
+        "description": "Show which cards of a set a collection has, and sort by missing cards."
+      },
+      "exportedCardsFilter": {
+        "name": "Exported cards filter",
+        "description": "Filter cards by whether they were exported before."
+      },
       "swipeReview": {
         "name": "Swipe review",
         "description": "Review cards on phones by swiping right to accept or left to fix."
