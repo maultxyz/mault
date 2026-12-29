@@ -2,12 +2,12 @@ import {
   ACTIVE_CARD_RESERVATIONS_PATH,
   APP_BOOTSTRAP_DEVICE_RESOURCES,
   PENDING_TRADE_OFFERS_PATH,
-  type AppBootstrap,
   type Device,
   type Result,
 } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import { sharedAuthQuery } from "../db";
+import { INHERITED_AUTH } from "../lib/constants/inherited-auth";
 import { requireAuth, requireOrg, type AppEnv } from "../middleware/auth";
 import { billingRouter } from "./billing";
 import { sortBinsRouter } from "./bins";
@@ -39,20 +39,31 @@ const resources = new Hono<AppEnv>()
 async function loadResources(
   c: Context<AppEnv>,
   paths: readonly string[],
-  responses: AppBootstrap["responses"],
+  responses: Map<string, string>,
 ): Promise<void> {
   const headers = new Headers(c.req.raw.headers);
   headers.delete("If-None-Match");
+  const env: AppEnv["Bindings"] = {
+    ...c.env,
+    [INHERITED_AUTH]: {
+      jwtClaims: c.get("jwtClaims"),
+      userId: c.get("userId"),
+      userRole: c.get("userRole"),
+      orgId: c.get("orgId"),
+      orgRole: c.get("orgRole"),
+      impersonatedBy: c.get("impersonatedBy"),
+    },
+  };
   for (const path of paths) {
-    const response = await resources.request(path, { headers }, c.env);
+    const response = await resources.request(path, { headers }, env);
     if (response.status >= 500) throw new Error(`${path} answered ${response.status}`);
-    if (response.ok) responses[path] = await response.json();
+    if (response.ok) responses.set(path, await response.text());
   }
 }
 
-async function loadSorterResources(c: Context<AppEnv>, responses: AppBootstrap["responses"]): Promise<void> {
+async function loadSorterResources(c: Context<AppEnv>, responses: Map<string, string>): Promise<void> {
   await loadResources(c, ["/feature-flags", "/org-settings", "/devices"], responses);
-  const devices = (responses["/devices"] as Result<Device[]> | undefined)?.data ?? [];
+  const devices = (JSON.parse(responses.get("/devices") ?? "{}") as Partial<Result<Device[]>>).data ?? [];
   if (devices.length !== 1) return;
   await loadResources(
     c,
@@ -64,15 +75,15 @@ async function loadSorterResources(c: Context<AppEnv>, responses: AppBootstrap["
 export const appBootstrapRoute = new Hono<AppEnv>().get("/", requireAuth, requireOrg, async (c) => {
   const jwtClaims = c.get("jwtClaims");
   const loadInOneTransaction = async (
-    load: (responses: AppBootstrap["responses"]) => Promise<void>,
-  ): Promise<AppBootstrap["responses"]> => {
-    const responses: AppBootstrap["responses"] = {};
+    load: (responses: Map<string, string>) => Promise<void>,
+  ): Promise<Map<string, string>> => {
+    const responses = new Map<string, string>();
     await sharedAuthQuery(jwtClaims, () => load(responses)).catch((error: unknown) =>
       console.warn("[app-bootstrap] Sections left out:", error),
     );
     return responses;
   };
-  const accountResponses: AppBootstrap["responses"] = {};
+  const accountResponses = new Map<string, string>();
   const groups = await Promise.all([
     loadInOneTransaction((responses) => loadSorterResources(c, responses)),
     loadInOneTransaction((responses) =>
@@ -86,6 +97,13 @@ export const appBootstrapRoute = new Hono<AppEnv>().get("/", requireAuth, requir
       () => accountResponses,
     ),
   ]);
-  const data: AppBootstrap = { orgId: c.get("orgId"), responses: Object.assign({}, ...groups) };
-  return c.json({ success: true, data });
+  const responsesJson = groups
+    .flatMap((responses) => [...responses])
+    .map(([path, json]) => `${JSON.stringify(path)}:${json}`)
+    .join(",");
+  return c.body(
+    `{"success":true,"data":{"orgId":${JSON.stringify(c.get("orgId"))},"responses":{${responsesJson}}}}`,
+    200,
+    { "Content-Type": "application/json" },
+  );
 });

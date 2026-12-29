@@ -21,6 +21,7 @@ import { piUpdateRouter } from "./routes/pi-update";
 import { createPiSerialRouter, createPiSorterRouter } from "./routes/pi-serial";
 import { PI_SERIAL_PATH, PI_SORTER_PATH } from "./lib/constants/pi-serial";
 import {
+  API_KEEP_ALIVE_TIMEOUT_MS,
   API_PORT,
   getApiHost,
   PUBLIC_REQUEST_BODY_MAX_BYTES,
@@ -288,5 +289,6 @@ const server = serve(
     console.log(`[server] Running on ${getApiHost()}:${API_PORT}`);
   },
 );
+if ("keepAliveTimeout" in server) server.keepAliveTimeout = API_KEEP_ALIVE_TIMEOUT_MS;
 injectWebSocket(server);
 stopServerOnTerminationSignal(server, flushApiUsage);
