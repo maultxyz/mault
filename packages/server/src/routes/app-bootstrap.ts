@@ -83,19 +83,20 @@ export const appBootstrapRoute = new Hono<AppEnv>().get("/", requireAuth, requir
     );
     return responses;
   };
-  const accountResponses = new Map<string, string>();
+  const loadThroughCaches = async (paths: readonly string[]): Promise<Map<string, string>> => {
+    const responses = new Map<string, string>();
+    await loadResources(c, paths, responses).catch((error: unknown) =>
+      console.warn("[app-bootstrap] Sections left out:", error),
+    );
+    return responses;
+  };
   const groups = await Promise.all([
     loadInOneTransaction((responses) => loadSorterResources(c, responses)),
-    loadInOneTransaction((responses) =>
-      loadResources(c, ["/bins", "/preset-workflows", "/storage-locations", PENDING_TRADE_OFFERS_PATH], responses),
-    ),
+    loadThroughCaches(["/bins", "/preset-workflows", "/storage-locations", PENDING_TRADE_OFFERS_PATH]),
     loadInOneTransaction((responses) =>
       loadResources(c, ["/business/settings", "/business/intake/open", ACTIVE_CARD_RESERVATIONS_PATH], responses),
     ),
-    loadResources(c, ["/billing", "/collections"], accountResponses).then(
-      () => accountResponses,
-      () => accountResponses,
-    ),
+    loadThroughCaches(["/billing", "/collections"]),
   ]);
   const responsesJson = groups
     .flatMap((responses) => [...responses])
