@@ -1,0 +1,62 @@
+---
+paths:
+  - "packages/shortener/**"
+  - "packages/**/*share*"
+  - "packages/**/*share*/**"
+  - "packages/**/*short-link*"
+  - "packages/**/*shortener*"
+  - "packages/**/*org-profile*"
+  - "packages/**/*org-profile*/**"
+  - "packages/**/*org-domain*"
+  - "packages/**/*org-domain*/**"
+  - "packages/**/*org-event*"
+  - "packages/**/*org-event*/**"
+  - "packages/**/*storefront*"
+  - "packages/**/*storefront*/**"
+  - "packages/**/*public-card*"
+  - "packages/**/*public-card*/**"
+  - "packages/**/*shop-*"
+  - "packages/**/*open-graph*"
+  - "nginx.conf"
+---
+
+# Share links, short links and org profiles
+
+## Share links and public pages
+
+- Collection (`/watch`) and storage location (`/shared/storage`) share links are HS256 JWTs (`lib/share-tokens.ts`), each a `share_links` row whose guid is the `jti`. Revoke via the row or by bumping `monitor_link_version`/`share_link_version`. Tokens are signed deterministically from the row, so lists re-sign instead of storing tokens.
+- Public share links (`share_links.is_public`, flag `publicShareLinks`, request `isPublic`; missing means private, so store app versions keep creating private links) open at `/watch/<link guid>` or `/shared/storage/<link guid>` with no token: on an org's own domain collection and storage links are just `/<guid>` (`bareShareLinkPath`; the kind comes from the token's issuer or the public lookup, `BareShareLinkPage`, and both hosts open it), while `GET /public/short-link` always answers the long signed path for store apps; pages without `?t=` resolve the link through `GET /public/share-link?guid=` (`findPublicShareLinkTarget`, live rows only, so revoking or expiry ends it) and keep the token in memory; previews and `GET /public/short-link` (signed path for store apps) resolve them the same way. Private links keep the signed `?t=` URL.
+- Editing a link (flag `shareLinkEditing`, `PUT /share-links/:guid`) changes only its label, short domain and visibility or contact settings, never its type, expiry or `is_public`. For a token with a `jti` those settings come from its `share_links` row (`findActiveShareLinkSettings`), never the token's claims, so links already sent follow the edit; an edit closes open guest streams like a revoke.
+- The collection list (flag `collectionShareLinksMenu`) reads every collection's active links from one `GET /share-links/collections`, never one request per tile.
+- Missing claims mean defaults: `prices` shown, `stats` shown (flag `shareLinkStatsVisibility`, collection links only; hidden stats leave only `totalCount` in the summary, through `statsForShareLink`), `purpose` `view`, `contact` required, `account` not required.
+- When prices are off, every public read and guest SSE goes through `pricesForShareLink`; never hide prices only in the UI.
+- Lengths are admin platform settings enforced at verify time from `iat`, so shortening cuts live links; requested day counts are clamped, not rejected.
+- Card share links (`/shared/card/<scan guid>`) never expire and are keyed by `collection_card_id` (survives the re-sort guid rewrite).
+- Shop catalogs (`businessTools`) are never-expiring links reset via `shop_catalogs.share_link_version`; `is_public` catalogs open without a token. Prices follow `shows_prices`, not a claim.
+- Public card browsing (catalogs, watch, shared storage) is one page (`PublicCardBrowser`) over `createPublicCardBrowseRoute`: a link only resolves a `PublicCardBrowseScope`, never per-link card queries. It always shows one game at a time (the first one unless `?game=` names another), picked beside the search in the header (phones: beside the result count), never an all-games view; switching games drops set, rarity, color and foil type filters, since their keys collide across games. With flag `publicCardFinding` (checked for the link's org, sent as `helpsFindCards`) filter counts follow the search and other filters (`narrowedPublicCardFacetsSql`, each facet ignoring its own filter), a card lists the link's other copies, and an empty search names other games with matches. Cards open in `PublicCardDetailOverlay` over the mounted grid or composer, never in place of it.
+- Shop logos (flag `shopLogos`, needs `businessTools`): `org_settings.shop_logo_{light,dark}_*` hold one logo per theme, stored as WebP with transparency kept and empty margins trimmed. Public headers render them only through `ShopLogo` (a single logo serves both themes, then the shop photo, then the Mault icon); link previews and packing slips keep the shop photo.
+- Share pages: nginx serves `share.html` with SSI from `/public/share-preview<path>`; set `SHARE_PREVIEW_API_URL` when `/api` routes straight to the API or previews silently fall back.
+- OG images (`lib/open-graph-image.ts`, sharp): text is Figtree outlines via `opentype.js` (no system fonts), overflowing stats are dropped, card art only from `ALLOWED_IMAGE_HOSTS`. robots.txt keeps `Allow: /api/public/og-image/`.
+
+## Short links
+
+- Optional `shortener` package, on only with API `SHORT_LINK_BASE_URL`; otherwise calls are no-ops, but `short_code` is still stamped on every row.
+- The API registers signed long paths (`lib/shortener-client.ts`) in the same transaction and re-registers live links at startup.
+- Clients share only through shared `buildShareLinkUrl`/`buildShopCatalogLinkUrl`.
+- `SHORT_LINK_BASE_URL` is a comma-separated list (`getShortLinkBaseUrls`); every code works on every domain, so a domain only decides which URL is shown. `shortLinkUrlFor` takes the row's `short_domain` (null follows the default), then the admin default for its use (`share`, `catalog`, `trade`, App settings), then the first domain (labels and profiles always use that one). Never hardcode a domain. Clients get the list from billing `shortLinkDomains`, only with flag `shortLinkDomainChoice` on and more than one domain.
+- Custom short links (`is_custom`, staff, web-only) are never touched by app registration (`WHERE NOT is_custom`) and never returned by `GET /public/short-link`.
+- `/s/` stays out of the PWA navigate fallback.
+- Org profile handles are shortener codes (`code` = handle, target `/@handle`), registered only while published. Claiming one checks the shortener and custom links first; custom links refuse handles.
+
+## Org profiles
+
+- One `org_profiles` row per org (every plan), public at `/@handle`; unpublishing hides it (no soft delete). Showcased cards are stored as `collection_card_id`s in owner order and served through `orgProfileScope` (`ordersByCollectionCardIds`).
+- The public profile's logo and name live in its sticky bar and move from their full-size place on the page into it while scrolling (`usePinnedProfileIdentity`; invisible copies hold their space in the layout).
+- The public profile is a white page, never tinted with the organization's color (only solid accents use it): identity on the left and shop catalogs, then links in owner order on the right at `md`+, then the full-width showcase (`showcaseGridClass` picks columns by card count) and events; phones stack them in that order, and without a showcase or event it is one centered column; social links without button text become the icon row (`groupPublicProfileLinks`).
+- Contact details (flag `profileContact`): email, phone and address in `org_profiles.contact`; a save without `contact` (store apps, flag off) keeps the stored value. Clients format the phone number on blur and save (shared `formatDevicePhoneNumber`, country from the device locale). Public shop catalogs (except kiosk ones) and collection and storage links link to the org's published profile (`PublicCardBrowseInfo.profileUrl`).
+- Public events (flag `publicEvents`, every plan): `org_events` stores the shop's own wall-clock day and times plus its `time_zone`, never timestamps, and one row per repeating event; occurrences are always computed by shared `org-events.ts` (monthly keeps the weekday, a fifth week means the last; an event with `ends_on` spans those days and never repeats). `kind` decides which `details` fields exist (shared `ORG_EVENT_KIND_FIELDS`); the server drops the rest on save. Owner/admin only through `/org-events`; guests get them as `events` on the published profile.
+- `PUT /org-profile` answers 200 with an `errorCode`, never 403; owner/admin only via `canManageOrgSettings`.
+- Org domains (flag `orgDomains`, hosted; subdomains on every plan, custom domains need `businessTools`, checked on add and when a custom-domain host resolves) never need a profile: `<subdomain>.ORG_DOMAINS_ROOT_HOSTNAME` (`org_settings.subdomain`, unique and separate from the handle: picked from the org name by `ensureOrgSubdomain` when the org is created (the `POST /devices` every client sends right after creating one), when Domains loads or a profile is saved; `pnpm --filter @magic-vault/server assign-org-subdomains` (`--dry-run` counts) fills in existing orgs, renamed through `PUT /org-domains/subdomain`) plus up to `ORG_CUSTOM_DOMAINS_MAX` custom domains per org (`org_custom_domains`, Cloudflare for SaaS through `lib/cloudflare-custom-hostnames.ts`), each a CNAME to the org's own subdomain, built from the current subdomain at read time (`@` for root domains). The root may be its own domain: the app host (API `WEB_URL`, web `VITE_ORG_DOMAINS_APP_HOSTNAME`, default the root) and its subdomains are never storefronts (shared `isOrgStorefrontHostname`). The web picks `storefrontRoutes` by hostname (`IS_ORG_STOREFRONT_HOST`; the app never runs there) and nginx's `$org_storefront_host` map (from `web-env.sh`) serves `/` as `share.html`. Hosts resolve only for orgs the flag is on for (staff rollout shows nothing publicly); status refreshes only on Check again, never on a timer. Managed on the Organization settings page (`/org-domains`).
+- Once an org's subdomain is live (`loadOrgPublicOrigin`), its public links (share and trade links, card links, shop catalogs, profile) still go out as shortener URLs (`orgPublicLinkUrl`), but their short codes are registered with a `targetOrigin` of its oldest active custom domain (when `businessTools` allows custom domains), else the subdomain (`orgPublicSiteHostname`), so the shortener redirects there; the full domain URL is returned only when the shortener is off. Profiles are the exception: they live at `/@handle` on the bare root domain when it isn't the app host (server `orgProfilesOrigin`, web `ORG_PROFILES_ORIGIN`), else on the app host; `OrgProfile.shortUrl` carries that link for store apps, the handle code targets it, and the app host and subdomains forward profile visits there (custom domains still show the profile). The bare root serves only profiles and forwards other paths to the app, so its Cloudflare redirect may match only the exact path `/`: redirecting `/@handle` to the app host loops. Domain changes re-register the org's links (`syncOrgShortLinksInBackground`, skipped while the origin is unchanged); plan or flag changes are picked up at the next API startup. The owner may pick one public catalog for the domain root (`org_settings.domain_shop_catalog_id`, `PUT /org-domains/storefront-catalog`): its links become the bare domain and the profile moves to `/@handle` there. Without a live public catalog a custom domain's root shows the published profile and a subdomain forwards to it, else a coming soon page (`OrgStorefrontHost.handle` null). Storefront hosts serve every public link page (`publicLinkPageRoutes`); `createPublicCardBrowseRoute` refuses another org's scope on a storefront host (`isOutsideRequestStorefront`, from `X-Forwarded-Host`/`Host`, so the dev proxy sets `xfwd`).
+
+- Shop domain sign-in (flag `storefrontSignIn`, checked for the shop's org): Neon only accepts the app host, so a storefront signs in through the app's `STOREFRONT_SIGN_IN_PATH` page, which (after a one-time confirm per origin) gets a 60 s single-use code from `POST /storefront-auth/codes` bound to the exact storefront origin and a PKCE challenge, and sends it back in the URL fragment; the storefront swaps it at `/public/storefront-auth/sessions` for a one-hour HS256 customer token (`lib/storefront-auth.ts`, key derived from `IMPERSONATION_SECRET`, audience the hostname). That token is accepted only through `customerTokenVerifier` (public trade offer and reservation creation), never by `requireAuth`; storefront pages read it through `getAuthSession`/`useAuthSession`, so a storefront page never calls a `requireAuth` route (a 401 there clears its session).

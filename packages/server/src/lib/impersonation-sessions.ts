@@ -12,6 +12,7 @@ const openSessionCache = createKeyedCache<ImpersonationSession | null>(
   "auth.impersonationSessions",
   IMPERSONATION_SESSION_CACHE_TTL_MS,
   IMPERSONATION_SESSION_CACHE_MAX_ENTRIES,
+  { staleWhileRefreshingMs: IMPERSONATION_SESSION_CACHE_TTL_MS },
 );
 
 export function findOpenImpersonationSession(
@@ -22,6 +23,7 @@ export function findOpenImpersonationSession(
       .select({
         adminUserId: impersonationAudit.adminUserId,
         targetUserId: impersonationAudit.targetUserId,
+        allowsEdits: impersonationAudit.allowsEdits,
       })
       .from(impersonationAudit)
       .where(and(eq(impersonationAudit.guid, sessionGuid), isNull(impersonationAudit.endedAt)))
@@ -35,6 +37,7 @@ export async function startImpersonationSession(session: {
   adminEmail: string | null;
   targetUserId: string;
   targetEmail: string | null;
+  allowsEdits: boolean;
 }): Promise<string> {
   const [created] = await db
     .insert(impersonationAudit)

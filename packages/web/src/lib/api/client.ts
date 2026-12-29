@@ -3,8 +3,8 @@ import { clearStorefrontAuthSession } from "@/lib/auth/storefront-session";
 import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
 import { neon } from "@/lib/auth/client";
 import {
-  clearImpersonation,
   getImpersonationState,
+  leaveEndedImpersonation,
 } from "@/lib/auth/impersonation";
 import { setLocalToken } from "@/lib/auth/local-token";
 import {
@@ -13,6 +13,9 @@ import {
   refreshAuthTokenRejectedByApi,
 } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/api";
+import { IMPERSONATION_VIEW_ONLY_TOAST_ID } from "@/lib/constants/toast";
+import { toast } from "@/lib/toast";
+import i18n from "i18next";
 import { getLinkedPiLocalSession } from "@/lib/linked-pi-local-session";
 import type {
   ApiGetOptions,
@@ -24,6 +27,7 @@ import { AUTH_PROVIDER, SIGNED_OUT_PARAM, SIGN_IN_PATH } from "@/lib/constants/a
 import { setOrgAccessLock } from "@/lib/org-access-lock";
 import { getPlanPreview } from "@/lib/plan-preview";
 import {
+  IMPERSONATION_VIEW_ONLY_ERROR_CODE,
   ORG_ACCESS_LOCK_HTTP_STATUS,
   PLAN_PREVIEW_HEADER,
   readOrgAccessLock,
@@ -74,7 +78,9 @@ async function handleOrgAccessLock(res: Response): Promise<void> {
 export async function handleForbidden(res: Response): Promise<void> {
   await handleOrgAccessLock(res);
   if (res.status !== 403) return;
-  if (getLinkedPiLocalSession()) throw new ApiStatusError(403);
+  if (getLinkedPiLocalSession() || getImpersonationState()) {
+    throw new ApiStatusError(403);
+  }
   if (IS_ORG_STOREFRONT_HOST) {
     clearStorefrontAuthSession();
     throw new ApiStatusError(403);
@@ -91,14 +97,23 @@ export async function handleForbidden(res: Response): Promise<void> {
   throw new ApiStatusError(403);
 }
 
+async function handleViewOnlyRefusal(res: Response): Promise<void> {
+  if (res.status !== 409) return;
+  const answer = (await res.clone().json().catch(() => null)) as { errorCode?: string } | null;
+  if (answer?.errorCode !== IMPERSONATION_VIEW_ONLY_ERROR_CODE) return;
+  const message = i18n.t("common:impersonation.viewOnlyBlocked");
+  if (navigator.userActivation?.isActive) {
+    toast.warning(message, { id: IMPERSONATION_VIEW_ONLY_TOAST_ID });
+  }
+  throw new Error(message);
+}
+
 async function checkResponse(
   res: Response,
   wasImpersonating: boolean,
 ): Promise<void> {
-  if ((res.status === 401 || res.status === 403) && wasImpersonating) {
-    clearImpersonation();
-    throw new Error(`API error: ${res.status}`);
-  }
+  if (res.status === 401 && wasImpersonating) leaveEndedImpersonation();
+  if (wasImpersonating) await handleViewOnlyRefusal(res);
   await handleForbidden(res);
   if (!res.ok) throw new Error(`API error: ${res.status}`);
 }
@@ -113,7 +128,6 @@ export async function fetchWithAuthRetry(
   path: string,
   init: AuthenticatedRequestInit = {},
 ): Promise<AuthenticatedResponse> {
-  const wasImpersonating = !!getImpersonationState();
   init.signal?.throwIfAborted();
   const sendRequest = async (authHeaders: Record<string, string>) => {
     init.signal?.throwIfAborted();
@@ -125,8 +139,10 @@ export async function fetchWithAuthRetry(
     return response;
   };
   const authHeaders = (await getAuthHeaders()) as Record<string, string>;
-  const res = await sendRequest(authHeaders);
   const rejectedToken = authHeaders.Authorization?.slice("Bearer ".length);
+  const wasImpersonating =
+    !!rejectedToken && getImpersonationState()?.token === rejectedToken;
+  const res = await sendRequest(authHeaders);
   if (res.status !== 401 || wasImpersonating || !rejectedToken) {
     return { res, wasImpersonating };
   }

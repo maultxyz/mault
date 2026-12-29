@@ -4,11 +4,15 @@ import {
   cardPriceFor,
   cardStampOptionsFor,
   detectCardStampRgba,
+  detectedStampOf,
+  detectsYugiohEditions,
   FIRST_EDITION_STAMP,
+  printingMarkRegionsFor,
   STAMP_TEMPLATES,
   YUGIOH_EDITION_STAMP_OPTIONS,
   type PlayingCard,
   type RgbaImage,
+  type StampTemplate,
 } from "@magic-vault/shared";
 import {
   pokemonStampProducts,
@@ -19,7 +23,10 @@ import type { PokemonCardDetail } from "../src/lib/interfaces/pokemon";
 const WIDTH = 448;
 const HEIGHT = 626;
 
-function syntheticCard(withStamp: boolean): RgbaImage {
+function syntheticCard(
+  withStamp: boolean,
+  template: StampTemplate = STAMP_TEMPLATES[0],
+): RgbaImage {
   const data = new Uint8ClampedArray(WIDTH * HEIGHT * 4);
   for (let y = 0; y < HEIGHT; y++) {
     for (let x = 0; x < WIDTH; x++) {
@@ -32,7 +39,6 @@ function syntheticCard(withStamp: boolean): RgbaImage {
     }
   }
   if (withStamp) {
-    const [template] = STAMP_TEMPLATES;
     const { region, values } = template;
     for (let y = 0; y < HEIGHT; y++) {
       for (let x = 0; x < WIDTH; x++) {
@@ -60,6 +66,72 @@ test("a 1st Edition stamp is detected where the card has a 1st Edition variant",
   assert.equal(detection?.isStampDetected, true);
 });
 
+test("a 1st Edition stamp is detected at every spot it is printed", () => {
+  for (const template of STAMP_TEMPLATES) {
+    const detection = detectCardStampRgba(syntheticCard(true, template), {
+      stamps: [template.stamp],
+      gameKey: template.gameKey,
+    });
+    assert.equal(detection?.stamp, template.stamp);
+    assert.equal(detection?.isStampDetected, true, template.key);
+  }
+});
+
+function framedWithYellowBorder(card: RgbaImage, scale: number, shiftX: number): RgbaImage {
+  const data = new Uint8ClampedArray(card.data.length);
+  const cardWidth = WIDTH * scale;
+  const cardHeight = HEIGHT * scale;
+  const left = (WIDTH - cardWidth) / 2 + shiftX;
+  const top = (HEIGHT - cardHeight) / 2;
+  for (let y = 0; y < HEIGHT; y++) {
+    for (let x = 0; x < WIDTH; x++) {
+      const cardX = Math.floor((x - left) / scale);
+      const cardY = Math.floor((y - top) / scale);
+      const isOnCard = cardX >= 0 && cardY >= 0 && cardX < WIDTH && cardY < HEIGHT;
+      const isOnBorder =
+        isOnCard &&
+        (cardX < 14 || cardY < 14 || cardX >= WIDTH - 14 || cardY >= HEIGHT - 14);
+      const source = (cardY * WIDTH + cardX) * 4;
+      const pixel = !isOnCard
+        ? [220, 220, 220]
+        : isOnBorder
+          ? [240, 200, 40]
+          : [card.data[source], card.data[source + 1], card.data[source + 2]];
+      data.set([...pixel, 255], (y * WIDTH + x) * 4);
+    }
+  }
+  return { width: WIDTH, height: HEIGHT, data };
+}
+
+test("a loosely framed Pokémon card is lined up by its yellow border", () => {
+  const trainerTemplate = STAMP_TEMPLATES.find(({ key }) => key === "firstEditionTrainerStamp");
+  for (const [template, scale, shiftX] of [
+    [STAMP_TEMPLATES[0], 0.92, 12],
+    [trainerTemplate, 0.93, -12],
+  ] as const) {
+    const framed = framedWithYellowBorder(syntheticCard(true, template), scale, shiftX);
+    assert.equal(detectCardStampRgba(framed, firstEditionCard)?.isStampDetected, true);
+    const unstamped = framedWithYellowBorder(syntheticCard(false), scale, shiftX);
+    assert.equal(detectCardStampRgba(unstamped, firstEditionCard)?.isStampDetected, false);
+  }
+});
+
+test("the Energy stamp spot is ignored on cards with HP", () => {
+  const energyTemplate = STAMP_TEMPLATES.find(({ key }) => key === "firstEditionEnergyStamp");
+  const image = syntheticCard(true, energyTemplate);
+  assert.equal(detectCardStampRgba(image, firstEditionCard)?.isStampDetected, true);
+  assert.equal(
+    detectCardStampRgba(image, { ...firstEditionCard, toughness: "50" })?.isStampDetected,
+    false,
+  );
+});
+
+test("each stamp spot is listed once as a printing mark region", () => {
+  const keys = printingMarkRegionsFor("pokemon", firstEditionCard).map(({ key }) => key);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.ok(keys.includes("firstEditionTrainerStamp"));
+});
+
 test("an unstamped card is not reported as 1st Edition", () => {
   const detection = detectCardStampRgba(syntheticCard(false), firstEditionCard);
   assert.equal(detection?.isStampDetected, false);
@@ -72,12 +144,22 @@ test("stamps are only looked for on cards that have a variant with them", () => 
 });
 
 test("the Pokémon 1st Edition stamp is never looked for on another game", () => {
+  const detection = detectCardStampRgba(syntheticCard(true), {
+    stamps: YUGIOH_EDITION_STAMP_OPTIONS,
+    gameKey: "yugioh",
+  });
+  assert.equal(detection?.isStampDetected, false);
+});
+
+test("a detected Yu-Gi-Oh edition is only used while its detection is on", () => {
+  const detection = { stamp: FIRST_EDITION_STAMP, score: 0.9, isStampDetected: true };
+  assert.equal(detectedStampOf({ ...detection, gameKey: "yugioh" }, false), null);
+  assert.equal(detectedStampOf({ ...detection, gameKey: "yugioh" }, true), FIRST_EDITION_STAMP);
+  assert.equal(detectedStampOf({ ...detection, gameKey: "pokemon" }, false), FIRST_EDITION_STAMP);
+  assert.equal(detectsYugiohEditions({ yugiohEditionDetection: true }), false);
   assert.equal(
-    detectCardStampRgba(syntheticCard(true), {
-      stamps: YUGIOH_EDITION_STAMP_OPTIONS,
-      gameKey: "yugioh",
-    }),
-    null,
+    detectsYugiohEditions({ yugiohEditions: true, yugiohEditionDetection: true }),
+    true,
   );
 });
 

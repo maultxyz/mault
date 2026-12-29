@@ -1,4 +1,4 @@
-import { BrandBadge } from "@/components/brand-badge";
+import { AppTopBarBrand } from "@/components/app-top-bar-brand";
 import { NotificationsButton } from "@/components/notifications-button";
 import { ValidateMatchesPopover } from "@/components/validate-matches-popover";
 import { useMatchValidationsEnabled } from "@/features/match-validations/api/use-match-validations-enabled";
@@ -33,8 +33,8 @@ export function AppTopBar() {
         isDesktopTitleBar && DESKTOP_TITLE_BAR_CLASS,
       )}
     >
-      <BrandBadge />
-      <div className="ml-8.25 flex min-w-0 flex-1 items-center gap-1">
+      <AppTopBarBrand />
+      <div className="flex min-w-0 flex-1 items-center gap-1">
         <OrgSwitcher />
         <BreadcrumbSeparator />
         <StationMenu />

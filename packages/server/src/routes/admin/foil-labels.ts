@@ -31,6 +31,7 @@ const unlabelledFoilScansSql = sql`
   AND cc.is_foil = true
   AND (cc.captured_image_key IS NOT NULL OR cc.captured_image_data_url IS NOT NULL)
   AND NOT EXISTS (SELECT 1 FROM platform_foil_labels l WHERE l.scan_id = cc.guid)
+  AND NOT EXISTS (SELECT 1 FROM sandbox_organizations s WHERE s.org_id = cc.org_id)
 `;
 
 export const foilLabelsRoute = new Hono<AppEnv>()

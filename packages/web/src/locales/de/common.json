@@ -19,17 +19,13 @@
     "calibrate": "Sortierer einrichten",
     "settings": "Einstellungen",
     "organization": "Org",
-    "cart": "Mault-Shop",
     "cartAriaLabel": "Mault-Shop, öffnet in einem neuen Tab",
     "comingSoon": "Demnächst verfügbar",
     "admin": "Admin",
-    "github": "GitHub",
     "githubAriaLabel": "Auf GitHub ansehen",
     "githubStars_one": "{{count}} Stern auf GitHub",
     "githubStars_other": "{{count}} Sterne auf GitHub",
-    "discord": "Discord",
     "discordAriaLabel": "Discord beitreten",
-    "collapse": "Einklappen",
     "collapseSidebar": "Seitenleiste einklappen",
     "expandSidebar": "Seitenleiste ausklappen",
     "alerts": "Meldungen",
@@ -153,12 +149,15 @@
     "command": "Starte es neu, wenn kein Scan läuft; Mault startet danach von selbst:"
   },
   "impersonation": {
-    "banner": "Du siehst die App aus der Sicht von {{name}}.",
+    "bannerViewOnly": "Du siehst die App aus der Sicht von {{name}}. Nichts kann geändert werden.",
+    "bannerCanEdit": "Du nutzt die App als {{name}}. Änderungen sind echt.",
+    "viewOnlyBlocked": "Diese Sitzung ist nur zum Ansehen. Beende sie und starte eine mit Bearbeitung, um etwas zu ändern.",
     "exitButton": "Imitation beenden",
     "hardwareBlocked": "Sortierer und Kameras können nicht verbunden werden, während du einen Benutzer imitierst.",
     "scanningBlockedTitle": "Scannen ist während der Benutzer-Imitation deaktiviert",
     "scanningBlockedDescription": "Beende die Imitation, um Karten zu scannen, einen Sortierer zu verbinden oder eine Kamera zu verwenden.",
-    "calibrationReadOnly": "Die Kalibrierung ist während der Imitation schreibgeschützt. Beende die Imitation, um sie zu ändern oder einen Sortierer zu verbinden."
+    "calibrationReadOnly": "Die Kalibrierung ist während der Imitation schreibgeschützt. Beende die Imitation, um sie zu ändern oder einen Sortierer zu verbinden.",
+    "organizationBlocked": "Name, Mitglieder und Löschung der Organisation lassen sich während der Imitation nicht verwalten."
   },
   "theme": {
     "toggle": "Design umschalten",
@@ -1286,7 +1285,9 @@
       "scanPhotoZip": "Foto-ZIP {{name}} wird erstellt",
       "csvImport": "Karten werden in {{name}} importiert",
       "reprice": "Karten werden neu bepreist",
-      "repriceUndo": "Neubepreisung wird rückgängig gemacht"
+      "repriceUndo": "Neubepreisung wird rückgängig gemacht",
+      "sandboxCopy": "{{name}} wird kopiert",
+      "sandboxDelete": "{{name}} wird gelöscht"
     },
     "running": {
       "intakeAccept": "Wareneingang für {{name}} wird abgeschlossen: {{percent}} %",
@@ -1305,7 +1306,9 @@
       "scanPhotoZip": "Foto-ZIP wird erstellt: {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
-      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %",
+      "sandboxCopy": "{{name}} wird kopiert: {{percent}} %",
+      "sandboxDelete": "{{name}} wird gelöscht: {{percent}} %"
     },
     "status": {
       "intakeAccept": "Wird abgeschlossen: {{percent}} %",
@@ -1324,7 +1327,9 @@
       "scanPhotoZip": "ZIP {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
-      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %",
+      "sandboxCopy": "Kopiert {{percent}} %",
+      "sandboxDelete": "Löscht {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Der Einkaufspreis jeder Karte wird gesetzt und die Karten kommen in den Bestand.",
@@ -1343,7 +1348,9 @@
       "scanPhotoZip": "Die Scan-Fotos der ausgewählten Karten werden gesammelt. Du kannst weiterarbeiten.",
       "csvImport": "Die Karten aus deinem Import werden hinzugefügt.",
       "reprice": "Deine Preisregeln werden auf jede Karte angewendet.",
-      "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt."
+      "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt.",
+      "sandboxCopy": "Karten und Fotos werden in die Sandbox kopiert. Du kannst sie schon öffnen.",
+      "sandboxDelete": "Die Sandbox wird mit allem darin gelöscht."
     },
     "finished": {
       "intakeAccept": "Wareneingang für {{name}} abgeschlossen",
@@ -1362,7 +1369,9 @@
       "scanPhotoZip": "Foto-ZIP {{name}} ist fertig",
       "csvImport": "Karten in {{name}} importiert",
       "reprice": "Neubepreisung fertig",
-      "repriceUndo": "Neubepreisung rückgängig gemacht"
+      "repriceUndo": "Neubepreisung rückgängig gemacht",
+      "sandboxCopy": "Die Kopie von {{name}} ist fertig",
+      "sandboxDelete": "{{name}} ist gelöscht"
     },
     "tray": {
       "waiting": "Wartet, bis es an der Reihe ist",

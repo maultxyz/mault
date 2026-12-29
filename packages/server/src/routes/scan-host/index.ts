@@ -1,4 +1,4 @@
-import { OCR_REGIONS_BY_GAME_KEY } from "@magic-vault/shared";
+import { detectsYugiohEditions, OCR_REGIONS_BY_GAME_KEY } from "@magic-vault/shared";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
@@ -87,6 +87,16 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
     isScanSecondAttemptEnabled: isFeatureEnabled("scanSecondAttempt", {
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),
+    }),
+    isYugiohEditionDetectionEnabled: detectsYugiohEditions({
+      yugiohEditions: isFeatureEnabled("yugiohEditions", {
+        orgId: c.get("orgId"),
+        isStaff: await isPlatformStaff(c.get("userId")),
+      }),
+      yugiohEditionDetection: isFeatureEnabled("yugiohEditionDetection", {
+        orgId: c.get("orgId"),
+        isStaff: await isPlatformStaff(c.get("userId")),
+      }),
     }),
     isOverlappingRoutesEnabled: isFeatureEnabled("overlappingRoutes", {
       orgId: c.get("orgId"),

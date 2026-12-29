@@ -1,4 +1,8 @@
-import { ADMIN_ORGANIZATIONS_LIMIT, DELETED_ITEMS_PLATFORM_ORG_ID } from "@magic-vault/shared";
+import {
+  ADMIN_ORGANIZATIONS_LIMIT,
+  DELETED_ITEMS_PLATFORM_ORG_ID,
+  type AdminOrganizationSummary,
+} from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -10,17 +14,26 @@ import { ListRow } from "@/components/ui/list-row";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { QueryErrorState } from "@/components/ui/query-error-state";
 import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { adminOrganizationsQueryOptions } from "@/features/admin/api/staff";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ADMIN_DELETED_PATHNAME, ADMIN_ORGANIZATION_PATHNAME } from "@/lib/constants/admin-staff";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
+import type { AdminOrganizationFilter } from "@/lib/interfaces/admin-staff";
 
 export function OrganizationsPanel() {
   const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState("");
   const search = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
-  const organizations = useQuery(adminOrganizationsQueryOptions(search, true));
+  const [filter, setFilter] = useState<AdminOrganizationFilter>("all");
+  const organizations = useQuery(adminOrganizationsQueryOptions(search, filter === "sandboxes", true));
   const rows = organizations.data ?? [];
+
+  function subtitleOf({ memberCount, sandbox }: AdminOrganizationSummary): string {
+    const members = t("admin.organizations.memberCount", { count: memberCount });
+    if (!sandbox) return members;
+    return [t(`admin.organizations.sandbox.${sandbox.status}`), members].join(" · ");
+  }
 
   return (
     <>
@@ -33,7 +46,15 @@ export function OrganizationsPanel() {
         placeholder={t("admin.organizations.searchPlaceholder")}
         accessibilityLabel={t("admin.organizations.searchPlaceholder")}
       />
-      {search ? null : (
+      <SegmentedControl
+        options={[
+          { value: "all", label: t("admin.organizations.filter.all") },
+          { value: "sandboxes", label: t("admin.organizations.filter.sandboxes") },
+        ]}
+        value={filter}
+        onChange={setFilter}
+      />
+      {search || filter === "sandboxes" ? null : (
         <ListGroup>
           <ListRow
             icon="database"
@@ -59,14 +80,14 @@ export function OrganizationsPanel() {
           isRetrying={organizations.isFetching}
         />
       ) : rows.length === 0 ? (
-        <EmptyState icon="search" title={t("admin.organizations.empty")} />
+        <EmptyState icon="search" title={t(search ? "admin.organizations.empty" : "admin.organizations.sandbox.empty")} />
       ) : (
         <ListGroup>
           {rows.map((organization) => (
             <ListRow
               key={organization.id}
               title={organization.name}
-              subtitle={t("admin.organizations.memberCount", { count: organization.memberCount })}
+              subtitle={subtitleOf(organization)}
               onPress={() =>
                 router.push({
                   pathname: ADMIN_ORGANIZATION_PATHNAME,

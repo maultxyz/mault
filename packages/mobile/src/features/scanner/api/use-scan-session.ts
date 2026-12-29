@@ -34,6 +34,7 @@ import {
   runScanWorkflow,
   runScanDisposition,
   scanSecondAttemptSettings,
+  detectsYugiohEditions,
   parsePublicShareLinkUrl,
   parseShareLinkUrl,
   parseShortLinkUrl,
@@ -972,6 +973,7 @@ export function useScanSession({
         gameKey: ctx.scanGame?.key,
         isFoilStarDetectionEnabled:
           ctx.orgSettings?.foilStarDetectionEnabled ?? false,
+        isYugiohEditionDetectionEnabled: detectsYugiohEditions(ctx.billing?.featureFlags),
         alternativeMatches: outcome.alternativeMatches,
         sessionFoilType: scanSettingsRef.current.foilType,
         fallbackFoilTypes: ctx.scanGame?.foilTypes ?? [],
@@ -1011,6 +1013,7 @@ export function useScanSession({
             routingContext,
           ),
         ),
+        detectsYugiohEditions(ctx.billing?.featureFlags),
       );
       if (!bin) return null;
       return {

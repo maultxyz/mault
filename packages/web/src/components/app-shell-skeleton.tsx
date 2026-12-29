@@ -6,6 +6,7 @@ import {
   APP_SHELL_SKELETON_MOBILE_TAB_COUNT,
   APP_SHELL_SKELETON_NAV_ITEM_COUNT,
 } from "@/lib/constants/loading";
+import { SIDEBAR_WIDTH_CLASS } from "@/lib/constants/nav";
 import { useSidebarExpanded } from "@/lib/sidebar-item";
 import { cn } from "@/lib/utils";
 
@@ -25,8 +26,16 @@ export function AppShellSkeleton({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("flex h-dvh w-dvw flex-col bg-sidebar", className)}>
       <div className="flex min-h-0 flex-1 flex-col max-md:hidden">
-        <div className="flex h-9 shrink-0 items-center gap-2 px-3">
-          <Skeleton className="size-5 rounded-md" />
+        <div className="flex h-9 shrink-0 items-center gap-2 pr-3">
+          <div
+            className={cn(
+              "flex shrink-0 items-center gap-1.5 pl-2.5",
+              isSidebarExpanded ? SIDEBAR_WIDTH_CLASS.expanded : SIDEBAR_WIDTH_CLASS.collapsed,
+            )}
+          >
+            <Skeleton className="h-3 w-5 shrink-0 rounded-sm" />
+            {isSidebarExpanded && <Skeleton className="h-4 w-10 rounded-sm" />}
+          </div>
           <Skeleton className="h-4 w-28 rounded-sm" />
           <Skeleton className="h-4 w-36 rounded-sm" />
           <Skeleton className="ml-auto size-6 rounded-full" />
@@ -34,8 +43,10 @@ export function AppShellSkeleton({ className }: { className?: string }) {
         <div className="flex min-h-0 flex-1 pb-6">
           <div
             className={cn(
-              "flex flex-none flex-col gap-2 pt-8",
-              isSidebarExpanded ? "w-52 px-2" : "w-10 items-center",
+              "flex flex-none flex-col gap-2 pt-1",
+              isSidebarExpanded
+                ? cn(SIDEBAR_WIDTH_CLASS.expanded, "px-2")
+                : cn(SIDEBAR_WIDTH_CLASS.collapsed, "items-center"),
             )}
           >
             {Array.from({ length: APP_SHELL_SKELETON_NAV_ITEM_COUNT }, (_, index) => (

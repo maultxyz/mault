@@ -53,6 +53,10 @@
         "title": "Visual recognition",
         "description": "Finds the exact printing from the picture, with text reading as a backup."
       },
+      "yugiohEditionDetection": {
+        "title": "Yu-Gi-Oh! edition detection",
+        "description": "Reads 1st Edition and Limited Edition as you scan."
+      },
       "phoneScanning": {
         "title": "Phone scanning",
         "description": "Scan by hand with the iOS or Android app, no sorter needed."

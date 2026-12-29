@@ -339,19 +339,18 @@ test("a paused candidate, a stamped candidate or no candidate never routes early
   assert.equal(earlyRouteBinOf([]), null);
 });
 
-test("a candidate whose stamps are only chosen by hand still routes early", () => {
-  assert.equal(
-    earlyRouteBinOf([
-      planFor(printing("a", "red")),
-      planFor(
-        printing("b", "red", {
-          stamps: YUGIOH_EDITION_STAMP_OPTIONS,
-          gameKey: "yugioh",
-        }),
-      ),
-    ])?.binNumber,
-    1,
-  );
+test("a Yu-Gi-Oh candidate routes early only while its edition isn't detected", () => {
+  const plans = [
+    planFor(printing("a", "red")),
+    planFor(
+      printing("b", "red", {
+        stamps: YUGIOH_EDITION_STAMP_OPTIONS,
+        gameKey: "yugioh",
+      }),
+    ),
+  ];
+  assert.equal(earlyRouteBinOf(plans)?.binNumber, 1);
+  assert.equal(earlyRouteBinOf(plans, true), null);
 });
 
 test("a final card that belongs in the routed bin keeps its ordinary plan", () => {

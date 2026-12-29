@@ -6,6 +6,7 @@ import type { PlanFeatureKey } from "@magic-vault/shared";
 export interface NavSubItemDef {
   key: string;
   to: string;
+  end?: boolean;
   activePaths?: string[];
   label: string;
   icon?: ReactNode;
@@ -28,6 +29,11 @@ export interface NavItemDef {
   lockTag?: string;
   external?: boolean;
   subItems?: NavSubItemDef[];
+}
+
+export interface NavItemListProps {
+  items: NavItemDef[];
+  isExpanded: boolean;
 }
 
 export interface NavItemWithSubItemsProps extends NavItemDef {

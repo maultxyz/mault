@@ -19,17 +19,13 @@
     "calibrate": "Réglage du trieur",
     "settings": "Paramètres",
     "organization": "Org",
-    "cart": "Boutique Mault",
     "cartAriaLabel": "Boutique Mault, s’ouvre dans un nouvel onglet",
     "comingSoon": "Bientôt disponible",
     "admin": "Admin",
-    "github": "GitHub",
     "githubAriaLabel": "Voir sur GitHub",
     "githubStars_one": "{{count}} étoile sur GitHub",
     "githubStars_other": "{{count}} étoiles sur GitHub",
-    "discord": "Discord",
     "discordAriaLabel": "Rejoindre le Discord",
-    "collapse": "Réduire",
     "collapseSidebar": "Réduire la barre latérale",
     "expandSidebar": "Développer la barre latérale",
     "alerts": "Alertes",
@@ -153,12 +149,15 @@
     "command": "Redémarrez-la quand aucun scan n'est en cours ; Mault redémarre ensuite tout seul :"
   },
   "impersonation": {
-    "banner": "Tu vois l'application comme {{name}}.",
+    "bannerViewOnly": "Tu vois l'application comme {{name}}. Rien ne peut être modifié.",
+    "bannerCanEdit": "Tu utilises l'application comme {{name}}. Les modifications sont réelles.",
+    "viewOnlyBlocked": "Cette session est en lecture seule. Quitte-la et démarres-en une avec modification pour changer quelque chose.",
     "exitButton": "Quitter l'emprunt d'identité",
     "hardwareBlocked": "Impossible de connecter des trieurs ou des caméras pendant l'emprunt d'identité d'un utilisateur.",
     "scanningBlockedTitle": "La numérisation est désactivée pendant l'emprunt d'identité",
     "scanningBlockedDescription": "Quitte l'emprunt d'identité pour numériser des cartes, connecter un trieur ou utiliser une caméra.",
-    "calibrationReadOnly": "La calibration est en lecture seule pendant l'emprunt d'identité. Quitte l'emprunt d'identité pour la modifier ou connecter un trieur."
+    "calibrationReadOnly": "La calibration est en lecture seule pendant l'emprunt d'identité. Quitte l'emprunt d'identité pour la modifier ou connecter un trieur.",
+    "organizationBlocked": "Le nom, les membres et la suppression de l'organisation ne sont pas gérables pendant l'emprunt d'identité."
   },
   "theme": {
     "toggle": "Changer de thème",
@@ -1286,7 +1285,9 @@
       "scanPhotoZip": "Création du ZIP de photos {{name}}",
       "csvImport": "Importation de cartes dans {{name}}",
       "reprice": "Recalcul de vos prix",
-      "repriceUndo": "Annulation d'un recalcul des prix"
+      "repriceUndo": "Annulation d'un recalcul des prix",
+      "sandboxCopy": "Copie de {{name}}",
+      "sandboxDelete": "Suppression de {{name}}"
     },
     "running": {
       "intakeAccept": "Finalisation de l'entrée de stock pour {{name}} : {{percent}} %",
@@ -1305,7 +1306,9 @@
       "scanPhotoZip": "Création du ZIP de photos : {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul des prix : {{percent}} %",
-      "repriceUndo": "Annulation du recalcul : {{percent}} %"
+      "repriceUndo": "Annulation du recalcul : {{percent}} %",
+      "sandboxCopy": "Copie de {{name}} : {{percent}} %",
+      "sandboxDelete": "Suppression de {{name}} : {{percent}} %"
     },
     "status": {
       "intakeAccept": "Finalisation : {{percent}} %",
@@ -1324,7 +1327,9 @@
       "scanPhotoZip": "ZIP {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul : {{percent}} %",
-      "repriceUndo": "Annulation : {{percent}} %"
+      "repriceUndo": "Annulation : {{percent}} %",
+      "sandboxCopy": "Copie {{percent}} %",
+      "sandboxDelete": "Suppression {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Enregistrement du coût de chaque carte et ajout des cartes au stock.",
@@ -1343,7 +1348,9 @@
       "scanPhotoZip": "Les photos de scan des cartes sélectionnées sont rassemblées. Vous pouvez continuer à travailler.",
       "csvImport": "Ajout des cartes de votre importation.",
       "reprice": "Application de vos règles de prix à chaque carte.",
-      "repriceUndo": "Rétablissement des prix d'avant le recalcul."
+      "repriceUndo": "Rétablissement des prix d'avant le recalcul.",
+      "sandboxCopy": "Copie des cartes et photos dans le bac à sable. Tu peux déjà l'ouvrir.",
+      "sandboxDelete": "Suppression du bac à sable et de tout son contenu."
     },
     "finished": {
       "intakeAccept": "Entrée de stock pour {{name}} terminée",
@@ -1362,7 +1369,9 @@
       "scanPhotoZip": "Le ZIP de photos {{name}} est prêt",
       "csvImport": "Cartes importées dans {{name}}",
       "reprice": "Recalcul des prix terminé",
-      "repriceUndo": "Recalcul des prix annulé"
+      "repriceUndo": "Recalcul des prix annulé",
+      "sandboxCopy": "La copie de {{name}} est prête",
+      "sandboxDelete": "{{name}} est supprimé"
     },
     "tray": {
       "waiting": "En attente de son tour",

@@ -5500,6 +5500,10 @@
       "editionMarker": "Editionsmarkierung",
       "setCodeAndRegulationMark": "Set-Code und Regulierungszeichen",
       "firstEditionStamp": "1st-Edition-Stempel",
+      "firstEditionTrainerStamp": "1st-Edition-Stempel (Trainer)",
+      "firstEditionEnergyStamp": "1st-Edition-Stempel (Energie)",
+      "yugiohEditionBelowArt": "Yu-Gi-Oh-Auflage (unter dem Bild)",
+      "yugiohEditionBottom": "Yu-Gi-Oh-Auflage (unterer Rand)",
       "foilMarker": "Foil-Stern"
     },
     "ocrFields": {
@@ -6069,6 +6073,8 @@
         "empty": "Noch keine Imitationssitzungen",
         "entryLabel": "{{admin}} → {{target}}",
         "startedAndEnded": "Gestartet {{started}}, beendet {{ended}}",
+        "viewOnly": "Nur ansehen",
+        "canEdit": "Darf bearbeiten",
         "startedOnly": "Gestartet {{started}}",
         "active": "Aktiv"
       }
@@ -6708,7 +6714,19 @@
       "usersLoadFailed": "Die Benutzer dieser Organisation konnten nicht geladen werden.",
       "platform": "Plattform",
       "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen",
-      "users": "Nutzer"
+      "users": "Nutzer",
+      "filter": {
+        "all": "Alle",
+        "sandboxes": "Sandboxes"
+      },
+      "sandbox": {
+        "ready": "Sandbox",
+        "copying": "Sandbox, Karten werden kopiert",
+        "empty": "Noch keine Sandboxes",
+        "copyFailed": "Sandbox, Kopieren fehlgeschlagen",
+        "deleting": "Sandbox, wird gelöscht",
+        "deleteFailed": "Sandbox, Löschen fehlgeschlagen"
+      }
     },
     "appSettings": {
       "restoreDefaults": "Standardwerte wiederherstellen",
@@ -10146,7 +10164,9 @@
       "scanPhotoZip": "Foto-ZIP {{name}} wird erstellt",
       "csvImport": "Karten werden in {{name}} importiert",
       "reprice": "Karten werden neu bepreist",
-      "repriceUndo": "Neubepreisung wird rückgängig gemacht"
+      "repriceUndo": "Neubepreisung wird rückgängig gemacht",
+      "sandboxCopy": "{{name}} wird kopiert",
+      "sandboxDelete": "{{name}} wird gelöscht"
     },
     "running": {
       "intakeAccept": "Wareneingang für {{name}} wird abgeschlossen: {{percent}} %",
@@ -10165,7 +10185,9 @@
       "scanPhotoZip": "Foto-ZIP wird erstellt: {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
-      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %",
+      "sandboxCopy": "{{name}} wird kopiert: {{percent}} %",
+      "sandboxDelete": "{{name}} wird gelöscht: {{percent}} %"
     },
     "status": {
       "intakeAccept": "Wird abgeschlossen: {{percent}} %",
@@ -10184,7 +10206,9 @@
       "scanPhotoZip": "ZIP {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
-      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %",
+      "sandboxCopy": "Kopiert {{percent}} %",
+      "sandboxDelete": "Löscht {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Der Einkaufspreis jeder Karte wird gesetzt und die Karten kommen in den Bestand.",
@@ -10203,7 +10227,9 @@
       "scanPhotoZip": "Die Scan-Fotos der ausgewählten Karten werden gesammelt. Du kannst weiterarbeiten.",
       "csvImport": "Die Karten aus deinem Import werden hinzugefügt.",
       "reprice": "Deine Preisregeln werden auf jede Karte angewendet.",
-      "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt."
+      "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt.",
+      "sandboxCopy": "Karten und Fotos werden in die Sandbox kopiert. Du kannst sie schon öffnen.",
+      "sandboxDelete": "Die Sandbox wird mit allem darin gelöscht."
     },
     "finished": {
       "intakeAccept": "Wareneingang für {{name}} abgeschlossen",
@@ -10222,7 +10248,9 @@
       "scanPhotoZip": "Foto-ZIP {{name}} ist fertig",
       "csvImport": "Karten in {{name}} importiert",
       "reprice": "Neubepreisung fertig",
-      "repriceUndo": "Neubepreisung rückgängig gemacht"
+      "repriceUndo": "Neubepreisung rückgängig gemacht",
+      "sandboxCopy": "Die Kopie von {{name}} ist fertig",
+      "sandboxDelete": "{{name}} ist gelöscht"
     },
     "tray": {
       "waiting": "Wartet, bis es an der Reihe ist",

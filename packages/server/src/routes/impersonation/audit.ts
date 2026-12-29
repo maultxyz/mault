@@ -17,6 +17,7 @@ export const impersonationAuditRoute = new Hono<AppEnv>().get(
         targetEmail: impersonationAudit.targetEmail,
         startedAt: impersonationAudit.startedAt,
         endedAt: impersonationAudit.endedAt,
+        allowsEdits: impersonationAudit.allowsEdits,
       })
       .from(impersonationAudit)
       .orderBy(desc(impersonationAudit.startedAt))

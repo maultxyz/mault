@@ -53,6 +53,10 @@
         "title": "Visuelle Erkennung",
         "description": "Erkennt den genauen Druck am Bild und liest zur Sicherheit den Text."
       },
+      "yugiohEditionDetection": {
+        "title": "Yu-Gi-Oh!-Auflagenerkennung",
+        "description": "Liest 1st Edition und Limited Edition beim Scannen."
+      },
       "phoneScanning": {
         "title": "Scannen mit dem Handy",
         "description": "Scanne von Hand mit der iOS- oder Android-App, ganz ohne Sortierer."

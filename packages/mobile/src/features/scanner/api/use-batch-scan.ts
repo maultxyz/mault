@@ -8,6 +8,7 @@ import {
   type PlayingCard,
   resolveScanFoilType,
   detectedStampOf,
+  detectsYugiohEditions,
   type ScannedCard,
   readsPrintedLanguageEveryScan,
   scanOcrMode,
@@ -251,7 +252,10 @@ export function useBatchScan(initialMode: BatchScanMode) {
             foilType: foilType ?? undefined,
             stamp: card.correctedCard
               ? undefined
-              : (detectedStampOf(outcome?.matched?.diagnostics.stampDetection) ?? undefined),
+              : (detectedStampOf(
+                  outcome?.matched?.diagnostics.stampDetection,
+                  detectsYugiohEditions(billing?.featureFlags),
+                ) ?? undefined),
           };
           if (pileScope) {
             scanPile.add(scanPileCardOf({ ...record, diagnostics: outcome?.matched?.diagnostics }, pileScope));

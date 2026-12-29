@@ -321,6 +321,7 @@ async function loadRunContext(
     highAccuracyScans: settings?.highAccuracyScans === true,
     isFoilStarDetectionEnabled:
       !collection.sortsByGame && settings?.foilStarDetectionEnabled === true,
+    isYugiohEditionDetectionEnabled: features.isYugiohEditionDetectionEnabled,
     cardThickness: collection.cardThickness,
     fieldDefinitions,
     foilTypes,

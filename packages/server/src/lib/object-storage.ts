@@ -1,4 +1,5 @@
 import {
+  CopyObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   ListObjectsV2Command,
@@ -76,6 +77,20 @@ export async function openObject(key: string): Promise<AsyncIterable<Uint8Array>
 
 export function isObjectMissingError(error: unknown): boolean {
   return error instanceof Error && MISSING_OBJECT_ERROR_NAMES.includes(error.name);
+}
+
+export async function copyObject(sourceKey: string, targetKey: string): Promise<void> {
+  try {
+    await getClient().send(
+      new CopyObjectCommand({
+        Bucket: SCAN_IMAGE_BUCKET,
+        CopySource: encodeURI(`${SCAN_IMAGE_BUCKET}/${sourceKey}`),
+        Key: targetKey,
+      }),
+    );
+  } catch (error) {
+    if (!isObjectMissingError(error)) throw error;
+  }
 }
 
 export function presignObjectUrl(key: string): Promise<string> {

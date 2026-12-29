@@ -2418,9 +2418,27 @@ export const impersonationAudit = pgTable(
     targetEmail: text("target_email"),
     startedAt: timestamp("started_at").defaultNow().notNull(),
     endedAt: timestamp("ended_at"),
+    allowsEdits: boolean("allows_edits"),
   },
   (table) => [
     unique("impersonation_audit_guid_idx").on(table.guid),
+    crudPolicy({
+      role: authenticatedRole,
+      read: false,
+      modify: false,
+    }),
+  ],
+).enableRLS();
+
+export const sandboxOrganizations = pgTable(
+  "sandbox_organizations",
+  {
+    orgId: text("org_id").primaryKey(),
+    sourceOrgId: text("source_org_id").notNull(),
+    createdByUserId: text("created_by_user_id").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  () => [
     crudPolicy({
       role: authenticatedRole,
       read: false,
