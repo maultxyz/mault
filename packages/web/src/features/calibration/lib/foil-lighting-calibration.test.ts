@@ -7,6 +7,7 @@ import { detectCardCorners } from "@/features/scanner/lib/cornelius";
 import {
   FOIL_LIGHTING_ANALYSIS_HEIGHT,
   FOIL_LIGHTING_ANALYSIS_WIDTH,
+  FOIL_LIGHTING_SINGLE_LED_KEYS,
   LEDS_PER_STRIP,
   type FirmwareLedUpdate,
 } from "@magic-vault/shared";
@@ -46,7 +47,7 @@ function harness() {
           })),
         ],
         sendLedUpdate: async (update: FirmwareLedUpdate) => {
-          if (update.led === undefined) events.push("scan lighting");
+          if (update.led === undefined && update.on) events.push("scan lighting");
         },
       },
       canvas: document.createElement("canvas"),
@@ -54,6 +55,8 @@ function harness() {
       ledBrightness: 120,
       cameraExposures: [SCAN_EXPOSURE, 1250],
       framesPerLed: 1,
+      litLedKeys: FOIL_LIGHTING_SINGLE_LED_KEYS,
+      comparesMethods: false,
       mapCameraExposure: SCAN_EXPOSURE,
       scanCameraExposure: SCAN_EXPOSURE,
       applyCameraExposure: async (cameraExposure: number) => {
@@ -98,6 +101,28 @@ it("keeps how many photos each LED was averaged over with the readings", async (
   expect(averaged?.profilesByCameraExposure.map((entry) => entry.framesPerLed)).toEqual([4, 4]);
   const single = await measureFoilLightingCard(harness().input);
   expect(single?.profilesByCameraExposure[0]).not.toHaveProperty("framesPerLed");
+});
+
+it("measures only the chosen LEDs and leaves the other pairs unmeasured", async () => {
+  const { events, input } = harness();
+  const quick = await measureFoilLightingCard({
+    ...input,
+    cameraExposures: [SCAN_EXPOSURE],
+    litLedKeys: ["led6", "led8"],
+    comparesMethods: true,
+  });
+  expect(events.filter((event) => event.startsWith("led") || event === "noLeds")).toEqual([
+    "noLeds",
+    "led6",
+    "led8",
+  ]);
+  const profile = quick!.profilesByCameraExposure[0].profile;
+  expect(profile.colorShiftByLedPair.filter((shift) => shift !== null)).toHaveLength(1);
+  expect(Object.keys(profile.colorShiftByMethod ?? {})).toEqual([
+    "evenTint",
+    "darkFade",
+    "evenTintDarkFade",
+  ]);
 });
 
 it("skips a card whose outline isn't found", async () => {

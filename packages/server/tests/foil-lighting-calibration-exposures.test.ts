@@ -3,7 +3,9 @@ import { test } from "node:test";
 import {
   FOIL_COLOR_SHIFT_LED_PAIR_COUNT,
   comparableFoilLightingSamples,
+  colorShiftByLedPairFrom,
   evaluateFoilColorShiftSettings,
+  foilReadingSpread,
   isMeasuredWithFramesPerLed,
   narrowedFoilLightingCameraExposures,
   optimizeFoilColorShiftSettings,
@@ -69,4 +71,87 @@ test("averaged readings are never judged by single-photo settings", () => {
   assert.ok(evaluateFoilColorShiftSettings(averaged, settings, 100));
   assert.equal(isMeasuredWithFramesPerLed(averaged[0], 4), true);
   assert.equal(isMeasuredWithFramesPerLed(single[0], 4), false);
+});
+
+test("cards measured with only the saved LEDs keep the search on those LEDs", () => {
+  const keys = ["led6", "led8"] as const;
+  const quickCard = (isFoil: boolean, shift: number): FoilLightingCalibrationSample => ({
+    isFoil,
+    profilesByCameraExposure: [
+      { cameraExposure: 100, profile: { colorShiftByLedPair: colorShiftByLedPairFrom(keys, [shift]) } },
+    ],
+  });
+  const samples = [
+    ...cards(5, true, FOIL),
+    ...cards(5, false, NON_FOIL),
+    quickCard(true, 0.06),
+    quickCard(false, 0.025),
+  ];
+  const settings = optimizeFoilColorShiftSettings(samples)!.settings;
+  assert.deepEqual(settings.litLedKeys, [...keys]);
+  assert.equal(settings.cameraExposure, 100);
+  assert.equal(
+    evaluateFoilColorShiftSettings(samples, { ...settings, litLedKeys: ["led1", "led2"] }, 100),
+    null,
+  );
+});
+
+test("another way of measuring is only picked when it separates the cards better", () => {
+  const withMethod = (list: FoilLightingCalibrationSample[], shift: number) =>
+    list.map((card) => ({
+      ...card,
+      profilesByCameraExposure: card.profilesByCameraExposure.map((entry) => ({
+        ...entry,
+        profile: {
+          ...entry.profile,
+          colorShiftByMethod: { evenTint: Array(FOIL_COLOR_SHIFT_LED_PAIR_COUNT).fill(shift) },
+        },
+      })),
+    }));
+  const weakFoil = cards(5, true, { 100: 0.03 });
+  const nonFoil = cards(5, false, { 100: 0.02 });
+  assert.equal(
+    optimizeFoilColorShiftSettings([...withMethod(weakFoil, 0.03), ...withMethod(nonFoil, 0.005)])!
+      .settings.colorShiftMethod,
+    "evenTint",
+  );
+  assert.equal(
+    optimizeFoilColorShiftSettings([...withMethod(weakFoil, 0.03), ...withMethod(nonFoil, 0.02)])!
+      .settings.colorShiftMethod,
+    undefined,
+  );
+  assert.equal(
+    optimizeFoilColorShiftSettings([...withMethod(weakFoil, 0.03), ...nonFoil])!.settings
+      .colorShiftMethod,
+    undefined,
+  );
+});
+
+test("the scan exposure wins when it separates the cards as well as another one", () => {
+  const samples = [...cards(5, true, { 100: 0.1, 200: 0.1 }), ...cards(5, false, NON_FOIL)].map(
+    (card) => ({
+      ...card,
+      profilesByCameraExposure: card.profilesByCameraExposure.filter(
+        (entry) => entry.cameraExposure <= 200,
+      ),
+    }),
+  );
+  for (const scanCameraExposure of [100, 200])
+    assert.equal(
+      optimizeFoilColorShiftSettings(samples, { scanCameraExposure })!.settings.cameraExposure,
+      scanCameraExposure,
+    );
+});
+
+test("the reading spread comes from repeats of the same card, never from differences between cards", () => {
+  assert.equal(foilReadingSpread([[0.05, 0.051, 0.049]]), null);
+  const steady = foilReadingSpread([[0.05, 0.05, 0.05], [0.1, 0.1, 0.1]])!;
+  assert.ok(steady.typicalVariation < 1e-9);
+  const varying = foilReadingSpread([[0.05, 0.06, 0.04, 0.05, 0.055]])!;
+  assert.ok(varying.readingSpread > steady.readingSpread);
+  const settings = optimizeFoilColorShiftSettings(
+    [...cards(5, true, FOIL), ...cards(5, false, NON_FOIL)],
+    { readingSpread: varying.readingSpread },
+  )!.settings;
+  assert.equal(settings.readingSpread, varying.readingSpread);
 });

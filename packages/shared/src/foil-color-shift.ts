@@ -1,6 +1,8 @@
 import {
   FOIL_COLOR_SHIFT_CLIPPING_FADE_EXPONENT,
+  FOIL_COLOR_SHIFT_DARK_FADE_EXPONENT,
   FOIL_COLOR_SHIFT_HALF_WEIGHT_LED_LIGHT,
+  FOIL_COLOR_SHIFT_LED_PAIR_COUNT,
   FOIL_COLOR_SHIFT_UNCERTAIN_RATIO,
   FOIL_LIGHTING_ANALYSIS_HEIGHT,
   FOIL_LIGHTING_ANALYSIS_WIDTH,
@@ -10,7 +12,9 @@ import {
 } from "./constants/foil-lighting.constant";
 import type { FoilDetection } from "./interfaces/foil-detection.interface";
 import type {
+  FoilColorShiftByLedPair,
   FoilColorShiftMapMeasurement,
+  FoilColorShiftMethod,
   FoilFinishRegions,
   FoilLightingCardProfile,
   FoilLightingDetectionSettings,
@@ -101,8 +105,15 @@ function maxChannel(pixels: Float32Array, offset: number): number {
   return Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
 }
 
-function readingWeight(light: number, brightestChannel: number): number {
-  const ledLightWeight = light / (light + FOIL_COLOR_SHIFT_HALF_WEIGHT_LED_LIGHT);
+function readingWeight(
+  light: number,
+  brightestChannel: number,
+  fadesDarkAreas: boolean,
+): number {
+  const ledLightShare = light / (light + FOIL_COLOR_SHIFT_HALF_WEIGHT_LED_LIGHT);
+  const ledLightWeight = fadesDarkAreas
+    ? ledLightShare ** FOIL_COLOR_SHIFT_DARK_FADE_EXPONENT
+    : ledLightShare;
   const clippingWeight =
     1 - (brightestChannel / 255) ** FOIL_COLOR_SHIFT_CLIPPING_FADE_EXPONENT;
   return ledLightWeight * clippingWeight;
@@ -119,10 +130,38 @@ export function ledPairIndex(
   );
 }
 
+interface PixelChromaticities {
+  redShares: Float32Array;
+  greenShares: Float32Array;
+  weights: Float32Array;
+}
+
+function meanTintDifference(
+  first: PixelChromaticities,
+  second: PixelChromaticities,
+): { red: number; green: number } {
+  let redSum = 0;
+  let greenSum = 0;
+  let weightSum = 0;
+  for (let pixelIndex = 0; pixelIndex < ANALYSIS_PIXEL_COUNT; pixelIndex++) {
+    const weight = first.weights[pixelIndex] * second.weights[pixelIndex];
+    if (weight === 0) continue;
+    redSum +=
+      weight * (first.redShares[pixelIndex] - second.redShares[pixelIndex]);
+    greenSum +=
+      weight * (first.greenShares[pixelIndex] - second.greenShares[pixelIndex]);
+    weightSum += weight;
+  }
+  return weightSum === 0
+    ? { red: 0, green: 0 }
+    : { red: redSum / weightSum, green: greenSum / weightSum };
+}
+
 function chromaticityByPixel(
   lit: Float32Array,
   unlit: Float32Array,
-): { redShares: Float32Array; greenShares: Float32Array; weights: Float32Array } {
+  fadesDarkAreas: boolean,
+): PixelChromaticities {
   const redShares = new Float32Array(ANALYSIS_PIXEL_COUNT);
   const greenShares = new Float32Array(ANALYSIS_PIXEL_COUNT);
   const weights = new Float32Array(ANALYSIS_PIXEL_COUNT);
@@ -145,7 +184,11 @@ function chromaticityByPixel(
     if (light === 0) continue;
     redShares[pixelIndex] = red / light;
     greenShares[pixelIndex] = green / light;
-    weights[pixelIndex] = readingWeight(light, maxChannel(lit, offset));
+    weights[pixelIndex] = readingWeight(
+      light,
+      maxChannel(lit, offset),
+      fadesDarkAreas,
+    );
   }
   return { redShares, greenShares, weights };
 }
@@ -163,10 +206,13 @@ export function measureFoilColorShiftMap(
 export function measureFoilColorShiftPixels(
   litPixels: Float32Array[],
   unlitPixels: Float32Array,
+  method: FoilColorShiftMethod = "standard",
 ): FoilColorShiftMapMeasurement | null {
   if (litPixels.length < 2) return null;
+  const evensTint = method === "evenTint" || method === "evenTintDarkFade";
+  const fadesDarkAreas = method === "darkFade" || method === "evenTintDarkFade";
   const chromaticities = litPixels.map((pixels) =>
-    chromaticityByPixel(pixels, unlitPixels),
+    chromaticityByPixel(pixels, unlitPixels, fadesDarkAreas),
   );
   const pairShifts: number[] = [];
   const weightedShifts = new Float32Array(ANALYSIS_PIXEL_COUNT);
@@ -175,16 +221,23 @@ export function measureFoilColorShiftPixels(
     for (let higher = lower + 1; higher < chromaticities.length; higher++) {
       const first = chromaticities[lower];
       const second = chromaticities[higher];
+      const tint = evensTint
+        ? meanTintDifference(first, second)
+        : { red: 0, green: 0 };
       let weightedShiftSum = 0;
       let weightSum = 0;
       for (let pixelIndex = 0; pixelIndex < ANALYSIS_PIXEL_COUNT; pixelIndex++) {
         const weight = first.weights[pixelIndex] * second.weights[pixelIndex];
         if (weight === 0) continue;
         const redDifference =
-          first.redShares[pixelIndex] - second.redShares[pixelIndex];
+          first.redShares[pixelIndex] - second.redShares[pixelIndex] - tint.red;
         const greenDifference =
-          first.greenShares[pixelIndex] - second.greenShares[pixelIndex];
-        const weightedShift = weight * Math.hypot(redDifference, greenDifference);
+          first.greenShares[pixelIndex] -
+          second.greenShares[pixelIndex] -
+          tint.green;
+        const weightedShift =
+          weight *
+          Math.sqrt(redDifference ** 2 + greenDifference ** 2);
         weightedShiftSum += weightedShift;
         weightSum += weight;
         weightedShifts[pixelIndex] += weightedShift;
@@ -249,26 +302,54 @@ export function meanOfPairShifts(pairShifts: readonly number[]): number {
     : pairShifts.reduce((sum, shift) => sum + shift, 0) / pairShifts.length;
 }
 
+function ledPairIndexes(
+  litLedKeys: readonly FoilLightingSingleLedKey[],
+): number[] {
+  const ledIndexes = litLedKeys.map((key) =>
+    FOIL_LIGHTING_SINGLE_LED_KEYS.indexOf(key),
+  );
+  return ledIndexes.flatMap((first, position) =>
+    ledIndexes
+      .slice(position + 1)
+      .map((second) =>
+        ledPairIndex(
+          Math.min(first, second),
+          Math.max(first, second),
+          FOIL_LIGHTING_SINGLE_LED_KEYS.length,
+        ),
+      ),
+  );
+}
+
+export function colorShiftByLedPairFrom(
+  litLedKeys: readonly FoilLightingSingleLedKey[],
+  pairShifts: number[],
+): FoilColorShiftByLedPair {
+  const colorShiftByLedPair: FoilColorShiftByLedPair = Array.from(
+    { length: FOIL_COLOR_SHIFT_LED_PAIR_COUNT },
+    () => null,
+  );
+  for (const [position, pairIndex] of ledPairIndexes(litLedKeys).entries()) {
+    colorShiftByLedPair[pairIndex] = pairShifts[position];
+  }
+  return colorShiftByLedPair;
+}
+
 export function foilColorShiftOf(
   profile: FoilLightingCardProfile,
   litLedKeys: readonly FoilLightingSingleLedKey[],
+  method: FoilColorShiftMethod = "standard",
 ): number | null {
-  const ledIndexes = litLedKeys
-    .map((key) => FOIL_LIGHTING_SINGLE_LED_KEYS.indexOf(key))
-    .sort((lower, higher) => lower - higher);
+  const colorShiftByLedPair =
+    method === "standard"
+      ? profile.colorShiftByLedPair
+      : profile.colorShiftByMethod?.[method];
+  if (!colorShiftByLedPair) return null;
   const selected: number[] = [];
-  for (let lower = 0; lower < ledIndexes.length; lower++) {
-    for (let higher = lower + 1; higher < ledIndexes.length; higher++) {
-      selected.push(
-        profile.colorShiftByLedPair[
-          ledPairIndex(
-            ledIndexes[lower],
-            ledIndexes[higher],
-            FOIL_LIGHTING_SINGLE_LED_KEYS.length,
-          )
-        ] ?? 0,
-      );
-    }
+  for (const pairIndex of ledPairIndexes(litLedKeys)) {
+    const colorShift = colorShiftByLedPair[pairIndex];
+    if (colorShift === null || colorShift === undefined) return null;
+    selected.push(colorShift);
   }
   return selected.length === 0 ? null : meanOfPairShifts(selected);
 }

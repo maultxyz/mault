@@ -12,6 +12,8 @@ import { FoilLightingCalibrationResults } from "@/features/calibration/component
 import { FoilLightingCalibrationStack } from "@/features/calibration/components/foil-lighting-calibration-stack";
 import { FoilLightingExposurePicker } from "@/features/calibration/components/foil-lighting-exposure-picker";
 import { FoilLightingGameSelect } from "@/features/calibration/components/foil-lighting-game-select";
+import { FoilLightingQuickMeasuringField } from "@/features/calibration/components/foil-lighting-quick-measuring-field";
+import { FoilRepeatCheck } from "@/features/calibration/components/foil-repeat-check";
 import { FoilLightingReusedCardsField } from "@/features/calibration/components/foil-lighting-reused-cards-field";
 import { FoilLightingStrictnessField } from "@/features/calibration/components/foil-lighting-strictness-field";
 import { foilCalibrationReadinessChecks } from "@/features/calibration/lib/foil-calibration-wizard";
@@ -50,6 +52,17 @@ export function FoilLightingCalibration({
   const {
     sorter,
     isCameraExposureLocked,
+    isWhiteBalanceSteady,
+    optimizeOptions,
+    canMeasureQuickly,
+    isQuickMeasuring,
+    setIsQuickMeasuring,
+    canCheckRepeats,
+    isCheckingRepeats,
+    repeatReadingsByCard,
+    runRepeatCheck,
+    startNextRepeatCard,
+    clearRepeatReadings,
     cards,
     setCardRemoved,
     samples,
@@ -88,11 +101,14 @@ export function FoilLightingCalibration({
     draft.gameKey,
   );
 
-  const isRunning = runningFinish !== null;
+  const isRunning = runningFinish !== null || isCheckingRepeats;
   const calculatedSamples = useDeferredValue(samples);
   const recommendation = useMemo(
-    () => (isRunning ? null : optimizeFoilColorShiftSettings(calculatedSamples)),
-    [calculatedSamples, isRunning],
+    () =>
+      isRunning
+        ? null
+        : optimizeFoilColorShiftSettings(calculatedSamples, optimizeOptions),
+    [calculatedSamples, isRunning, optimizeOptions],
   );
   const evaluationInUse = useMemo(() => {
     const cameraExposure = detectionCameraExposureFor(draft.settings);
@@ -106,6 +122,8 @@ export function FoilLightingCalibration({
   }, [calculatedSamples, detectionCameraExposureFor, draft.settings]);
   const canRun =
     isCardsLoaded &&
+    !isCheckingRepeats &&
+    isWhiteBalanceSteady &&
     chosenCameraExposures.length > 0 &&
     canCapture &&
     sorter.isConnected &&
@@ -117,6 +135,7 @@ export function FoilLightingCalibration({
   const readiness = foilCalibrationReadinessChecks({
     canCapture,
     isCameraExposureLocked,
+    isWhiteBalanceSteady,
     isSorterConnected: sorter.isConnected,
     isFirmwareSupported: sorter.isFirmwareSupported,
     isSorterReady: sorter.isReady,
@@ -125,7 +144,7 @@ export function FoilLightingCalibration({
     calculatedSamples.length === 0 ||
     foilLightingSharedCameraExposures(calculatedSamples).length > 0;
   const statusText =
-    status === "measuring"
+    status === "measuring" && !isCheckingRepeats
       ? t("foilLightingCalibration.status.measuring", {
           count: cardNumberBeingMeasured,
           lighting: activeLighting
@@ -144,6 +163,7 @@ export function FoilLightingCalibration({
         : null;
   const exposureText =
     !isChoosingCameraExposures ||
+    isQuickMeasuring ||
     cameraExposures.length <= FOIL_LIGHTING_CALIBRATION_NARROWED_EXPOSURE_COUNT
       ? null
       : narrowedCameraExposures.length > 0
@@ -218,6 +238,12 @@ export function FoilLightingCalibration({
                 </Callout>
               )}
 
+              {canCapture && !isWhiteBalanceSteady && (
+                <Callout variant="warning">
+                  {t("foilLightingCalibration.whiteBalanceNotLocked")}
+                </Callout>
+              )}
+
               {FOIL_LIGHTING_CALIBRATION_FINISHES.map((finish) => (
                 <FoilLightingCalibrationStack
                   key={finish}
@@ -279,6 +305,13 @@ export function FoilLightingCalibration({
               reusedCards={reusedCards}
               disabled={isRunning}
               onIncludedChange={setIncludesReusedCards}
+            />
+          )}
+          {canMeasureQuickly && (
+            <FoilLightingQuickMeasuringField
+              isQuick={isQuickMeasuring}
+              disabled={isRunning}
+              onQuickChange={setIsQuickMeasuring}
             />
           )}
           {outdatedCardCount > 0 && (
@@ -357,6 +390,21 @@ export function FoilLightingCalibration({
                   settings={draft.settings}
                   evaluation={evaluationInUse}
                   onChange={draft.setSettings}
+                />
+              )}
+              {canCheckRepeats && draft.settings && (
+                <FoilRepeatCheck
+                  readingsByCard={repeatReadingsByCard}
+                  settings={draft.settings}
+                  isMeasuring={isCheckingRepeats}
+                  canRun={canRun && !isRunning}
+                  onMeasure={() => void runRepeatCheck()}
+                  onNextCard={startNextRepeatCard}
+                  onClear={clearRepeatReadings}
+                  onUseSpread={(readingSpread) => {
+                    if (draft.settings)
+                      draft.setSettings({ ...draft.settings, readingSpread });
+                  }}
                 />
               )}
               {isCardsLoaded && !isRunning && (

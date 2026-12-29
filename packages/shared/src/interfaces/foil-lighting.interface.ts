@@ -1,4 +1,5 @@
 import type {
+  FOIL_COLOR_SHIFT_METHODS,
   FOIL_LIGHTING_KEYS,
   FOIL_LIGHTING_SINGLE_LED_KEYS,
 } from "../constants/foil-lighting.constant";
@@ -8,11 +9,15 @@ export type FoilLightingKey = (typeof FOIL_LIGHTING_KEYS)[number];
 export type FoilLightingSingleLedKey =
   (typeof FOIL_LIGHTING_SINGLE_LED_KEYS)[number];
 
+export type FoilColorShiftMethod = (typeof FOIL_COLOR_SHIFT_METHODS)[number];
+
 export interface FoilLightingDetectionSettings {
   litLedKeys: FoilLightingSingleLedKey[];
   colorShiftThreshold: number;
   cameraExposure?: number;
   framesPerLed?: number;
+  colorShiftMethod?: FoilColorShiftMethod;
+  readingSpread?: number;
 }
 
 export type FoilLightingSettingsByGameKey = Record<
@@ -25,13 +30,34 @@ export interface SorterFoilLightingSettings {
   foilLightingSettingsByGameKey?: FoilLightingSettingsByGameKey;
 }
 
+export type FoilColorShiftByLedPair = (number | null)[];
+
 export interface FoilLightingCardProfile {
-  colorShiftByLedPair: number[];
+  colorShiftByLedPair: FoilColorShiftByLedPair;
+  colorShiftByMethod?: Partial<
+    Record<FoilColorShiftMethod, FoilColorShiftByLedPair>
+  >;
+}
+
+export interface FoilLightingTiming {
+  totalMs: number;
+  settleTimeoutCount: number;
+}
+
+export interface FoilLightingOptimizeOptions {
+  readingSpread?: number;
+  scanCameraExposure?: number | null;
+}
+
+export interface FoilReadingSpread {
+  readingSpread: number;
+  typicalVariation: number;
 }
 
 export interface FoilLightingExposureProfile {
   cameraExposure: number;
   framesPerLed?: number;
+  timing?: FoilLightingTiming;
   profile: FoilLightingCardProfile;
 }
 

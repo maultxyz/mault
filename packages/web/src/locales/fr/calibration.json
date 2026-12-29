@@ -258,6 +258,7 @@
     "heading": "Calibrage de la détection foil",
     "description": "Mesure une pile foil et une pile non foil pour trouver les meilleurs réglages de ce trieur.",
     "exposureNotLocked": "Verrouillez d'abord l'exposition de la caméra. La vérification foil ne fonctionne qu'avec une exposition verrouillée, le calibrage en a donc aussi besoin.",
+    "whiteBalanceNotLocked": "Verrouillez d'abord la balance des blancs. En automatique, elle change les couleurs entre les LED.",
     "measuredCount_one": "{{count}} carte mesurée",
     "measuredCount_other": "{{count}} cartes mesurées",
     "stacks": {
@@ -301,6 +302,7 @@
       "missedFoil": "Cartes foil manquées",
       "falseFoil": "Cartes non foil marquées foil",
       "leds": "LED utilisées",
+      "colorShiftMethod": "Méthode de mesure",
       "colorShiftThreshold": "Seuil de variation de couleur",
       "cameraExposure": "Exposition de la caméra"
     },
@@ -317,6 +319,27 @@
     "narrowing": {
       "measuringAll": "Le plus rapide : {{count}} foils, puis {{count}} non foils. Ensuite, seules les deux meilleures expositions sont mesurées.",
       "narrowed": "Seules les meilleures expositions sont mesurées : {{exposures}}."
+    },
+    "quickMeasuring": {
+      "label": "Mesure rapide",
+      "help": "Mesure seulement les LED et l'exposition utilisées. Les résultats suivants gardent ces LED."
+    },
+    "methods": {
+      "standard": "Standard",
+      "evenTint": "Teinte équilibrée",
+      "darkFade": "Zones sombres moins prises en compte",
+      "evenTintDarkFade": "Teinte équilibrée, zones sombres moins prises en compte"
+    },
+    "repeatCheck": {
+      "heading": "Répétabilité",
+      "help": "Chargez une carte, mesurez-la, remettez-la et recommencez environ cinq fois.",
+      "readings": "Carte {{number}} : {{readings}}",
+      "measuring": "Mesure de la carte",
+      "result": "Les mesures d'une même carte varient en général de {{variation}}.",
+      "measure": "Mesurer la carte",
+      "nextCard": "Passer à une autre carte",
+      "clear": "Effacer les mesures",
+      "use": "Utiliser pour le seuil"
     },
     "reusedCards": {
       "label": "Inclure les cartes mesurées pour un seul jeu",
@@ -437,6 +460,10 @@
           "exposureLocked": {
             "label": "L'exposition de la caméra est verrouillée",
             "fix": "Verrouillez l'exposition dans les commandes de la caméra. La vérification foil ne fonctionne qu'avec une exposition verrouillée."
+          },
+          "whiteBalanceLocked": {
+            "label": "La balance des blancs est verrouillée",
+            "fix": "Verrouillez la balance des blancs dans les réglages de la caméra. En automatique, elle change les couleurs entre les LED."
           },
           "sorterConnected": {
             "label": "La trieuse est connectée",

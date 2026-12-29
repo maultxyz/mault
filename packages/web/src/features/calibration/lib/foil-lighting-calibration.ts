@@ -13,16 +13,21 @@ import type {
 } from "@/lib/interfaces/calibration";
 import {
   FOIL_COLOR_SHIFT_CALIBRATION_MIN_THRESHOLD,
+  FOIL_COLOR_SHIFT_METHODS,
+  FOIL_LIGHTING_ANALYSIS_HEIGHT,
+  FOIL_LIGHTING_ANALYSIS_WIDTH,
   FOIL_LIGHTING_CARD_HEIGHT,
   FOIL_LIGHTING_CARD_WIDTH,
   FOIL_LIGHTING_SINGLE_LED_KEYS,
   captureFoilLightingCards,
+  colorShiftByLedPairFrom,
   evaluateFoilColorShiftSettings,
   measureFoilColorShiftPixels,
   sorterLedCommands,
   waitUntilPictureIsStill,
   type FoilColorShiftMap,
   type FoilLightingCalibrationSample,
+  type FoilLightingCardProfile,
   type FoilLightingDetectionSettings,
   type FoilLightingExposureProfile,
   type FoilLightingSingleLedKey,
@@ -59,6 +64,9 @@ export function areSameFoilLightingSettings(
     first.cameraExposure === second.cameraExposure &&
     first.colorShiftThreshold === second.colorShiftThreshold &&
     (first.framesPerLed ?? 1) === (second.framesPerLed ?? 1) &&
+    (first.colorShiftMethod ?? "standard") ===
+      (second.colorShiftMethod ?? "standard") &&
+    first.readingSpread === second.readingSpread &&
     first.litLedKeys.join() === second.litLedKeys.join()
   );
 }
@@ -85,6 +93,8 @@ export async function measureFoilLightingCard({
   drawCurrentFrame,
   ledBrightness,
   cameraExposures,
+  litLedKeys,
+  comparesMethods,
   framesPerLed,
   mapCameraExposure,
   scanCameraExposure,
@@ -108,13 +118,13 @@ export async function measureFoilLightingCard({
   drawCurrentFrame();
   const { cardPresent, contour } = await detectCardCorners(canvas, 0);
   if (!cardPresent || !contour) return null;
-  const captureCard = async () =>
+  const captureCard = async (isSettlingProbe = false) =>
     captureCardImageAtContour(
       canvas,
       drawCurrentFrame,
       contour,
-      FOIL_LIGHTING_CARD_WIDTH,
-      FOIL_LIGHTING_CARD_HEIGHT,
+      isSettlingProbe ? FOIL_LIGHTING_ANALYSIS_WIDTH : FOIL_LIGHTING_CARD_WIDTH,
+      isSettlingProbe ? FOIL_LIGHTING_ANALYSIS_HEIGHT : FOIL_LIGHTING_CARD_HEIGHT,
     );
   const cardImage = await captureCard();
   if (!cardImage) return null;
@@ -125,14 +135,17 @@ export async function measureFoilLightingCard({
     onCameraExposureChange(cameraExposure);
     onLightingChange(null);
     if (index > 0) {
-      await waitUntilPictureIsStill({ captureFrame: captureCard, waitMs });
+      await waitUntilPictureIsStill({
+        captureFrame: () => captureCard(true),
+        waitMs,
+      });
     }
     const isExposureChanged =
       applyCameraExposure !== null &&
       scanCameraExposure !== null &&
       cameraExposure !== scanCameraExposure;
     const captures = await captureFoilLightingCards({
-      litLedKeys: FOIL_LIGHTING_SINGLE_LED_KEYS,
+      litLedKeys,
       framesPerLed,
       readLedStates: sorter.readLedStates,
       sendLedUpdate: sorter.sendLedUpdate,
@@ -147,20 +160,40 @@ export async function measureFoilLightingCard({
         : undefined,
       scanLightingAfterDetection: () => scanLighting,
     });
-    const colorShift =
-      captures &&
-      measureFoilColorShiftPixels(
+    if (!captures) return null;
+    const colorShift = measureFoilColorShiftPixels(
+      captures.litPixelsBySingleLed,
+      captures.unlitPixels,
+    );
+    if (!colorShift) return null;
+    const colorShiftByMethod: FoilLightingCardProfile["colorShiftByMethod"] = {};
+    for (const method of comparesMethods ? FOIL_COLOR_SHIFT_METHODS : []) {
+      if (method === "standard") continue;
+      const measured = measureFoilColorShiftPixels(
         captures.litPixelsBySingleLed,
         captures.unlitPixels,
+        method,
       );
-    if (!colorShift) return null;
+      if (!measured) return null;
+      colorShiftByMethod[method] = colorShiftByLedPairFrom(
+        litLedKeys,
+        measured.pairShifts,
+      );
+    }
     if (!colorShiftMap || cameraExposure === mapCameraExposure) {
       colorShiftMap = colorShift.map;
     }
     profilesByCameraExposure.push({
       cameraExposure,
       ...(framesPerLed > 1 && { framesPerLed }),
-      profile: { colorShiftByLedPair: colorShift.pairShifts },
+      timing: captures.timing,
+      profile: {
+        colorShiftByLedPair: colorShiftByLedPairFrom(
+          litLedKeys,
+          colorShift.pairShifts,
+        ),
+        ...(comparesMethods && { colorShiftByMethod }),
+      },
     });
   }
   return colorShiftMap && { profilesByCameraExposure, cardImage, colorShiftMap };

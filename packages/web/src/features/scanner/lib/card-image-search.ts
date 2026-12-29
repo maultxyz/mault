@@ -2,6 +2,7 @@ import {
   measureScanTiming,
   SCAN_SCOPE_GAME_KEY_FORM_FIELD,
   SCAN_SCOPE_LANG_FORM_FIELD,
+  type RgbaImage,
 } from "@magic-vault/shared";
 import {
   searchByImage,
@@ -21,7 +22,10 @@ import { detectStamp } from "@/features/scanner/lib/card-stamp";
 import { appendClientOcrReadouts } from "@/features/scanner/lib/client-card-text";
 import { detectPrintedFoilMarker } from "@/features/scanner/lib/printed-foil-marker";
 import { printingMarksSampler } from "@/features/scanner/lib/printing-marks";
-import { dewarpCard } from "@/features/scanner/lib/perspective-warp";
+import {
+  dewarpCard,
+  warpCardPixels,
+} from "@/features/scanner/lib/perspective-warp";
 import { fullResolutionScanPhotoDataUrl } from "@/features/scanner/lib/full-resolution-scan-photo";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
 import {
@@ -167,14 +171,9 @@ export function captureCardImageAtContour(
   cardContour: CardContour,
   outputWidth: number,
   outputHeight: number,
-): ImageData | null {
+): RgbaImage | null {
   refreshFrame();
-  const cardCanvas = dewarpCard(canvas, cardContour, outputWidth, outputHeight);
-  try {
-    return readCanvasPixels(cardCanvas);
-  } finally {
-    releaseCanvases([cardCanvas]);
-  }
+  return warpCardPixels(canvas, cardContour, outputWidth, outputHeight);
 }
 
 function knownCardOnPage(

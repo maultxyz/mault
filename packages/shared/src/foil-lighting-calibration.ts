@@ -1,26 +1,35 @@
 import {
+  FOIL_COLOR_SHIFT_METHODS,
   FOIL_COLOR_SHIFT_CALIBRATION_LOWEST,
   FOIL_COLOR_SHIFT_CALIBRATION_MIN_THRESHOLD,
   FOIL_COLOR_SHIFT_CALIBRATION_READING_SPREAD,
   FOIL_COLOR_SHIFT_CALIBRATION_STEP,
   FOIL_COLOR_SHIFT_CALIBRATION_STEP_COUNT,
+  FOIL_LIGHTING_CALIBRATION_EXPOSURE_CHANGE_PENALTY,
   FOIL_LIGHTING_CALIBRATION_LED_COUNT_PENALTY,
+  FOIL_LIGHTING_CALIBRATION_METHOD_PENALTY,
   FOIL_LIGHTING_CALIBRATION_MIN_CARDS_PER_FINISH,
   FOIL_LIGHTING_CALIBRATION_MIN_LIT_LEDS,
   FOIL_LIGHTING_CALIBRATION_NARROWED_EXPOSURE_COUNT,
   FOIL_LIGHTING_CALIBRATION_NARROWING_CARDS_PER_FINISH,
   FOIL_LIGHTING_DETECTION_CAMERA_EXPOSURE,
   FOIL_LIGHTING_SINGLE_LED_KEYS,
+  FOIL_READING_SPREAD_MAX,
+  FOIL_READING_SPREAD_MIN,
+  FOIL_READING_SPREAD_MIN_REPEATS,
 } from "./constants/foil-lighting.constant";
 import { foilColorShiftOf } from "./foil-color-shift";
 import type {
+  FoilColorShiftMethod,
   FoilLightingCalibrationResult,
   FoilLightingCalibrationSample,
   FoilLightingCardProfile,
   FoilLightingDetectionSettings,
   FoilLightingExposureProfile,
+  FoilLightingOptimizeOptions,
   FoilLightingSettingsEvaluation,
   FoilLightingSingleLedKey,
+  FoilReadingSpread,
   SorterFoilLightingSettings,
 } from "./interfaces/foil-lighting.interface";
 
@@ -115,7 +124,11 @@ export function evaluateFoilColorShiftSettings(
     const entry = exposureProfileAt(sample, cameraExposure);
     if (!entry || framesPerLedOf(entry) !== framesPerLedOf(settings)) return null;
     const { profile } = entry;
-    const colorShift = foilColorShiftOf(profile, settings.litLedKeys);
+    const colorShift = foilColorShiftOf(
+      profile,
+      settings.litLedKeys,
+      settings.colorShiftMethod,
+    );
     if (colorShift === null) return null;
     const isDetectedFoil = colorShift >= settings.colorShiftThreshold;
     if (sample.isFoil) {
@@ -162,25 +175,49 @@ const FIRST_THRESHOLD_STEP = Math.ceil(
   ) / FOIL_COLOR_SHIFT_CALIBRATION_STEP,
 );
 
-const MISREAD_CHANCE_BY_STEP_DISTANCE = Float64Array.from(
-  { length: 2 * FOIL_COLOR_SHIFT_CALIBRATION_STEP_COUNT - 1 },
-  (_, index) => {
-    const stepDistance = index - (FOIL_COLOR_SHIFT_CALIBRATION_STEP_COUNT - 1);
-    return (
-      1 /
-      (1 +
-        Math.exp(
-          (-stepDistance * FOIL_COLOR_SHIFT_CALIBRATION_STEP) /
-            FOIL_COLOR_SHIFT_CALIBRATION_READING_SPREAD,
-        ))
-    );
-  },
-);
+function misreadChanceByStepDistance(readingSpread: number): Float64Array {
+  return Float64Array.from(
+    { length: 2 * FOIL_COLOR_SHIFT_CALIBRATION_STEP_COUNT - 1 },
+    (_, index) => {
+      const stepDistance = index - (FOIL_COLOR_SHIFT_CALIBRATION_STEP_COUNT - 1);
+      return (
+        1 /
+        (1 +
+          Math.exp(
+            (-stepDistance * FOIL_COLOR_SHIFT_CALIBRATION_STEP) / readingSpread,
+          ))
+      );
+    },
+  );
+}
 
-function misreadChance(stepDistance: number): number {
-  return MISREAD_CHANCE_BY_STEP_DISTANCE[
-    stepDistance + FOIL_COLOR_SHIFT_CALIBRATION_STEP_COUNT - 1
-  ];
+export function foilReadingSpread(
+  readingsByCard: number[][],
+): FoilReadingSpread | null {
+  let squaredDeviationSum = 0;
+  let repeatCount = 0;
+  for (const readings of readingsByCard) {
+    if (readings.length < 2) continue;
+    const logReadings = readings.map((reading) =>
+      Math.log(Math.max(reading, FOIL_COLOR_SHIFT_CALIBRATION_LOWEST)),
+    );
+    const mean =
+      logReadings.reduce((sum, reading) => sum + reading, 0) /
+      logReadings.length;
+    for (const reading of logReadings) {
+      squaredDeviationSum += (reading - mean) ** 2;
+    }
+    repeatCount += readings.length - 1;
+  }
+  if (repeatCount < FOIL_READING_SPREAD_MIN_REPEATS) return null;
+  const typicalVariation = Math.sqrt(squaredDeviationSum / repeatCount);
+  return {
+    typicalVariation,
+    readingSpread: Math.min(
+      Math.max((typicalVariation * Math.sqrt(3)) / Math.PI, FOIL_READING_SPREAD_MIN),
+      FOIL_READING_SPREAD_MAX,
+    ),
+  };
 }
 
 function cardShareByStep(colorShifts: number[]): Float64Array {
@@ -194,7 +231,10 @@ function cardShareByStep(colorShifts: number[]): Float64Array {
 function bestThreshold(
   foilColorShifts: number[],
   nonFoilColorShifts: number[],
+  misreadChances: Float64Array,
 ): ThresholdChoice {
+  const misreadChance = (stepDistance: number) =>
+    misreadChances[stepDistance + FOIL_COLOR_SHIFT_CALIBRATION_STEP_COUNT - 1];
   const foilByStep = cardShareByStep(foilColorShifts);
   const nonFoilByStep = cardShareByStep(nonFoilColorShifts);
   let bestStep = FIRST_THRESHOLD_STEP;
@@ -236,24 +276,38 @@ function bestCandidateAtCameraExposure(
   foilProfiles: FoilLightingCardProfile[],
   nonFoilProfiles: FoilLightingCardProfile[],
   cameraExposure: number,
+  method: FoilColorShiftMethod,
+  misreadChances: Float64Array,
 ): SettingsCandidate | null {
   let best: SettingsCandidate | null = null;
   for (const keys of ledKeySubsets()) {
-    const shiftOf = (profile: FoilLightingCardProfile) =>
-      foilColorShiftOf(profile, keys) ?? 0;
+    const shiftsOf = (profiles: FoilLightingCardProfile[]) =>
+      profiles.flatMap(
+        (profile) => foilColorShiftOf(profile, keys, method) ?? [],
+      );
+    const foilColorShifts = shiftsOf(foilProfiles);
+    const nonFoilColorShifts = shiftsOf(nonFoilProfiles);
+    if (
+      foilColorShifts.length < foilProfiles.length ||
+      nonFoilColorShifts.length < nonFoilProfiles.length
+    )
+      continue;
     const choice = bestThreshold(
-      foilProfiles.map(shiftOf),
-      nonFoilProfiles.map(shiftOf),
+      foilColorShifts,
+      nonFoilColorShifts,
+      misreadChances,
     );
     const cost =
       choice.expectedErrorRate +
-      FOIL_LIGHTING_CALIBRATION_LED_COUNT_PENALTY * keys.length;
+      FOIL_LIGHTING_CALIBRATION_LED_COUNT_PENALTY * keys.length +
+      (method === "standard" ? 0 : FOIL_LIGHTING_CALIBRATION_METHOD_PENALTY);
     if (best && cost >= best.cost) continue;
     best = {
       settings: {
         litLedKeys: keys,
         colorShiftThreshold: choice.threshold,
         cameraExposure,
+        ...(method !== "standard" && { colorShiftMethod: method }),
       },
       cost,
     };
@@ -273,7 +327,12 @@ function hasCardsOfEachFinish(
 
 function candidatesBestFirst(
   samples: FoilLightingCalibrationSample[],
+  { readingSpread, scanCameraExposure }: FoilLightingOptimizeOptions,
+  methods: readonly FoilColorShiftMethod[],
 ): SettingsCandidate[] {
+  const misreadChances = misreadChanceByStepDistance(
+    readingSpread ?? FOIL_COLOR_SHIFT_CALIBRATION_READING_SPREAD,
+  );
   return foilLightingSharedCameraExposures(samples)
     .flatMap((cameraExposure) => {
       const profilesOf = (isFoil: boolean) =>
@@ -282,19 +341,31 @@ function candidatesBestFirst(
             ? (profileAtCameraExposure(sample, cameraExposure) ?? [])
             : [],
         );
-      return (
-        bestCandidateAtCameraExposure(
-          profilesOf(true),
-          profilesOf(false),
+      const foilProfiles = profilesOf(true);
+      const nonFoilProfiles = profilesOf(false);
+      const exposureChangePenalty =
+        scanCameraExposure == null || cameraExposure === scanCameraExposure
+          ? 0
+          : FOIL_LIGHTING_CALIBRATION_EXPOSURE_CHANGE_PENALTY;
+      return methods.flatMap((method) => {
+        const candidate = bestCandidateAtCameraExposure(
+          foilProfiles,
+          nonFoilProfiles,
           cameraExposure,
-        ) ?? []
-      );
+          method,
+          misreadChances,
+        );
+        return candidate
+          ? [{ ...candidate, cost: candidate.cost + exposureChangePenalty }]
+          : [];
+      });
     })
     .sort((first, second) => first.cost - second.cost);
 }
 
 export function narrowedFoilLightingCameraExposures(
   samples: FoilLightingCalibrationSample[],
+  options: FoilLightingOptimizeOptions = {},
 ): number[] | null {
   if (
     !hasCardsOfEachFinish(
@@ -307,7 +378,7 @@ export function narrowedFoilLightingCameraExposures(
   if (shared.length <= FOIL_LIGHTING_CALIBRATION_NARROWED_EXPOSURE_COUNT) {
     return shared;
   }
-  return candidatesBestFirst(samples)
+  return candidatesBestFirst(samples, options, ["standard"])
     .slice(0, FOIL_LIGHTING_CALIBRATION_NARROWED_EXPOSURE_COUNT)
     .flatMap((candidate) => candidate.settings.cameraExposure ?? [])
     .sort((lower, higher) => lower - higher);
@@ -350,6 +421,7 @@ export function comparableFoilLightingSamples<
 
 export function optimizeFoilColorShiftSettings(
   samples: FoilLightingCalibrationSample[],
+  options: FoilLightingOptimizeOptions = {},
 ): FoilLightingCalibrationResult | null {
   if (
     !hasCardsOfEachFinish(
@@ -359,10 +431,12 @@ export function optimizeFoilColorShiftSettings(
   )
     return null;
 
-  const [best] = candidatesBestFirst(samples);
+  const [best] = candidatesBestFirst(samples, options, FOIL_COLOR_SHIFT_METHODS);
   if (!best) return null;
   const framesPerLed = samples[0].profilesByCameraExposure[0]?.framesPerLed;
   if (framesPerLed !== undefined) best.settings.framesPerLed = framesPerLed;
+  if (options.readingSpread !== undefined)
+    best.settings.readingSpread = options.readingSpread;
   const evaluation = evaluateFoilColorShiftSettings(
     samples,
     best.settings,

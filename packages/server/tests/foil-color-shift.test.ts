@@ -12,7 +12,9 @@ import {
   foilLightingDetectionSettingsSchema,
   foilLightingSharedCameraExposures,
   ledPairIndex,
+  averagedFoilAnalysisPixels,
   measureColorShiftByFramePair,
+  measureFoilColorShiftPixels,
   newFoilLightingCalibrationCardSchema,
   optimizeFoilColorShiftSettings,
   resolveScanFoilType,
@@ -307,4 +309,29 @@ test("only a colour shift result marks the saved card foil", () => {
     });
   assert.notEqual(foilTypeFor("colorShift"), null);
   assert.equal(foilTypeFor("nudge"), null);
+});
+
+test("evening out the tint ignores a color change shared by the whole card, but keeps a local one", () => {
+  const pixels = (image: RgbaImage) => averagedFoilAnalysisPixels([image]);
+  const shiftOf = (frames: RgbaImage[], method: "standard" | "evenTint") =>
+    measureFoilColorShiftPixels(frames.map(pixels), pixels(UNLIT), method)!.pairShifts[0];
+  const tinted = [cardImage([130, 120, 110]), cardImage([110, 120, 130])];
+  assert.ok(shiftOf(tinted, "standard") > 0.05);
+  assert.ok(shiftOf(tinted, "evenTint") < 0.001);
+  const local = [
+    cardImage([130, 120, 110], { size: 80, color: [200, 60, 60] }),
+    cardImage([130, 120, 110], { size: 80, color: [60, 200, 60] }),
+  ];
+  assert.ok(shiftOf(local, "evenTint") > shiftOf(local, "standard") * 0.5);
+});
+
+test("fading dark areas makes a color change in dark artwork count for less", () => {
+  const pixels = (image: RgbaImage) => averagedFoilAnalysisPixels([image]);
+  const frames = [
+    cardImage([130, 120, 110], { size: 100, color: [24, 14, 14] }),
+    cardImage([130, 120, 110], { size: 100, color: [14, 14, 24] }),
+  ].map(pixels);
+  const shiftOf = (method: "standard" | "darkFade") =>
+    measureFoilColorShiftPixels(frames, pixels(UNLIT), method)!.pairShifts[0];
+  assert.ok(shiftOf("darkFade") < shiftOf("standard") / 2);
 });

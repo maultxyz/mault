@@ -20,6 +20,7 @@ import type {
   FoilLightingExposureProfile,
   FoilLightingDetectionSettings,
   FoilLightingKey,
+  FoilLightingSingleLedKey,
   FoilLightingSettingsByGameKey,
   FoilLightingSettingsEvaluation,
   RgbaImage,
@@ -642,6 +643,8 @@ export interface MeasureFoilLightingCardInput {
   drawCurrentFrame: () => void;
   ledBrightness: number;
   cameraExposures: readonly number[];
+  litLedKeys: readonly FoilLightingSingleLedKey[];
+  comparesMethods: boolean;
   framesPerLed: number;
   mapCameraExposure: number | null;
   scanCameraExposure: number | null;
@@ -693,6 +696,23 @@ export interface FoilLightingReusedCards {
   leftOutCount: number;
 }
 
+export interface FoilLightingQuickMeasuringFieldProps {
+  isQuick: boolean;
+  disabled: boolean;
+  onQuickChange: (isQuick: boolean) => void;
+}
+
+export interface FoilRepeatCheckProps {
+  readingsByCard: number[][];
+  settings: FoilLightingDetectionSettings;
+  isMeasuring: boolean;
+  canRun: boolean;
+  onMeasure: () => void;
+  onNextCard: () => void;
+  onClear: () => void;
+  onUseSpread: (readingSpread: number) => void;
+}
+
 export interface FoilLightingReusedCardsFieldProps {
   isIncluded: boolean;
   reusedCards: FoilLightingReusedCards;
@@ -720,6 +740,7 @@ export type FoilCalibrationView = "wizard" | "details";
 export type FoilCalibrationReadinessKey =
   | "camera"
   | "exposureLocked"
+  | "whiteBalanceLocked"
   | "sorterConnected"
   | "firmware"
   | "sorterReady";
@@ -727,6 +748,7 @@ export type FoilCalibrationReadinessKey =
 export interface FoilCalibrationReadinessInput {
   canCapture: boolean;
   isCameraExposureLocked: boolean;
+  isWhiteBalanceSteady: boolean;
   isSorterConnected: boolean;
   isFirmwareSupported: boolean;
   isSorterReady: boolean;
@@ -838,6 +860,12 @@ export interface FeedFirstCardInput {
 export interface DropCardAndFeedNextInput extends FeedFirstCardInput {
   routeCardToBottomBin: () => Promise<unknown>;
   readSensors: () => Promise<SerialReply | null>;
+}
+
+export interface RunFoilCalibrationCardsInput {
+  measure: () => Promise<FoilLightingCalibrationStatus>;
+  finishSavingCard: () => Promise<boolean>;
+  isStopRequested: () => boolean;
 }
 
 export interface RunFoilLightingStackInput {

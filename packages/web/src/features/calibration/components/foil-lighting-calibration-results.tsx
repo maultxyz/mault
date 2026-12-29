@@ -99,6 +99,18 @@ export function FoilLightingCalibrationResults({
       label: t("foilLightingCalibration.rows.leds"),
       valueOf: ({ settings }) => formatLedNumbers(settings.litLedKeys),
     },
+    ...(recommendation.settings.colorShiftMethod || settingsInUse?.colorShiftMethod
+      ? [
+          {
+            key: "colorShiftMethod",
+            label: t("foilLightingCalibration.rows.colorShiftMethod"),
+            valueOf: ({ settings }: FoilLightingCalibrationResultColumn) =>
+              t(
+                `foilLightingCalibration.methods.${settings.colorShiftMethod ?? "standard"}`,
+              ),
+          },
+        ]
+      : []),
     {
       key: "colorShiftThreshold",
       label: t("foilLightingCalibration.rows.colorShiftThreshold"),

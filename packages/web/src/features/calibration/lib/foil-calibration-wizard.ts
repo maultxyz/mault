@@ -9,6 +9,7 @@ import { FOIL_LIGHTING_CALIBRATION_MIN_CARDS_PER_FINISH } from "@magic-vault/sha
 export function foilCalibrationReadinessChecks({
   canCapture,
   isCameraExposureLocked,
+  isWhiteBalanceSteady,
   isSorterConnected,
   isFirmwareSupported,
   isSorterReady,
@@ -16,6 +17,7 @@ export function foilCalibrationReadinessChecks({
   return [
     { key: "camera", isMet: canCapture },
     { key: "exposureLocked", isMet: canCapture && isCameraExposureLocked },
+    { key: "whiteBalanceLocked", isMet: canCapture && isWhiteBalanceSteady },
     { key: "sorterConnected", isMet: isSorterConnected },
     { key: "firmware", isMet: isSorterConnected && isFirmwareSupported },
     { key: "sorterReady", isMet: isSorterConnected && isSorterReady },

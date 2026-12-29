@@ -8,6 +8,7 @@ import { FOIL_LIGHTING_CALIBRATION_MIN_CARDS_PER_FINISH } from "@magic-vault/sha
 const everythingReady = {
   canCapture: true,
   isCameraExposureLocked: true,
+  isWhiteBalanceSteady: true,
   isSorterConnected: true,
   isFirmwareSupported: true,
   isSorterReady: true,
@@ -42,8 +43,19 @@ describe("foilCalibrationReadinessChecks", () => {
     expect(checks.filter((check) => !check.isMet).map((check) => check.key)).toEqual([
       "camera",
       "exposureLocked",
+      "whiteBalanceLocked",
     ]);
   });
+});
+
+it("asks for a locked white balance", () => {
+  const checks = foilCalibrationReadinessChecks({
+    ...everythingReady,
+    isWhiteBalanceSteady: false,
+  });
+  expect(checks.filter((check) => !check.isMet).map((check) => check.key)).toEqual([
+    "whiteBalanceLocked",
+  ]);
 });
 
 describe("firstIncompleteFoilCalibrationStep", () => {

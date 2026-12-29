@@ -11,6 +11,9 @@ export function foilLightingLedUpdates(
   lighting: FoilLightingState,
   brightness: number,
 ): FirmwareLedUpdate[] {
+  if (!lighting.isLedLit.includes(true)) {
+    return [{ strip: FOIL_LIGHTING_STRIP_NUMBER, on: false }];
+  }
   return lighting.isLedLit.map((isLit, ledIndex) => ({
     strip: FOIL_LIGHTING_STRIP_NUMBER,
     led: ledIndex + 1,

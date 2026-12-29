@@ -75,7 +75,7 @@ export interface FoilLightingCheck {
     printedFoilMarker?: Pick<PrintedFoilMarkerDetection, "marker"> | null,
   ) => boolean;
   run: (
-    captureCard: () => Promise<RgbaImage | null>,
+    captureCard: (isSettlingProbe?: boolean) => Promise<RgbaImage | null>,
     isActive?: () => boolean,
   ) => Promise<FoilDetection | null>;
 }

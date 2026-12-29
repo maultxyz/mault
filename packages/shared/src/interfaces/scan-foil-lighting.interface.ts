@@ -5,6 +5,7 @@ import type {
   FoilLightingDetectionSettings,
   FoilLightingKey,
   FoilLightingSingleLedKey,
+  FoilLightingTiming,
 } from "./foil-lighting.interface";
 import type { RgbaImage } from "./vision-model.interface";
 
@@ -18,7 +19,7 @@ export interface FoilLightingCheckNeed {
 export interface FoilLightingCaptureAdapter {
   readLedStates: () => Promise<FirmwareLedState[][]>;
   sendLedUpdate: (update: FirmwareLedUpdate) => Promise<void>;
-  captureCard: () => Promise<RgbaImage | null>;
+  captureCard: (isSettlingProbe?: boolean) => Promise<RgbaImage | null>;
   delay: (ms: number) => Promise<void>;
   isActive?: () => boolean;
   scanLightingAfterDetection?: () => FirmwareLedUpdate[] | null;
@@ -40,6 +41,7 @@ export interface WaitUntilPictureIsStillInput {
 export interface FoilLightingCardCaptures {
   unlitPixels: Float32Array;
   litPixelsBySingleLed: Float32Array[];
+  timing: FoilLightingTiming;
 }
 
 export interface ScanFoilLightingInput

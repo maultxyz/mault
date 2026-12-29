@@ -107,6 +107,14 @@ export function ScanDiagnosticRows({ diagnostics }: ScanDiagnosticsProps) {
           )}
         </TechnicalDetailRow>
       )}
+      {diagnostics.foilDetection?.timing && (
+        <TechnicalDetailRow label={t("technicalDetails.foilCheckTime")}>
+          {t("technicalDetails.foilCheckTimeValue", {
+            milliseconds: diagnostics.foilDetection.timing.totalMs,
+            count: diagnostics.foilDetection.timing.settleTimeoutCount,
+          })}
+        </TechnicalDetailRow>
+      )}
       {foilRegions && (
         <TechnicalDetailRow label={t("technicalDetails.foilRegion")}>
           {t(`technicalDetails.foilRegionValue.${foilRegions.foilRegion ?? "unclear"}`, {

@@ -258,6 +258,7 @@
     "heading": "Foil-Erkennung kalibrieren",
     "description": "Misst einen Foil-Stapel und einen normalen Stapel, um die besten Einstellungen für diesen Sortierer zu finden.",
     "exposureNotLocked": "Sperre zuerst die Belichtung der Kamera. Die Foil-Prüfung läuft nur mit gesperrter Belichtung, also braucht die Kalibrierung sie auch.",
+    "whiteBalanceNotLocked": "Sperre zuerst den Weißabgleich. Der automatische Weißabgleich verändert Farben zwischen den LEDs.",
     "measuredCount_one": "{{count}} Karte gemessen",
     "measuredCount_other": "{{count}} Karten gemessen",
     "stacks": {
@@ -301,6 +302,7 @@
       "missedFoil": "Übersehene Foil-Karten",
       "falseFoil": "Normale Karten als Foil erkannt",
       "leds": "Verwendete LEDs",
+      "colorShiftMethod": "Messmethode",
       "colorShiftThreshold": "Schwelle für Farbverschiebung",
       "cameraExposure": "Kamerabelichtung"
     },
@@ -317,6 +319,27 @@
     "narrowing": {
       "measuringAll": "Am schnellsten: erst {{count}} Foils, dann {{count}} Nicht-Foils. Danach werden nur die zwei besten Belichtungen gemessen.",
       "narrowed": "Jetzt werden nur die besten Belichtungen gemessen: {{exposures}}."
+    },
+    "quickMeasuring": {
+      "label": "Schnell messen",
+      "help": "Misst nur die genutzten LEDs und Belichtung. Spätere Ergebnisse behalten diese LEDs."
+    },
+    "methods": {
+      "standard": "Standard",
+      "evenTint": "Farbstich ausgeglichen",
+      "darkFade": "Dunkle Bereiche zählen weniger",
+      "evenTintDarkFade": "Farbstich ausgeglichen, dunkle Bereiche zählen weniger"
+    },
+    "repeatCheck": {
+      "heading": "Wiederholgenauigkeit",
+      "help": "Lege eine Karte ein, miss sie, lege sie zurück und wiederhole das etwa fünfmal.",
+      "readings": "Karte {{number}}: {{readings}}",
+      "measuring": "Karte wird gemessen",
+      "result": "Messungen derselben Karte schwanken typischerweise um {{variation}}.",
+      "measure": "Karte messen",
+      "nextCard": "Zu einer anderen Karte wechseln",
+      "clear": "Messungen löschen",
+      "use": "Für den Schwellenwert nutzen"
     },
     "reusedCards": {
       "label": "Karten aus einzelnen Spielen einbeziehen",
@@ -437,6 +460,10 @@
           "exposureLocked": {
             "label": "Kamerabelichtung ist fixiert",
             "fix": "Fixiere die Belichtung in den Kamerasteuerungen. Die Foil-Prüfung läuft nur mit fixierter Belichtung."
+          },
+          "whiteBalanceLocked": {
+            "label": "Weißabgleich ist gesperrt",
+            "fix": "Sperre den Weißabgleich in den Kameraeinstellungen. Der automatische Weißabgleich verändert Farben zwischen den LEDs."
           },
           "sorterConnected": {
             "label": "Sortierer ist verbunden",

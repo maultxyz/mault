@@ -230,8 +230,8 @@ export function useFoilLightingCheck(): FoilLightingCheck | undefined {
               );
               if (reply?.status !== "ok") throw new Error("LED command refused");
             },
-            captureCard: async () => {
-              const card = await captureCard();
+            captureCard: async (isSettlingProbe) => {
+              const card = await captureCard(isSettlingProbe);
               logFoilLightingFrame(startedAtMs, card);
               return card;
             },
@@ -251,6 +251,11 @@ export function useFoilLightingCheck(): FoilLightingCheck | undefined {
         if (!detection) {
           scanLog("[foil-lighting] no result: the check was cancelled before it finished");
           return null;
+        }
+        if (detection.timing) {
+          scanLog(
+            `[foil-lighting] took ${detection.timing.totalMs} ms, ${detection.timing.settleTimeoutCount} lightings never settled`,
+          );
         }
         if (detection.colorShiftMeasurement) {
           scanLog(

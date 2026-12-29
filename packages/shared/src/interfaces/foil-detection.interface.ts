@@ -1,5 +1,8 @@
 import type { PlayingCard } from "./card.interface";
-import type { FoilColorShiftMeasurement } from "./foil-lighting.interface";
+import type {
+  FoilColorShiftMeasurement,
+  FoilLightingTiming,
+} from "./foil-lighting.interface";
 import type { PrintedFoilMarkerDetection } from "./printed-foil-marker.interface";
 import type { ScanOrientation } from "./scan-identify.interface";
 
@@ -14,6 +17,7 @@ export interface FoilDetection {
   foilScore?: number;
   isFoilDetected: boolean;
   isUncertain?: boolean;
+  timing?: FoilLightingTiming;
   colorShiftMeasurement?: FoilColorShiftMeasurement;
 }
 

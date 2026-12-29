@@ -89,6 +89,8 @@ import {
   type ScanSecondAttemptChoice,
   CARD_SETTLE_MAX_CORNER_SHIFT_RATIO,
   CARD_SETTLE_POLL_INTERVAL_MS,
+  FOIL_LIGHTING_ANALYSIS_HEIGHT,
+  FOIL_LIGHTING_ANALYSIS_WIDTH,
   FOIL_LIGHTING_CARD_HEIGHT,
   FOIL_LIGHTING_CARD_WIDTH,
   CARD_SETTLE_STABLE_TICKS,
@@ -577,7 +579,7 @@ export function useCardScanner({
         return {
           detection: check
             .run(
-              async () =>
+              async (isSettlingProbe) =>
                 captureCardImageAtContour(
                   lightingFrame,
                   () =>
@@ -587,8 +589,12 @@ export function useCardScanner({
                       flipCameraRef.current,
                     ),
                   cardContour,
-                  FOIL_LIGHTING_CARD_WIDTH,
-                  FOIL_LIGHTING_CARD_HEIGHT,
+                  isSettlingProbe
+                    ? FOIL_LIGHTING_ANALYSIS_WIDTH
+                    : FOIL_LIGHTING_CARD_WIDTH,
+                  isSettlingProbe
+                    ? FOIL_LIGHTING_ANALYSIS_HEIGHT
+                    : FOIL_LIGHTING_CARD_HEIGHT,
                 ),
               () =>
                 !isCancelled && !isFoilLightingCancelled && isScanStillActive(),

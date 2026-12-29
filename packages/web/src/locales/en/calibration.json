@@ -258,6 +258,7 @@
     "heading": "Foil detection calibration",
     "description": "Measures a foil and a non-foil stack to find this sorter's best settings.",
     "exposureNotLocked": "Lock the camera exposure first. The foil check only runs with a locked exposure, so the calibration needs it too.",
+    "whiteBalanceNotLocked": "Lock the white balance first. Automatic white balance changes colors between LEDs.",
     "measuredCount_one": "{{count}} card measured",
     "measuredCount_other": "{{count}} cards measured",
     "stacks": {
@@ -301,6 +302,7 @@
       "missedFoil": "Foil cards missed",
       "falseFoil": "Non-foil cards marked foil",
       "leds": "LEDs used",
+      "colorShiftMethod": "Reading method",
       "colorShiftThreshold": "Color shift threshold",
       "cameraExposure": "Camera exposure"
     },
@@ -317,6 +319,27 @@
     "narrowing": {
       "measuringAll": "Fastest: run {{count}} foils, then {{count}} non-foils. After that, only the best two exposures are measured.",
       "narrowed": "Now measuring only the best exposures: {{exposures}}."
+    },
+    "quickMeasuring": {
+      "label": "Quick measuring",
+      "help": "Measures only the LEDs and exposure in use. Later results keep those LEDs."
+    },
+    "methods": {
+      "standard": "Standard",
+      "evenTint": "Even tint",
+      "darkFade": "Less from dark areas",
+      "evenTintDarkFade": "Even tint, less from dark areas"
+    },
+    "repeatCheck": {
+      "heading": "Repeatability",
+      "help": "Load one card, measure it, put it back and repeat about five times.",
+      "readings": "Card {{number}}: {{readings}}",
+      "measuring": "Measuring the card",
+      "result": "Readings of the same card typically vary by {{variation}}.",
+      "measure": "Measure card",
+      "nextCard": "Switch to another card",
+      "clear": "Clear readings",
+      "use": "Use for the threshold"
     },
     "reusedCards": {
       "label": "Include cards measured for single games",
@@ -437,6 +460,10 @@
           "exposureLocked": {
             "label": "Camera exposure is locked",
             "fix": "Lock the exposure in the camera controls. The foil check only runs with a locked exposure."
+          },
+          "whiteBalanceLocked": {
+            "label": "White balance is locked",
+            "fix": "Lock the white balance in the camera controls. Automatic white balance changes colors between LEDs."
           },
           "sorterConnected": {
             "label": "Sorter is connected",

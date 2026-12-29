@@ -6,6 +6,7 @@ import {
   FOIL_LIGHTING_DETECTION_BRIGHTNESS,
   FOIL_LIGHTING_DETECTION_MAX_SETTLE_MS,
   FOIL_LIGHTING_DETECTION_POLL_MS,
+  FOIL_LIGHTING_DETECTION_STEADY_SETTLE_MS,
   LEDS_PER_STRIP,
   executeScanFoilLighting,
   lightingFrameDifference,
@@ -58,9 +59,9 @@ function fixture({ cameraFollowsLeds }: { cameraFollowsLeds: boolean }) {
     readLedStates: async () => ledStatesBeforeDetection,
     sendLedUpdate: async (update) => {
       updates.push(update);
-      if (update.led !== undefined && update.on !== undefined) {
-        isLedOn[update.led - 1] = update.on;
-      }
+      if (update.on === undefined) return;
+      if (update.led === undefined) isLedOn.fill(update.on);
+      else isLedOn[update.led - 1] = update.on;
     },
     captureCard: async () => {
       captureCount++;
@@ -85,10 +86,10 @@ test("takes the unlit picture first, then lights each detection LED alone, sendi
   const { input, updates, captureCount } = fixture({ cameraFollowsLeds: true });
   const detection = await executeScanFoilLighting(input);
   assert.equal(detection?.method, "colorShift");
-  assert.equal(captureCount(), 1 + STATE_COUNT * 2);
+  assert.equal(captureCount(), 1 + STATE_COUNT * 3);
+  assert.equal(detection?.timing?.settleTimeoutCount, 0);
 
-  const firstState = updates.slice(0, LEDS_PER_STRIP);
-  assert.ok(firstState.every((update) => update.on === false));
+  assert.deepEqual(updates[0], { strip: 1, on: false });
   assert.equal(
     updates.find((update) => update.on)?.brightness,
     FOIL_LIGHTING_DETECTION_BRIGHTNESS,
@@ -98,7 +99,7 @@ test("takes the unlit picture first, then lights each detection LED alone, sendi
   const restored = updates.slice(-LEDS_PER_STRIP);
   assert.equal(
     updates.length,
-    LEDS_PER_STRIP + changesBetweenSingleLeds + 1 + LEDS_PER_STRIP,
+    1 + changesBetweenSingleLeds + 1 + LEDS_PER_STRIP,
   );
   assert.ok(
     restored.every(
@@ -111,7 +112,7 @@ test("averages as many new frames per lighting as the calibration did", async ()
   const { input, captureCount } = fixture({ cameraFollowsLeds: true });
   input.detectionSettings = { ...DETECTION_SETTINGS, framesPerLed: 4 };
   assert.equal((await executeScanFoilLighting(input))?.method, "colorShift");
-  assert.equal(captureCount(), 1 + STATE_COUNT * (2 + 3));
+  assert.equal(captureCount(), 1 + STATE_COUNT * (2 + 4));
 });
 
 test("a camera that repeats its frame never holds up the averaging", async () => {
@@ -139,7 +140,8 @@ function tintedFixture(redByReading: number[]) {
       },
       sendLedUpdate: async (update: FirmwareLedUpdate) => {
         updates.push(update);
-        if (update.led !== undefined) scanLeds[update.led - 1] = update.on === true;
+        if (update.led === undefined) scanLeds.fill(update.on === true);
+        else scanLeds[update.led - 1] = update.on === true;
         litLed = scanLeds.filter(Boolean).length === 1 ? scanLeds.indexOf(true) + 1 : 0;
       },
       captureCard: async () => {
@@ -200,12 +202,36 @@ test("waits the full settle time when the picture never changes", async () => {
   const { input, captureCount } = fixture({ cameraFollowsLeds: false });
   const detection = await executeScanFoilLighting(input);
   assert.equal(detection?.isFoilDetected, false);
+  assert.equal(detection?.timing?.settleTimeoutCount, STATE_COUNT);
   assert.equal(
     captureCount(),
     1 +
       STATE_COUNT *
         (FOIL_LIGHTING_DETECTION_MAX_SETTLE_MS /
-          FOIL_LIGHTING_DETECTION_POLL_MS),
+          FOIL_LIGHTING_DETECTION_POLL_MS +
+          1),
+  );
+});
+
+test("a picture that stays steady settles early even when the LEDs barely change it", async () => {
+  const { input } = fixture({ cameraFollowsLeds: false });
+  let captureCount = 0;
+  let probeCount = 0;
+  const detection = await executeScanFoilLighting({
+    ...input,
+    captureCard: async (isSettlingProbe) => {
+      captureCount++;
+      if (isSettlingProbe) probeCount++;
+      return cardImage(90, captureCount % 2);
+    },
+  });
+  assert.equal(detection?.timing?.settleTimeoutCount, 0);
+  assert.equal(captureCount - probeCount, STATE_COUNT);
+  assert.equal(
+    probeCount,
+    1 +
+      STATE_COUNT *
+        (FOIL_LIGHTING_DETECTION_STEADY_SETTLE_MS / FOIL_LIGHTING_DETECTION_POLL_MS),
   );
 });
 
@@ -273,9 +299,9 @@ test("the strip is set to the scan lighting afterwards when the adapter gives on
     scanLightingAfterDetection: () => [scanLighting],
   });
   assert.deepEqual(updates.at(-1), scanLighting);
-  assert.equal(
-    updates.filter((update) => update.led === undefined).length,
-    1,
+  assert.deepEqual(
+    updates.filter((update) => update.led === undefined),
+    [{ strip: 1, on: false }, scanLighting],
   );
 });
 

@@ -21,6 +21,8 @@ import type {
   FoilLightingCalibrationCounts,
   FoilLightingCalibrationFinish,
   FoilLightingCalibrationStatus,
+  MeasureFoilLightingCardInput,
+  RunFoilCalibrationCardsInput,
 } from "@/lib/interfaces/calibration";
 import {
   FOIL_FINISH_REGIONS_BY_GAME_KEY,
@@ -28,9 +30,11 @@ import {
   FOIL_COLOR_SHIFT_MAP_JPEG_QUALITY,
   FOIL_LIGHTING_AVERAGED_FRAMES_PER_LED,
   FOIL_LIGHTING_CALIBRATION_CAMERA_EXPOSURES,
+  FOIL_LIGHTING_SINGLE_LED_KEYS,
   SORTER_LED_DEFAULT_BRIGHTNESS,
   comparableFoilLightingSamples,
   foilColorShiftMapImage,
+  foilColorShiftOf,
   foilLightingDetectionCameraExposure,
   foilLightingSharedCameraExposures,
   isMeasuredWithFramesPerLed,
@@ -39,6 +43,7 @@ import {
   readFoilFinishRegions,
   type FoilLightingDetectionSettings,
   type FoilLightingKey,
+  type FoilLightingOptimizeOptions,
 } from "@magic-vault/shared";
 import {
   useCallback,
@@ -58,11 +63,12 @@ export function useFoilLightingCalibration(
   const sorter = useFoilLightingSorter();
   const device = useDevice();
   const isColorShiftMapEnabled = useFeatureFlag("foilColorShiftMap");
-  const framesPerLed = useFeatureFlag("foilReadingChecks")
+  const areReadingChecksEnabled = useFeatureFlag("foilReadingChecks");
+  const framesPerLed = areReadingChecksEnabled
     ? FOIL_LIGHTING_AVERAGED_FRAMES_PER_LED
     : 1;
   const ledBrightness = device?.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS;
-  const { stream, imageControlValues } = useCameraContext();
+  const { stream, imageControlValues, imageControlRanges } = useCameraContext();
   const scanCameraExposure = imageControlValues.exposure;
   const keptCards = useFoilLightingCalibrationCards(gameKey);
   const { cards: sorterCards, saveCard } = keptCards;
@@ -102,6 +108,11 @@ export function useFoilLightingCalibration(
       outdatedCardCount: keptCardsInView.length - comparableKeptCards.length,
     };
   }, [cards, framesPerLed, gameKey]);
+  const [wantsQuickMeasuring, setWantsQuickMeasuring] = useState(false);
+  const [isCheckingRepeats, setIsCheckingRepeats] = useState(false);
+  const [repeatReadingsByCard, setRepeatReadingsByCard] = useState<number[][]>(
+    [],
+  );
   const [pickedCameraExposures, setPickedCameraExposures] = useState<
     number[] | null
   >(null);
@@ -168,14 +179,33 @@ export function useFoilLightingCalibration(
     scanCameraExposure,
   ]);
 
+  const readingSpread = detectionSettings?.readingSpread;
+  const optimizeOptions = useMemo<FoilLightingOptimizeOptions>(
+    () => ({ readingSpread, scanCameraExposure }),
+    [readingSpread, scanCameraExposure],
+  );
+  const savedCameraExposure =
+    detectionSettings?.cameraExposure === undefined
+      ? null
+      : detectionCameraExposureFor(detectionSettings);
+  const canMeasureQuickly =
+    areReadingChecksEnabled &&
+    savedCameraExposure !== null &&
+    (detectionSettings?.framesPerLed ?? 1) === framesPerLed &&
+    foilLightingSharedCameraExposures(samples).includes(savedCameraExposure);
+  const isQuickMeasuring = canMeasureQuickly && wantsQuickMeasuring;
+
   const narrowedCameraExposures = useMemo(
     () =>
       pickedCameraExposures === null
-        ? (narrowedFoilLightingCameraExposures(samples)?.filter((exposure) =>
+        ? (narrowedFoilLightingCameraExposures(
+            samples,
+            optimizeOptions,
+          )?.filter((exposure) =>
             cameraExposures.includes(exposure),
           ) ?? [])
         : [],
-    [cameraExposures, pickedCameraExposures, samples],
+    [cameraExposures, optimizeOptions, pickedCameraExposures, samples],
   );
 
   const chosenCameraExposures = useMemo(() => {
@@ -207,6 +237,53 @@ export function useFoilLightingCalibration(
     );
   }, []);
 
+  const measureLoadedCard = useCallback(
+    (
+      target: Pick<
+        MeasureFoilLightingCardInput,
+        "cameraExposures" | "litLedKeys" | "framesPerLed" | "comparesMethods"
+      >,
+      canvas: HTMLCanvasElement,
+      onFailingPartChange: (status: FoilLightingCalibrationStatus) => void,
+    ) =>
+      sorter.runWhileLinkIsReserved(() =>
+        measureFoilLightingCard({
+          ...target,
+          sorter,
+          canvas,
+          drawCurrentFrame,
+          ledBrightness,
+          mapCameraExposure: detectionCameraExposureFor(detectionSettings),
+          scanCameraExposure,
+          applyCameraExposure:
+            cameraTrack && exposureRange
+              ? async (cameraExposure) => {
+                  onFailingPartChange("cameraFailed");
+                  await applyTrackImageControl(
+                    cameraTrack,
+                    "exposure",
+                    cameraExposure,
+                  );
+                  onFailingPartChange("ledFailed");
+                }
+              : null,
+          waitMs: delay,
+          onCameraExposureChange: setActiveCameraExposure,
+          onLightingChange: setActiveLighting,
+        }),
+      ),
+    [
+      cameraTrack,
+      detectionCameraExposureFor,
+      detectionSettings,
+      drawCurrentFrame,
+      exposureRange,
+      ledBrightness,
+      scanCameraExposure,
+      sorter,
+    ],
+  );
+
   const measureCard = useCallback(
     async (
       isFoil: boolean,
@@ -219,32 +296,23 @@ export function useFoilLightingCalibration(
       setStatus("measuring");
       let failedStatus: FoilLightingCalibrationStatus = "ledFailed";
       try {
-        const measurement = await sorter.runWhileLinkIsReserved(() =>
-          measureFoilLightingCard({
-            sorter,
-            canvas,
-            drawCurrentFrame,
-            ledBrightness,
-            cameraExposures: measuredCameraExposures,
+        const measurement = await measureLoadedCard(
+          {
+            cameraExposures:
+              isQuickMeasuring && savedCameraExposure !== null
+                ? [savedCameraExposure]
+                : measuredCameraExposures,
+            litLedKeys:
+              isQuickMeasuring && detectionSettings
+                ? detectionSettings.litLedKeys
+                : FOIL_LIGHTING_SINGLE_LED_KEYS,
             framesPerLed,
-            mapCameraExposure: detectionCameraExposureFor(detectionSettings),
-            scanCameraExposure,
-            applyCameraExposure:
-              cameraTrack && exposureRange
-                ? async (cameraExposure) => {
-                    failedStatus = "cameraFailed";
-                    await applyTrackImageControl(
-                      cameraTrack,
-                      "exposure",
-                      cameraExposure,
-                    );
-                    failedStatus = "ledFailed";
-                  }
-                : null,
-            waitMs: delay,
-            onCameraExposureChange: setActiveCameraExposure,
-            onLightingChange: setActiveLighting,
-          }),
+            comparesMethods: areReadingChecksEnabled,
+          },
+          canvas,
+          (status) => {
+            failedStatus = status;
+          },
         );
         if (!measurement) {
           setSkippedCount((count) => count + 1);
@@ -306,38 +374,27 @@ export function useFoilLightingCalibration(
       }
     },
     [
+      areReadingChecksEnabled,
       canvasRef,
-      cameraTrack,
-      detectionCameraExposureFor,
       detectionSettings,
-      drawCurrentFrame,
-      exposureRange,
       framesPerLed,
       isColorShiftMapEnabled,
-      ledBrightness,
+      isQuickMeasuring,
+      measureLoadedCard,
       saveCard,
-      scanCameraExposure,
-      sorter,
+      savedCameraExposure,
       startSavingUnsavedCard,
     ],
   );
 
-  const runStack = useCallback(
-    async (finish: FoilLightingCalibrationFinish) => {
-      isStopRequestedRef.current = false;
-      setIsStopRequested(false);
-      setRunningFinish(finish);
-      lastCardNumberRef.current = ownCards.reduce(
-        (highest, card) => Math.max(highest, card.cardNumber),
-        lastCardNumberRef.current,
-      );
+  const runCards = useCallback(
+    async ({
+      measure,
+      finishSavingCard,
+      isStopRequested: isStopRequestedNow,
+    }: RunFoilCalibrationCardsInput) => {
       let restoreStrip = async () => {};
       try {
-        startSavingUnsavedCard();
-        if (!(await cardSaveRef.current)) {
-          setStatus("saveFailed");
-          return;
-        }
         const ledStatesBefore = await sorter.runWhileLinkIsReserved(() =>
           sorter.readLedStates(),
         );
@@ -353,14 +410,13 @@ export function useFoilLightingCalibration(
               setStatus("feedingNextCard");
               return sorter.feedFirstCard();
             },
-            measureCard: () =>
-              measureCard(finish === "foil", chosenCameraExposuresRef.current),
+            measureCard: measure,
             dropCardAndFeedNext: () => {
               setStatus("feedingNextCard");
               return sorter.dropCardAndFeedNext();
             },
-            finishSavingCard: () => cardSaveRef.current,
-            isStopRequested: () => isStopRequestedRef.current,
+            finishSavingCard,
+            isStopRequested: isStopRequestedNow,
           }),
         );
       } catch {
@@ -374,19 +430,100 @@ export function useFoilLightingCalibration(
             scanCameraExposure,
           ).catch(() => null);
         }
+      }
+    },
+    [cameraTrack, exposureRange, scanCameraExposure, sorter],
+  );
+
+  const runStack = useCallback(
+    async (finish: FoilLightingCalibrationFinish) => {
+      isStopRequestedRef.current = false;
+      setIsStopRequested(false);
+      setRunningFinish(finish);
+      lastCardNumberRef.current = ownCards.reduce(
+        (highest, card) => Math.max(highest, card.cardNumber),
+        lastCardNumberRef.current,
+      );
+      try {
+        startSavingUnsavedCard();
+        if (!(await cardSaveRef.current)) {
+          setStatus("saveFailed");
+          return;
+        }
+        await runCards({
+          measure: () =>
+            measureCard(finish === "foil", chosenCameraExposuresRef.current),
+          finishSavingCard: () => cardSaveRef.current,
+          isStopRequested: () => isStopRequestedRef.current,
+        });
+      } finally {
         setRunningFinish(null);
       }
     },
-    [
-      cameraTrack,
-      exposureRange,
-      measureCard,
-      ownCards,
-      scanCameraExposure,
-      sorter,
-      startSavingUnsavedCard,
-    ],
+    [measureCard, ownCards, runCards, startSavingUnsavedCard],
   );
+
+  const measureRepeatedCard = useCallback(async (): Promise<FoilLightingCalibrationStatus> => {
+    const canvas = canvasRef.current;
+    if (!canvas || canvas.width === 0) return "cameraFailed";
+    if (!detectionSettings || savedCameraExposure === null) return "ledFailed";
+    let failedStatus: FoilLightingCalibrationStatus = "ledFailed";
+    try {
+      const measurement = await measureLoadedCard(
+        {
+          cameraExposures: [savedCameraExposure],
+          litLedKeys: detectionSettings.litLedKeys,
+          framesPerLed: detectionSettings.framesPerLed ?? 1,
+          comparesMethods: areReadingChecksEnabled,
+        },
+        canvas,
+        (status) => {
+          failedStatus = status;
+        },
+      );
+      const reading =
+        measurement &&
+        foilColorShiftOf(
+          measurement.profilesByCameraExposure[0].profile,
+          detectionSettings.litLedKeys,
+          detectionSettings.colorShiftMethod,
+        );
+      if (reading === null) {
+        setSkippedCount((count) => count + 1);
+        return "measured";
+      }
+      setRepeatReadingsByCard((byCard) => [
+        ...byCard.slice(0, -1),
+        [...(byCard.at(-1) ?? []), reading],
+      ]);
+      return "measured";
+    } catch (error) {
+      console.error("[foil-lighting] repeat measurement failed", error);
+      return failedStatus;
+    } finally {
+      setActiveLighting(null);
+      setActiveCameraExposure(null);
+    }
+  }, [
+    areReadingChecksEnabled,
+    canvasRef,
+    detectionSettings,
+    measureLoadedCard,
+    savedCameraExposure,
+  ]);
+
+  const runRepeatCheck = useCallback(async () => {
+    setIsCheckingRepeats(true);
+    try {
+      await runCards({
+        measure: measureRepeatedCard,
+        finishSavingCard: async () => true,
+        isStopRequested: () => true,
+      });
+    } finally {
+      setIsCheckingRepeats(false);
+    }
+  }, [measureRepeatedCard, runCards]);
 
   const requestStop = useCallback(() => {
     isStopRequestedRef.current = true;
@@ -398,6 +535,7 @@ export function useFoilLightingCalibration(
     setSkippedCount(0);
     setColorShiftMapPreview(null);
     setPickedCameraExposures(null);
+    setRepeatReadingsByCard([]);
     setStatus("idle");
   };
 
@@ -422,6 +560,19 @@ export function useFoilLightingCalibration(
   return {
     sorter,
     isCameraExposureLocked: scanCameraExposure !== null,
+    isWhiteBalanceSteady:
+      !imageControlRanges.whiteBalance || imageControlValues.whiteBalance !== null,
+    optimizeOptions,
+    canMeasureQuickly,
+    isQuickMeasuring,
+    setIsQuickMeasuring: setWantsQuickMeasuring,
+    canCheckRepeats: areReadingChecksEnabled && savedCameraExposure !== null,
+    isCheckingRepeats,
+    repeatReadingsByCard,
+    runRepeatCheck,
+    startNextRepeatCard: () =>
+      setRepeatReadingsByCard((byCard) => [...byCard, []]),
+    clearRepeatReadings: () => setRepeatReadingsByCard([]),
     cards,
     hasOwnCards: ownCards.length > 0,
     hasReusableCards,

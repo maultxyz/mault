@@ -5,6 +5,8 @@ import {
   FOIL_LIGHTING_DETECTION_MAX_SETTLE_MS,
   FOIL_LIGHTING_DETECTION_POLL_MS,
   FOIL_LIGHTING_DETECTION_SETTLED_JITTER_SHARE,
+  FOIL_LIGHTING_DETECTION_STEADY_MAX_JITTER,
+  FOIL_LIGHTING_DETECTION_STEADY_SETTLE_MS,
   FOIL_LIGHTING_DETECTION_UNLIT_KEY,
   FOIL_LIGHTING_FRAME_DIFFERENCE_BLOCK_SIZE,
   FOIL_LIGHTING_FRAME_DIFFERENCE_STRIDE,
@@ -140,7 +142,12 @@ function withLedUpdate(
   ledStates: FirmwareLedState[][],
   update: FirmwareLedUpdate,
 ): void {
-  if (update.led === undefined) return;
+  if (update.led === undefined) {
+    ledStates[update.strip - 1]?.forEach((_, ledIndex) =>
+      withLedUpdate(ledStates, { ...update, led: ledIndex + 1 }),
+    );
+    return;
+  }
   const current = ledStates[update.strip - 1]?.[update.led - 1];
   if (!current) return;
   ledStates[update.strip - 1][update.led - 1] = {
@@ -166,6 +173,8 @@ export async function captureFoilLightingCards(
   input: CaptureFoilLightingCardsInput,
 ): Promise<FoilLightingCardCaptures | null> {
   const active = input.isActive ?? (() => true);
+  const startedAtMs = Date.now();
+  let settleTimeoutCount = 0;
   const ledStatesBeforeDetection = await input.readLedStates();
   const currentLedStates = ledStatesBeforeDetection.map((leds) =>
     leds.map((led) => ({ ...led })),
@@ -179,7 +188,9 @@ export async function captureFoilLightingCards(
 
   const captureSettledCard = async (
     previousCard: RgbaImage,
+    settlesWhenSteady: boolean,
   ): Promise<RgbaImage | null> => {
+    let steadyFrameCount = 0;
     let earlierCard: RgbaImage | null = null;
     for (
       let waitedMs = FOIL_LIGHTING_DETECTION_POLL_MS;
@@ -188,7 +199,7 @@ export async function captureFoilLightingCards(
     ) {
       await input.delay(FOIL_LIGHTING_DETECTION_POLL_MS);
       if (!active()) return null;
-      const card = await input.captureCard();
+      const card = await input.captureCard(true);
       if (!card) return null;
       const jitter = earlierCard ? lightingFrameDifference(card, earlierCard) : 0;
       const hasSettledOnNewPicture =
@@ -196,20 +207,28 @@ export async function captureFoilLightingCards(
         jitter <=
           FOIL_LIGHTING_DETECTION_SETTLED_JITTER_SHARE *
             lightingFrameDifference(card, previousCard);
-      if (
-        hasSettledOnNewPicture ||
-        waitedMs >= FOIL_LIGHTING_DETECTION_MAX_SETTLE_MS
-      ) {
+      if (jitter > FOIL_LIGHTING_DETECTION_STEADY_MAX_JITTER) {
+        steadyFrameCount = 0;
+      } else if (jitter > 0) {
+        steadyFrameCount++;
+      }
+      const hasStayedSteady =
+        settlesWhenSteady &&
+        steadyFrameCount >= FOIL_LIGHTING_STILL_PICTURE_FRAME_COUNT &&
+        waitedMs >= FOIL_LIGHTING_DETECTION_STEADY_SETTLE_MS;
+      if (hasSettledOnNewPicture || hasStayedSteady) return card;
+      if (waitedMs >= FOIL_LIGHTING_DETECTION_MAX_SETTLE_MS) {
+        settleTimeoutCount++;
         return card;
       }
       earlierCard = card;
     }
   };
 
-  const captureAveragedPixels = async (
-    settledCard: RgbaImage,
-  ): Promise<Float32Array | null> => {
-    const frames = [settledCard];
+  const captureAveragedPixels = async (): Promise<Float32Array | null> => {
+    const firstCard = await input.captureCard();
+    if (!firstCard) return null;
+    const frames = [firstCard];
     const frameCount = input.framesPerLed ?? 1;
     for (
       let capturesLeft =
@@ -231,12 +250,15 @@ export async function captureFoilLightingCards(
   const pixelsByLighting = new Map<FoilLightingKey, Float32Array>();
   let isDetectionCameraExposureApplied = false;
   try {
-    let previousCard = await input.captureCard();
+    let previousCard = await input.captureCard(true);
     if (!previousCard) return null;
     if (input.applyDetectionCameraExposure) {
       isDetectionCameraExposureApplied = true;
       await input.applyDetectionCameraExposure();
-      const cardAtDetectionExposure = await captureSettledCard(previousCard);
+      const cardAtDetectionExposure = await captureSettledCard(
+        previousCard,
+        false,
+      );
       if (!cardAtDetectionExposure) return null;
       previousCard = cardAtDetectionExposure;
     }
@@ -251,9 +273,9 @@ export async function captureFoilLightingCards(
       await sendChangedLedUpdates(
         foilLightingLedUpdates(lighting, FOIL_LIGHTING_DETECTION_BRIGHTNESS),
       );
-      const settledCard = await captureSettledCard(previousCard);
+      const settledCard = await captureSettledCard(previousCard, true);
       if (!settledCard) return null;
-      const pixels = await captureAveragedPixels(settledCard);
+      const pixels = await captureAveragedPixels();
       if (!pixels) return null;
       pixelsByLighting.set(key, pixels);
       previousCard = settledCard;
@@ -278,6 +300,7 @@ export async function captureFoilLightingCards(
     litPixelsBySingleLed: input.litLedKeys.flatMap(
       (key) => pixelsByLighting.get(key) ?? [],
     ),
+    timing: { totalMs: Date.now() - startedAtMs, settleTimeoutCount },
   };
 }
 
@@ -295,18 +318,20 @@ export async function executeScanFoilLighting(
     !supportsSorterLeds(input.firmwareVersion)
   )
     return null;
+  const startedAtMs = Date.now();
+  let settleTimeoutCount = 0;
   const measureCard = async (): Promise<FoilColorShiftMapMeasurement | null> => {
     const captures = await captureFoilLightingCards({
       ...input,
       litLedKeys: detectionSettings.litLedKeys,
       framesPerLed: detectionSettings.framesPerLed,
     });
-    return (
-      captures &&
-      measureFoilColorShiftPixels(
-        captures.litPixelsBySingleLed,
-        captures.unlitPixels,
-      )
+    if (!captures) return null;
+    settleTimeoutCount += captures.timing.settleTimeoutCount;
+    return measureFoilColorShiftPixels(
+      captures.litPixelsBySingleLed,
+      captures.unlitPixels,
+      detectionSettings.colorShiftMethod,
     );
   };
   let measurement = await measureCard();
@@ -317,7 +342,7 @@ export async function executeScanFoilLighting(
     isUncertainFoilMeasurement(measurement, detectionSettings)
   ) {
     await waitUntilPictureIsStill({
-      captureFrame: input.captureCard,
+      captureFrame: () => input.captureCard(true),
       waitMs: input.delay,
     });
     const secondMeasurement =
@@ -338,5 +363,6 @@ export async function executeScanFoilLighting(
         : null,
     ),
     ...(isUncertain && { isUncertain }),
+    timing: { totalMs: Date.now() - startedAtMs, settleTimeoutCount },
   };
 }

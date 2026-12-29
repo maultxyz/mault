@@ -22,6 +22,7 @@ const enough = FOIL_LIGHTING_CALIBRATION_MIN_CARDS_PER_FINISH;
 const ready = foilCalibrationReadinessChecks({
   canCapture: true,
   isCameraExposureLocked: true,
+  isWhiteBalanceSteady: true,
   isSorterConnected: true,
   isFirmwareSupported: true,
   isSorterReady: true,
@@ -80,6 +81,7 @@ it("opens on the checklist and blocks Next while the sorter is missing", () => {
     readiness: foilCalibrationReadinessChecks({
       canCapture: true,
       isCameraExposureLocked: true,
+      isWhiteBalanceSteady: true,
       isSorterConnected: false,
       isFirmwareSupported: false,
       isSorterReady: false,
