@@ -1,4 +1,4 @@
-import { collectionLanguageForMatching, LANGUAGE_LABELS, newCollectionFormSchema, type NewCollectionFormValues } from "@magic-vault/shared";
+import { CARD_SEARCH_ALL_LANGUAGES, collectionLanguageForMatching, LANGUAGE_LABELS, newCollectionFormSchema, type NewCollectionFormValues } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
@@ -102,6 +102,19 @@ export default function NewCollectionScreen() {
       form.setValue("lang", suggestedLang, { shouldValidate: true });
     }
   }, [languages, form, suggestedLang]);
+
+  const suggestNameForLanguage = (nextLang: string) => {
+    const game = activeGames.find((candidate) => candidate.guid === gameGuid);
+    if (nameEdited || !game || !nextLang || !pileGroup.gameKey) return;
+    form.setValue(
+      "name",
+      t("scanPile.newCollectionName", {
+        game: game.name,
+        language:
+          nextLang === CARD_SEARCH_ALL_LANGUAGES ? t("scanPile.allLanguages") : (LANGUAGE_LABELS[nextLang] ?? nextLang),
+      }),
+    );
+  };
 
   const { collection: scanTargetCollection, setScanTargetGuid } = useScanTarget();
   const create = useMutation({
@@ -234,6 +247,7 @@ export default function NewCollectionScreen() {
                     disabled={languages.length <= 1}
                     onValueChange={(matchAllLanguages) => {
                       field.onChange(matchAllLanguages);
+                      suggestNameForLanguage(matchAllLanguages ? CARD_SEARCH_ALL_LANGUAGES : form.getValues("lang"));
                       if (matchAllLanguages && !form.getValues("lang")) {
                         form.setValue(
                           "lang",
@@ -315,6 +329,7 @@ export default function NewCollectionScreen() {
         onSelect={(value) => {
           setSheet(null);
           form.setValue("lang", value, { shouldValidate: true });
+          suggestNameForLanguage(value);
         }}
         onClose={() => setSheet(null)}
       />

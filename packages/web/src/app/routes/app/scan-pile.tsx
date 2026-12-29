@@ -7,14 +7,18 @@ import { MobileSwipeRowActions } from "@/components/mobile-swipe-row-actions";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { gamesQueryOptions } from "@/features/games/api/games";
+import { useOrg } from "@/features/companies/api/use-organization";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
+import { rememberScanPileCollection } from "@/features/scanner/lib/scan-pile-store";
 import { MobileScanOptionSheet } from "@/features/scanner/components/mobile-scan-option-sheet";
+import { ScanPileExportMenu } from "@/features/scanner/components/scan-pile-export-menu";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { MOBILE_LIST_CLASS, MOBILE_NAV_SCROLL_PADDING_CLASS, MOBILE_SCAN_PATH } from "@/lib/constants/nav";
@@ -27,11 +31,13 @@ import { cn } from "@/lib/utils";
 import {
   CARD_SEARCH_ALL_LANGUAGES,
   correctedScanPileCard,
+  defaultCatalogLangOf,
   LANGUAGE_LABELS,
   scanPileAlternativeKey,
   scanPileGroupKey,
   scanFinishChoices,
   scanPileCardWithFinish,
+  summarizeScanPileGroups,
   swappedScanPileCard,
   type PlayingCard,
   type ScanPileCard,
@@ -56,7 +62,9 @@ export default function ScanPilePage() {
   const { t: tCommon } = useTranslation("common");
   const hasSwipeActions = useFeatureFlag("scanPileSwipeActions");
   const hasFinishChoice = useFeatureFlag("scanPileFinish");
+  const hasExport = useFeatureFlag("scanPileExport");
   const isMobile = useIsMobile();
+  const { activeOrg } = useOrg();
   const scanPile = useScanPile();
   const filing = useScanPileFiling(scanPile);
   const { priceOf, format } = usePriceSource();
@@ -66,6 +74,7 @@ export default function ScanPilePage() {
   const [openCardScanId, setOpenCardScanId] = useState<string | null>(null);
   const [choosingFinishScanId, setChoosingFinishScanId] = useState<string | null>(null);
   const [correctingScanId, setCorrectingScanId] = useState<string | null>(null);
+  const [chosenCorrectionGameKey, setChosenCorrectionGameKey] = useState<string | null>(null);
   const [collectionPrefill, setCollectionPrefill] = useState<CreateCollectionPrefill | null>(null);
 
   if (!isMobile) return <Navigate to="/app" replace />;
@@ -88,10 +97,19 @@ export default function ScanPilePage() {
       ? t("scanPile.summaryWithValue", { count: cards.length, value: format(pileValue) })
       : t("scanPile.summary", { count: cards.length });
   const usesSeveralGroups = filing.groups.length > 1;
+  const pileMix = summarizeScanPileGroups(filing.groups);
+  const activeGames = games.filter((game) => game.isActive);
+  const newCollectionName = (game: string, lang: string) =>
+    t("scanPile.newCollectionName", { game, language: languageName(lang) });
   const choosingGroup =
     filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
   const openCard = cards.find((card) => card.scanId === openCardScanId) ?? null;
   const correctingCard = cards.find((card) => card.scanId === correctingScanId) ?? null;
+  const correctionGameKey = chosenCorrectionGameKey ?? correctingCard?.gameKey ?? "";
+  const closeCorrection = () => {
+    setCorrectingScanId(null);
+    setChosenCorrectionGameKey(null);
+  };
   const choosingFinishCard = cards.find((card) => card.scanId === choosingFinishScanId) ?? null;
   const choosingFinishChoices = finishChoicesOf(choosingFinishCard);
   const storageLocationName =
@@ -114,8 +132,8 @@ export default function ScanPilePage() {
   };
 
   const correctCard = (card: ScanPileCard, chosen: PlayingCard) => {
-    setCorrectingScanId(null);
-    scanPile.replace(card.scanId, correctedScanPileCard(card, chosen));
+    closeCorrection();
+    scanPile.replace(card.scanId, correctedScanPileCard(card, chosen, correctionGameKey));
     toast.success(t("scanPile.swapped", { name: chosen.name }));
   };
 
@@ -125,21 +143,33 @@ export default function ScanPilePage() {
       toast.success(t("scanPile.filed", { count: result.filedScanIds.length }));
       return;
     }
-    toast.error(t("scanPile.filedPartialTitle", { count: result.filedScanIds.length }), {
+    const showToast = result.stopReason === "collectionUnavailable" ? toast.success : toast.error;
+    showToast(t("scanPile.filedPartialTitle", { count: result.filedScanIds.length }), {
       description: t(`scanPile.stopReasons.${result.stopReason}`),
     });
   };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <MobilePageHeader title={t("scanPile.title")} subtitle={summary} backTo={MOBILE_SCAN_PATH} />
+      <MobilePageHeader
+        title={t("scanPile.title")}
+        subtitle={summary}
+        backTo={MOBILE_SCAN_PATH}
+        actions={
+          hasExport && cards.length > 0 ? (
+            <ScanPileExportMenu cards={cards} disabled={filing.progress != null} />
+          ) : undefined
+        }
+      />
       <div className={cn("flex min-h-0 w-full flex-1 flex-col gap-4 p-4", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
         {cards.length === 0 ? (
           <EmptyState icon={IconCards} title={t("scanPile.emptyTitle")} description={t("scanPile.emptyDescription")} />
         ) : (
           <>
-            {usesSeveralGroups && (
-              <Callout title={t("scanPile.severalGroupsTitle", { count: filing.groups.length })}>
+            {pileMix.mix && (
+              <Callout
+                title={t(`scanPile.mixedPile.${pileMix.mix}`, { gameCount: pileMix.gameCount, languageCount: pileMix.languageCount })}
+              >
                 {t("scanPile.severalGroupsDescription")}
               </Callout>
             )}
@@ -188,7 +218,7 @@ export default function ScanPilePage() {
               )}
             </div>
             <Button disabled={!filing.canFile} onClick={() => void fileTheCards()}>
-              {t("scanPile.file", { count: cards.length })}
+              {t("scanPile.file", { count: filing.readyCardCount || cards.length })}
             </Button>
             <section className="flex flex-col gap-2" aria-labelledby="scan-pile-cards-heading">
               <h2 id="scan-pile-cards-heading" className="font-heading text-sm font-semibold">
@@ -217,7 +247,8 @@ export default function ScanPilePage() {
                       label={card.card.name}
                       description={[
                         card.card.setName,
-                        usesSeveralGroups ? languageName(card.lang) : null,
+                        pileMix.gameCount > 1 ? gameName(card.gameKey) : null,
+                        pileMix.languageCount > 1 ? languageName(card.lang) : null,
                         hasFinishChoice ? card.foilType : null,
                       ]
                         .filter(Boolean)
@@ -269,15 +300,13 @@ export default function ScanPilePage() {
                 setCollectionPrefill({
                   gameKey: choosingGroup.gameKey,
                   lang: choosingGroup.lang,
-                  name: t("scanPile.newCollectionName", {
-                    game: gameName(choosingGroup.gameKey),
-                    language: languageName(choosingGroup.lang),
-                  }),
+                  name: newCollectionName(gameName(choosingGroup.gameKey), choosingGroup.lang),
+                  nameForLanguage: newCollectionName,
                 });
               }}
             >
               <IconPlus />
-              {t("scanPile.newCollectionFor", { language: languageName(choosingGroup.lang) })}
+              {t("scanPile.newCollection")}
             </Button>
           )
         }
@@ -378,7 +407,7 @@ export default function ScanPilePage() {
         drawerOnMobile={false}
         open={correctingCard != null}
         onOpenChange={(open) => {
-          if (!open) setCorrectingScanId(null);
+          if (!open) closeCorrection();
         }}
       >
         <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto">
@@ -386,15 +415,30 @@ export default function ScanPilePage() {
             <DialogTitle>{t("scanPile.searchForCard")}</DialogTitle>
             {correctingCard && <DialogDescription>{correctingCard.card.name}</DialogDescription>}
           </DialogHeader>
+          {correctingCard && activeGames.length > 1 && (
+            <NativeSelect
+              aria-label={t("scanPile.game")}
+              value={correctionGameKey}
+              onChange={(event) => setChosenCorrectionGameKey(event.target.value)}
+            >
+              {activeGames.map((game) => (
+                <option key={game.key} value={game.key}>
+                  {game.name}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
           {correctingCard && (
             <CardCorrectionSearch
-              key={correctingCard.scanId}
+              key={scanPileGroupKey(correctionGameKey, correctingCard.scanId)}
               collectionGuid={undefined}
-              gameKey={correctingCard.gameKey}
-              defaultLanguage={correctingCard.lang}
-              initialQuery={correctingCard.card.name}
+              gameKey={correctionGameKey}
+              defaultLanguage={
+                correctionGameKey === correctingCard.gameKey ? correctingCard.lang : defaultCatalogLangOf(correctionGameKey)
+              }
+              initialQuery={correctionGameKey === correctingCard.gameKey ? correctingCard.card.name : ""}
               onSelect={(chosen) => correctCard(correctingCard, chosen)}
-              onCancel={() => setCorrectingScanId(null)}
+              onCancel={closeCorrection}
             />
           )}
         </DialogContent>
@@ -405,6 +449,11 @@ export default function ScanPilePage() {
           if (!open) setCollectionPrefill(null);
         }}
         prefill={collectionPrefill}
+        onCreated={(collection) => {
+          if (activeOrg && collectionPrefill) {
+            rememberScanPileCollection(activeOrg.id, collectionPrefill.gameKey, collectionPrefill.lang, collection.guid);
+          }
+        }}
       />
     </div>
   );

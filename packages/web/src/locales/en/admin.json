@@ -357,7 +357,16 @@
     "cannotImpersonateModerator": "Can't impersonate another moderator",
     "impersonateButton": "Impersonate",
     "viewAuditLog": "View impersonation audit log",
+    "sessionEnded": "Your impersonation session ended. Start it again to continue.",
     "confirmDialog": {
+      "accessLabel": "Access",
+      "viewOnly": "View only",
+      "viewOnlyHint": "Look around safely. Nothing can be changed.",
+      "canEdit": "Can edit",
+      "canEditHint": "Changes affect this person's real data. Confirm it's you first.",
+      "passwordLabel": "Your own password",
+      "invalidPassword": "That password isn't correct.",
+      "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
       "title": "Impersonate this user?",
       "description": "You'll see the app as {{email}} does, including their organizations and data. This is logged.",
       "confirm": "Start Impersonating"
@@ -484,6 +493,8 @@
     }
   },
   "impersonationAuditDrawer": {
+    "viewOnly": "View only",
+    "canEdit": "Can edit",
     "title": "Impersonation Audit Log",
     "empty": "No impersonation sessions yet",
     "active": "Active",
@@ -1198,6 +1209,10 @@
         "name": "Repack duplicates",
         "description": "Repack presets can allow a set number of extra copies per card in each pack."
       },
+      "yugiohEditionDetection": {
+        "name": "Yu-Gi-Oh edition detection",
+        "description": "Reads 1st Edition and Limited Edition from the scan photo. Needs Yu-Gi-Oh editions."
+      },
       "yugiohEditions": {
         "name": "Yu-Gi-Oh editions",
         "description": "Set a Yu-Gi-Oh card's edition, priced from TCGplayer."
@@ -1550,6 +1565,22 @@
         "name": "Find a photo scan card again",
         "description": "Finds and matches a photo scan card again when its outline or match is wrong."
       },
+      "scanPileExport": {
+        "name": "Export the pile",
+        "description": "Export pile cards on phones without filing them into a collection."
+      },
+      "setCompletion": {
+        "name": "Set completion",
+        "description": "Show which cards of a set a collection has, and sort by missing cards."
+      },
+      "exportedCardsFilter": {
+        "name": "Exported cards filter",
+        "description": "Filter cards by whether they were exported before."
+      },
+      "swipeReview": {
+        "name": "Swipe review",
+        "description": "Review cards on phones by swiping right to accept or left to fix."
+      },
       "scanPileFinish": {
         "name": "Finish in the pile",
         "description": "Set a pile card's finish on phones before filing the pile."
@@ -1720,7 +1751,37 @@
     "usersLoadFailed": "Couldn't load this organization's users.",
     "deletedTitle": "Deleted items in {{name}}",
     "platform": "Platform",
-    "platformDetail": "Items that belong to no organization, such as games and announcements"
+    "platformDetail": "Items that belong to no organization, such as games and announcements",
+    "filter": {
+      "label": "Which organizations to show",
+      "all": "All",
+      "sandboxes": "Sandboxes"
+    },
+    "sandbox": {
+      "badge": "Sandbox",
+      "status": {
+        "copying": "Copying cards",
+        "copyFailed": "Copy failed",
+        "deleting": "Deleting",
+        "deleteFailed": "Delete failed"
+      },
+      "empty": "No sandboxes yet",
+      "createLabel": "Duplicate as sandbox: {{name}}",
+      "createConfirm": "Duplicate as sandbox",
+      "createTitle": "Duplicate {{name}}?",
+      "createDescription": "Makes a separate copy that only you can open. The original stays unchanged.",
+      "leftOut": "Members, payment details, change history, share links and connected services aren't copied.",
+      "creating": "Duplicating...",
+      "created": "{{name}} created. Cards are copied in the background.",
+      "createFailed": "Couldn't duplicate the organization.",
+      "open": "Open",
+      "deleteLabel": "Delete sandbox: {{name}}",
+      "deleteConfirm": "Delete sandbox",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteDescription": "Deletes the sandbox and everything in it for good. The original isn't affected.",
+      "deleteQueued": "The sandbox is being deleted in the background.",
+      "deleteFailed": "Couldn't delete the sandbox."
+    }
   },
   "contentReports": {
     "heading": "Guest reports",
@@ -1742,7 +1803,7 @@
     "reportedOn": "Reported",
     "resolvedOn": "Resolved",
     "resolve": "Mark resolved",
-    "resolveFor": "Mark the report about {{name}} resolved",
+    "resolveFor": "Mark resolved: {{name}}",
     "resolved": "Report marked resolved",
     "resolveFailed": "Couldn't mark the report resolved",
     "reasons": {

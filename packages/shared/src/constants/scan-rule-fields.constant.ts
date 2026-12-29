@@ -1,4 +1,4 @@
-import { FIRST_EDITION_STAMP } from "./card-stamps.constant";
+import { FIRST_EDITION_STAMP } from "./yugioh-editions.constant";
 import type {
   ConditionField,
   ConditionOperator,
@@ -33,9 +33,13 @@ export const SCAN_RULE_STAMP_FIELD = "scanStamp";
 export const SCAN_RULE_LANGUAGE_FIELD = "scanLanguage";
 export const SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD = "collectionPrintingCopies";
 export const SCAN_RULE_COLLECTION_NAME_COPIES_FIELD = "collectionNameCopies";
+export const SCAN_RULE_MISSING_FROM_SET_FIELD = "missingFromSet";
+export const SCAN_RULE_MISSING_FROM_PLAYSET_FIELD = "missingFromPlayset";
 export const SCAN_RULE_COLLECTION_COPY_FIELDS: ConditionField[] = [
   SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD,
   SCAN_RULE_COLLECTION_NAME_COPIES_FIELD,
+  SCAN_RULE_MISSING_FROM_SET_FIELD,
+  SCAN_RULE_MISSING_FROM_PLAYSET_FIELD,
 ];
 
 export const SCAN_RULE_FOIL_VALUE = "foil";
@@ -107,6 +111,8 @@ export const DEFAULT_SCAN_RULE_FIELD_LABELS = {
   language: "Language",
   collectionPrintingCopies: "Copies in collection (same printing)",
   collectionNameCopies: "Copies in collection (same name)",
+  missingFromSet: "Missing from its set",
+  missingFromPlayset: "Missing from its playset",
 };
 
 export const SCAN_RULE_FIELDS: ConditionField[] = [

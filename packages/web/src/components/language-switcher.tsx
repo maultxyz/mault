@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import type { SupportedLanguage } from "@/lib/interfaces/languages";
 
 export function LanguageSwitcher() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation("settings");
   const current = i18n.language as SupportedLanguage;
 
   return (
@@ -21,7 +21,7 @@ export function LanguageSwitcher() {
       value={current}
       onValueChange={(lang) => void i18n.changeLanguage(lang!)}
     >
-      <SelectTrigger id="language-switcher" className="w-40">
+      <SelectTrigger id="language-switcher" aria-label={t("appearance.language")} className="w-40">
         <SelectValue>{LANGUAGE_NATIVE_NAMES[current] ?? current}</SelectValue>
       </SelectTrigger>
       <SelectContent>

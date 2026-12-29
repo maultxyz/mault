@@ -1,3 +1,4 @@
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { CardFilterCheckboxGroup, CardFilterRadioGroup } from "@/components/card-filter-groups";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -23,12 +24,14 @@ import {
   DEFAULT_CARD_COLOR_MATCH,
   isCardCondition,
   LANGUAGE_LABELS,
+  EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
   MARKETPLACE_LISTING_STATES,
   PRICE_SOURCE_FIELDS,
   readCardFieldFacet,
   type CardColorMatch,
   type CardFilters,
+  type ExportStatusFilter,
   type ListingReadinessFilter,
   type MarketplaceListingState,
   type PublicCardFinish,
@@ -49,6 +52,7 @@ export function useCardFilterPanelItems({
 }: CardFilterPanelProps): CardFilterPanelItem[] {
   const { t } = useTranslation("cards");
   const { source } = usePriceSource();
+  const offersExportFilter = useFeatureFlag("exportedCardsFilter");
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const releasedMarketplaces = useReleasedMarketplaces();
   const minMatchLabelId = useId();
@@ -362,7 +366,6 @@ export function useCardFilterPanelItems({
 
   const statusOptions = [
     { key: "needsAttention", label: t("cardFilterPopover.needsAttention"), isOn: activeFilters.needsAttention },
-    { key: "hideDownloaded", label: t("cardFilterPopover.hideDownloadedCards"), isOn: activeFilters.hideDownloaded },
   ];
   items.push({
     key: "status",
@@ -372,7 +375,7 @@ export function useCardFilterPanelItems({
       statusOptions.filter((option) => option.isOn).map((option) => option.label),
       t,
     ),
-    clear: () => update({ needsAttention: false, hideDownloaded: false }),
+    clear: () => update({ needsAttention: false }),
     renderContent: () => (
       <CardFilterCheckboxGroup
         legend={t("cardFilterPopover.status")}
@@ -382,12 +385,37 @@ export function useCardFilterPanelItems({
         onChange={(selected) =>
           update({
             needsAttention: selected.includes("needsAttention"),
-            hideDownloaded: selected.includes("hideDownloaded"),
           })
         }
       />
     ),
   });
+
+  if (offersExportFilter || activeFilters.exportStatus) {
+    items.push({
+      key: "exportStatus",
+      group: "copies",
+      label: t("exportStatus.heading"),
+      summary: activeFilters.exportStatus ? t(`exportStatus.filters.${activeFilters.exportStatus}`) : null,
+      clear: () => update({ exportStatus: null }),
+      renderContent: () => (
+        <CardFilterRadioGroup<ExportStatusFilter | "any">
+          legend={t("exportStatus.heading")}
+          hidesLegend
+          name="export-status"
+          value={activeFilters.exportStatus ?? "any"}
+          onChange={(value) => update({ exportStatus: value === "any" ? null : value })}
+          options={[
+            { key: "any", label: t("cardFilters.anyValue") },
+            ...EXPORT_STATUS_FILTERS.map((option) => ({
+              key: option,
+              label: t(`exportStatus.filters.${option}`),
+            })),
+          ]}
+        />
+      ),
+    });
+  }
 
   if (openBuyGuid || activeFilters.intakeLotGuid) {
     items.push({

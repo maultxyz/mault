@@ -284,7 +284,7 @@ test("stored stats: only an unfiltered query reads the stored collection snapsho
     false,
   );
   assert.equal(
-    isUnfilteredCardsQuery({ ...unfiltered, filters: { ...EMPTY_CARD_FILTERS, hideDownloaded: true } }),
+    isUnfilteredCardsQuery({ ...unfiltered, filters: { ...EMPTY_CARD_FILTERS, exportStatus: "notExported" } }),
     false,
   );
 });

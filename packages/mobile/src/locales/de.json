@@ -37,6 +37,7 @@
     "collections": "Sammlungen",
     "scan": "Scannen",
     "sorter": "Sortierer",
+    "sets": "Sets",
     "stats": "Statistiken",
     "storage": "Lager",
     "trades": "Tausch",
@@ -385,6 +386,85 @@
   },
   "monitor": {
     "scanError": "Scanfehler"
+  },
+  "setCompletion": {
+    "title": "Set-Fortschritt",
+    "game": "Spiel",
+    "collection": "Sammlung",
+    "allCollections": "Alle Sammlungen für {{game}}",
+    "morePlaces_one": "+{{count}} weiterer Ort",
+    "morePlaces_other": "+{{count}} weitere Orte",
+    "loadFailed": "Die Sets konnten nicht geladen werden. Versuche es gleich noch einmal.",
+    "noSetsTitle": "Noch keine Sets",
+    "noSetsDescription": "Der Kartenkatalog dieses Spiels hat keine Sets in der Sprache dieser Sammlung.",
+    "noCollectionTitle": "Keine Sammlung mit Sets",
+    "noCollectionDescription": "Erstelle eine Sammlung für ein Spiel, um seine Sets zu verfolgen.",
+    "searchSets": "Sets suchen",
+    "searchCards": "Nach Name oder Nummer suchen",
+    "show": "Anzeigen",
+    "sortBy": "Sortieren nach",
+    "filters": "Filter",
+    "filtersWithCount": "Filter ({{count}})",
+    "noRarity": "Ohne Seltenheit",
+    "byRarity": "Nach Seltenheit",
+    "noMatches": "Nichts passt zu diesen Filtern",
+    "clearFilters": "Filter zurücksetzen",
+    "percent": "{{percent}} %",
+    "progress": "{{owned}} von {{total}}",
+    "copies_one": "{{count}} Kopie",
+    "copies_other": "{{count}} Kopien",
+    "shownSets_one": "{{count}} Set",
+    "shownSets_other": "{{count}} Sets",
+    "shownCards_one": "{{count}} Karte",
+    "shownCards_other": "{{count}} Karten",
+    "stats": {
+      "extraCopies": "Weitere Kopien",
+      "cost": "Kosten bis komplett",
+      "unpriced_one": "{{count}} Karte ohne Preis",
+      "unpriced_other": "{{count}} Karten ohne Preis",
+      "ownedValue": "Wert deiner Karten",
+      "wholeSet": "Ganzes Set",
+      "details": "Details",
+      "mostValuableMissing": "Wertvollste fehlende Karten",
+      "toFinish": "Noch {{price}}",
+      "copiesNeeded_one": "{{count}} fehlt",
+      "copiesNeeded_other": "{{count}} fehlen",
+      "showMissing": "Fehlende Karten anzeigen",
+      "cardsOwned": "Vorhandene Karten"
+    },
+    "goal": {
+      "label": "Zählung",
+      "single": "Je eine Karte",
+      "playset": "Playset ({{size}})"
+    },
+    "playsetOwnership": {
+      "owned": "Volles Playset",
+      "missing": "Unvollständig"
+    },
+    "cardsProgress": "{{owned}} von {{total}} Karten",
+    "status": {
+      "all": "Alle Sets",
+      "started": "Angefangen",
+      "complete": "Vollständig",
+      "notStarted": "Nicht angefangen"
+    },
+    "sort": {
+      "completion": "Am vollständigsten",
+      "name": "Name",
+      "owned": "Meiste Karten vorhanden",
+      "missing": "Wenigste fehlen"
+    },
+    "ownership": {
+      "all": "Alle Karten",
+      "owned": "Vorhanden",
+      "missing": "Fehlt"
+    },
+    "cardSort": {
+      "number": "Nummer",
+      "name": "Name",
+      "copies": "Meiste Kopien"
+    },
+    "clearSearch": "Suche leeren"
   },
   "stats": {
     "title": "Statistiken",
@@ -1486,8 +1566,8 @@
       "title": "RI-Durchgang",
       "chip_one": "RI: {{scanned}} von {{count}} Karte",
       "chip_other": "RI: {{scanned}} von {{count}} Karten",
-      "chipLabel_one": "Fortschritt des RI-Durchgangs: {{scanned}} von {{count}} Karte sortiert, noch {{missing}} offen",
-      "chipLabel_other": "Fortschritt des RI-Durchgangs: {{scanned}} von {{count}} Karten sortiert, noch {{missing}} offen",
+      "chipLabel_one": "RI: {{scanned}} von {{count}} Karte, noch {{missing}} offen",
+      "chipLabel_other": "RI: {{scanned}} von {{count}} Karten, noch {{missing}} offen",
       "range": "RI-Zeilen {{first}} bis {{last}}",
       "cards_one": "{{count}} Karte in diesem Durchgang",
       "cards_other": "{{count}} Karten in diesem Durchgang",
@@ -1742,7 +1822,11 @@
       "noBin": "Kein Fach",
       "status": "Status",
       "needsReview": "Zu prüfen",
-      "hideDownloaded": "Heruntergeladene ausblenden",
+      "exportStatus": {
+        "heading": "Bereits exportiert",
+        "exported": "Exportiert",
+        "notExported": "Nie exportiert"
+      },
       "reset": "Zurücksetzen",
       "finish": "Ausführung",
       "finishes": {
@@ -2017,6 +2101,9 @@
     "remaining_other": "Noch {{count}} Karten zu prüfen",
     "layoutGrid": "Raster",
     "layoutOneByOne": "Einzeln",
+    "layoutSwipe": "Wischen",
+    "fix": "Korrigieren",
+    "swipeHint": "Wische nach rechts, wenn es stimmt, nach links zum Korrigieren.",
     "acceptAll_one": "{{count}} Karte bestätigen",
     "acceptAll_other": "Diese {{count}} bestätigen",
     "acceptAllConfirmTitle_one": "{{count}} Karte bestätigen?",
@@ -2062,6 +2149,8 @@
       "cardKingdomBuylist": "Auf der Card-Kingdom-Ankaufsliste",
       "cardKingdomBuylistPrice": "Card-Kingdom-Ankaufspreis (USD)",
       "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
+      "missingFromSet": "Fehlt im eigenen Set",
+      "missingFromPlayset": "Fehlt im eigenen Playset",
       "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)",
       "binPrintingCopies": "Kopien im Behälter mit gleichem Druck",
       "binNameCopies": "Kopien im Behälter mit gleichem Namen",
@@ -3327,7 +3416,7 @@
       "emptyDescription": "Bei jeder Änderung der Kalibrierung wird eine Version gespeichert.",
       "loadFailed": "Der Verlauf konnte nicht geladen werden",
       "revert": "Diese Werte wiederherstellen",
-      "revertLabel": "{{part}} vom {{date}} wiederherstellen",
+      "revertLabel": "Diese Werte wiederherstellen: {{part}}, {{date}}",
       "revertTitle": "Diese Werte wiederherstellen?",
       "revertDescription": "{{part}} wird auf den Stand vom {{date}} zurückgesetzt. Ein verbundener Sortierer wird sofort aktualisiert.",
       "reverted": "Kalibrierung wiederhergestellt",
@@ -5520,6 +5609,10 @@
       "editionMarker": "Editionsmarkierung",
       "setCodeAndRegulationMark": "Set-Code und Regulierungszeichen",
       "firstEditionStamp": "1st-Edition-Stempel",
+      "firstEditionTrainerStamp": "1st-Edition-Stempel (Trainer)",
+      "firstEditionEnergyStamp": "1st-Edition-Stempel (Energie)",
+      "yugiohEditionBelowArt": "Yu-Gi-Oh-Auflage (unter dem Bild)",
+      "yugiohEditionBottom": "Yu-Gi-Oh-Auflage (unterer Rand)",
       "foilMarker": "Foil-Stern"
     },
     "ocrFields": {
@@ -6089,6 +6182,8 @@
         "empty": "Noch keine Imitationssitzungen",
         "entryLabel": "{{admin}} → {{target}}",
         "startedAndEnded": "Gestartet {{started}}, beendet {{ended}}",
+        "viewOnly": "Nur ansehen",
+        "canEdit": "Darf bearbeiten",
         "startedOnly": "Gestartet {{started}}",
         "active": "Aktiv"
       }
@@ -6690,7 +6785,7 @@
       "reportedOn": "Gemeldet",
       "resolvedOn": "Erledigt",
       "resolve": "Als erledigt markieren",
-      "resolveFor": "Meldung über {{name}} als erledigt markieren",
+      "resolveFor": "Als erledigt markieren: {{name}}",
       "resolved": "Meldung als erledigt markiert",
       "resolveFailed": "Meldung konnte nicht als erledigt markiert werden",
       "reasons": {
@@ -6728,7 +6823,19 @@
       "usersLoadFailed": "Die Benutzer dieser Organisation konnten nicht geladen werden.",
       "platform": "Plattform",
       "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen",
-      "users": "Nutzer"
+      "users": "Nutzer",
+      "filter": {
+        "all": "Alle",
+        "sandboxes": "Sandboxes"
+      },
+      "sandbox": {
+        "ready": "Sandbox",
+        "copying": "Sandbox, Karten werden kopiert",
+        "empty": "Noch keine Sandboxes",
+        "copyFailed": "Sandbox, Kopieren fehlgeschlagen",
+        "deleting": "Sandbox, wird gelöscht",
+        "deleteFailed": "Sandbox, Löschen fehlgeschlagen"
+      }
     },
     "appSettings": {
       "restoreDefaults": "Standardwerte wiederherstellen",
@@ -7424,6 +7531,12 @@
       "cardsToPick_one": "{{formattedCount}} Karte zu picken",
       "cardsToPick_other": "{{formattedCount}} Karten zu picken",
       "unavailable": "Zeigt Verkäufe und Bestellungen, wenn du Kaufen und Verkaufen nutzt."
+    },
+    "scanTotal": {
+      "title": "Gescannte Karten",
+      "caption": "insgesamt",
+      "count_one": "{{formattedCount}} Karte gescannt",
+      "count_other": "{{formattedCount}} Karten gescannt"
     },
     "scanner": {
       "title": "Scannen",
@@ -8137,7 +8250,7 @@
         "picked": "Gepickt",
         "markPicked": "{{name}} aus {{spot}} als gepickt markieren",
         "cantFind": "Nicht gefunden",
-        "cantFindCard": "{{name}} nicht gefunden",
+        "cantFindCard": "Nicht gefunden: {{name}}",
         "allPicked": "Alle Karten sind gepickt. Schließe den Pick ab, um sie aus dem Bestand zu nehmen.",
         "stopProgress": "{{picked}}/{{total}}",
         "scanToPick": "Karten zum Picken scannen",
@@ -8379,12 +8492,12 @@
       "releasedGroup_other": "{{count}} Reservierungen von {{name}} freigegeben",
       "customerHint": "Zeigt Kontaktdaten und weitere Aktionen",
       "cardHint": "Öffnet die Aktionen für diese Karte",
-      "createPickFor_one": "Pickliste für 1 Karte erstellen, die für {{name}} zurückgelegt ist",
-      "createPickFor_other": "Pickliste für {{count}} Karten erstellen, die für {{name}} zurückgelegt sind",
-      "pickedUpGroupFor_one": "1 Karte als von {{name}} abgeholt markieren",
-      "pickedUpGroupFor_other": "{{count}} Karten als von {{name}} abgeholt markieren",
-      "releaseGroupFor_one": "Reservierung von {{name}} freigeben",
-      "releaseGroupFor_other": "Alle {{count}} Reservierungen von {{name}} freigeben",
+      "createPickFor_one": "Pickliste erstellen: {{name}}",
+      "createPickFor_other": "Pickliste erstellen ({{count}}): {{name}}",
+      "pickedUpGroupFor_one": "Abgeholt: {{name}}",
+      "pickedUpGroupFor_other": "Abgeholt ({{count}}): {{name}}",
+      "releaseGroupFor_one": "Freigeben: {{name}}",
+      "releaseGroupFor_other": "Alle freigeben ({{count}}): {{name}}",
       "stages": {
         "readyForPickup": "Abholbereit",
         "beingPicked": "Wird kommissioniert",
@@ -8431,8 +8544,8 @@
         "button": "Wieder öffnen",
         "group_one": "Wieder öffnen",
         "group_other": "Alle wieder öffnen ({{count}})",
-        "groupFor_one": "Die Reservierung von {{name}} wieder öffnen",
-        "groupFor_other": "Alle {{count}} Reservierungen von {{name}} wieder öffnen",
+        "groupFor_one": "Wieder öffnen: {{name}}",
+        "groupFor_other": "Alle wieder öffnen ({{count}}): {{name}}",
         "card": "Die Reservierung von {{card}} wieder öffnen",
         "confirmTitle_one": "Die Reservierung von {{name}} wieder öffnen?",
         "confirmTitle_other": "{{count}} Reservierungen von {{name}} wieder öffnen?",
@@ -9023,11 +9136,11 @@
         "description": "Nächtliche Änderungen über deiner Warngrenze. Der alte Preis bleibt, bis du entscheidest.",
         "empty": "Keine Preisänderungen warten auf dich.",
         "approve": "Genehmigen",
-        "approveCard": "Neuen Preis von {{name}} genehmigen",
+        "approveCard": "Genehmigen: {{name}}",
         "approveAll_one": "{{count}} genehmigen",
         "approveAll_other": "Alle {{count}} genehmigen",
         "keep": "Preis behalten",
-        "keepCard": "Aktuellen Preis von {{name}} als Festpreis behalten",
+        "keepCard": "Preis behalten: {{name}}",
         "done": {
           "approve_one": "{{count}} neuer Preis genehmigt",
           "approve_other": "{{count}} neue Preise genehmigt",
@@ -9171,6 +9284,7 @@
         "foil": "Foil oder nicht. Ja/Nein, Foil/Normal und Ähnliches funktioniert.",
         "language": "Kartensprache, etwa Englisch oder EN.",
         "tcgplayerId": "TCGplayer-Produkt-ID. Zieht genau diese Version.",
+        "tcgplayerSkuId": "TCGplayer-SkuId. Zieht genau diese Version, Ausführung und Kartenzustand.",
         "cardmarketId": "Cardmarket-Produkt-ID. Zieht genau diese Version.",
         "unitPrice": "Verkaufspreis pro Karte, für den Umsatz."
       },
@@ -9224,6 +9338,7 @@
         "foil": "Foil",
         "language": "Sprache",
         "tcgplayerId": "TCGplayer-ID",
+        "tcgplayerSkuId": "TCGplayer-SKU",
         "cardmarketId": "Cardmarket-ID",
         "unitPrice": "Einzelpreis"
       },
@@ -9617,7 +9732,6 @@
       "unmatched": "Nicht erkannt",
       "bin": "Fach {{number}}",
       "lowConfidence": "Treffer prüfen",
-      "open": "{{name}} öffnen",
       "lastCard": "Letzte Karte: {{name}}"
     },
     "pages": {
@@ -10159,7 +10273,9 @@
       "scanPhotoZip": "Foto-ZIP {{name}} wird erstellt",
       "csvImport": "Karten werden in {{name}} importiert",
       "reprice": "Karten werden neu bepreist",
-      "repriceUndo": "Neubepreisung wird rückgängig gemacht"
+      "repriceUndo": "Neubepreisung wird rückgängig gemacht",
+      "sandboxCopy": "{{name}} wird kopiert",
+      "sandboxDelete": "{{name}} wird gelöscht"
     },
     "running": {
       "intakeAccept": "Wareneingang für {{name}} wird abgeschlossen: {{percent}} %",
@@ -10178,7 +10294,9 @@
       "scanPhotoZip": "Foto-ZIP wird erstellt: {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
-      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %",
+      "sandboxCopy": "{{name}} wird kopiert: {{percent}} %",
+      "sandboxDelete": "{{name}} wird gelöscht: {{percent}} %"
     },
     "status": {
       "intakeAccept": "Wird abgeschlossen: {{percent}} %",
@@ -10197,7 +10315,9 @@
       "scanPhotoZip": "ZIP {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
-      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %",
+      "sandboxCopy": "Kopiert {{percent}} %",
+      "sandboxDelete": "Löscht {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Der Einkaufspreis jeder Karte wird gesetzt und die Karten kommen in den Bestand.",
@@ -10216,7 +10336,9 @@
       "scanPhotoZip": "Die Scan-Fotos der ausgewählten Karten werden gesammelt. Du kannst weiterarbeiten.",
       "csvImport": "Die Karten aus deinem Import werden hinzugefügt.",
       "reprice": "Deine Preisregeln werden auf jede Karte angewendet.",
-      "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt."
+      "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt.",
+      "sandboxCopy": "Karten und Fotos werden in die Sandbox kopiert. Du kannst sie schon öffnen.",
+      "sandboxDelete": "Die Sandbox wird mit allem darin gelöscht."
     },
     "finished": {
       "intakeAccept": "Wareneingang für {{name}} abgeschlossen",
@@ -10235,7 +10357,9 @@
       "scanPhotoZip": "Foto-ZIP {{name}} ist fertig",
       "csvImport": "Karten in {{name}} importiert",
       "reprice": "Neubepreisung fertig",
-      "repriceUndo": "Neubepreisung rückgängig gemacht"
+      "repriceUndo": "Neubepreisung rückgängig gemacht",
+      "sandboxCopy": "Die Kopie von {{name}} ist fertig",
+      "sandboxDelete": "{{name}} ist gelöscht"
     },
     "tray": {
       "waiting": "Wartet, bis es an der Reihe ist",
@@ -10320,7 +10444,7 @@
       "description": "Karten, die hier am meisten gesucht werden. Füge hinzu, was du anbieten kannst.",
       "inOffer": "In deinem Angebot: {{count}}",
       "addToOffer": "Zum Angebot",
-      "addToOfferNamed": "{{name}} zu deinem Angebot hinzufügen",
+      "addToOfferNamed": "Zum Angebot: {{name}}",
       "addedToOffer": "{{name}} zu deinem Angebot hinzugefügt",
       "tapDescription": "Tippe auf die Karten, die du hast, um sie anzubieten.",
       "removedFromOffer": "{{name}} aus deinem Angebot entfernt"
@@ -10405,6 +10529,9 @@
   },
   "scanPile": {
     "title": "Stapel",
+    "export": "Stapel exportieren",
+    "exportMissing_one": "{{count}} Karte ist nicht mehr im Katalog und wurde ausgelassen.",
+    "exportMissing_other": "{{count}} Karten sind nicht mehr im Katalog und wurden ausgelassen.",
     "finish": "Veredelung",
     "finishButton": "Veredelung: {{finish}}",
     "nonFoil": "Nicht-Foil",
@@ -10432,11 +10559,14 @@
     "groupTitle_other": "{{game}} · {{language}} ({{count}} Karten)",
     "chooseCollection": "Sammlung wählen",
     "noMatchingCollections": "Noch keine Sammlung für dieses Spiel und diese Sprache.",
-    "newCollectionFor": "Neue Sammlung ({{language}})",
+    "newCollection": "Neue Sammlung",
     "newCollectionName": "{{game}} {{language}}",
-    "severalGroupsTitle_one": "Dieser Stapel enthält Karten in {{count}} Sprache",
-    "severalGroupsTitle_other": "Dieser Stapel enthält Karten in {{count}} Sprachen",
-    "severalGroupsDescription": "Wähle für jede Sprache eine Sammlung oder erstelle eine aus der Liste.",
+    "mixedPile": {
+      "severalGames": "Dieser Stapel enthält Karten aus {{gameCount}} Spielen",
+      "severalLanguages": "Dieser Stapel enthält Karten in {{languageCount}} Sprachen",
+      "severalGamesAndLanguages": "Dieser Stapel enthält Karten aus {{gameCount}} Spielen in {{languageCount}} Sprachen"
+    },
+    "severalGroupsDescription": "Wähle für jede Gruppe eine Sammlung. Gruppen ohne Sammlung bleiben im Stapel.",
     "file_one": "{{count}} Karte ablegen",
     "file_other": "{{count}} Karten ablegen",
     "filingProgress": "{{filed}} von {{total}} abgelegt",
@@ -10446,15 +10576,22 @@
     "filedPartialTitle_other": "{{count}} Karten abgelegt",
     "stopReasons": {
       "scanLimit": "Du hast das heutige Scanlimit erreicht. Die restlichen Karten bleiben im Stapel.",
-      "locked": "Jemand anderes scannt gerade in diese Sammlung. Die restlichen Karten bleiben im Stapel, versuche es später noch einmal.",
+      "locked": "Jemand anderes scannt gerade in eine gewählte Sammlung. Ihre Karten bleiben im Stapel, versuche es später noch einmal.",
       "storageUnavailable": "Dieser Lagerort kann nicht verwendet werden. Wähle einen anderen und versuche es noch einmal.",
-      "collectionUnavailable": "Wähle für jede Sprache eine Sammlung und versuche es dann noch einmal.",
+      "collectionUnavailable": "Die anderen Karten bleiben im Stapel, bis du eine Sammlung für sie wählst.",
       "failed": "Einige Karten konnten nicht abgelegt werden. Sie bleiben im Stapel, versuche es noch einmal."
     },
     "removed": "{{name}} aus dem Stapel entfernt",
     "undo": "Rückgängig",
     "remove": "Aus dem Stapel entfernen",
     "swapDescription": "Wähle die richtige Karte oder entferne sie aus dem Stapel.",
+    "deletePile": "Pile löschen",
+    "deletePileConfirmTitle": "Gesamte Pile löschen?",
+    "deletePileConfirmDescription": "Dies entfernt alle {{count}} Karte(n) aus der Pile. Dies kann nicht rückgängig gemacht werden.",
+    "deletePileCancel": "Abbrechen",
+    "deletePileDelete": "Löschen ({{countdown}})",
+    "deletePileDeleteReady": "Löschen",
+    "deleted": "Stapel gelöscht",
     "noAlternatives": "Keine weiteren Treffer für diese Karte.",
     "addBatchCards_one": "{{count}} Karte zum Stapel hinzufügen",
     "addBatchCards_other": "{{count}} Karten zum Stapel hinzufügen",

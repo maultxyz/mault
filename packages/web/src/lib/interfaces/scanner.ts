@@ -11,6 +11,7 @@ import type {
   ScanSessionSummary,
   OcrRegionReadouts,
   BinFillLevel,
+  CardStatsAggregate,
 } from "@magic-vault/shared";
 import type { CAMERA_IMAGE_CONTROL_KEYS } from "@/lib/constants/scanner";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
@@ -322,6 +323,7 @@ export type AddScanToPile = (
 
 export interface ScanPileStoreState {
   scope: ScanPileScope | null;
+  languagesByGameKey?: Record<string, string>;
   cards: ScanPileCard[];
 }
 
@@ -337,6 +339,7 @@ export interface ScanPileState {
   game: ScanPileGame | null;
   cards: ScanPileCard[];
   setScope: (scope: ScanPileScope) => void;
+  setGame: (gameKey: string) => void;
   add: (card: ScanPileCard) => void;
   replace: (scanId: string, patch: Partial<ScanPileCard>) => void;
   remove: (scanIds: readonly string[]) => ScanPileCard[];
@@ -363,6 +366,7 @@ export interface ScanPileFilingState {
   storageLocations: ScanPileStorageLocation[];
   setCollectionGuid: (gameKey: string, lang: string, collectionGuid: string) => void;
   setStorageLocationGuid: (storageLocationGuid: string | null) => void;
+  readyCardCount: number;
   canFile: boolean;
   progress: ScanPileFilingProgress | null;
   file: () => Promise<ScanPileFilingResult>;
@@ -372,6 +376,7 @@ export interface SessionScanEntry {
   scanId: string;
   scannedAt: number;
   collectionGuid: string | null;
+  gameKey?: string;
   card: PlayingCardWithDistance | null;
   binNumber?: number;
   capturedImageUrl?: string;
@@ -916,6 +921,13 @@ export interface ScanStats {
   foilCount: number;
   nonFoilCount: number;
 }
+
+export type CardFacetStats = Pick<
+  ScanStats,
+  "rarities" | "colors" | "foilTypes" | "conditions" | "languages" | "foilCount" | "nonFoilCount"
+>;
+
+export type CardFacetAggregate = Pick<CardStatsAggregate, keyof CardFacetStats>;
 
 export interface BinCardCounts {
   counts: Map<number, number>;
@@ -1979,6 +1991,11 @@ export interface MobileScanPileTargetSheetProps {
   onOpenChange: (open: boolean) => void;
   scanPile: ScanPileState;
   onOpenPile: () => void;
+}
+
+export interface ScanPileExportMenuProps {
+  cards: ScanPileCard[];
+  disabled: boolean;
 }
 
 export interface MobileScanPileBarProps {

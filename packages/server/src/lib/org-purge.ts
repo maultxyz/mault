@@ -24,6 +24,8 @@ import {
   collectionCards,
   collections,
   orgCardStats,
+  orgCardStatsDirty,
+  orgDailyScanUsage,
   deviceAlerts,
   devices,
   feederConfigs,
@@ -36,6 +38,9 @@ import {
   lookingForCards,
   shareLinks,
   intakeLots,
+  importTemplates,
+  presetWorkflows,
+  presetWorkflowSteps,
   bulkJobNotices,
   bulkJobs,
   moduleConfigs,
@@ -52,6 +57,7 @@ import {
   manapoolConnections,
   marketplaceStockRemovals,
   priceSyncFollowUps,
+  sandboxOrganizations,
   orgMarketplaces,
   unmatchedCards,
   notificationRules,
@@ -217,7 +223,12 @@ export async function purgeOrgData(
   `);
   await tx.delete(collections).where(eq(collections.orgId, orgId));
   await tx.delete(orgCardStats).where(eq(orgCardStats.orgId, orgId));
+  await tx.delete(orgCardStatsDirty).where(eq(orgCardStatsDirty.orgId, orgId));
+  await tx.delete(orgDailyScanUsage).where(eq(orgDailyScanUsage.orgId, orgId));
 
+  await tx.delete(presetWorkflowSteps).where(eq(presetWorkflowSteps.orgId, orgId));
+  await tx.delete(presetWorkflows).where(eq(presetWorkflows.orgId, orgId));
+  await tx.delete(importTemplates).where(eq(importTemplates.orgId, orgId));
   await tx.delete(bins).where(eq(bins.orgId, orgId));
   await tx.delete(binSets).where(eq(binSets.orgId, orgId));
 
@@ -233,31 +244,32 @@ export async function purgeOrgData(
   await tx.delete(orgSettings).where(eq(orgSettings.orgId, orgId));
 }
 
-export async function purgeOrgServerData(orgId: string): Promise<void> {
-  await db.delete(orgBilling).where(eq(orgBilling.orgId, orgId));
-  await db.delete(deviceAlerts).where(eq(deviceAlerts.orgId, orgId));
-  await db
+export async function purgeOrgServerData(orgId: string, tx: Transaction | typeof db = db): Promise<void> {
+  await tx.delete(orgBilling).where(eq(orgBilling.orgId, orgId));
+  await tx.delete(deviceAlerts).where(eq(deviceAlerts.orgId, orgId));
+  await tx
     .delete(orgInventorySnapshots)
     .where(eq(orgInventorySnapshots.orgId, orgId));
-  await db
+  await tx
     .delete(collectionValueSnapshots)
     .where(eq(collectionValueSnapshots.orgId, orgId));
-  await db
+  await tx
     .delete(selfHostedDailyScanStats)
     .where(eq(selfHostedDailyScanStats.orgId, orgId));
-  await db
+  await tx
     .delete(statsSyncConnections)
     .where(eq(statsSyncConnections.orgId, orgId));
-  await db
+  await tx
     .delete(manapoolConnections)
     .where(eq(manapoolConnections.orgId, orgId));
-  await db.delete(marketplaceStockRemovals).where(eq(marketplaceStockRemovals.orgId, orgId));
-  await db.delete(orgMarketplaces).where(eq(orgMarketplaces.orgId, orgId));
-  await db.delete(autoRepriceAlertViews).where(eq(autoRepriceAlertViews.orgId, orgId));
-  await db.delete(bulkJobNotices).where(eq(bulkJobNotices.orgId, orgId));
-  await db.delete(priceSyncFollowUps).where(eq(priceSyncFollowUps.orgId, orgId));
-  await db.delete(cardPriceWatches).where(eq(cardPriceWatches.orgId, orgId));
-  await purgeOrgContentReports(orgId);
+  await tx.delete(marketplaceStockRemovals).where(eq(marketplaceStockRemovals.orgId, orgId));
+  await tx.delete(orgMarketplaces).where(eq(orgMarketplaces.orgId, orgId));
+  await tx.delete(autoRepriceAlertViews).where(eq(autoRepriceAlertViews.orgId, orgId));
+  await tx.delete(bulkJobNotices).where(eq(bulkJobNotices.orgId, orgId));
+  await tx.delete(priceSyncFollowUps).where(eq(priceSyncFollowUps.orgId, orgId));
+  await tx.delete(cardPriceWatches).where(eq(cardPriceWatches.orgId, orgId));
+  await tx.delete(sandboxOrganizations).where(eq(sandboxOrganizations.orgId, orgId));
+  await purgeOrgContentReports(orgId, tx);
   forgetDiscordGuildOrgs();
   forgetLeaderboardOptIns();
 }

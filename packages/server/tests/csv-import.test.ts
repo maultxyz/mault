@@ -469,4 +469,30 @@ describe("product ids on order lines", () => {
     assert.equal(skipped, 1);
     assert.deepEqual(lines.map(({ tcgplayerProductId, quantity }) => [tcgplayerProductId, quantity]), [[245678, 3]]);
   });
+
+  it("reads the finish from a condition such as Near Mint Holofoil", () => {
+    const text = "Name,Condition\nA,Near Mint Holofoil\nB,Near Mint Foil\nC,Near Mint\nD,Near Mint Non-Foil";
+    const table = parseCsvTable(text);
+    const { orders } = composeCsvOrders(table.rows, inferCsvMapping("orders", table.headers));
+    const expected = [true, true, null, false];
+    assert.deepEqual(orders[0].lines.map(({ isFoil }) => isFoil), expected);
+    assert.deepEqual(parseOrderImport(text).lines.map(({ isFoil }) => isFoil), expected);
+  });
+
+  it("reads SKUs from a TCGplayer pull sheet and leaves its footer out", () => {
+    const text = [
+      "Product Line,Product Name,Condition,Number,Set,Rarity,Quantity,Main Photo URL,Set Release Date,SkuId,Order Quantity",
+      '"Pokemon","Deoxys - 032/086","Near Mint Reverse Holofoil","032/086","ME04: Chaos Rising","Uncommon","1","","05/22/2026 00:00:00","9283297","A-1:1"',
+      '"Pokemon","Deoxys - 032/086","Near Mint","032/086","ME04: Chaos Rising","Uncommon","2","","05/22/2026 00:00:00","9283292","A-1:2"',
+      "Orders Contained in Pull Sheet:,A-1|A-2",
+    ].join("\n");
+    const table = parseCsvTable(text);
+    const { orders } = composeCsvOrders(table.rows, inferCsvMapping("orders", table.headers));
+    const expected = [["Deoxys", 9283297, 1], ["Deoxys", 9283292, 2]];
+    const summary = (lines: { name: string; tcgplayerSkuId?: number | null; quantity: number }[]) =>
+      lines.map(({ name, tcgplayerSkuId, quantity }) => [name, tcgplayerSkuId, quantity]);
+    assert.equal(orders.length, 1);
+    assert.deepEqual(summary(orders[0].lines), expected);
+    assert.deepEqual(summary(parseOrderImport(text).lines), expected);
+  });
 });

@@ -6,6 +6,7 @@ import {
 import { Hono } from "hono";
 import { authReadQuery } from "../../db";
 import { loadBillingOverview } from "../../lib/billing-overview";
+import { hasUnlimitedCollections } from "../../lib/collection-limit";
 import { loadMemberSeats, memberLimitForPlan } from "../../lib/member-seat-limit";
 import { loadOrganizationMembershipUsage } from "../../lib/organization-membership-limit";
 import {
@@ -91,7 +92,7 @@ export const getBillingRoute = new Hono<AppEnv>().get(
           : {}),
         maxNotificationRules: planLimit(plan, "notificationRules"),
         notificationRuleCount: overview.notificationRuleCount,
-        maxCollections: planLimit(plan, "collections"),
+        maxCollections: hasUnlimitedCollections(isStaff) ? null : planLimit(plan, "collections"),
         collectionCount: overview.collectionCount,
         chaosSort: planHasFeature(plan, "chaosSort"),
         ...(isFeatureEnabled("orderSort", { orgId, isStaff })

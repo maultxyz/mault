@@ -127,6 +127,24 @@ export function exactSkuRow(
   return row && row[TCGPLAYER_SKU_CONDITION_COLUMNS[target.condition]] != null ? row : null;
 }
 
+export function entrySkuId(
+  pricing: TcgplayerPricing,
+  entry: GroupedEntry,
+  skuRows: TcgplayerSkuRow[],
+): number | null {
+  const skuIds = skuTargetsFor(pricing, entry).flatMap((target) => {
+    const row = exactSkuRow(
+      target,
+      skuRows.filter(
+        ({ productId, language }) =>
+          productId === target.productId && language === target.languageCode,
+      ),
+    );
+    return row ? [row[TCGPLAYER_SKU_CONDITION_COLUMNS[target.condition]]] : [];
+  });
+  return skuIds.length === 1 ? skuIds[0] : null;
+}
+
 export async function resolveTcgplayerSkus(
   gameKey: string | undefined,
   entries: GroupedEntry[],

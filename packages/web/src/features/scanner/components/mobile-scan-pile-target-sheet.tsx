@@ -1,11 +1,12 @@
 import { MobileListRow } from "@/components/mobile-list-row";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { gameLanguagesQueryOptions, gamesQueryOptions } from "@/features/games/api/games";
+import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { MobileScanOptionSheet } from "@/features/scanner/components/mobile-scan-option-sheet";
 import { MOBILE_LIST_CLASS } from "@/lib/constants/nav";
 import { EMPTY_LANGUAGES } from "@/lib/constants/languages";
 import type { MobileScanPileTargetSheetProps } from "@/lib/interfaces/scanner";
-import { CARD_SEARCH_ALL_LANGUAGES, LANGUAGE_LABELS, defaultCatalogLangOf } from "@magic-vault/shared";
+import { CARD_SEARCH_ALL_LANGUAGES, LANGUAGE_LABELS, sessionFoilTypeForGame } from "@magic-vault/shared";
 import { IconCards, IconDeviceGamepad2, IconLanguage } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -17,7 +18,13 @@ export function MobileScanPileTargetSheet({ open, onOpenChange, scanPile, onOpen
   const [languagesOpen, setLanguagesOpen] = useState(false);
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const { data: languages = EMPTY_LANGUAGES } = useQuery(gameLanguagesQueryOptions(scanPile.game?.guid));
+  const { forceFoilType, setForceFoilType } = useScannedCards();
   const scope = scanPile.scope;
+  const chooseGame = (gameKey: string) => {
+    const foilTypes = games.find((game) => game.key === gameKey)?.foilTypes ?? [];
+    setForceFoilType(sessionFoilTypeForGame(forceFoilType, foilTypes));
+    scanPile.setGame(gameKey);
+  };
   const languageLabel = (lang: string) =>
     lang === CARD_SEARCH_ALL_LANGUAGES ? t("scanPile.allLanguages") : (LANGUAGE_LABELS[lang] ?? lang);
   const reopenAfter = (setOpen: (open: boolean) => void) => (isOpen: boolean) => {
@@ -76,7 +83,7 @@ export function MobileScanPileTargetSheet({ open, onOpenChange, scanPile, onOpen
         title={t("scanPile.chooseGame")}
         options={games.filter((game) => game.isActive).map((game) => ({ value: game.key, label: game.name }))}
         selectedValue={scope?.gameKey}
-        onSelect={(gameKey) => scanPile.setScope({ gameKey, lang: defaultCatalogLangOf(gameKey) })}
+        onSelect={chooseGame}
       />
       <MobileScanOptionSheet
         open={languagesOpen}

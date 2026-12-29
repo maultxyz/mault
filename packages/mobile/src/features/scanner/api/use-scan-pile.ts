@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
   CARD_SEARCH_ALL_LANGUAGES,
   defaultCatalogLangOf,
+  scanPileLanguageForGame,
   type ScanPileCard,
   type ScanPileScope,
 } from "@magic-vault/shared";
@@ -11,6 +12,7 @@ import { gamesQueryOptions } from "@/features/games/api/games";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import {
   addScanPileCard,
+  clearScanPile,
   deleteUnusedScanPileImages,
   readScanPile,
   removeScanPileCards,
@@ -58,6 +60,14 @@ export function useScanPile(): ScanPileState {
     },
     [ownerKey],
   );
+  const setGame = useCallback(
+    (gameKey: string) => {
+      if (scope?.gameKey === gameKey) return;
+      if (scope) setScope(scope);
+      setScope({ gameKey, lang: scanPileLanguageForGame(gameKey, pile.languagesByGameKey) });
+    },
+    [pile.languagesByGameKey, scope, setScope],
+  );
   const add = useCallback(
     (card: ScanPileCard) => {
       if (ownerKey) addScanPileCard(ownerKey, card);
@@ -86,6 +96,11 @@ export function useScanPile(): ScanPileState {
     },
     [ownerKey],
   );
+  const clear = useCallback(() => {
+    if (ownerKey) {
+      clearScanPile(ownerKey);
+    }
+  }, [ownerKey]);
 
   return {
     isEnabled: billing?.featureFlags?.scanPile === true && ownerKey != null,
@@ -94,9 +109,11 @@ export function useScanPile(): ScanPileState {
     game,
     cards: pile.cards,
     setScope,
+    setGame,
     add,
     replace,
     remove,
     restore,
+    clear,
   };
 }

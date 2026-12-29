@@ -9,7 +9,6 @@ import {
   binSetMode,
   CARD_CONDITIONS,
   CARD_SEARCH_ALL_LANGUAGES,
-  defaultCatalogLangOf,
   LANGUAGE_LABELS,
   matchLanguageOptionValues,
   matchLanguagesSummary,
@@ -20,6 +19,7 @@ import {
   type IntakeLot,
   listScannerControlActions,
   scanPanelAlternatives,
+  sessionFoilTypeForGame,
   summarizeScanSession,
   type PlayingCardWithDistance,
   storesEmptiedBinCards,
@@ -578,7 +578,7 @@ export default function ScanScreen() {
     const card = entry.card;
     if (!card) return undefined;
     if (entry.collectionGuid && entry.saveState === "saved") return () => openCardDetail(entry);
-    const gameKey = card.gameKey ?? (inPile ? scanPile.scope?.gameKey : collection?.game?.key);
+    const gameKey = card.gameKey ?? entry.gameKey ?? (inPile ? scanPile.scope?.gameKey : collection?.game?.key);
     if (!gameKey) return undefined;
     return () => {
       holdHandScanWhileAway();
@@ -1039,6 +1039,7 @@ export default function ScanScreen() {
             isActive={cameraMounted && appState === "active"}
             outputs={[photoOutput, ...(liveFrameOutput ? [liveFrameOutput] : []), ...scannerQr.outputs]}
             resizeMode="cover"
+            orientationSource="interface"
             zoom={cameraTuning.appliedZoom}
             enableNativeTapToFocusGesture={!cameraTuning.isFocusLocked}
             onStarted={() => {
@@ -1136,7 +1137,7 @@ export default function ScanScreen() {
             {(collection || inPile) && !session.removal.isEnabled ? (
               <CameraSessionChip
                 label={session.scanCondition}
-                accessibilityLabel={`${t("scan.options.condition")}: ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
+                accessibilityLabel={`${t("scan.options.condition")}: ${session.scanCondition}, ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
                 onPress={() => setConditionPickerOpen(true)}
               />
             ) : null}
@@ -1550,7 +1551,13 @@ export default function ScanScreen() {
         selected={scanPile.scope ? [scanPile.scope.gameKey] : []}
         onSelect={(gameKey) => {
           setPileGamePickerOpen(false);
-          scanPile.setScope({ gameKey, lang: defaultCatalogLangOf(gameKey) });
+          session.setForcedFoilType(
+            sessionFoilTypeForGame(
+              session.forcedFoilType,
+              games.find((game) => game.key === gameKey)?.foilTypes ?? [],
+            ),
+          );
+          scanPile.setGame(gameKey);
         }}
         onClose={() => setPileGamePickerOpen(false)}
       />

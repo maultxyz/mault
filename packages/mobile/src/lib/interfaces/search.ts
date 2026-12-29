@@ -42,6 +42,10 @@ export type AddCardTargetRouteParams = {
   addToLocation?: string;
 };
 
+export interface CatalogCardViewProps {
+  isSheet?: boolean;
+}
+
 export type CatalogCardRouteParams = AddCardTargetRouteParams & {
   id: string;
   gameKey: string;

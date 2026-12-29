@@ -64,3 +64,5 @@ __pycache__/
 
 # Impeccable motion and design review captures
 **/.impeccable/review/
+package-lock.json
+*.sc.lock

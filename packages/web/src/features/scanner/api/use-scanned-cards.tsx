@@ -173,7 +173,9 @@ import { showScanGiftReveal } from "@/features/scanner/lib/scan-gift-reveal-stor
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useHandScanBins } from "@/features/scanner/lib/hand-scan";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useYugiohEditionDetection } from "@/features/scanner/api/use-yugioh-edition-detection";
 import { COLLECTION_COPY_RULES_FLAG } from "@/lib/constants/bins";
+import { SET_COMPLETION_FLAG } from "@/lib/constants/set-completion";
 
 const ScannedCardsContext = createContext<ScannedCardsContextValue | null>(
   null,
@@ -285,6 +287,8 @@ export function ScannedCardsProvider({
   const isFoilStarDetectionEnabledRef = useRef(false);
   isFoilStarDetectionEnabledRef.current =
     orgSettings?.foilStarDetectionEnabled ?? false;
+  const isYugiohEditionDetectionEnabledRef = useRef(false);
+  isYugiohEditionDetectionEnabledRef.current = useYugiohEditionDetection();
 
   useEffect(() => {
     locksRef.current = locks;
@@ -395,6 +399,7 @@ export function ScannedCardsProvider({
   const [orderSortContents, setOrderSortContents] = useState<BinContentCard[]>([]);
   const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
   const isCollectionCopyRulesEnabled = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
+  const isSetCompletionEnabled = useFeatureFlag(SET_COMPLETION_FLAG);
   const [ignoreIrSensors] = useIgnoreIrSensors();
   const [handScanBins] = useHandScanBins();
   const handScanBinsRef = useRef(handScanBins);
@@ -852,7 +857,7 @@ export function ScannedCardsProvider({
   }, [activeCollection?.guid, needsBinContents, binContentsWindowsKey]);
 
   const needsCollectionCopies =
-    isCollectionCopyRulesEnabled && usesCollectionCopyRules(binConfigs);
+    (isCollectionCopyRulesEnabled || isSetCompletionEnabled) && usesCollectionCopyRules(binConfigs);
 
   useEffect(() => {
     collectionCopiesRef.current = null;
@@ -882,6 +887,7 @@ export function ScannedCardsProvider({
       gameKey: collection.game?.key,
       isLightingFoilDetectionEnabled: isFoilLightingCheckEnabledRef.current,
       isFoilStarDetectionEnabled: isFoilStarDetectionEnabledRef.current,
+      isYugiohEditionDetectionEnabled: isYugiohEditionDetectionEnabledRef.current,
       sessionFoilType: scanSettingsRef.current.foilType,
       foilDetection: details?.diagnostics.foilDetection,
       fallbackFoilTypes: collection.game?.foilTypes ?? [],
@@ -929,6 +935,7 @@ export function ScannedCardsProvider({
             routingContext,
           ),
         ),
+        isYugiohEditionDetectionEnabledRef.current,
       );
       if (!bin) return null;
       let deferredNextFeed: (() => Promise<void>) | null = null;

@@ -176,7 +176,7 @@ function PublicCardDetailContent({
                 onShowAll={copies.onShowAll}
               />
             )}
-            <DetailSection title={t("cardDetailPanel.details")}>
+            <DetailSection headingLevel={isInOverlay ? "h3" : "h2"} title={t("cardDetailPanel.details")}>
               <div className="flex flex-col gap-3">
                 <RarityGameKeyContext value={detail.gameKey ?? pageRarityGameKey}>
                   <CardDetailsList card={card} showsName={false} />
@@ -189,7 +189,7 @@ function PublicCardDetailContent({
               </div>
             </DetailSection>
             {formattedPrice && detail.sellPrice === undefined && (
-              <DetailSection title={t("cardDetailPanel.prices")}>
+              <DetailSection headingLevel={isInOverlay ? "h3" : "h2"} title={t("cardDetailPanel.prices")}>
                 <CardPriceDetails
                   card={card}
                   isFoil={detail.isFoil}

@@ -9,7 +9,6 @@ import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
@@ -20,6 +19,7 @@ import {
   CARD_CATALOG_MANIFEST_TIMEOUT_MS,
   CARD_CATALOG_SOURCE_ENV,
 } from "../constants/card-catalogs";
+import { readNewlineDelimitedLines } from "../newline-delimited";
 
 function isUrl(location: string): boolean {
   return /^https?:\/\//i.test(location);
@@ -98,10 +98,7 @@ export async function fetchCardCatalogFile(
 export async function* readCardCatalogLines<T>(
   filePath: string,
 ): AsyncGenerator<T> {
-  const lines = createInterface({
-    input: createReadStream(filePath).pipe(createGunzip()),
-    crlfDelay: Infinity,
-  });
+  const lines = readNewlineDelimitedLines(createReadStream(filePath).pipe(createGunzip()));
   for await (const line of lines) {
     if (line.trim()) yield JSON.parse(line) as T;
   }

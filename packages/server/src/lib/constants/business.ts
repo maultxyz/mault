@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { OrgRole } from "@magic-vault/shared";
 import type { BusinessResult } from "../interfaces/business";
 
@@ -65,6 +66,8 @@ export const ORDER_LINE_CARDMARKET_KEY_PREFIX = "cardmarket:";
 export const ORDER_LINE_CARD_KEY_SEPARATOR = ":";
 export const ORDER_LINE_CARD_KEY_TOKEN_BACK_SEPARATOR = "|";
 export const ORDER_LINE_CARD_NAME_FACE_SEPARATOR = " // ";
+export const CARD_SET_NAME_KEY_SQL = sql`regexp_replace(lower(cc.card_set_name), '[^a-z0-9]', '', 'g')`;
+export const CARD_FINISH_KEY_SQL = sql`concat_ws('|', COALESCE(cc.is_foil, false), COALESCE(cc.foil_type, ''), COALESCE(cc.stamp, ''))`;
 
 export const INVENTORY_MARGIN_CACHE_TTL_MS = 120_000;
 export const INVENTORY_MARGIN_CACHE_MAX_ENTRIES = 500;

@@ -115,17 +115,17 @@ export function AddConditionMenu({
         <div className="flex max-h-72 flex-col gap-2 overflow-y-auto">
           {suggested.length > 0 && (
             <section className="flex flex-col gap-0.5">
-              <h4 className="px-2 text-xs font-medium text-foreground/70">
+              <h3 className="px-2 text-xs font-medium text-foreground/70">
                 {t("ruleBuilder.commonFields")}
-              </h4>
+              </h3>
               <ul className="flex flex-col">{fieldButtons(suggested)}</ul>
             </section>
           )}
           {others.length > 0 && (
             <section className="flex flex-col gap-0.5">
-              <h4 className="px-2 text-xs font-medium text-foreground/70">
+              <h3 className="px-2 text-xs font-medium text-foreground/70">
                 {t("ruleBuilder.flow.otherDetails")}
-              </h4>
+              </h3>
               <ul className="flex flex-col">{fieldButtons(others)}</ul>
             </section>
           )}

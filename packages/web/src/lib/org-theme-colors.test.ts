@@ -1,5 +1,4 @@
 import {
-  DEFAULT_PRIMARY_COLOR_MIN_CONTRAST_RATIO,
   DEFAULT_PRIMARY_COLOR_VALUE,
   MIN_TEXT_CONTRAST_RATIO,
   ORG_THEME_COLORS,
@@ -22,11 +21,7 @@ function contrastRatio(first: string, second: string): number {
 
 describe("org theme colors", () => {
   it.each(ORG_THEME_COLORS)("$name keeps button labels readable", (color) => {
-    expect(contrastRatio(color.value, color.fg)).toBeGreaterThanOrEqual(
-      color.value === DEFAULT_PRIMARY_COLOR_VALUE
-        ? DEFAULT_PRIMARY_COLOR_MIN_CONTRAST_RATIO
-        : MIN_TEXT_CONTRAST_RATIO,
-    );
+    expect(contrastRatio(color.value, color.fg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST_RATIO);
   });
 
   it("uses the Indigo swatch as the default primary", () => {

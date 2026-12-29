@@ -48,6 +48,7 @@ import type {
   CollectionWidgetConfiguration,
   HomeWidgetProps,
   ScannerActivityWidgetProps,
+  ScanTotalWidgetProps,
   ShopWidgetProps,
   TasksWidgetProps,
   WidgetBar,
@@ -114,7 +115,7 @@ export const maultWidgetLayout = (
       {logoUri ? (
         <Image
           uiImage={logoUri}
-          modifiers={[resizable(), aspectRatio({ ratio: 1.61, contentMode: "fit" }), frame({ height: 11 }), accessibilityHidden()]}
+          modifiers={[resizable(), aspectRatio({ ratio: 1.84, contentMode: "fit" }), frame({ height: 11 }), accessibilityHidden()]}
         />
       ) : null}
       {title ? <Text modifiers={[type("caption", "semibold"), foregroundStyle(ink), ...oneLine]}>{title}</Text> : null}
@@ -277,7 +278,7 @@ export const maultWidgetLayout = (
 
   const lockScreenLine = (url: string, text: string) => <Text modifiers={[widgetURL(url), privacySensitive()]}>{text}</Text>;
 
-  const lockScreenCircle = (url: string, symbol: WidgetTask["icon"], value: string, label: string) => (
+  const lockScreenCircle = (url: string, symbol: WidgetTask["icon"] | "rectangle.stack.fill", value: string, label: string) => (
     <ZStack modifiers={[clearBackground, widgetURL(url), accessibilityElement("ignore"), accessibilityLabel(label)]}>
       <AccessoryWidgetBackground />
       <VStack spacing={0}>
@@ -787,6 +788,30 @@ export const maultWidgetLayout = (
     );
   };
 
+  const scanTotalView = (total: ScanTotalWidgetProps) => {
+    if (family === "accessoryCircular") {
+      return lockScreenCircle(total.url, "rectangle.stack.fill", total.figure, total.accessibilityText);
+    }
+    if (family === "accessoryInline") return lockScreenLine(total.url, total.inlineText);
+    if (family === "accessoryRectangular") return lockScreenRows(total.url, total.title, total.figure, total.caption);
+    return screen(
+      [
+        header(total.title),
+        <Spacer key="space" minLength={0} />,
+        <VStack
+          key="summary"
+          alignment="leading"
+          spacing={0}
+          modifiers={[accessibilityElement("ignore"), accessibilityLabel(total.accessibilityText)]}
+        >
+          {figure(total.figure, "largeTitle")}
+          <Text modifiers={[type("caption"), foregroundStyle(soft), ...oneLine]}>{total.caption}</Text>
+        </VStack>,
+      ],
+      total.url,
+    );
+  };
+
   if (isReady) {
     switch (props.kind) {
       case "collectionValue":
@@ -803,6 +828,8 @@ export const maultWidgetLayout = (
         return shopView(props);
       case "scanning":
         return scanningView(props);
+      case "scanTotal":
+        return scanTotalView(props);
     }
   }
 

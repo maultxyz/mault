@@ -82,6 +82,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   matchLanguages?: string[];
   ocrEnabled: boolean;
   isFoilStarDetectionEnabled: boolean;
+  isYugiohEditionDetectionEnabled?: boolean;
   highAccuracyScans: boolean;
   cardThickness: number | null;
   fieldDefinitions: FieldMeta[];

@@ -31,6 +31,21 @@ export const ORG_DOMAINS_APP_ORIGIN =
     ? `${window.location.protocol}//${ORG_DOMAINS_APP_HOSTNAME}${window.location.port ? `:${window.location.port}` : ""}`
     : null;
 
+const HAS_ORG_PROFILES_HOST =
+  IS_HOSTED_INSTANCE &&
+  !SERVED_FROM_PI_BUNDLE &&
+  !!ORG_DOMAINS_ROOT_HOSTNAME &&
+  ORG_DOMAINS_ROOT_HOSTNAME !== ORG_DOMAINS_APP_HOSTNAME;
+
+export const ORG_PROFILES_ORIGIN = HAS_ORG_PROFILES_HOST
+  ? `https://${ORG_DOMAINS_ROOT_HOSTNAME}`
+  : ORG_DOMAINS_APP_ORIGIN;
+
+export const IS_ORG_PROFILES_HOST =
+  HAS_ORG_PROFILES_HOST && typeof window !== "undefined" && window.location.hostname === ORG_DOMAINS_ROOT_HOSTNAME;
+
+export const OPENS_PROFILES_ON_OTHER_HOST = HAS_ORG_PROFILES_HOST && !IS_ORG_PROFILES_HOST;
+
 export const ORG_STOREFRONT_QUERY_KEY = "org-storefront";
 export const ORG_DOMAINS_API_PATH = "/api/org-domains";
 export const ORG_CUSTOM_DOMAINS_API_PATH = `${ORG_DOMAINS_API_PATH}/custom-domains`;

@@ -53,6 +53,10 @@
         "title": "Visuelle Erkennung",
         "description": "Erkennt den genauen Druck am Bild und liest zur Sicherheit den Text."
       },
+      "yugiohEditionDetection": {
+        "title": "Yu-Gi-Oh!-Auflagenerkennung",
+        "description": "Liest 1st Edition und Limited Edition beim Scannen."
+      },
       "phoneScanning": {
         "title": "Scannen mit dem Handy",
         "description": "Scanne von Hand mit der iOS- oder Android-App, ganz ohne Sortierer."
@@ -113,9 +117,17 @@
         "title": "Sammlungsstatistiken",
         "description": "Kartenanzahl, Gesamtwert und Diagramme für jede Sammlung."
       },
+      "setCompletion": {
+        "title": "Set-Fortschritt",
+        "description": "Sieh, welche Karten oder Playsets eines Sets du hast, und sortiere fehlende aus."
+      },
       "reviewQueue": {
         "title": "Prüfung unsicherer Karten",
         "description": "Mault markiert unsichere Treffer. Nur die musst du prüfen."
+      },
+      "swipeReview": {
+        "title": "Prüfen durch Wischen auf dem Handy",
+        "description": "Wische nach rechts zum Bestätigen oder nach links zum Korrigieren."
       },
       "tokenBackChoices": {
         "title": "Doppelseitige Spielsteine",
@@ -140,6 +152,14 @@
       "exportRules": {
         "title": "Export nach Regeln",
         "description": "Exportiere nur Karten, die zu deinen Regeln für Farbe, Seltenheit, Preis und mehr passen."
+      },
+      "exportedCardsFilter": {
+        "title": "Bereits exportierte Karten finden",
+        "description": "Filtere eine Sammlung nach exportierten oder nie exportierten Karten."
+      },
+      "scanPileExport": {
+        "title": "Export aus dem Scan-Stapel",
+        "description": "Exportiere am Handy gescannte Karten, ohne sie in einer Sammlung zu speichern."
       },
       "customCsvExports": {
         "title": "Eigene CSV-Exporte",
@@ -203,7 +223,7 @@
       },
       "profilePage": {
         "title": "Profilseite",
-        "description": "Eine öffentliche Seite unter mault.xyz/@handle mit den Karten, die du zeigen willst."
+        "description": "Eine öffentliche Seite unter maultsorter.com/@handle mit den Karten, die du zeigen willst."
       },
       "shopSubdomain": {
         "title": "Eigene Subdomain",

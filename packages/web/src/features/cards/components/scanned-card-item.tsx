@@ -28,7 +28,7 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { IconArrowsSplit, IconCards, IconDownload, IconHelpCircle, IconSparkles } from "@tabler/icons-react";
+import { IconArrowsSplit, IconCards, IconHelpCircle, IconSparkles } from "@tabler/icons-react";
 import {
   cardMarketplaceListings,
   cardReviewStatus,
@@ -59,7 +59,6 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   stamp,
   condition,
   language,
-  isDownloaded = false,
   marketplaceListings,
   isReadyToList = false,
   quantity = 1,
@@ -125,7 +124,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
     >
       <button
         type="button"
-        className="w-full cursor-pointer"
+        className="block w-full cursor-pointer"
         title={reviewLabel ?? undefined}
         onClick={onOpen}
       >
@@ -289,18 +288,6 @@ export const ScannedCardItem = memo(function ScannedCardItem({
         language={language}
         price={displayPrice}
         priceAtScan={displayPriceAtScan}
-        metaAddon={
-          isDownloaded && (
-            <span
-              className="shrink-0"
-              title={t("downloaded")}
-              role="img"
-              aria-label={t("downloaded")}
-            >
-              <IconDownload className="size-3 text-foreground/70" />
-            </span>
-          )
-        }
       />
     </div>
   );

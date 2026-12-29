@@ -129,7 +129,14 @@ export function UnmatchedCardsPanel({
                 <button
                   type="button"
                   className="absolute inset-0 cursor-pointer"
-                  aria-label={t("unmatchedCardsPanel.openCard")}
+                  aria-label={[
+                    entry.diagnostics
+                      ? t(`unmatchedCardsPanel.reasons.${entry.diagnostics.reason}`)
+                      : null,
+                    t("unmatchedCardsPanel.openCard"),
+                  ]
+                    .filter(Boolean)
+                    .join(": ")}
                   onClick={() => openBrowser(index)}
                 >
                   {tileContent(entry)}

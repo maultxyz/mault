@@ -41,7 +41,7 @@ export function useRulesData(chosenCollection?: Collection): RulesData {
   const moduleCount = sorter.device?.moduleCount ?? DEFAULT_MODULE_COUNT;
   const bins = useMemo(() => configsFromSet(activeSet, computeBinCount(moduleCount)), [activeSet, moduleCount]);
   const { data: games = [] } = useQuery(gamesQueryOptions);
-  const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
+  const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields(collection?.game?.key);
   const withCardLanguageRuleField = useWithCardLanguageRuleField(collection);
   const collectorNumberRulesEnabled = useCollectorNumberRulesEnabled();
   const cardKingdomBuylistRulesEnabled = useCardKingdomBuylistRulesEnabled();

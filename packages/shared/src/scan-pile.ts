@@ -4,10 +4,13 @@ import { collectionMatchLanguages } from "./card-language";
 import { defaultCatalogLangOf } from "./global-search";
 import type { Collection } from "./interfaces/collections.interface";
 import type {
+  FileScanPileGroupsOptions,
   FileScanPileOptions,
   ScanPileCard,
   ScanPileFilingOutcome,
   ScanPileFilingResult,
+  ScanPileFilingTarget,
+  ScanPileGroupsSummary,
   ScanPileLanguageGroup,
   ScanPileScope,
 } from "./interfaces/scan-pile.interface";
@@ -16,6 +19,7 @@ import { scanPanelAlternatives } from "./scan-session-summary";
 import type { ScannedCard } from "./interfaces/scanner.interface";
 import type { MatchedScanPlanInput } from "./interfaces/scan-plan.interface";
 import { prepareMatchedScanPlan } from "./scan-plan";
+import type { ScanPileCsvExportRequest } from "./schemas/card-export.schema";
 
 export function scanPileCardLang(card: PlayingCardWithDistance, scope: ScanPileScope): string {
   if (card.lang) return card.lang;
@@ -67,7 +71,34 @@ export function scanPileCardWithFinish(foilType: string | null): Partial<ScanPil
   return { foilType: foilType ?? undefined, isFoil: foilType != null || undefined };
 }
 
-export function correctedScanPileCard(card: ScanPileCard, chosen: PlayingCard): Partial<ScanPileCard> {
+export function sessionFoilTypeForGame(foilType: string | null, gameFoilTypes: readonly string[]): string | null {
+  return foilType != null && gameFoilTypes.includes(foilType) ? foilType : null;
+}
+
+export function scanPileLanguageForGame(
+  gameKey: string,
+  languagesByGameKey: Readonly<Record<string, string>> | undefined,
+): string {
+  return languagesByGameKey?.[gameKey] ?? defaultCatalogLangOf(gameKey);
+}
+
+export function correctedScanPileCard(
+  card: ScanPileCard,
+  chosen: PlayingCard,
+  gameKey: string = card.gameKey,
+): Partial<ScanPileCard> {
+  if (gameKey !== card.gameKey) {
+    return {
+      card: { ...chosen, distance: 0, confidence: 1 },
+      gameKey,
+      lang: chosen.lang ?? defaultCatalogLangOf(gameKey),
+      lowConfidenceMatch: undefined,
+      alternativeMatches: undefined,
+      isFoil: chosen.foilOnlyFoilType ? true : undefined,
+      foilType: chosen.foilOnlyFoilType ?? undefined,
+      stamp: undefined,
+    };
+  }
   return {
     card: { ...chosen, distance: 0, confidence: 1 },
     lang: chosen.lang ?? card.lang,
@@ -90,6 +121,26 @@ export function scanPileLanguageGroups(cards: readonly ScanPileCard[]): ScanPile
       first.gameKey.localeCompare(second.gameKey) ||
       first.lang.localeCompare(second.lang),
   );
+}
+
+export function summarizeScanPileGroups(
+  groups: readonly Pick<ScanPileLanguageGroup, "gameKey" | "lang">[],
+): ScanPileGroupsSummary {
+  const gameCount = new Set(groups.map((group) => group.gameKey)).size;
+  const languageCount = new Set(groups.map((group) => group.lang)).size;
+  const mix =
+    gameCount > 1
+      ? languageCount > 1
+        ? "severalGamesAndLanguages"
+        : "severalGames"
+      : languageCount > 1
+        ? "severalLanguages"
+        : null;
+  return { mix, gameCount, languageCount };
+}
+
+export function readyScanPileCardCount(groups: readonly ScanPileFilingTarget[]): number {
+  return groups.reduce((sum, group) => sum + (group.collectionGuid ? group.cards.length : 0), 0);
 }
 
 export function scanPileGameKeys(cards: readonly ScanPileCard[]): string[] {
@@ -139,6 +190,19 @@ export function scanPileSaveRecord(card: ScanPileCard): ScannedCard {
   };
 }
 
+export function scanPileExportCards(cards: readonly ScanPileCard[]): ScanPileCsvExportRequest["cards"] {
+  return cards.map((card) => ({
+    gameKey: card.gameKey,
+    lang: card.lang,
+    cardId: card.card.id,
+    isFoil: card.isFoil ?? undefined,
+    foilType: card.foilType ?? undefined,
+    stamp: card.stamp ?? undefined,
+    condition: card.condition ?? undefined,
+    scannedAt: card.scannedAt,
+  }));
+}
+
 export function scanPileFilingOutcomeOf(result: {
   success: boolean;
   scanLimitReached?: boolean;
@@ -179,4 +243,31 @@ export async function fileScanPile({
     Array.from({ length: Math.min(SCAN_PILE_FILING_CONCURRENCY, cards.length) }, fileNextCards),
   );
   return { filedScanIds, stopReason };
+}
+
+export async function fileScanPileGroups({
+  groups,
+  fileCard,
+  onCardFiled,
+}: FileScanPileGroupsOptions): Promise<ScanPileFilingResult> {
+  const filedScanIds: string[] = [];
+  const lockedCollectionGuids = new Set<string>();
+  let hasGroupWithoutCollection = false;
+  for (const { cards, collectionGuid } of groups) {
+    if (!collectionGuid) {
+      hasGroupWithoutCollection = true;
+      continue;
+    }
+    if (lockedCollectionGuids.has(collectionGuid)) continue;
+    const result = await fileScanPile({
+      cards,
+      fileCard: (card) => fileCard(card, collectionGuid),
+      onCardFiled,
+    });
+    filedScanIds.push(...result.filedScanIds);
+    if (result.stopReason === "locked") lockedCollectionGuids.add(collectionGuid);
+    else if (result.stopReason) return { filedScanIds, stopReason: result.stopReason };
+  }
+  if (lockedCollectionGuids.size > 0) return { filedScanIds, stopReason: "locked" };
+  return { filedScanIds, stopReason: hasGroupWithoutCollection ? "collectionUnavailable" : null };
 }

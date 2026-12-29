@@ -21,6 +21,16 @@ const OrgStorefrontProfilePage = lazyRoute(
   withNamespaces(() => import("@/app/routes/org-storefront-profile"), ["common", "org-profile", "cards"]),
 );
 
+export const profilesHostRoutes: RouteObject[] = [
+  {
+    errorElement: <ErrorPage />,
+    children: [
+      { path: ORG_PROFILE_ROUTE_PATH, element: <OrgStorefrontProfilePage /> },
+      { path: "*", element: <OrgStorefrontAppRedirect /> },
+    ],
+  },
+];
+
 export const storefrontRoutes: RouteObject[] = [
   {
     errorElement: <ErrorPage />,

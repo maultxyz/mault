@@ -56,6 +56,7 @@ export const CSV_IMPORT_FIELDS: Record<CsvImportType, readonly CsvImportFieldSpe
     { key: "trackingNumber", scope: "order" },
     { key: "name", scope: "item" },
     { key: "tcgplayerId", scope: "item" },
+    { key: "tcgplayerSkuId", scope: "item" },
     { key: "cardmarketId", scope: "item" },
     { key: "setCode", scope: "item" },
     { key: "setName", scope: "item" },

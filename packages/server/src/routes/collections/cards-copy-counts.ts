@@ -16,12 +16,20 @@ export async function isCollectionCopyRulesEnabledFor(c: Context<AppEnv>) {
   });
 }
 
+export async function isSetCompletionEnabledFor(c: Context<AppEnv>) {
+  return isFeatureEnabled("setCompletion", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+}
+
 export const collectionCardCopyCountsRoute = new Hono<AppEnv>().get(
   "/:guid/cards/copy-counts",
   requireAuth,
   requireOrg,
   async (c) => {
-    if (!(await isCollectionCopyRulesEnabledFor(c)))
+    const includesSetCards = await isSetCompletionEnabledFor(c);
+    if (!includesSetCards && !(await isCollectionCopyRulesEnabledFor(c)))
       return c.json({ success: false, message: "Not found." }, 404);
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const collection = await findCardsCollection(
@@ -33,7 +41,7 @@ export const collectionCardCopyCountsRoute = new Hono<AppEnv>().get(
         return { success: false, message: "Collection not found." };
       return {
         success: true,
-        data: await loadCollectionCopyCounts(tx, collection.id),
+        data: await loadCollectionCopyCounts(tx, collection.id, { includesSetCards }),
       };
     });
     return c.json(result);

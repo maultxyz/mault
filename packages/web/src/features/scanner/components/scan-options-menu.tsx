@@ -66,11 +66,13 @@ export function ScanOptionsMenu({
     changedValues.length > 0
       ? changedValues.join(" · ")
       : t("scannerControls.scanOptions");
-  const accessibleLabel = t("scannerControls.scanOptionsLabel", {
+  const optionsLabel = t("scannerControls.scanOptionsLabel", {
     condition: tCards(`condition.names.${scanCondition}`),
     foil: foilValue,
     set: setValue,
   });
+  const accessibleLabel =
+    changedValues.length > 0 ? `${buttonLabel}: ${optionsLabel}` : optionsLabel;
 
   const changeOpen = (nextOpen: boolean) => {
     if (!nextOpen) onSetSubmenuOpenChange(false);

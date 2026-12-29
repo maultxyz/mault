@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import {
   defaultScanPileCollectionGuid,
-  fileScanPile,
+  fileScanPileGroups,
+  readyScanPileCardCount,
   scanPileCollectionsFor,
   scanPileFilingOutcomeOf,
   scanPileGroupKey,
@@ -59,6 +60,7 @@ export function useScanPileFiling(pile: ScanPileState): ScanPileFilingState {
       })),
     [choices.collectionGuidsByGameLang, collections, pile.cards],
   );
+  const readyCardCount = readyScanPileCardCount(groups);
   const storageLocationGuid =
     canStore && storageLocations.some((location) => location.guid === choices.storageLocationGuid)
       ? choices.storageLocationGuid
@@ -104,31 +106,23 @@ export function useScanPileFiling(pile: ScanPileState): ScanPileFilingState {
   );
 
   const file = useCallback(async (): Promise<ScanPileFilingResult> => {
-    const total = groups.reduce((sum, group) => sum + group.cards.length, 0);
+    const total = readyCardCount;
     let filed = 0;
     setProgress({ filed, total });
-    const filedScanIds: string[] = [];
     try {
-      for (const group of groups) {
-        const collectionGuid = group.collectionGuid;
-        if (!collectionGuid) return { filedScanIds, stopReason: "collectionUnavailable" };
-        const result = await fileScanPile({
-          cards: group.cards,
-          fileCard: (card) => fileCardInto(card, collectionGuid),
-          onCardFiled: (card) => {
-            pile.remove([card.scanId]);
-            filed += 1;
-            setProgress({ filed, total });
-          },
-        });
-        filedScanIds.push(...result.filedScanIds);
-        if (result.stopReason) return { filedScanIds, stopReason: result.stopReason };
-      }
-      return { filedScanIds, stopReason: null };
+      return await fileScanPileGroups({
+        groups,
+        fileCard: fileCardInto,
+        onCardFiled: (card) => {
+          pile.remove([card.scanId]);
+          filed += 1;
+          setProgress({ filed, total });
+        },
+      });
     } finally {
       setProgress(null);
     }
-  }, [fileCardInto, groups, pile]);
+  }, [fileCardInto, groups, pile, readyCardCount]);
 
   return {
     groups,
@@ -137,7 +131,8 @@ export function useScanPileFiling(pile: ScanPileState): ScanPileFilingState {
     storageLocations,
     setCollectionGuid,
     setStorageLocationGuid,
-    canFile: groups.length > 0 && groups.every((group) => group.collectionGuid != null) && progress == null,
+    readyCardCount,
+    canFile: readyCardCount > 0 && progress == null,
     progress,
     file,
   };

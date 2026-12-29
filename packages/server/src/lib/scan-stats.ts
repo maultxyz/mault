@@ -4,8 +4,8 @@ import {
   type ScanVectorizeSource,
 } from "@magic-vault/shared";
 import { and, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
-import { db } from "../db";
-import { scanStats } from "../db/schema";
+import { db, type Transaction } from "../db";
+import { sandboxOrganizations, scanStats } from "../db/schema";
 import {
   SCAN_OUTCOME_MATCHED,
   SCAN_OUTCOME_UNMATCHED,
@@ -26,10 +26,35 @@ async function record(write: () => Promise<unknown>): Promise<void> {
   }
 }
 
-export function matchedScanStatsInsert(matchedScan: MatchedScanStatsRecord) {
-  return db
+export function scanStatsInsertOutsideSandboxes(
+  scan: typeof scanStats.$inferInsert & { orgId: string },
+  tx: Transaction | typeof db = db,
+) {
+  return tx
     .insert(scanStats)
-    .values({
+    .select(
+      sql`SELECT
+        ${scan.scanId}::uuid,
+        ${scan.orgId}::text,
+        ${scan.outcome}::text,
+        ${scan.matchPercent ?? null}::double precision,
+        ${scan.hasAlternatives ?? false}::boolean,
+        false,
+        ${scan.vectorizedOn ?? null}::text,
+        ${scan.scannedByUserId ?? null}::text,
+        ${scan.deviceGuid ?? null}::text,
+        ${scan.scannedAt.toISOString()}::timestamp,
+        now()
+      WHERE NOT EXISTS (
+        SELECT 1 FROM ${sandboxOrganizations}
+        WHERE ${sandboxOrganizations.orgId} = ${scan.orgId}
+      )`,
+    )
+    .onConflictDoNothing();
+}
+
+export function matchedScanStatsInsert(matchedScan: MatchedScanStatsRecord) {
+  return scanStatsInsertOutsideSandboxes({
       scanId: matchedScan.scanId,
       orgId: matchedScan.orgId,
       scannedByUserId: matchedScan.scannedByUserId,
@@ -39,8 +64,7 @@ export function matchedScanStatsInsert(matchedScan: MatchedScanStatsRecord) {
       hasAlternatives: matchedScan.hasAlternatives,
       vectorizedOn: toVectorizeSource(matchedScan.vectorizedOn),
       scannedAt: new Date(matchedScan.scannedAt),
-    })
-    .onConflictDoNothing();
+    });
 }
 
 export function recordMatchedScanStats(
@@ -58,18 +82,15 @@ export function recordUnmatchedScan(
   deviceGuid: string | null | undefined,
 ): Promise<void> {
   return record(() =>
-    db
-      .insert(scanStats)
-      .values({
-        scanId,
-        orgId,
-        scannedByUserId,
-        deviceGuid: deviceGuid || null,
-        outcome: SCAN_OUTCOME_UNMATCHED,
-        vectorizedOn: toVectorizeSource(vectorizedOn),
-        scannedAt: new Date(scannedAt),
-      })
-      .onConflictDoNothing(),
+    scanStatsInsertOutsideSandboxes({
+      scanId,
+      orgId,
+      scannedByUserId,
+      deviceGuid: deviceGuid || null,
+      outcome: SCAN_OUTCOME_UNMATCHED,
+      vectorizedOn: toVectorizeSource(vectorizedOn),
+      scannedAt: new Date(scannedAt),
+    }),
   );
 }
 
@@ -97,8 +118,8 @@ export function setScansCorrected(
   );
 }
 
-export async function detachOrgScanStats(orgId: string): Promise<void> {
-  await db
+export async function detachOrgScanStats(orgId: string, tx: Transaction | typeof db = db): Promise<void> {
+  await tx
     .update(scanStats)
     .set({ orgId: null })
     .where(eq(scanStats.orgId, orgId));

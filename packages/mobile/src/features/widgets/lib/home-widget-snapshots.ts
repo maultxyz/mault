@@ -4,12 +4,14 @@ import { toWidgetCard } from "@/features/widgets/lib/widget-cards";
 import {
   buildCollectionValueWidgetProps,
   buildPriceMoversWidgetProps,
+  buildScanTotalWidgetProps,
   buildShowcaseWidgetProps,
   buildWidgetCollectionOptions,
 } from "@/features/widgets/lib/widget-summary-props";
 import {
   EMPTY_COLLECTION_VALUE_WIDGET_PROPS,
   EMPTY_PRICE_MOVERS_WIDGET_PROPS,
+  EMPTY_SCAN_TOTAL_WIDGET_PROPS,
   EMPTY_SCANNER_ACTIVITY_WIDGET_PROPS,
   EMPTY_SHOP_WIDGET_PROPS,
   EMPTY_SHOWCASE_WIDGET_PROPS,
@@ -31,6 +33,7 @@ export function buildSignedOutHomeWidgetSnapshots({ t, logo }: SignedOutHomeWidg
     showcase: { ...EMPTY_SHOWCASE_WIDGET_PROPS, ...signedOut, title: t("widgets.showcase.title") },
     tasks: { ...EMPTY_TASKS_WIDGET_PROPS, ...signedOut, title: t("widgets.tasks.title") },
     shop: { ...EMPTY_SHOP_WIDGET_PROPS, ...signedOut, title: t("widgets.shop.title") },
+    scanTotal: { ...EMPTY_SCAN_TOTAL_WIDGET_PROPS, ...signedOut, title: t("widgets.scanTotal.title") },
     scannerActivity: [
       {
         date: new Date(),
@@ -111,6 +114,7 @@ export function buildHomeWidgetSnapshots({
               message: t("widgets.shop.unavailable"),
             }
           : buildShopWidgetProps({ t, locale, logo, formatPrice, formatCompactPrice, businessOverview }),
+    scanTotal: summaryPropsOptions ? buildScanTotalWidgetProps(summaryPropsOptions) : undefined,
     scannerActivity: liveScanners
       ? buildScannerActivityTimeline({
           t,

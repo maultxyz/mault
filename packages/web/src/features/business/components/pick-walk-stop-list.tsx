@@ -19,7 +19,7 @@ import {
   IconCircleCheckFilled,
   IconEyeOff,
 } from "@tabler/icons-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function PickWalkStopList({
@@ -36,6 +36,7 @@ export function PickWalkStopList({
   renderNextUp,
 }: PickWalkStopListProps) {
   const { t } = useTranslation("business");
+  const spotIdPrefix = useId();
   const isMobile = useIsMobile();
   const [cursor, setCursor] = useState(() =>
     Math.max(
@@ -150,6 +151,7 @@ export function PickWalkStopList({
                   order: entry.orderRef,
                 })
           }
+          aria-describedby={isMobile ? undefined : `${spotIdPrefix}-${entry.scanId}`}
           className={cn(
             "h-auto min-w-0 flex-1 items-center justify-start gap-2.5 rounded-none p-2 text-start max-md:h-auto max-md:min-h-14 max-md:gap-3 max-md:p-3",
             index === cursor && "bg-foreground/6 ring-1 ring-inset ring-ring",
@@ -167,7 +169,10 @@ export function PickWalkStopList({
             <IconCircle className="size-4 shrink-0 text-foreground/30" />
           )}
           {!isMobile && (
-            <span className="w-20 shrink-0 truncate text-sm font-semibold text-primary tabular-nums">
+            <span
+              id={`${spotIdPrefix}-${entry.scanId}`}
+              className="w-20 shrink-0 truncate text-sm font-semibold text-primary tabular-nums"
+            >
               {spot}
             </span>
           )}

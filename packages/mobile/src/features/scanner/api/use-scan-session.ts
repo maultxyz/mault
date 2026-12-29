@@ -34,6 +34,7 @@ import {
   runScanWorkflow,
   runScanDisposition,
   scanSecondAttemptSettings,
+  detectsYugiohEditions,
   parsePublicShareLinkUrl,
   parseShareLinkUrl,
   parseShortLinkUrl,
@@ -119,7 +120,7 @@ import {
   saveBinConfig,
 } from "@/features/rules/api/bin-sets";
 import {
-  useCollectionCopyRulesEnabled,
+  useCollectionCopyCountsEnabled,
   useWithCollectionCopyRuleFields,
 } from "@/features/rules/api/use-collection-copy-rule-fields";
 import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
@@ -280,8 +281,8 @@ export function useScanSession({
   const scansIntoPile = scansIntoPileWhenNotRemoving && !removal.isActive;
   const scanGame = scansIntoPile ? scanPile.game : (collection?.game ?? null);
   const { data: games = [] } = useQuery(gamesQueryOptions);
-  const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
-  const isCollectionCopyRulesEnabled = useCollectionCopyRulesEnabled();
+  const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields(scanGame?.key);
+  const needsCollectionCopyCounts = useCollectionCopyCountsEnabled();
   const withCardLanguageRuleField = useWithCardLanguageRuleField(scansIntoPile ? null : collection);
   const fieldDefinitions = useMemo(
     () =>
@@ -327,7 +328,7 @@ export function useScanSession({
   );
   const needsBinContents = tracksScanBinContents(set, tracksBinCopies(configs));
   const needsCollectionCopies =
-    isCollectionCopyRulesEnabled && usesCollectionCopyRules(configs);
+    needsCollectionCopyCounts && usesCollectionCopyRules(configs);
   const collectionGuid = collection?.guid ?? null;
   const binCountWindowsKey = useMemo(
     () => JSON.stringify(binWindowsOf(configs)),
@@ -972,6 +973,7 @@ export function useScanSession({
         gameKey: ctx.scanGame?.key,
         isFoilStarDetectionEnabled:
           ctx.orgSettings?.foilStarDetectionEnabled ?? false,
+        isYugiohEditionDetectionEnabled: detectsYugiohEditions(ctx.billing?.featureFlags),
         alternativeMatches: outcome.alternativeMatches,
         sessionFoilType: scanSettingsRef.current.foilType,
         fallbackFoilTypes: ctx.scanGame?.foilTypes ?? [],
@@ -1011,6 +1013,7 @@ export function useScanSession({
             routingContext,
           ),
         ),
+        detectsYugiohEditions(ctx.billing?.featureFlags),
       );
       if (!bin) return null;
       return {
@@ -1045,12 +1048,14 @@ export function useScanSession({
         earlyRoute?.bin,
       );
       const { record, ruleCard } = plan;
-      if (ctx.scansIntoPile && ctx.scanPile.scope) {
-        ctx.scanPile.add(scanPileCardOf(record, ctx.scanPile.scope));
+      const pileScope = outcome.matched?.pileScope ?? ctx.scanPile.scope;
+      if (ctx.scansIntoPile && pileScope) {
+        ctx.scanPile.add(scanPileCardOf(record, pileScope));
         pushFeed({
           scanId: record.scanId,
           scannedAt: record.scannedAt,
           collectionGuid: null,
+          gameKey: pileScope.gameKey,
           card,
           capturedImageUrl: record.capturedImageUrl,
           lowConfidence: record.lowConfidenceMatch,
@@ -1741,6 +1746,7 @@ export function useScanSession({
           if (isSorterScan && outcome.matchedOrientation) {
             sorterCardOrientationRef.current = outcome.matchedOrientation;
           }
+          if (pileScope && outcome.matched) return { ...outcome, matched: { ...outcome.matched, pileScope } };
           return outcome;
         },
         card: (outcome) => outcome.card,

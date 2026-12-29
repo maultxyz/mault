@@ -5,11 +5,11 @@ export const FieldControlContext = createContext<FieldControlState | null>(
   null,
 );
 
-export function useFieldControlAttributes() {
+export function useFieldControlAttributes(describedBy?: string) {
   const fieldControl = useContext(FieldControlContext);
   if (!fieldControl?.isInvalid) return {};
   return {
     "aria-invalid": true,
-    "aria-describedby": fieldControl.errorId,
+    "aria-describedby": [describedBy, fieldControl.errorId].filter(Boolean).join(" "),
   } as const;
 }

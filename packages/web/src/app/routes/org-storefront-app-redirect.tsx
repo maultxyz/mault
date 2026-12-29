@@ -4,13 +4,16 @@ import type { OrgStorefrontAppRedirectProps } from "@/lib/interfaces/org-profile
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-export default function OrgStorefrontAppRedirect({ pathname }: OrgStorefrontAppRedirectProps) {
+export default function OrgStorefrontAppRedirect({
+  origin = ORG_DOMAINS_APP_ORIGIN,
+  pathname,
+}: OrgStorefrontAppRedirectProps) {
   const location = useLocation();
   useEffect(() => {
-    if (!ORG_DOMAINS_APP_ORIGIN) return;
+    if (!origin) return;
     window.location.replace(
-      `${ORG_DOMAINS_APP_ORIGIN}${pathname ?? location.pathname}${location.search}${location.hash}`,
+      `${origin}${pathname ?? location.pathname}${location.search}${location.hash}`,
     );
-  }, [location, pathname]);
+  }, [location, origin, pathname]);
   return <RouteLoadingFallback />;
 }

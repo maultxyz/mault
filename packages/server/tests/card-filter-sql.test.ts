@@ -10,6 +10,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { cardFieldConditionsSql } from "../src/lib/card-field-filter-sql";
 import {
   cardFilterSql,
+  cardFilterUsesCatalog,
   cardQueryFiltersByFields,
   cardSortKeySql,
   collectionCardFilterSql,
@@ -44,6 +45,18 @@ test("the default finish does not count as a filter", () => {
     }),
     false,
   );
+});
+
+test("every filter that reads catalog columns asks for the catalog join", () => {
+  const fieldConditions = [{ id: "1", field: "type_line", operator: "contains", value: "Creature" }];
+  const catalogFilters = [{ colors: ["U"] }, { rarities: ["rare"] }, { fieldConditions }, { search: "bolt" }, { sets: ["neo"] }];
+  const usesCatalog = catalogFilters.map(({ search = "", ...filters }: Record<string, unknown> & { search?: string }) => {
+    const query = parseCardsQuery({ search, filters: JSON.stringify({ ...EMPTY_CARD_FILTERS, ...filters }) });
+    const { sql } = dialect.sqlToQuery(cardFilterSql(query, undefined, DEFAULT_ORG_PRICING, "mtg", [typeLine]));
+    assert.equal(cardFilterUsesCatalog(query), /\bcat\./.test(sql), JSON.stringify(filters));
+    return cardFilterUsesCatalog(query);
+  });
+  assert.deepEqual(usesCatalog, [true, true, true, true, false]);
 });
 
 test("condition, language, finish and price filters become SQL conditions", () => {
@@ -163,4 +176,13 @@ test("a then-by sort adds a second key after the first", () => {
     false,
   );
   assert.equal(cardSortKeySql("$duplicates-desc,cmc-asc", scope), null);
+});
+
+test("the export filter reads the downloaded column, and old apps' hide downloaded still works", () => {
+  const sqlFor = (filters: object) =>
+    dialect.sqlToQuery(cardFilterSql(parseCardsQuery({ filters: JSON.stringify(filters) }))).sql;
+  assert.match(sqlFor({ exportStatus: "exported" }), /(?<!NOT )cc\.is_downloaded/);
+  assert.match(sqlFor({ exportStatus: "notExported" }), /NOT cc\.is_downloaded/);
+  assert.match(sqlFor({ hideDownloaded: true }), /NOT cc\.is_downloaded/);
+  assert.doesNotMatch(sqlFor({ hideDownloaded: false }), /is_downloaded/);
 });

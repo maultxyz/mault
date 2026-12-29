@@ -62,6 +62,7 @@ export function BinMatchPreview({ binNumber }: BinMatchPreviewProps) {
                   <CardThumbnail image={card.image} />
                 </PopoverTrigger>
                 <PopoverContent
+                  aria-label={t("ruleBuilder.preview.why", { name: card.name })}
                   align="start"
                   className="max-h-[70dvh] w-[28rem] max-w-[90vw] overflow-y-auto"
                 >

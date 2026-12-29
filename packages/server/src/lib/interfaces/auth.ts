@@ -1,8 +1,15 @@
-import type { AdminOrganizationSummary, AdminUserSummary, OrgRole } from "@magic-vault/shared";
+import type {
+  AdminOrganizationSummary,
+  AdminUserSummary,
+  OrgRole,
+  StaffPasswordErrorCode,
+} from "@magic-vault/shared";
+import type { Transaction } from "../../db";
 
 export interface AuthProvider {
   verifyToken(token: string): Promise<{ sub: string } | null>;
   keepAppSessionSignedIn(userId: string, sessionToken: string): Promise<void>;
+  isCurrentPassword(check: PasswordCheck): Promise<boolean>;
   getUserRole(userId: string): Promise<string>;
   resolveOrgMembership(
     userId: string,
@@ -14,7 +21,17 @@ export interface AuthProvider {
   getUserDisplayName(userId: string): Promise<string>;
 
   searchUsers(query: string, limit: number): Promise<AdminUserSummary[]>;
-  searchOrganisations(query: string, limit: number): Promise<AdminOrganizationSummary[]>;
+  searchOrganisations(
+    query: string,
+    limit: number,
+    onlyOrgIds?: string[],
+  ): Promise<AdminOrganizationSummary[]>;
+  createOrganisation(
+    tx: Transaction,
+    organisation: { name: string; ownerUserId: string },
+  ): Promise<string>;
+  removeAllMembers(tx: Transaction, orgId: string): Promise<void>;
+  deleteOrganisation(tx: Transaction, orgId: string): Promise<void>;
   listOrganisationUsers(orgId: string): Promise<AdminUserSummary[]>;
   listUserOrganisations(
     userId: string,
@@ -44,6 +61,12 @@ export interface AccountDeletionSupport {
   deleteUser(userId: string): Promise<void>;
 }
 
+export interface StaffPasswordRefusal {
+  success: false;
+  errorCode: StaffPasswordErrorCode;
+  message: string;
+}
+
 export interface InviteCapture {
   token?: string;
   url?: string;
@@ -59,6 +82,19 @@ export interface ImpersonationPayload {
 export interface ImpersonationSession {
   adminUserId: string;
   targetUserId: string;
+  allowsEdits: boolean | null;
+}
+
+export interface LiveImpersonation {
+  payload: ImpersonationPayload & { sub: string };
+  allowsEdits: boolean;
+}
+
+export interface PasswordCheck {
+  userId: string;
+  email: string;
+  password: string;
+  clientAddress: string | undefined;
 }
 
 export type RequestTokenVerifier = (token: string) => Promise<{ sub: string } | null>;

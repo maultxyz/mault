@@ -257,7 +257,6 @@ function ContainerRow({
         isPickCard && !isPicked && "bg-primary/5",
         isPicked && "bg-success/5 text-foreground/60",
       )}
-      aria-label={isPickCard ? t("orders.pickCopy", { name: card.name }) : undefined}
       onClick={onToggle}
     >
       {isPickCard ? (

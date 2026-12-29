@@ -125,7 +125,7 @@ export function ScanMarkBar() {
             key={option}
             variant={condition === option ? "outline-selected" : "outline"}
             aria-pressed={condition === option}
-            aria-label={tCards(`condition.names.${option}`)}
+            aria-label={`${option}: ${tCards(`condition.names.${option}`)}`}
             onClick={() => markCondition(option)}
           >
             {option}

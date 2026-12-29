@@ -1,6 +1,5 @@
 import type { CardGridProps, SelectToggleOptions } from "@/lib/interfaces/cards";
 import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
-import { useHiddenDownloadedCount } from "@/features/cards/api/use-hidden-downloaded-count";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { SelectionActionBar } from "@/components/selection-action-bar";
@@ -37,6 +36,7 @@ import { usePendingScanCards } from "@/features/cards/api/use-pending-scan-cards
 import { useDocumentScan } from "@/features/scanner/api/use-document-scan";
 import { useScanImageImport } from "@/features/scanner/api/use-scan-image-import";
 import { ScanImageImportDialog } from "@/features/scanner/components/scan-image-import-dialog";
+import { CardListLoadError } from "@/features/cards/components/card-list-load-error";
 import { CardToolbar } from "@/features/cards/components/card-toolbar";
 import { ExportedCardsDialog } from "@/features/cards/components/exported-cards-dialog";
 import { StorageDeleteWarning } from "@/features/cards/components/storage-delete-warning";
@@ -130,7 +130,6 @@ import {
 import {
   IconAlbum,
   IconBox,
-  IconDownload,
   IconFileImport,
   IconPhotoUp,
   IconTextScan2,
@@ -689,10 +688,6 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     void fetchNextScanTimelinePage();
   }, [fetchNextScanTimelinePage]);
   const totalCards = pageData?.totalCards ?? 0;
-  const hiddenDownloadedCount = useHiddenDownloadedCount(
-    cardsQuery,
-    !!pageData && totalCards === 0,
-  );
   const pageCount = pageData
     ? Math.max(1, Math.ceil(pageData.totalEntries / pageData.pageSize))
     : 1;
@@ -1050,22 +1045,9 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     );
   }
 
-  const cardListLoadFailed = scanTimelineGrouping
-    ? scanTimelineCardsQuery.isError
-    : pageQuery.isError;
-  if (cardListLoadFailed && !pageData) {
-    return (
-      <div className="p-2">
-        <LoadErrorCallout
-          message={t("cardGrid.loadFailed")}
-          onRetry={() => {
-            if (scanTimelineGrouping) void scanTimelineCardsQuery.refetch();
-            else void pageQuery.refetch();
-          }}
-        />
-      </div>
-    );
-  }
+  const showsCardListLoadError =
+    !pageData &&
+    (scanTimelineGrouping ? scanTimelineCardsQuery.isError : pageQuery.isError);
 
   const addCardDialog = viewedCollection && (
     <>
@@ -1109,7 +1091,11 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
   const collectionCardCount = summary
     ? totalCount
     : Math.max(viewedCollection?.cardCount ?? 0, totalCards);
-  if (collectionCardCount === 0 && visiblePendingScanCards.length === 0) {
+  if (
+    collectionCardCount === 0 &&
+    visiblePendingScanCards.length === 0 &&
+    !showsCardListLoadError
+  ) {
     return (
       <>
         <NoGameBanner />
@@ -1202,7 +1188,6 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         wasCorrected={openEntry.corrected}
         isReviewed={openEntry.reviewed}
         isAutoReviewed={openEntry.autoReviewed}
-        isDownloaded={openEntry.isDownloaded}
         marketplaceListings={canListOnMarketplaces ? openEntry.marketplaceListings : undefined}
         isReadyToList={canListOnMarketplaces && openEntry.isReadyToList}
         storageLocation={openEntry.storageLocation}
@@ -1279,7 +1264,6 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     foilType: entry.foilType,
     stamp: entry.stamp,
     condition: entry.condition,
-    isDownloaded: entry.isDownloaded,
     marketplaceListings: canListOnMarketplaces ? entry.marketplaceListings : undefined,
     isReadyToList: canListOnMarketplaces && entry.isReadyToList,
     hasAlternatives: hasAlternativeMatches(entry),
@@ -1476,29 +1460,16 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
           />
         </div>
       )}
-      {totalCards === 0 &&
+      {!showsCardListLoadError &&
+        totalCards === 0 &&
         visiblePendingScanCards.length === 0 &&
         gridTiles.length === 0 && (
         <EmptyState
           className="flex-1"
           title={t("cardGrid.noCardsMatchFilters")}
-          description={
-            hiddenDownloadedCount > 0
-              ? t("cardGrid.downloadedHidden", {
-                  count: hiddenDownloadedCount,
-                })
-              : t("cardGrid.tryAdjusting")
-          }
+          description={t("cardGrid.tryAdjusting")}
           action={
-            hiddenDownloadedCount > 0 ? (
-              <Button
-                variant="outline"
-                onClick={() => setFilters({ ...filters, hideDownloaded: false })}
-              >
-                <IconDownload />
-                {t("cardFilterPopover.showDownloadedCards")}
-              </Button>
-            ) : activeFilterCount > 0 ? (
+            activeFilterCount > 0 ? (
               <Button
                 variant="outline"
                 onClick={() => setFilters(EMPTY_CARD_FILTERS)}
@@ -1517,7 +1488,20 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
           isCardListRefreshing && "opacity-60",
         )}
       >
-        {scanTimelineGrouping ? (
+        {showsCardListLoadError ? (
+          <CardListLoadError
+            message={t("cardGrid.loadFailed")}
+            hasQuery={!!searchQuery.trim() || activeFilterCount > 0}
+            onClearQuery={() => {
+              setSearchQuery("");
+              setFilters(EMPTY_CARD_FILTERS);
+            }}
+            onRetry={() => {
+              if (scanTimelineGrouping) void scanTimelineCardsQuery.refetch();
+              else void pageQuery.refetch();
+            }}
+          />
+        ) : scanTimelineGrouping ? (
           <CardScanTimeline
             blocks={scanTimelineBlocks}
             grouping={scanTimelineGrouping}

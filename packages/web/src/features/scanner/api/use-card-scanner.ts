@@ -632,6 +632,7 @@ export function useCardScanner({
             if (statusRef.current !== "paused") updateStatus("scanning");
           },
           identify: async (_frame, offerEarlyRoute) => {
+            const pileScope = pileScopeRef.current ?? undefined;
             const {
               card,
               alternativeMatches,
@@ -647,10 +648,10 @@ export function useCardScanner({
               fromLiveVideo ? drawLatestVideoFrame : () => {},
               contour,
               {
-                collectionGuid: pileScopeRef.current
+                collectionGuid: pileScope
                   ? undefined
                   : activeCollectionGuidRef.current,
-                pileScope: pileScopeRef.current ?? undefined,
+                pileScope,
                 preferredSetCodes: preferredSetCodesRef.current,
                 preferredFoilType: preferredFoilTypeRef.current,
                 matchGameKeys: matchGameKeysRef.current,
@@ -732,7 +733,7 @@ export function useCardScanner({
               capturedBackImageUrl: images.capturedBackImageUrl,
               vectorizedOn,
               detectedContour,
-              matched,
+              matched: matched && pileScope ? { ...matched, pileScope } : matched,
               noMatch,
             };
           },

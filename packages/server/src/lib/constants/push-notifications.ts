@@ -39,6 +39,8 @@ export const BULK_JOB_PUSH_TASKS: Record<PushNotificationLocale, Record<BulkJobL
     reprice: "Repricing",
     repriceUndo: "Undoing a reprice",
     scanPhotoZip: "Making a photo ZIP",
+    sandboxCopy: "Copying an organization",
+    sandboxDelete: "Deleting a sandbox",
   },
   de: {
     intakeAccept: "Wareneingang abschließen",
@@ -58,6 +60,8 @@ export const BULK_JOB_PUSH_TASKS: Record<PushNotificationLocale, Record<BulkJobL
     reprice: "Neubepreisung",
     repriceUndo: "Neubepreisung rückgängig machen",
     scanPhotoZip: "Foto-ZIP erstellen",
+    sandboxCopy: "Organisation kopieren",
+    sandboxDelete: "Sandbox löschen",
   },
   fr: {
     intakeAccept: "Finalisation d'une entrée de stock",
@@ -77,6 +81,8 @@ export const BULK_JOB_PUSH_TASKS: Record<PushNotificationLocale, Record<BulkJobL
     reprice: "Recalcul des prix",
     repriceUndo: "Annulation d'un recalcul des prix",
     scanPhotoZip: "Création d'un ZIP de photos",
+    sandboxCopy: "Copie d'une organisation",
+    sandboxDelete: "Suppression d'un bac à sable",
   },
 };
 

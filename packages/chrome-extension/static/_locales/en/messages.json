@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "en"
+  },
   "extensionName": {
     "message": "Mault Pricing Tool"
   },

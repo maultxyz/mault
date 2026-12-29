@@ -157,6 +157,20 @@ test("reads a local catalog file only when its hash matches", async () => {
   }
 });
 
+test("card text with Unicode line separators stays one line", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "catalog-test-"));
+  try {
+    const filePath = path.join(directory, "cards.ndjson.gz");
+    const cards = [{ cardId: "a", text: "飛行\u2028警戒\u2029速攻" }, { cardId: "b", text: "" }];
+    await writeFile(filePath, gzipSync(cards.map((card) => JSON.stringify(card)).join("\n")));
+    const read: unknown[] = [];
+    for await (const card of readCardCatalogLines(filePath)) read.push(card);
+    assert.deepEqual(read, cards);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("daily jobs run at the next configured hour", () => {
   const now = new Date(2026, 11, 20, 3, 30, 0);
   assert.equal(millisecondsUntilNextDailyRun(now, 4), 30 * 60_000);

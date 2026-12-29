@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import * as Crypto from "expo-crypto";
+import { useQuery } from "@tanstack/react-query";
 import {
   CARD_COLOR_MATCHES,
   CARD_CONDITIONS,
@@ -14,6 +15,7 @@ import {
   LANGUAGE_LABELS,
   PRICE_SOURCE_FIELDS,
   PUBLIC_CARD_FINISHES,
+  EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
   MARKETPLACE_LISTING_STATES,
 } from "@magic-vault/shared";
@@ -23,6 +25,8 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Sheet } from "@/components/ui/sheet";
 import { CardPriceRangeFields } from "@/features/collections/components/card-price-range-fields";
 import { usePricing } from "@/hooks/use-pricing";
+import { useActiveOrgId } from "@/hooks/use-org";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useMarketplaceListingsEnabled, useReleasedMarketplaces } from "@/features/business/api/use-marketplace-listings-enabled";
 import { FilterChip } from "@/features/collections/components/filter-chip";
 import { CardPropertyFiltersSection } from "@/features/collections/components/card-property-filters-section";
@@ -51,7 +55,7 @@ export function CardViewOptionsSheet({
   onGroupedChange,
   scanTimeline,
   onScanTimelineChange,
-  sortOptions,
+  sortOptions = [],
   thenSortOptions = [],
   onSortChange,
   filters,
@@ -62,10 +66,15 @@ export function CardViewOptionsSheet({
   openBuyGuid,
   cardSize,
   onCardSizeChange,
+  title,
+  onReset,
+  children,
   onChange,
   onClose,
 }: CardViewOptionsSheetProps) {
   const { t } = useTranslation();
+  const offersExportFilter =
+    useQuery(billingQueryOptions(useActiveOrgId())).data?.featureFlags?.exportedCardsFilter === true;
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const releasedMarketplaces = useReleasedMarketplaces();
   const scanTimelineIsOn = !!scanTimeline && scanTimeline !== "off";
@@ -356,13 +365,21 @@ export function CardViewOptionsSheet({
         selected={filters.needsAttention}
         onPress={() => onChange({ ...filters, needsAttention: !filters.needsAttention })}
       />,
-      <FilterChip
-        key="downloaded"
-        label={t("collection.filters.hideDownloaded")}
-        selected={filters.hideDownloaded}
-        onPress={() => onChange({ ...filters, hideDownloaded: !filters.hideDownloaded })}
-      />,
     ]);
+  const exportStatusFilter =
+    offersExportFilter || filters.exportStatus
+      ? section(
+          t("collection.filters.exportStatus.heading"),
+          EXPORT_STATUS_FILTERS.map((option) => (
+            <FilterChip
+              key={option}
+              label={t(`collection.filters.exportStatus.${option}`)}
+              selected={filters.exportStatus === option}
+              onPress={() => onChange({ ...filters, exportStatus: filters.exportStatus === option ? null : option })}
+            />
+          )),
+        )
+      : null;
   const listingFilter =
     canListOnMarketplaces || filters.listingReadiness
       ? section(
@@ -413,12 +430,13 @@ export function CardViewOptionsSheet({
     <Sheet
       visible={visible && !propertyFilterEdit}
       onClose={onClose}
-      title={t("collection.viewOptions")}
+      title={title ?? t("collection.viewOptions")}
       contentContainerStyle={{ gap: SPACING.xl }}
       footer={
-        <Button variant="secondary" label={t("collection.filters.reset")} onPress={() => onChange(EMPTY_CARD_FILTERS)} />
+        <Button variant="secondary" label={t("collection.filters.reset")} onPress={onReset ?? (() => onChange(EMPTY_CARD_FILTERS))} />
       }
     >
+      {children}
       {onViewModeChange
         ? section(
             t("collection.layout"),
@@ -478,7 +496,7 @@ export function CardViewOptionsSheet({
             {t("collection.scanTimelineSortNote")}
           </AppText>
         </View>
-      ) : (
+      ) : sortOptions.length > 0 ? (
         section(
           t("collection.sort.title"),
           sortOptions.map((option) => (
@@ -486,11 +504,11 @@ export function CardViewOptionsSheet({
               key={option.key}
               label={option.label}
               selected={option.selected}
-              onPress={() => onSortChange(option.sortKeyOnPress)}
+              onPress={() => onSortChange?.(option.sortKeyOnPress)}
             />
           )),
         )
-      )}
+      ) : null}
       {!scanTimelineIsOn && thenSortOptions.length > 0
         ? section(
             t("collection.sort.thenBy"),
@@ -499,7 +517,7 @@ export function CardViewOptionsSheet({
                 key={option.key}
                 label={option.label}
                 selected={option.selected}
-                onPress={() => onSortChange(option.sortKeyOnPress)}
+                onPress={() => onSortChange?.(option.sortKeyOnPress)}
               />
             )),
           )
@@ -535,6 +553,7 @@ export function CardViewOptionsSheet({
               {minMatchFilter}
               {buyFilter}
               {statusFilter}
+              {exportStatusFilter}
               {listingFilter}
               {marketplaceFilters}
             </View>
@@ -556,6 +575,7 @@ export function CardViewOptionsSheet({
           {minMatchFilter}
           {buyFilter}
           {statusFilter}
+          {exportStatusFilter}
           {listingFilter}
           {marketplaceFilters}
         </>

@@ -187,6 +187,7 @@ export const ORDER_IMPORT_HEADER_ALIASES = {
     "product id",
     "productid",
   ],
+  tcgplayerSkuId: ["skuid", "sku id", "tcgplayer sku", "tcgplayer sku id", "tcgplayer skuid"],
   cardmarketId: [
     "cardmarket id",
     "cardmarket product id",
@@ -197,6 +198,8 @@ export const ORDER_IMPORT_HEADER_ALIASES = {
     "mkm product id",
   ],
 } as const;
+
+export const TCGPLAYER_PULL_SHEET_FOOTER_PATTERN = /^orders contained in pull sheet/i;
 
 export const SHOPIFY_ORDER_HEADERS = {
   orderRef: "name",
@@ -224,6 +227,8 @@ export const ORDER_CONDITION_PATTERNS: readonly {
 ];
 
 export const ORDER_FOIL_PATTERN = /\bfoil\b/i;
+export const ORDER_CONDITION_FOIL_PATTERN = /foil\b/i;
+export const ORDER_LINE_SET_CODE_PREFIX_PATTERN = /^[A-Z]{1,5}\d{0,3}[a-z]?(?::\s+|\s+-\s+)(?=\S)/;
 export const ORDER_NON_FOIL_PATTERN = /\b(non[- ]?foil|normal|nonfoil)\b/i;
 
 export const CARD_PRICE_CHANGE_SOURCES = ["reprice", "autoReprice", "newCard", "manual"] as const;

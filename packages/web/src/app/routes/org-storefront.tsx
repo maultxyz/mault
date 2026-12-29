@@ -6,7 +6,7 @@ import { OrgStorefrontComingSoon } from "@/features/org-profile/components/org-s
 import { OrgProfilePageContent } from "@/features/org-profile/components/org-profile-page-content";
 import { isPublicCardsUnavailableError } from "@/features/public-cards/api/public-cards";
 import { ShareLinkStatusScreen } from "@/features/public-cards/components/share-link-status-screen";
-import { IS_ORG_SUBDOMAIN_HOST } from "@/lib/constants/org-domains";
+import { IS_ORG_SUBDOMAIN_HOST, ORG_PROFILES_ORIGIN } from "@/lib/constants/org-domains";
 import { publicQueryClient } from "@/lib/query-client";
 import { normalizeHostname, orgProfilePath } from "@magic-vault/shared";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
@@ -30,7 +30,7 @@ function OrgStorefrontContent() {
   }
   if (data.shopCatalogGuid) return <ShopCatalogPageContent catalogGuid={data.shopCatalogGuid} />;
   if (data.handle && IS_ORG_SUBDOMAIN_HOST) {
-    return <OrgStorefrontAppRedirect pathname={orgProfilePath(data.handle)} />;
+    return <OrgStorefrontAppRedirect origin={ORG_PROFILES_ORIGIN} pathname={orgProfilePath(data.handle)} />;
   }
   if (data.handle) return <OrgProfilePageContent handle={data.handle} />;
   return <OrgStorefrontComingSoon name={data.name} />;

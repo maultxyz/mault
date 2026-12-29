@@ -115,6 +115,7 @@ export function FeatureHighlightsButton() {
 
   return (
     <DynamicPopover
+      label={t("featureHighlights.title")}
       open={isOpen}
       onOpenChange={changeOpen}
       side="bottom"

@@ -57,7 +57,7 @@ export function LogicDiagram({
         <Button
           type="button"
           variant="ghost"
-          aria-label={t("ruleBuilder.flow.switchGroup")}
+          aria-label={`${t(isAnyGroup ? "ruleBuilder.flow.anyOf" : "ruleBuilder.flow.allOf")}: ${t("ruleBuilder.flow.switchGroup")}`}
           title={t("ruleBuilder.flow.switchGroup")}
           onClick={() =>
             onChange({ ...group, combinator: isAnyGroup ? "and" : "or" })

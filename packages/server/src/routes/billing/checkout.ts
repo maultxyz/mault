@@ -3,6 +3,8 @@ import { Hono } from "hono";
 import { authQuery, db } from "../../db";
 import { orgBilling } from "../../db/schema";
 import { hasActiveSubscription } from "../../lib/billing-status";
+import { SANDBOX_CHECKOUT_REFUSED_MESSAGE } from "../../lib/constants/sandbox-organizations";
+import { isSandboxOrganization } from "../../lib/sandbox-organizations/lookup";
 import { findPlanPriceId, getStripe } from "../../lib/stripe";
 import { syncOrgBillingFromStripe } from "../../lib/stripe-billing-sync";
 import {
@@ -39,6 +41,9 @@ export const checkoutBillingRoute = new Hono<AppEnv>().post(
         },
         400,
       );
+    }
+    if (await isSandboxOrganization(orgId)) {
+      return c.json({ success: false, message: SANDBOX_CHECKOUT_REFUSED_MESSAGE }, 409);
     }
     try {
       const existing = await authQuery(c.get("jwtClaims"), (tx) =>

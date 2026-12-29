@@ -29,7 +29,6 @@ import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { ScannedCardTableProps } from "@/lib/interfaces/cards";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { IconDownload } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
 import { raritySwatch } from "@/lib/card-swatches";
@@ -198,16 +197,6 @@ export function ScannedCardTable({
                         {t("tokenBack.badge")}
                       </Badge>
                     )}
-                  {row.isDownloaded && (
-                    <span
-                      className="shrink-0"
-                      title={t("downloaded")}
-                      role="img"
-                      aria-label={t("downloaded")}
-                    >
-                      <IconDownload className="size-3.5 text-foreground/70" />
-                    </span>
-                  )}
                   <MarketplaceListedBadges
                     listings={row.marketplaceListings}
                     isReadyToList={row.isReadyToList}

@@ -36,7 +36,8 @@ export const CARD_FILTER_PRICE_INPUT_DEBOUNCE_MS = 400;
 export const CARD_FILTER_BINS_PARAM = "bins";
 export const CARD_FILTER_NO_BIN_PARAM_VALUE = "none";
 export const CARD_FILTER_NEEDS_ATTENTION_PARAM = "attention";
-export const CARD_FILTER_HIDE_DOWNLOADED_PARAM = "hideDownloaded";
+export const CARD_FILTER_EXPORT_STATUS_PARAM = "export";
+export const CARD_FILTER_LEGACY_HIDE_DOWNLOADED_PARAM = "hideDownloaded";
 export const CARD_FILTER_MIN_MATCH_PERCENT_PARAM = "minMatch";
 export const CARD_FILTER_INTAKE_LOT_PARAM = "thisBuy";
 export const CARD_FILTER_LISTING_READINESS_PARAM = "ready";
@@ -64,7 +65,8 @@ export const CARD_FILTER_SEARCH_PARAM_NAMES: readonly string[] = [
   CARD_FILTER_FIELD_CONDITIONS_PARAM,
   CARD_FILTER_BINS_PARAM,
   CARD_FILTER_NEEDS_ATTENTION_PARAM,
-  CARD_FILTER_HIDE_DOWNLOADED_PARAM,
+  CARD_FILTER_EXPORT_STATUS_PARAM,
+  CARD_FILTER_LEGACY_HIDE_DOWNLOADED_PARAM,
   CARD_FILTER_MIN_MATCH_PERCENT_PARAM,
   CARD_FILTER_INTAKE_LOT_PARAM,
   CARD_FILTER_MARKETPLACE_LISTING_PARAM,
@@ -166,3 +168,18 @@ export const CARD_PRINTINGS_INITIAL_ROWS = 8;
 export const CARD_PRINTINGS_MORE_ROWS = 24;
 export const CARD_PRINTINGS_SKELETON_ROWS = 4;
 export const CARD_PRINTINGS_ALL_SETS = "all";
+
+export const CARD_SWIPE_ACTIVATION_PX = 16;
+export const CARD_SWIPE_DISTANCE_PX = 80;
+export const CARD_SWIPE_END_OF_LIST_RESISTANCE = 0.2;
+export const CARD_SWIPE_RETURN_TRANSITION = "transform 200ms ease-out";
+export const CARD_SWIPE_IGNORED_TARGETS = 'input, textarea, select, [role="slider"], [contenteditable="true"]';
+export const CARD_SWIPE_SURFACE_CLASS = "touch-pan-y touch-pinch-zoom";
+export const REVIEW_SWIPE_DISTANCE_PX = 100;
+export const REVIEW_SWIPE_LEAVE_MS = 200;
+export const REVIEW_SWIPE_MAX_TILT_DEGREES = 12;
+export const REVIEW_SWIPE_BADGE_CLASS =
+  "pointer-events-none absolute top-3 z-10 flex items-center gap-1 rounded-lg border px-3 py-1.5 text-base font-semibold";
+export const REVIEW_SWIPE_IMAGE_BUTTON_CLASS =
+  "relative aspect-[2.5/3.5] w-full overflow-hidden rounded-lg bg-muted outline-none focus-visible:ring-2 focus-visible:ring-primary";
+export const FOCUS_REVEALED_CLASS = "not-focus-within:sr-only";

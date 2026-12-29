@@ -11,6 +11,8 @@ export const BULK_JOB_KINDS = [
   "reprice",
   "repriceUndo",
   "scanPhotoZip",
+  "sandboxCopy",
+  "sandboxDelete",
 ] as const;
 
 export const BULK_COLLECTION_CARD_ACTIONS = [

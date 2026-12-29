@@ -130,7 +130,6 @@ function MobileCardDetailBody({
       wasCorrected={entry.corrected}
       isReviewed={entry.reviewed}
       isAutoReviewed={entry.autoReviewed}
-      isDownloaded={entry.isDownloaded}
       storageLocation={entry.storageLocation}
       isFoil={entry.isFoil}
       foilType={entry.foilType}

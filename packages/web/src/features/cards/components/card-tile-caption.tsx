@@ -72,7 +72,7 @@ export function CardTileCaption({
   return (
     <span
       className={cn(
-        "@container flex min-w-0 flex-col gap-0.5 px-1 pt-1.5 pb-0.5 leading-tight",
+        "@container flex min-w-0 flex-col gap-0.5 px-1 pt-1 pb-0.5 leading-tight",
         className,
       )}
     >
@@ -82,7 +82,7 @@ export function CardTileCaption({
         </span>
         {nameAddon}
       </span>
-      <span className="truncate text-2xs text-foreground/70" title={setLabel}>
+      <span className="truncate text-xs text-foreground/70" title={setLabel}>
         {setLabel}
       </span>
       <span className="flex min-w-0 items-center gap-1.5 text-xs tabular-nums">

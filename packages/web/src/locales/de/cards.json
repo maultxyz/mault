@@ -111,6 +111,10 @@
       "editionMarker": "Editionsmarkierung",
       "setCodeAndRegulationMark": "Set-Code und Regulierungszeichen",
       "firstEditionStamp": "1st-Edition-Stempel",
+      "firstEditionTrainerStamp": "1st-Edition-Stempel (Trainer)",
+      "firstEditionEnergyStamp": "1st-Edition-Stempel (Energie)",
+      "yugiohEditionBelowArt": "Yu-Gi-Oh-Auflage (unter dem Bild)",
+      "yugiohEditionBottom": "Yu-Gi-Oh-Auflage (unterer Rand)",
       "foilMarker": "Foil-Stern"
     },
     "ocrFields": {
@@ -150,8 +154,6 @@
     "minMatch": "Min. Übereinstimmung",
     "status": "Status",
     "needsAttention": "Benötigt Aufmerksamkeit",
-    "showDownloadedCards": "Heruntergeladene Karten anzeigen",
-    "hideDownloadedCards": "Heruntergeladene Karten ausblenden",
     "sets": "Editionen",
     "resetFilters": "Filter zurücksetzen",
     "unmatched": "Nicht erkannt",
@@ -190,8 +192,6 @@
     "deleteCardsTitle_other": "{{count}} Karten löschen?",
     "deleteCardsDescription_one": "Entfernt die ausgewählte Karte dauerhaft aus deiner Sammlung. Das kann nicht rückgängig gemacht werden.",
     "deleteCardsDescription_other": "Entfernt die ausgewählten Karten dauerhaft aus deiner Sammlung. Das kann nicht rückgängig gemacht werden.",
-    "downloadedHidden_one": "1 heruntergeladene Karte wird vom Download-Filter ausgeblendet.",
-    "downloadedHidden_other": "{{count}} heruntergeladene Karten werden vom Download-Filter ausgeblendet.",
     "moveToLocation": "Verschieben",
     "exporting": "Wird exportiert",
     "pendingScanSaving": "Wird gespeichert",
@@ -335,7 +335,6 @@
     "mostValuable": "Wertvollste",
     "byRarity": "Nach Seltenheit",
     "topSets": "Top-Editionen",
-    "includePreviouslyDownloaded": "Bereits heruntergeladene einschließen",
     "applyGridFilters": "Aktive Filter anwenden ({{count}})",
     "close": "Schließen",
     "download": "Herunterladen ({{count}})",
@@ -399,7 +398,6 @@
   "edition": "Auflage",
   "editionNone": "Nicht festgelegt",
   "language": "Sprache",
-  "downloaded": "Heruntergeladen",
   "technicalDetails": {
     "toggle": "Technische Details",
     "match": "Treffer",
@@ -532,6 +530,11 @@
     "remaining_other": "Noch {{count}} Karten zu prüfen",
     "layoutGrid": "Raster",
     "layoutOneByOne": "Einzeln",
+    "layoutSwipe": "Wischen",
+    "fix": "Korrigieren",
+    "swipeHint": "Wische nach rechts, wenn es stimmt, nach links zum Korrigieren.",
+    "findCard": "Richtige Karte finden",
+    "saveDetailsAndApprove": "Details speichern und bestätigen",
     "acceptAll_one": "{{count}} Karte bestätigen",
     "acceptAll_other": "Diese {{count}} bestätigen",
     "acceptAllConfirmTitle_one": "{{count}} Karte bestätigen?",
@@ -767,7 +770,7 @@
     "previewFailed": "Die Datei konnte nicht geprüft werden.",
     "failed": "Die Karten konnten nicht importiert werden.",
     "pickCard": "Karte wählen",
-    "pickCardFor": "Karte für Zeile {{line}} wählen",
+    "pickCardFor": "Karte wählen: Zeile {{line}}",
     "pickCardTitle": "Zeile {{line}}: Karte für {{name}} wählen",
     "importedWithSkipped_one": "{{count, compact}} Karte importiert. Ausgelassene, nicht erkannte Zeilen: {{skipped}}.",
     "importedWithSkipped_other": "{{count, compact}} Karten importiert. Ausgelassene, nicht erkannte Zeilen: {{skipped}}."
@@ -1089,8 +1092,8 @@
     "cancelAll_other": "Alle stornieren ({{count}})",
     "requestTitle_one": "Reservierung (1 Karte)",
     "requestTitle_other": "Reservierung ({{count}} Karten)",
-    "cancelAllFor_one": "Deine Reservierung bei {{name}} stornieren",
-    "cancelAllFor_other": "Alle {{count}} offenen Reservierungen bei {{name}} stornieren",
+    "cancelAllFor_one": "Stornieren: {{name}}",
+    "cancelAllFor_other": "Alle stornieren ({{count}}): {{name}}",
     "account": {
       "logInHint": "Melde dich an, um deine Reservierungen unter Tausch > Meine Reservierungen zu verfolgen.",
       "logInRequiredHint": "Dieser Shop möchte, dass du dich anmeldest, bevor du Karten reservierst.",
@@ -1111,6 +1114,13 @@
     "filters": {
       "listed": "Eingestellt",
       "unlisted": "Nicht eingestellt"
+    }
+  },
+  "exportStatus": {
+    "heading": "Bereits exportiert",
+    "filters": {
+      "exported": "Exportiert",
+      "notExported": "Nie exportiert"
     }
   },
   "listingReadiness": {
@@ -1195,7 +1205,6 @@
     "addedToOffer": "{{name}} zu deinem Angebot hinzugefügt",
     "openOffer": "Angebot öffnen",
     "offerThis": "Habe ich",
-    "offerCard": "{{name}} anbieten",
     "openFullList_one": "{{count}} Karte auf der Liste ansehen",
     "openFullList_other": "Alle {{count}} Karten auf der Liste ansehen",
     "list": {

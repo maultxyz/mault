@@ -2,20 +2,19 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const rootEnvPath = resolve(__dirname, "../../.env");
-if (existsSync(rootEnvPath)) {
+const loadRootEnv = (projectRoot: string): void => {
+  const rootEnvPath = resolve(projectRoot, "../../.env");
+  if (!existsSync(rootEnvPath)) return;
   try {
     process.loadEnvFile(rootEnvPath);
   } catch {}
-}
+};
 
 const env = (key: string, fallback = ""): string =>
   process.env[key] ?? fallback;
 
 const optionalEnv = (key: string): string | undefined =>
   process.env[key] || undefined;
-
-const easProjectId = env("EAS_PROJECT_ID");
 
 const androidEmbeddedFontFiles = [
   "./node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
@@ -55,12 +54,12 @@ const collectionValueWidgetConfiguration = {
   },
 };
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+const buildConfig = ({ config, projectRoot }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Mault",
   slug: "mault",
   scheme: "mault",
-  version: JSON.parse(readFileSync(resolve(__dirname, "package.json"), "utf-8")).version,
+  version: JSON.parse(readFileSync(resolve(projectRoot, "package.json"), "utf-8")).version,
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
@@ -197,6 +196,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
               supportedFamilies: ["systemSmall", "systemMedium", "accessoryRectangular", "accessoryInline"],
             },
           },
+          {
+            name: "ScanTotal",
+            displayName: "Cards scanned",
+            description: "How many cards you have scanned in total.",
+            ios: {
+              supportedFamilies: ["systemSmall", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
+            },
+          },
         ],
       },
     ],
@@ -211,6 +218,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     authProvider: env("MOBILE_AUTH_PROVIDER", env("AUTH_PROVIDER", "neon")),
     maultHosting: env("MOBILE_MAULT_HOSTING", env("MAULT_HOSTING")),
     neonAuthUrl: env("MOBILE_NEON_AUTH_URL", env("VITE_NEON_AUTH_URL")),
-    ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
+    ...(env("EAS_PROJECT_ID") ? { eas: { projectId: env("EAS_PROJECT_ID") } } : {}),
   },
 });
+
+export default (context: ConfigContext): ExpoConfig => {
+  loadRootEnv(context.projectRoot);
+  return buildConfig(context);
+};

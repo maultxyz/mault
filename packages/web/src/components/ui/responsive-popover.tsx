@@ -13,9 +13,9 @@ import {
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
 import type * as React from "react";
-import { useTranslation } from "react-i18next";
 
 interface DynamicPopoverProps {
+  label: string;
   trigger: React.ReactElement;
   children: React.ReactNode;
   contentClassName?: string;
@@ -28,6 +28,7 @@ interface DynamicPopoverProps {
 }
 
 export function DynamicPopover({
+  label,
   trigger,
   children,
   contentClassName,
@@ -39,7 +40,6 @@ export function DynamicPopover({
   onOpenChange,
 }: DynamicPopoverProps) {
   const isMobile = useIsMobile();
-  const { t } = useTranslation("common");
 
   if (isMobile) {
     return (
@@ -47,7 +47,7 @@ export function DynamicPopover({
         <DrawerTrigger asChild>{trigger}</DrawerTrigger>
         <DrawerContent className="min-h-0">
           <DrawerHeader className="sr-only">
-            <DrawerTitle>{t("a11y.details")}</DrawerTitle>
+            <DrawerTitle>{label}</DrawerTitle>
           </DrawerHeader>
           <div
             className={cn(
@@ -66,6 +66,7 @@ export function DynamicPopover({
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger render={trigger}></PopoverTrigger>
       <PopoverContent
+        aria-label={label}
         side={side}
         align={align}
         sideOffset={sideOffset}

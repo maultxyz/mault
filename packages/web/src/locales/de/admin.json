@@ -357,7 +357,16 @@
     "cannotImpersonateModerator": "Ein anderer Moderator kann nicht imitiert werden",
     "impersonateButton": "Anmelden als",
     "viewAuditLog": "Imitations-Protokoll anzeigen",
+    "sessionEnded": "Deine Imitationssitzung ist beendet. Starte sie erneut, um fortzufahren.",
     "confirmDialog": {
+      "accessLabel": "Zugriff",
+      "viewOnly": "Nur ansehen",
+      "viewOnlyHint": "Sieh dich gefahrlos um. Nichts kann geändert werden.",
+      "canEdit": "Darf bearbeiten",
+      "canEditHint": "Änderungen betreffen die echten Daten dieser Person. Bestätige zuerst, dass du es bist.",
+      "passwordLabel": "Dein eigenes Passwort",
+      "invalidPassword": "Dieses Passwort ist nicht richtig.",
+      "tooManyAttempts": "Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.",
       "title": "Als diesen Benutzer anmelden?",
       "description": "Du siehst die App wie {{email}}, einschließlich Organisationen und Daten. Dies wird protokolliert.",
       "confirm": "Imitation starten"
@@ -367,6 +376,8 @@
     }
   },
   "impersonationAuditDrawer": {
+    "viewOnly": "Nur ansehen",
+    "canEdit": "Darf bearbeiten",
     "title": "Imitations-Protokoll",
     "empty": "Noch keine Imitationssitzungen",
     "active": "Aktiv",
@@ -1194,6 +1205,10 @@
         "name": "Repack-Duplikate",
         "description": "Repack-Presets können pro Pack eine feste Anzahl zusätzlicher Kopien jeder Karte erlauben."
       },
+      "yugiohEditionDetection": {
+        "name": "Yu-Gi-Oh-Auflagenerkennung",
+        "description": "Liest 1st Edition und Limited Edition aus dem Scanfoto. Benötigt Yu-Gi-Oh-Auflagen."
+      },
       "yugiohEditions": {
         "name": "Yu-Gi-Oh-Auflagen",
         "description": "Auflage einer Yu-Gi-Oh-Karte festlegen, mit TCGplayer-Preisen."
@@ -1546,6 +1561,22 @@
         "name": "Karte im Fotoscan erneut erkennen",
         "description": "Erkennt eine Karte im Fotoscan erneut, wenn Umriss oder Treffer falsch sind."
       },
+      "scanPileExport": {
+        "name": "Stapel exportieren",
+        "description": "Stapelkarten auf Handys exportieren, ohne sie in einer Sammlung abzulegen."
+      },
+      "setCompletion": {
+        "name": "Set-Fortschritt",
+        "description": "Zeigt, welche Karten eines Sets eine Sammlung hat, und sortiert nach fehlenden."
+      },
+      "exportedCardsFilter": {
+        "name": "Filter für exportierte Karten",
+        "description": "Filtert Karten danach, ob sie schon einmal exportiert wurden."
+      },
+      "swipeReview": {
+        "name": "Prüfen durch Wischen",
+        "description": "Karten auf Handys prüfen: rechts wischen bestätigt, links wischen korrigiert."
+      },
       "scanPileFinish": {
         "name": "Veredelung im Stapel",
         "description": "Die Veredelung einer Stapelkarte auf Handys vor dem Einsortieren festlegen."
@@ -1716,7 +1747,37 @@
     "usersLoadFailed": "Die Benutzer dieser Organisation konnten nicht geladen werden.",
     "deletedTitle": "Gelöschte Elemente in {{name}}",
     "platform": "Plattform",
-    "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen"
+    "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen",
+    "filter": {
+      "label": "Welche Organisationen angezeigt werden",
+      "all": "Alle",
+      "sandboxes": "Sandboxes"
+    },
+    "sandbox": {
+      "badge": "Sandbox",
+      "status": {
+        "copying": "Karten werden kopiert",
+        "copyFailed": "Kopieren fehlgeschlagen",
+        "deleting": "Wird gelöscht",
+        "deleteFailed": "Löschen fehlgeschlagen"
+      },
+      "empty": "Noch keine Sandboxes",
+      "createLabel": "Als Sandbox duplizieren: {{name}}",
+      "createConfirm": "Als Sandbox duplizieren",
+      "createTitle": "{{name}} duplizieren?",
+      "createDescription": "Erstellt eine eigene Kopie, die nur du öffnen kannst. Das Original bleibt unverändert.",
+      "leftOut": "Mitglieder, Zahlungsdaten, Änderungsverlauf, Freigabelinks und verbundene Dienste werden nicht kopiert.",
+      "creating": "Wird dupliziert...",
+      "created": "{{name}} erstellt. Die Karten werden im Hintergrund kopiert.",
+      "createFailed": "Die Organisation konnte nicht dupliziert werden.",
+      "open": "Öffnen",
+      "deleteLabel": "Sandbox löschen: {{name}}",
+      "deleteConfirm": "Sandbox löschen",
+      "deleteTitle": "{{name}} löschen?",
+      "deleteDescription": "Löscht die Sandbox mit allem darin endgültig. Das Original bleibt unberührt.",
+      "deleteQueued": "Die Sandbox wird im Hintergrund gelöscht.",
+      "deleteFailed": "Die Sandbox konnte nicht gelöscht werden."
+    }
   },
   "contentReports": {
     "heading": "Meldungen über Gäste",
@@ -1738,7 +1799,7 @@
     "reportedOn": "Gemeldet",
     "resolvedOn": "Erledigt",
     "resolve": "Als erledigt markieren",
-    "resolveFor": "Meldung über {{name}} als erledigt markieren",
+    "resolveFor": "Als erledigt markieren: {{name}}",
     "resolved": "Meldung als erledigt markiert",
     "resolveFailed": "Meldung konnte nicht als erledigt markiert werden",
     "reasons": {

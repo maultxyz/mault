@@ -20,7 +20,7 @@ describe("profileIdentityFrame", () => {
     const { logo, name } = profileIdentityFrame(layout, 5000, reduced);
     expect(logo).toEqual({ x: 16, y: 10, scale: 0.375 });
     expect(name.x).toBe(62);
-    expect(name.scale).toBeCloseTo(0.7);
+    expect(name.scale).toBeCloseTo(0.5);
   });
 
   it("shrinks a long name until it fits beside the buttons", () => {

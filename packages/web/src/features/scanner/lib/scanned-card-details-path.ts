@@ -8,6 +8,6 @@ export function scannedCardDetailsPath(
 ): string | null {
   if (!entry.card) return null;
   if (entry.collectionGuid) return collectionCardPath(entry.collectionGuid, entry.scanId);
-  const gameKey = entry.card.gameKey ?? catalogGameKey;
+  const gameKey = entry.card.gameKey ?? entry.gameKey ?? catalogGameKey;
   return gameKey ? catalogCardPath(gameKey, entry.card.id, "") : null;
 }

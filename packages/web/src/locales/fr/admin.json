@@ -357,7 +357,16 @@
     "cannotImpersonateModerator": "Impossible d'emprunter l'identité d'un autre modérateur",
     "impersonateButton": "Emprunter l'identité",
     "viewAuditLog": "Voir le journal d'audit des emprunts d'identité",
+    "sessionEnded": "Ta session d'emprunt d'identité est terminée. Relance-la pour continuer.",
     "confirmDialog": {
+      "accessLabel": "Accès",
+      "viewOnly": "Lecture seule",
+      "viewOnlyHint": "Consulte sans risque. Rien ne peut être modifié.",
+      "canEdit": "Modification autorisée",
+      "canEditHint": "Les modifications touchent les vraies données de cette personne. Confirme d'abord ton identité.",
+      "passwordLabel": "Ton propre mot de passe",
+      "invalidPassword": "Ce mot de passe est incorrect.",
+      "tooManyAttempts": "Trop de tentatives. Attends quelques minutes et réessaie.",
       "title": "Emprunter l'identité de cet utilisateur ?",
       "description": "Tu verras l'application comme {{email}}, y compris ses organisations et ses données. Ceci est journalisé.",
       "confirm": "Démarrer l'emprunt d'identité"
@@ -367,6 +376,8 @@
     }
   },
   "impersonationAuditDrawer": {
+    "viewOnly": "Lecture seule",
+    "canEdit": "Modification autorisée",
     "title": "Journal d'audit des emprunts d'identité",
     "empty": "Aucune session d'emprunt d'identité pour l'instant",
     "active": "Active",
@@ -1194,6 +1205,10 @@
         "name": "Doublons de repack",
         "description": "Les préréglages de repack peuvent autoriser un nombre fixe de copies supplémentaires de chaque carte par paquet."
       },
+      "yugiohEditionDetection": {
+        "name": "Détection des éditions Yu-Gi-Oh",
+        "description": "Lit 1st Edition et Limited Edition sur la photo scannée. Nécessite les éditions Yu-Gi-Oh."
+      },
       "yugiohEditions": {
         "name": "Éditions Yu-Gi-Oh",
         "description": "Définir l'édition d'une carte Yu-Gi-Oh, avec les prix TCGplayer."
@@ -1546,6 +1561,22 @@
         "name": "Détecter à nouveau une carte du scan photo",
         "description": "Détecte et reconnaît à nouveau une carte d'un scan photo quand le contour ou la correspondance est faux."
       },
+      "scanPileExport": {
+        "name": "Export de la pile",
+        "description": "Exporter les cartes de la pile sur téléphone sans les ranger dans une collection."
+      },
+      "setCompletion": {
+        "name": "Progression des extensions",
+        "description": "Voir les cartes d'une extension présentes dans une collection et trier les manquantes."
+      },
+      "exportedCardsFilter": {
+        "name": "Filtre des cartes exportées",
+        "description": "Filtre les cartes selon qu'elles ont déjà été exportées ou non."
+      },
+      "swipeReview": {
+        "name": "Vérification par balayage",
+        "description": "Vérifier les cartes sur téléphone : à droite pour accepter, à gauche pour corriger."
+      },
       "scanPileFinish": {
         "name": "Finition dans la pile",
         "description": "Définir la finition d'une carte de la pile sur téléphone avant de classer la pile."
@@ -1716,7 +1747,37 @@
     "usersLoadFailed": "Impossible de charger les utilisateurs de cette organisation.",
     "deletedTitle": "Éléments supprimés de {{name}}",
     "platform": "Plateforme",
-    "platformDetail": "Éléments qui n'appartiennent à aucune organisation, comme les jeux et les annonces"
+    "platformDetail": "Éléments qui n'appartiennent à aucune organisation, comme les jeux et les annonces",
+    "filter": {
+      "label": "Organisations à afficher",
+      "all": "Toutes",
+      "sandboxes": "Bacs à sable"
+    },
+    "sandbox": {
+      "badge": "Bac à sable",
+      "status": {
+        "copying": "Copie des cartes",
+        "copyFailed": "Échec de la copie",
+        "deleting": "Suppression",
+        "deleteFailed": "Échec de la suppression"
+      },
+      "empty": "Aucun bac à sable",
+      "createLabel": "Dupliquer en bac à sable : {{name}}",
+      "createConfirm": "Dupliquer en bac à sable",
+      "createTitle": "Dupliquer {{name}} ?",
+      "createDescription": "Crée une copie séparée que toi seul peux ouvrir. L'original reste inchangé.",
+      "leftOut": "Les membres, le paiement, l'historique, les liens de partage et les services connectés ne sont pas copiés.",
+      "creating": "Duplication...",
+      "created": "{{name}} créée. Les cartes sont copiées en arrière-plan.",
+      "createFailed": "Impossible de dupliquer l'organisation.",
+      "open": "Ouvrir",
+      "deleteLabel": "Supprimer le bac à sable : {{name}}",
+      "deleteConfirm": "Supprimer le bac à sable",
+      "deleteTitle": "Supprimer {{name}} ?",
+      "deleteDescription": "Supprime définitivement le bac à sable et tout son contenu. L'original n'est pas touché.",
+      "deleteQueued": "Le bac à sable est supprimé en arrière-plan.",
+      "deleteFailed": "Impossible de supprimer le bac à sable."
+    }
   },
   "contentReports": {
     "heading": "Signalements d'invités",
@@ -1738,7 +1799,7 @@
     "reportedOn": "Signalé le",
     "resolvedOn": "Traité le",
     "resolve": "Marquer comme traité",
-    "resolveFor": "Marquer le signalement concernant {{name}} comme traité",
+    "resolveFor": "Marquer comme traité: {{name}}",
     "resolved": "Signalement marqué comme traité",
     "resolveFailed": "Impossible de marquer le signalement comme traité",
     "reasons": {

@@ -11,6 +11,7 @@ import { readKvJson, writeKvJson } from "@/lib/storage/kv";
 
 const listeners = new Set<() => void>();
 const pilesByOwnerKey = new Map<string, ScanPileStoreState>();
+const ownerKeysWithCleanedImages = new Set<string>();
 let filingChoicesByOrgId = readKvJson<Record<string, ScanPileFilingChoices>>(SCAN_PILE_FILING_CHOICES_KEY, {});
 
 export function scanPileOwnerKey(orgId: string, userId: string): string {
@@ -23,12 +24,25 @@ function pileDirectory(ownerKey: string): Directory {
   return directory;
 }
 
+function imageFile(ownerKey: string, scanId: string): File {
+  return new File(pileDirectory(ownerKey), `${scanId}.jpg`);
+}
+
+function withCurrentImagePath(ownerKey: string, card: ScanPileCard): ScanPileCard {
+  if (!card.capturedImageUrl?.startsWith("file:")) return card;
+  return { ...card, capturedImageUrl: imageFile(ownerKey, card.scanId).uri };
+}
+
 function loadPile(ownerKey: string): ScanPileStoreState {
   try {
     const file = new File(pileDirectory(ownerKey), SCAN_PILE_FILE_NAME);
     if (!file.exists) return EMPTY_SCAN_PILE;
     const stored = JSON.parse(file.textSync()) as Partial<ScanPileStoreState>;
-    return { scope: stored.scope ?? null, cards: Array.isArray(stored.cards) ? stored.cards : [] };
+    return {
+      scope: stored.scope ?? null,
+      languagesByGameKey: stored.languagesByGameKey,
+      cards: Array.isArray(stored.cards) ? stored.cards.map((card) => withCurrentImagePath(ownerKey, card)) : [],
+    };
   } catch {
     return EMPTY_SCAN_PILE;
   }
@@ -61,7 +75,7 @@ function writePile(ownerKey: string, next: ScanPileStoreState): void {
 function storeImageFile(ownerKey: string, scanId: string, dataUrl: string | undefined): string | undefined {
   if (!dataUrl?.startsWith(JPEG_DATA_URL_PREFIX)) return dataUrl;
   try {
-    const file = new File(pileDirectory(ownerKey), `${scanId}.jpg`);
+    const file = imageFile(ownerKey, scanId);
     if (!file.exists) file.create();
     file.write(dataUrl.slice(JPEG_DATA_URL_PREFIX.length), { encoding: "base64" });
     return file.uri;
@@ -101,6 +115,8 @@ export function removeScanPileCards(ownerKey: string, scanIds: readonly string[]
 }
 
 export function deleteUnusedScanPileImages(ownerKey: string): void {
+  if (ownerKeysWithCleanedImages.has(ownerKey)) return;
+  ownerKeysWithCleanedImages.add(ownerKey);
   try {
     const keptFileNames = new Set([
       SCAN_PILE_FILE_NAME,
@@ -114,15 +130,29 @@ export function deleteUnusedScanPileImages(ownerKey: string): void {
 
 export function setScanPileScope(ownerKey: string, scope: ScanPileScope): void {
   const pile = readScanPile(ownerKey);
-  if (pile.scope?.gameKey === scope.gameKey && pile.scope.lang === scope.lang) return;
-  writePile(ownerKey, { ...pile, scope });
+  if (
+    pile.scope?.gameKey === scope.gameKey &&
+    pile.scope.lang === scope.lang &&
+    pile.languagesByGameKey?.[scope.gameKey] === scope.lang
+  )
+    return;
+  writePile(ownerKey, {
+    ...pile,
+    scope,
+    languagesByGameKey: { ...pile.languagesByGameKey, [scope.gameKey]: scope.lang },
+  });
+}
+
+export function clearScanPile(ownerKey: string): void {
+  writePile(ownerKey, { scope: null, cards: [] });
 }
 
 export async function scanPileImageDataUrl(imageUrl: string | undefined): Promise<string | undefined> {
   if (!imageUrl || imageUrl.startsWith(JPEG_DATA_URL_PREFIX)) return imageUrl;
   try {
     return `${JPEG_DATA_URL_PREFIX}${await new File(imageUrl).base64()}`;
-  } catch {
+  } catch (error) {
+    console.warn("[ScanPile] could not read a scan photo", error);
     return undefined;
   }
 }

@@ -145,7 +145,6 @@ export default function AppLayout() {
                       href={DONATE_URL}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label={t("footer.donateAriaLabel")}
                     />
                   }
                   className="flex items-center gap-1 text-foreground/70 hover:text-foreground transition-colors"

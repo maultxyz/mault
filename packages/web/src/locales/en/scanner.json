@@ -1640,6 +1640,12 @@
   },
   "scanPile": {
     "title": "Pile",
+    "export": "Export pile",
+    "exporting": "Exporting",
+    "exportFailed": "Couldn't export the pile.",
+    "combineDuplicates": "Combine duplicates",
+    "exportMissing_one": "{{count}} card isn't in the catalog anymore, so it was left out.",
+    "exportMissing_other": "{{count}} cards aren't in the catalog anymore, so they were left out.",
     "finish": "Finish",
     "finishButton": "Finish: {{finish}}",
     "nonFoil": "Non-foil",
@@ -1667,11 +1673,14 @@
     "groupTitle_other": "{{game}} · {{language}} ({{count}} cards)",
     "chooseCollection": "Choose a collection",
     "noMatchingCollections": "No collection for this game and language yet.",
-    "newCollectionFor": "New {{language}} collection",
+    "newCollection": "New collection",
     "newCollectionName": "{{game}} {{language}}",
-    "severalGroupsTitle_one": "This pile has cards in {{count}} language",
-    "severalGroupsTitle_other": "This pile has cards in {{count}} languages",
-    "severalGroupsDescription": "Choose a collection for each language, or create one from the list.",
+    "mixedPile": {
+      "severalGames": "This pile has cards from {{gameCount}} games",
+      "severalLanguages": "This pile has cards in {{languageCount}} languages",
+      "severalGamesAndLanguages": "This pile has cards from {{gameCount}} games in {{languageCount}} languages"
+    },
+    "severalGroupsDescription": "Choose a collection for each group. Groups without one stay in the pile.",
     "file_one": "File {{count}} card",
     "file_other": "File {{count}} cards",
     "filingProgress": "Filed {{filed}} of {{total}}",
@@ -1681,9 +1690,9 @@
     "filedPartialTitle_other": "Filed {{count}} cards",
     "stopReasons": {
       "scanLimit": "You've reached today's scan limit. The rest stay in the pile.",
-      "locked": "Someone else is scanning into that collection. The rest stay in the pile, so try again when they're done.",
+      "locked": "Someone else is scanning into a collection you chose. Its cards stay in the pile, so try again when they're done.",
       "storageUnavailable": "That storage location can't be used. Choose another and try again.",
-      "collectionUnavailable": "Choose a collection for every language, then try again.",
+      "collectionUnavailable": "The other cards stay in the pile until you choose a collection for them.",
       "failed": "Some cards couldn't be filed. They stay in the pile, so try again."
     },
     "removed": "Removed {{name}} from the pile",

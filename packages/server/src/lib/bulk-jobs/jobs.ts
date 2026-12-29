@@ -46,6 +46,7 @@ function planOutcome(row: BulkJobRow): Partial<BulkJob> {
         totalCount: row.plan.copyCount,
       };
     case "moveByRules":
+    case "sandboxCopy":
       return { changedCount };
     case "reprice":
       return { changedCount, undoRunId: changedCount > 0 ? row.plan.runId : null };

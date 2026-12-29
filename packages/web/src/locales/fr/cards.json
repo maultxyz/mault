@@ -111,6 +111,10 @@
       "editionMarker": "Marque d'édition",
       "setCodeAndRegulationMark": "Code d'extension et marque de régulation",
       "firstEditionStamp": "Tampon 1st Edition",
+      "firstEditionTrainerStamp": "Tampon 1st Edition (Dresseur)",
+      "firstEditionEnergyStamp": "Tampon 1st Edition (Énergie)",
+      "yugiohEditionBelowArt": "Édition Yu-Gi-Oh (sous l'illustration)",
+      "yugiohEditionBottom": "Édition Yu-Gi-Oh (bord inférieur)",
       "foilMarker": "Étoile foil"
     },
     "ocrFields": {
@@ -150,8 +154,6 @@
     "minMatch": "Correspondance min.",
     "status": "Statut",
     "needsAttention": "Nécessite une attention",
-    "showDownloadedCards": "Afficher les cartes téléchargées",
-    "hideDownloadedCards": "Masquer les cartes téléchargées",
     "sets": "Sets",
     "resetFilters": "Réinitialiser les filtres",
     "unmatched": "Non reconnues",
@@ -190,8 +192,6 @@
     "deleteCardsTitle_other": "Supprimer {{count}} cartes ?",
     "deleteCardsDescription_one": "Retire définitivement la carte sélectionnée de ta collection. Cette action est irréversible.",
     "deleteCardsDescription_other": "Retire définitivement les cartes sélectionnées de ta collection. Cette action est irréversible.",
-    "downloadedHidden_one": "1 carte téléchargée est masquée par le filtre des téléchargements.",
-    "downloadedHidden_other": "{{count}} cartes téléchargées sont masquées par le filtre des téléchargements.",
     "moveToLocation": "Déplacer",
     "exporting": "Export en cours",
     "pendingScanSaving": "Enregistrement",
@@ -335,7 +335,6 @@
     "mostValuable": "La plus précieuse",
     "byRarity": "Par rareté",
     "topSets": "Meilleurs sets",
-    "includePreviouslyDownloaded": "Inclure celles déjà téléchargées",
     "applyGridFilters": "Appliquer les filtres actifs ({{count}})",
     "close": "Fermer",
     "download": "Télécharger ({{count}})",
@@ -399,7 +398,6 @@
   "edition": "Édition",
   "editionNone": "Non définie",
   "language": "Langue",
-  "downloaded": "Téléchargée",
   "technicalDetails": {
     "toggle": "Détails techniques",
     "match": "Correspondance",
@@ -532,6 +530,11 @@
     "remaining_other": "{{count}} cartes à vérifier",
     "layoutGrid": "Grille",
     "layoutOneByOne": "Une par une",
+    "layoutSwipe": "Balayer",
+    "fix": "Corriger",
+    "swipeHint": "Balayez à droite si c'est bon, à gauche pour corriger.",
+    "findCard": "Trouver la bonne carte",
+    "saveDetailsAndApprove": "Enregistrer les détails et accepter",
     "acceptAll_one": "Valider {{count}} carte",
     "acceptAll_other": "Valider ces {{count}}",
     "acceptAllConfirmTitle_one": "Valider {{count}} carte ?",
@@ -767,7 +770,7 @@
     "previewFailed": "Impossible de vérifier le fichier.",
     "failed": "Impossible d'importer les cartes.",
     "pickCard": "Choisir la carte",
-    "pickCardFor": "Choisir la carte de la ligne {{line}}",
+    "pickCardFor": "Choisir la carte: ligne {{line}}",
     "pickCardTitle": "Ligne {{line}} : choisissez la carte pour {{name}}",
     "importedWithSkipped_one": "{{count, compact}} carte importée. Lignes non reconnues ignorées : {{skipped}}.",
     "importedWithSkipped_other": "{{count, compact}} cartes importées. Lignes non reconnues ignorées : {{skipped}}."
@@ -1089,8 +1092,8 @@
     "cancelAll_other": "Tout annuler ({{count}})",
     "requestTitle_one": "Réservation (1 carte)",
     "requestTitle_other": "Réservation ({{count}} cartes)",
-    "cancelAllFor_one": "Annuler votre réservation chez {{name}}",
-    "cancelAllFor_other": "Annuler les {{count}} réservations en cours chez {{name}}",
+    "cancelAllFor_one": "Annuler: {{name}}",
+    "cancelAllFor_other": "Tout annuler ({{count}}): {{name}}",
     "account": {
       "logInHint": "Connectez-vous pour suivre vos réservations sous Échanges > Mes réservations.",
       "logInRequiredHint": "Cette boutique vous demande de vous connecter avant de réserver des cartes.",
@@ -1111,6 +1114,13 @@
     "filters": {
       "listed": "En vente",
       "unlisted": "Pas en vente"
+    }
+  },
+  "exportStatus": {
+    "heading": "Déjà exportées",
+    "filters": {
+      "exported": "Exportées",
+      "notExported": "Jamais exportées"
     }
   },
   "listingReadiness": {
@@ -1195,7 +1205,6 @@
     "addedToOffer": "{{name}} ajoutée à votre offre",
     "openOffer": "Ouvrir l'offre",
     "offerThis": "Je l'ai",
-    "offerCard": "Proposer {{name}}",
     "openFullList_one": "Voir la carte de la liste",
     "openFullList_other": "Voir les {{count}} cartes de la liste",
     "list": {

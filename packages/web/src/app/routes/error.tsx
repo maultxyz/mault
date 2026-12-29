@@ -1,3 +1,4 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { PAGE_TITLE_CLASS } from "@/lib/constants/nav";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { Button } from "@/components/ui/button";
@@ -55,7 +56,7 @@ export default function ErrorPage() {
         )}
       </div>
       {detail && (
-        <pre className="max-w-lg overflow-auto rounded-lg bg-foreground/6 p-3 text-left text-2xs text-foreground/70">
+        <pre ref={keyboardScrollable} className="max-w-lg overflow-auto rounded-lg bg-foreground/6 p-3 text-left text-2xs text-foreground/70">
           {detail}
         </pre>
       )}

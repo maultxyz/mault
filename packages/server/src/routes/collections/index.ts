@@ -46,6 +46,7 @@ import { monitorLinkRoute } from "./monitor-link";
 import { phoneCameraSignalRoute } from "./phone-camera-signal";
 import { releaseScanLockRoute } from "./scan-lock-release";
 import { setCollectionActiveRoute } from "./set-active";
+import { setCompletionRoute } from "./set-completion";
 import { addUnmatchedCardRoute } from "./unmatched-add";
 import { clearUnmatchedCardsRoute } from "./unmatched-clear";
 import { deleteUnmatchedCardRoute } from "./unmatched-delete";
@@ -71,6 +72,7 @@ const router = new Hono<AppEnv>()
   .route("/", exportCollectionCardsRoute)
   .route("/", collectionCardBinsRoute)
   .route("/", collectionCardCopyCountsRoute)
+  .route("/", setCompletionRoute)
   .route("/", collectionCardPositionRoute)
   .route("/", addCollectionCardRoute)
   .route("/", addManualCollectionCardRoute)

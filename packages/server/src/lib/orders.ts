@@ -7,6 +7,7 @@ import {
   ORDER_LINE_QUANTITY_MAX,
   ORDER_LINE_TEXT_MAX_LENGTH,
   ORDER_LINES_MAX,
+  ORDER_SORT_NAME_NUMBER_SUFFIX_PATTERN,
   ORDER_SUBSTITUTES_LIMIT,
   orderSubstituteCost,
   orderSubstituteDifferences,
@@ -31,6 +32,8 @@ import { fulfilmentOrders, tradeOffers } from "../db/schema";
 import { getUserDisplayName } from "../middleware/auth";
 import { activelyReservedScanIds, lockOrgCardHolds } from "./card-reservation-sql";
 import {
+  CARD_FINISH_KEY_SQL,
+  CARD_SET_NAME_KEY_SQL,
   ORDER_LINE_CARD_KEY_SEPARATOR,
   ORDER_LINE_CARD_KEY_TOKEN_BACK_SEPARATOR,
   ORDER_SUBSTITUTE_CANDIDATES_SCANNED,
@@ -38,6 +41,8 @@ import {
 import { JOINED_COLLECTION_CARD_LANGUAGE_SQL } from "./constants/collections";
 import { businessCardSql } from "./inventory-sql";
 import { resolveOrderLineProducts } from "./order-line-products";
+import { resolveOrderLineSkus } from "./order-line-skus";
+import { withTcgplayerSkuIds } from "./order-line-tcgplayer-ids";
 import { TOKEN_BACK_GAME_KEYS } from "./constants/token-pairings";
 import type {
   OrderSubstituteCandidateRow,
@@ -81,7 +86,7 @@ export function normalizeOrderLines(value: unknown): OrderLineInput[] | null {
   const lines: OrderLineInput[] = [];
   for (const raw of value) {
     const line = (raw ?? {}) as Record<string, unknown>;
-    const name = text(line.name);
+    const name = text(line.name)?.replace(ORDER_SORT_NAME_NUMBER_SUFFIX_PATTERN, "") ?? null;
     const tcgplayerProductId = parseProductId(line.tcgplayerProductId);
     const cardmarketProductId = parseProductId(line.cardmarketProductId);
     if (!name && !tcgplayerProductId && !cardmarketProductId) return null;
@@ -89,6 +94,7 @@ export function normalizeOrderLines(value: unknown): OrderLineInput[] | null {
     lines.push({
       name: name ?? "",
       tcgplayerProductId,
+      tcgplayerSkuId: parseProductId(line.tcgplayerSkuId),
       cardmarketProductId,
       setCode: text(line.setCode),
       setName: text(line.setName),
@@ -148,9 +154,18 @@ export function carryOverOrderAllocations(
       takeMatch(
         (candidate) => orderLineIdentity({ ...candidate, orderRef: null }),
         line,
+      ) ??
+      takeMatch(
+        (candidate) => orderLineIdentity({ ...candidate, tcgplayerSkuId: null }),
+        line,
+      ) ??
+      takeMatch(
+        (candidate) => orderLineIdentity({ ...candidate, orderRef: null, tcgplayerSkuId: null }),
+        line,
       );
     return {
       ...line,
+      tcgplayerSkuId: line.tcgplayerSkuId ?? match?.tcgplayerSkuId ?? null,
       unitPrice: keepPreviousUnitPrices
         ? (match?.unitPrice ?? null)
         : line.unitPrice,
@@ -228,16 +243,20 @@ async function findCandidatesForLines(
   const result = await tx.execute(sql`
     WITH requested_lines AS (
       SELECT * FROM jsonb_to_recordset(${JSON.stringify(requests)}::jsonb) AS l(
-        line_index int, name text, set_code text, set_name text,
-        collector_number text, condition text, is_foil boolean, language text, card_keys text[],
+        line_index int, name text, set_code text, set_name text, set_name_without_code text,
+        collector_number text, collector_number_key text, condition text, is_foil boolean, language text, card_keys text[],
         candidate_limit int
       )
     )
     SELECT l.line_index, candidate.scan_id
     FROM requested_lines l
     CROSS JOIN LATERAL (
+      SELECT matching.* FROM (
       SELECT cc.guid::text AS scan_id, (sl.id IS NULL) AS has_no_location,
-        sl.name AS location_name, cc.location_position, cc.id AS row_id
+        sl.name AS location_name, cc.location_position, cc.id AS row_id,
+        (l.set_name IS NULL OR ${CARD_SET_NAME_KEY_SQL} = l.set_name)
+          AND (l.collector_number IS NULL OR lower(cc.card_collector_number) = l.collector_number) AS is_exact_printing,
+        min(${CARD_FINISH_KEY_SQL}) OVER () = max(${CARD_FINISH_KEY_SQL}) OVER () AS has_one_finish
       FROM collection_cards cc
       JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
       LEFT JOIN games g ON g.id = col.game_id
@@ -261,13 +280,16 @@ async function findCandidatesForLines(
           )
         END
         AND (l.set_code IS NULL OR lower(cc.card_set) = l.set_code)
-        AND (l.set_name IS NULL OR regexp_replace(lower(cc.card_set_name), '[^a-z0-9]', '', 'g') = l.set_name)
-        AND (l.collector_number IS NULL OR lower(cc.card_collector_number) = l.collector_number)
+        AND (l.set_name IS NULL OR ${CARD_SET_NAME_KEY_SQL} IN (l.set_name, l.set_name_without_code))
+        AND (l.collector_number IS NULL OR lower(cc.card_collector_number) = l.collector_number
+          OR ltrim(split_part(lower(cc.card_collector_number), '/', 1), '0') = l.collector_number_key)
         AND (l.condition IS NULL OR cc.condition = l.condition)
         AND (l.is_foil IS NULL OR cc.is_foil = l.is_foil)
         AND (l.language IS NULL OR ${JOINED_COLLECTION_CARD_LANGUAGE_SQL} = l.language)
         ${excluded.size > 0 ? sql`AND NOT (cc.guid = ANY(${uuidArraySql([...excluded])}))` : sql``}
-      ORDER BY (sl.id IS NULL), sl.name, cc.location_position, cc.id
+      ) matching
+      WHERE matching.is_exact_printing OR matching.has_one_finish
+      ORDER BY matching.has_no_location, matching.location_name, matching.location_position, matching.row_id
       LIMIT l.candidate_limit
     ) candidate
     ORDER BY l.line_index, candidate.has_no_location, candidate.location_name,
@@ -353,9 +375,10 @@ export async function allocateOrderLines(
   tx: Transaction,
   orgId: string,
   orderId: number | null,
-  lines: (OrderLineInput & Partial<Pick<OrderLine, "allocations" | "picked">>)[],
+  requestedLines: (OrderLineInput & Partial<Pick<OrderLine, "allocations" | "picked">>)[],
   releasedScanIds: ReadonlySet<string> = new Set(),
 ): Promise<OrderLine[]> {
+  const lines = await withTcgplayerSkuIds(requestedLines);
   const excluded = await allocatedElsewhere(tx, orgId, orderId);
   for (const id of releasedScanIds) excluded.add(id);
   const existing = await existingBusinessScanIds(
@@ -373,6 +396,11 @@ export async function allocateOrderLines(
     (line, index) => line.quantity - Math.min(kept[index].length, line.quantity),
   );
   const productMatches = await resolveOrderLineProducts(tx, orgId, lines);
+  const skuScanIds = await resolveOrderLineSkus(
+    tx,
+    orgId,
+    lines.map((line, index) => (missingByLine[index] > 0 ? line : { ...line, tcgplayerSkuId: null })),
+  );
   const candidateLimits = orderLineCandidateLimits(
     lines.map((line, index) => ({
       normalizedName: normalizeOrderLineCandidateName(
@@ -385,7 +413,7 @@ export async function allocateOrderLines(
     tx,
     orgId,
     lines.flatMap((line, index) =>
-      missingByLine[index] > 0
+      missingByLine[index] > 0 && !skuScanIds.has(index)
         ? [
             toOrderLineCandidateRequest(
               line,
@@ -407,7 +435,7 @@ export async function allocateOrderLines(
     const missing = missingByLine[index];
     if (missing > 0) {
       const found = takeOrderLineCandidates(
-        candidatesByLineIndex.get(index) ?? [],
+        skuScanIds.get(index) ?? candidatesByLineIndex.get(index) ?? [],
         excluded,
         missing,
       );

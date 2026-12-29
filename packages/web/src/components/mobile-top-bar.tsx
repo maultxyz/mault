@@ -1,5 +1,5 @@
-import { BrandBadge } from "@/components/brand-badge";
 import { NotificationsButton } from "@/components/notifications-button";
+import { SmallBrandIcon } from "@/components/small-brand-icon";
 import { ValidateMatchesButton } from "@/components/validate-matches-button";
 import { MobileOrgSwitcher } from "@/features/companies/components/mobile-org-switcher";
 import { useMatchValidationsEnabled } from "@/features/match-validations/api/use-match-validations-enabled";
@@ -19,7 +19,7 @@ export function MobileTopBar() {
 
   return (
     <header className="relative flex h-11 shrink-0 items-center gap-1 px-2.5">
-      <BrandBadge />
+      <SmallBrandIcon className="text-black dark:text-white" />
       {activeOrg && (
         <span aria-hidden className="mx-1 h-4 w-px bg-sidebar-border" />
       )}

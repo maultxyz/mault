@@ -82,7 +82,7 @@ import type { CardViewMode } from "@/lib/interfaces/collections";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { STORAGE_LOCATION_DEFAULT_CARDS_QUERY } from "@/lib/constants/storage";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { readReviewLayout } from "@/lib/review-layout";
+import { opensReviewScreen } from "@/lib/review-layout";
 import { cardTileArtSources } from "@/lib/card-art";
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listings";
@@ -215,7 +215,7 @@ export default function StorageLocationScreen() {
         setNotice({ tone: "info", text: t("storage.review.nothingLeft") });
         return;
       }
-      if (readReviewLayout() === "grid") {
+      if (opensReviewScreen(billing?.featureFlags?.swipeReview === true)) {
         router.push({ pathname: "/review-grid", params: { storage: guid } });
         return;
       }

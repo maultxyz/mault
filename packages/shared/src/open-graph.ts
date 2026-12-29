@@ -1,3 +1,4 @@
+import { BRAND_ICON_STROKE_PATHS } from "./constants/brand.constant";
 import {
   MARKETING_OPEN_GRAPH_PAGES,
   OPEN_GRAPH_IMAGE_FILE_EXTENSION,
@@ -39,7 +40,9 @@ export function marketingOpenGraphImagePath(
   pageKey: MarketingOpenGraphPageKey,
   theme: OpenGraphTheme = OPEN_GRAPH_DEFAULT_THEME,
 ): string {
-  const version = contentVersionOf(JSON.stringify([MARKETING_OPEN_GRAPH_PAGES[pageKey], theme]));
+  const version = contentVersionOf(
+    JSON.stringify([MARKETING_OPEN_GRAPH_PAGES[pageKey], theme, BRAND_ICON_STROKE_PATHS]),
+  );
   return `${OPEN_GRAPH_IMAGE_ROUTE_PATH}/${OPEN_GRAPH_IMAGE_PAGES_SEGMENT}/${pageKey}${OPEN_GRAPH_IMAGE_FILE_EXTENSION}?${OPEN_GRAPH_IMAGE_THEME_PARAM}=${theme}&${OPEN_GRAPH_IMAGE_VERSION_PARAM}=${version}`;
 }
 

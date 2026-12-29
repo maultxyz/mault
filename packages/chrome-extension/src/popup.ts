@@ -31,7 +31,7 @@ import {
   TCGPLAYER_ORIGIN,
   TCGPLAYER_PRICING_URL,
 } from "./lib/constants";
-import { button, element } from "./lib/dom";
+import { announce, button, element, replaceChildrenKeepingFocus } from "./lib/dom";
 import { errorMessage } from "./lib/errors";
 import { downloadCsv } from "./lib/file-input";
 import { handListingDoneCount, tcgplayerProductManageUrl } from "./lib/hand-listing";
@@ -73,6 +73,7 @@ import {
 import { csvFilename } from "./lib/urls";
 
 const app = document.getElementById("app")!;
+const announcer = document.getElementById("announcer")!;
 const state: PopupState = {
   connection: null,
   collections: [],
@@ -270,8 +271,8 @@ function header(): HTMLElement {
 function messages(): HTMLElement | null {
   if (!state.error && !state.notice) return null;
   return element("div", { className: "messages" }, [
-    state.error ? element("p", { className: "callout error", text: state.error, attrs: { role: "alert" } }) : null,
-    state.notice ? element("p", { className: "callout success", text: state.notice, attrs: { role: "status" } }) : null,
+    state.error ? element("p", { className: "callout error", text: state.error }) : null,
+    state.notice ? element("p", { className: "callout success", text: state.notice }) : null,
   ]);
 }
 
@@ -430,7 +431,6 @@ function renderFreshness(): HTMLElement {
         : state.listingsFetchedAt
           ? t("updatedAgo", formatTimeAgo(state.listingsFetchedAt, new Date()))
           : "",
-      attrs: { role: "status" },
     }),
     element("button", {
       className: "button link",
@@ -623,7 +623,7 @@ function renderStockRemovals(): HTMLElement | null {
 }
 
 function renderPlanSkeleton(): HTMLElement {
-  return element("div", { className: "card stack", attrs: { role: "status", "aria-label": t("loading") } }, [
+  return element("div", { className: "card stack", attrs: { "aria-hidden": "true" } }, [
     element("div", { className: "skeleton skeleton-title" }),
     element("div", { className: "stats" }, [
       element("div", { className: "skeleton skeleton-stat" }),
@@ -658,16 +658,26 @@ function renderConnected(): HTMLElement {
   ]);
 }
 
+function announcement(): string {
+  if (state.error || state.notice) return [state.error, state.notice].filter(Boolean).join(" ");
+  if (state.isLoading) return t("loading");
+  return state.isRefreshing ? t("refreshing") : "";
+}
+
 function render() {
-  app.replaceChildren(
-    header(),
-    messages() ?? "",
-    state.connection ? renderConnected() : state.isLoading ? "" : renderConnect(),
+  replaceChildrenKeepingFocus(app, () =>
+    app.replaceChildren(
+      header(),
+      messages() ?? "",
+      state.connection ? renderConnected() : state.isLoading ? "" : renderConnect(),
+    ),
   );
+  announce(announcer, announcement());
 }
 
 void (async () => {
-  document.documentElement.lang = chrome.i18n.getUILanguage();
+  document.documentElement.lang = t("languageCode");
+  document.title = t("extensionName");
   const [connection, pendingSync, handListing, collectionId, mode, listingMethod, collections, sellerLevel, panelCache] = await Promise.all([
     loadConnection(),
     loadPendingSync(),

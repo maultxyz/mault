@@ -166,6 +166,11 @@ export function orgSubdomainOrigin(hostname: string): string {
   return `${webUrl.protocol}//${hostname}${webUrl.port ? `:${webUrl.port}` : ""}`;
 }
 
+export function orgProfilesOrigin(): string | null {
+  const root = getOrgDomainsRootHostname();
+  return orgDomainsConfigured() && root && root !== orgDomainsAppHostname() ? httpsOriginFor(root) : null;
+}
+
 export function isOrgDomainsEnabled(audience: FeatureFlagAudience): boolean {
   return orgDomainsConfigured() && isFeatureEnabled("orgDomains", audience);
 }

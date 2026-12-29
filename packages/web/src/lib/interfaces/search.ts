@@ -1,9 +1,31 @@
-import type { CatalogGame, GlobalSearchSectionKey } from "@magic-vault/shared";
+import type { CardDetailTitleTag } from "@/lib/interfaces/cards";
+import type { CatalogGame, GlobalSearchSectionKey, PlayingCard } from "@magic-vault/shared";
 import type { ComponentType, ReactNode } from "react";
 
 export type { CatalogCardResult } from "@magic-vault/shared";
 
 export type { AddCatalogCardInput } from "@magic-vault/shared";
+
+export interface CatalogCardLocationState {
+  returnPath?: string;
+  overlayPath?: string;
+}
+
+export interface CatalogCardTopBarState {
+  title: string;
+  hasCard: boolean;
+  isTitleScrolledPast: boolean;
+  topBarTitle: ReactNode;
+}
+
+export interface CatalogCardDetailsProps {
+  gameKey: string;
+  listedCardId: string;
+  selectedCardId: string;
+  onSelectPrinting: (printing: PlayingCard) => void;
+  titleTag: CardDetailTitleTag;
+  renderTopBar: (state: CatalogCardTopBarState) => ReactNode;
+}
 
 export interface GlobalSearchGameBadgesProps {
   label: string;
@@ -58,6 +80,7 @@ export interface CatalogCardSearchButtonProps {
 }
 
 export interface GlobalSearchSectionHeadingProps {
+  id: string;
   label: string;
   isCollapsed: boolean;
   onToggle: () => void;

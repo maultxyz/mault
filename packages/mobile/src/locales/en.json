@@ -37,6 +37,7 @@
     "collections": "Collections",
     "scan": "Scan",
     "sorter": "Sorter",
+    "sets": "Sets",
     "stats": "Stats",
     "storage": "Storage",
     "trades": "Trades",
@@ -385,6 +386,85 @@
   },
   "monitor": {
     "scanError": "Scan error"
+  },
+  "setCompletion": {
+    "title": "Set completion",
+    "game": "Game",
+    "collection": "Collection",
+    "allCollections": "All {{game}} collections",
+    "morePlaces_one": "+{{count}} more place",
+    "morePlaces_other": "+{{count}} more places",
+    "loadFailed": "Couldn't load the sets. Try again in a moment.",
+    "noSetsTitle": "No sets yet",
+    "noSetsDescription": "This game's card catalog has no sets in this collection's language.",
+    "noCollectionTitle": "No collection with sets",
+    "noCollectionDescription": "Create a collection for one game to track its sets.",
+    "searchSets": "Search sets",
+    "searchCards": "Search by name or number",
+    "show": "Show",
+    "sortBy": "Sort by",
+    "filters": "Filters",
+    "filtersWithCount": "Filters ({{count}})",
+    "noRarity": "No rarity",
+    "byRarity": "By rarity",
+    "noMatches": "Nothing matches these filters",
+    "clearFilters": "Clear filters",
+    "percent": "{{percent}}%",
+    "progress": "{{owned}} of {{total}}",
+    "copies_one": "{{count}} copy",
+    "copies_other": "{{count}} copies",
+    "shownSets_one": "{{count}} set",
+    "shownSets_other": "{{count}} sets",
+    "shownCards_one": "{{count}} card",
+    "shownCards_other": "{{count}} cards",
+    "stats": {
+      "extraCopies": "Extra copies",
+      "cost": "Cost to finish",
+      "unpriced_one": "{{count}} card has no price",
+      "unpriced_other": "{{count}} cards have no price",
+      "ownedValue": "Value you own",
+      "wholeSet": "Whole set",
+      "details": "Details",
+      "mostValuableMissing": "Most valuable missing",
+      "toFinish": "{{price}} to finish",
+      "copiesNeeded_one": "{{count}} needed",
+      "copiesNeeded_other": "{{count}} needed",
+      "showMissing": "Show missing cards",
+      "cardsOwned": "Cards owned"
+    },
+    "goal": {
+      "label": "Count",
+      "single": "One of each",
+      "playset": "Playset ({{size}})"
+    },
+    "playsetOwnership": {
+      "owned": "Full playset",
+      "missing": "Incomplete"
+    },
+    "cardsProgress": "{{owned}} of {{total}} cards",
+    "status": {
+      "all": "All sets",
+      "started": "In progress",
+      "complete": "Complete",
+      "notStarted": "Not started"
+    },
+    "sort": {
+      "completion": "Most complete",
+      "name": "Name",
+      "owned": "Most cards owned",
+      "missing": "Fewest missing"
+    },
+    "ownership": {
+      "all": "All cards",
+      "owned": "Owned",
+      "missing": "Missing"
+    },
+    "cardSort": {
+      "number": "Number",
+      "name": "Name",
+      "copies": "Most copies"
+    },
+    "clearSearch": "Clear search"
   },
   "stats": {
     "title": "Stats",
@@ -1486,8 +1566,8 @@
       "title": "RI pass",
       "chip_one": "RI: {{scanned}} of {{count}} card",
       "chip_other": "RI: {{scanned}} of {{count}} cards",
-      "chipLabel_one": "RI pass progress: {{scanned}} of {{count}} card sorted, {{missing}} missing",
-      "chipLabel_other": "RI pass progress: {{scanned}} of {{count}} cards sorted, {{missing}} missing",
+      "chipLabel_one": "RI: {{scanned}} of {{count}} card, {{missing}} missing",
+      "chipLabel_other": "RI: {{scanned}} of {{count}} cards, {{missing}} missing",
       "range": "RI lines {{first}} to {{last}}",
       "cards_one": "{{count}} card in this pass",
       "cards_other": "{{count}} cards in this pass",
@@ -1742,7 +1822,11 @@
       "noBin": "No bin",
       "status": "Status",
       "needsReview": "Needs review",
-      "hideDownloaded": "Hide downloaded",
+      "exportStatus": {
+        "heading": "Previously exported",
+        "exported": "Exported",
+        "notExported": "Never exported"
+      },
       "reset": "Reset",
       "finish": "Finish",
       "finishes": {
@@ -2017,6 +2101,9 @@
     "remaining_other": "{{count}} cards left to review",
     "layoutGrid": "Grid",
     "layoutOneByOne": "One by one",
+    "layoutSwipe": "Swipe",
+    "fix": "Fix",
+    "swipeHint": "Swipe right if it looks right, left to fix it.",
     "acceptAll_one": "Accept {{count}} card",
     "acceptAll_other": "Accept these {{count}}",
     "acceptAllConfirmTitle_one": "Accept {{count}} card?",
@@ -2062,6 +2149,8 @@
       "cardKingdomBuylist": "On Card Kingdom buylist",
       "cardKingdomBuylistPrice": "Card Kingdom buylist price (USD)",
       "collectionPrintingCopies": "Copies in collection (same printing)",
+      "missingFromSet": "Missing from its set",
+      "missingFromPlayset": "Missing from its playset",
       "collectionNameCopies": "Copies in collection (same name)",
       "binPrintingCopies": "Copies in bin with same printing",
       "binNameCopies": "Copies in bin with same name",
@@ -3327,7 +3416,7 @@
       "emptyDescription": "A version is saved each time the calibration changes.",
       "loadFailed": "Couldn't load the history",
       "revert": "Restore these values",
-      "revertLabel": "Restore {{part}} from {{date}}",
+      "revertLabel": "Restore these values: {{part}}, {{date}}",
       "revertTitle": "Restore these values?",
       "revertDescription": "{{part}} goes back to {{date}}. A connected sorter updates right away.",
       "reverted": "Calibration restored",
@@ -5520,6 +5609,10 @@
       "editionMarker": "Edition marker",
       "setCodeAndRegulationMark": "Set code and regulation mark",
       "firstEditionStamp": "1st Edition stamp",
+      "firstEditionTrainerStamp": "1st Edition stamp (Trainer)",
+      "firstEditionEnergyStamp": "1st Edition stamp (Energy)",
+      "yugiohEditionBelowArt": "Yu-Gi-Oh edition (below the art)",
+      "yugiohEditionBottom": "Yu-Gi-Oh edition (bottom edge)",
       "foilMarker": "Foil star"
     },
     "ocrFields": {
@@ -6089,6 +6182,8 @@
         "empty": "No impersonation sessions yet",
         "entryLabel": "{{admin}} → {{target}}",
         "startedAndEnded": "Started {{started}}, ended {{ended}}",
+        "viewOnly": "View only",
+        "canEdit": "Can edit",
         "startedOnly": "Started {{started}}",
         "active": "Active"
       }
@@ -6690,7 +6785,7 @@
       "reportedOn": "Reported",
       "resolvedOn": "Resolved",
       "resolve": "Mark resolved",
-      "resolveFor": "Mark the report about {{name}} resolved",
+      "resolveFor": "Mark resolved: {{name}}",
       "resolved": "Report marked resolved",
       "resolveFailed": "Couldn't mark the report resolved",
       "reasons": {
@@ -6728,7 +6823,19 @@
       "usersLoadFailed": "Couldn't load this organization's users.",
       "platform": "Platform",
       "platformDetail": "Items that belong to no organization, such as games and announcements",
-      "users": "Users"
+      "users": "Users",
+      "filter": {
+        "all": "All",
+        "sandboxes": "Sandboxes"
+      },
+      "sandbox": {
+        "ready": "Sandbox",
+        "copying": "Sandbox, copying cards",
+        "empty": "No sandboxes yet",
+        "copyFailed": "Sandbox, copy failed",
+        "deleting": "Sandbox, deleting",
+        "deleteFailed": "Sandbox, delete failed"
+      }
     },
     "appSettings": {
       "restoreDefaults": "Restore defaults",
@@ -7424,6 +7531,12 @@
       "cardsToPick_one": "{{formattedCount}} card to pick",
       "cardsToPick_other": "{{formattedCount}} cards to pick",
       "unavailable": "Shows your sales and orders when you use Buy and sell."
+    },
+    "scanTotal": {
+      "title": "Cards scanned",
+      "caption": "in total",
+      "count_one": "{{formattedCount}} card scanned",
+      "count_other": "{{formattedCount}} cards scanned"
     },
     "scanner": {
       "title": "Scanning",
@@ -8137,7 +8250,7 @@
         "picked": "Picked",
         "markPicked": "Mark {{name}} from {{spot}} as picked",
         "cantFind": "Can't find it",
-        "cantFindCard": "Can't find {{name}}",
+        "cantFindCard": "Can't find it: {{name}}",
         "allPicked": "Every card is picked. Complete the pick to take them out of stock.",
         "stopProgress": "{{picked}}/{{total}}",
         "scanToPick": "Scan cards to pick",
@@ -8379,12 +8492,12 @@
       "releasedGroup_other": "Released {{count}} reservations of {{name}}",
       "customerHint": "Shows contact details and more actions",
       "cardHint": "Opens the actions for this card",
-      "createPickFor_one": "Create a pick for 1 card held for {{name}}",
-      "createPickFor_other": "Create a pick for {{count}} cards held for {{name}}",
-      "pickedUpGroupFor_one": "Mark 1 card as picked up by {{name}}",
-      "pickedUpGroupFor_other": "Mark {{count}} cards as picked up by {{name}}",
-      "releaseGroupFor_one": "Release the reservation of {{name}}",
-      "releaseGroupFor_other": "Release all {{count}} reservations of {{name}}",
+      "createPickFor_one": "Create pick: {{name}}",
+      "createPickFor_other": "Create pick ({{count}}): {{name}}",
+      "pickedUpGroupFor_one": "Picked up: {{name}}",
+      "pickedUpGroupFor_other": "Picked up ({{count}}): {{name}}",
+      "releaseGroupFor_one": "Release: {{name}}",
+      "releaseGroupFor_other": "Release all ({{count}}): {{name}}",
       "stages": {
         "readyForPickup": "Ready for pickup",
         "beingPicked": "Being picked",
@@ -8431,8 +8544,8 @@
         "button": "Reopen",
         "group_one": "Reopen",
         "group_other": "Reopen all ({{count}})",
-        "groupFor_one": "Reopen the reservation of {{name}}",
-        "groupFor_other": "Reopen all {{count}} reservations of {{name}}",
+        "groupFor_one": "Reopen: {{name}}",
+        "groupFor_other": "Reopen all ({{count}}): {{name}}",
         "card": "Reopen the reservation of {{card}}",
         "confirmTitle_one": "Reopen the reservation of {{name}}?",
         "confirmTitle_other": "Reopen {{count}} reservations of {{name}}?",
@@ -9023,11 +9136,11 @@
         "description": "Nightly changes over your price warning limit. The old price stays until you decide.",
         "empty": "No price changes are waiting for you.",
         "approve": "Approve",
-        "approveCard": "Approve the new price of {{name}}",
+        "approveCard": "Approve: {{name}}",
         "approveAll_one": "Approve {{count}}",
         "approveAll_other": "Approve all {{count}}",
         "keep": "Keep current",
-        "keepCard": "Keep the current price of {{name}} as its fixed price",
+        "keepCard": "Keep current: {{name}}",
         "done": {
           "approve_one": "{{count}} new price approved",
           "approve_other": "{{count}} new prices approved",
@@ -9163,6 +9276,7 @@
       "fieldHints": {
         "name": "The card to pull. Variant text like \"- Foil\" is read too.",
         "tcgplayerId": "TCGplayer product ID. Pulls exactly that printing.",
+        "tcgplayerSkuId": "TCGplayer SkuId. Pulls that exact printing, finish and condition.",
         "cardmarketId": "Cardmarket product ID. Pulls exactly that printing.",
         "quantity": "How many copies. Each row counts as 1 without it.",
         "orderRef": "Order number or name. Rows with the same value form one order.",
@@ -9216,6 +9330,7 @@
       "fields": {
         "name": "Card name",
         "tcgplayerId": "TCGplayer ID",
+        "tcgplayerSkuId": "TCGplayer SKU",
         "cardmarketId": "Cardmarket ID",
         "quantity": "Quantity",
         "orderRef": "Order reference",
@@ -9617,7 +9732,6 @@
       "unmatched": "Not identified",
       "bin": "Bin {{number}}",
       "lowConfidence": "Check this match",
-      "open": "Open {{name}}",
       "lastCard": "Last card: {{name}}"
     },
     "pages": {
@@ -10159,7 +10273,9 @@
       "scanPhotoZip": "Making photo ZIP {{name}}",
       "csvImport": "Importing cards into {{name}}",
       "reprice": "Repricing your cards",
-      "repriceUndo": "Undoing a reprice"
+      "repriceUndo": "Undoing a reprice",
+      "sandboxCopy": "Copying {{name}}",
+      "sandboxDelete": "Deleting {{name}}"
     },
     "running": {
       "intakeAccept": "Finishing intake for {{name}}: {{percent}}%",
@@ -10178,7 +10294,9 @@
       "scanPhotoZip": "Making photo ZIP: {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
-      "repriceUndo": "Undoing the reprice {{percent}}%"
+      "repriceUndo": "Undoing the reprice {{percent}}%",
+      "sandboxCopy": "Copying {{name}}: {{percent}}%",
+      "sandboxDelete": "Deleting {{name}}: {{percent}}%"
     },
     "status": {
       "intakeAccept": "Finishing {{percent}}%",
@@ -10197,7 +10315,9 @@
       "scanPhotoZip": "Zipping {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
-      "repriceUndo": "Undoing {{percent}}%"
+      "repriceUndo": "Undoing {{percent}}%",
+      "sandboxCopy": "Copying {{percent}}%",
+      "sandboxDelete": "Deleting {{percent}}%"
     },
     "steps": {
       "intakeAccept": "Setting what each card cost and adding the cards to your stock.",
@@ -10216,7 +10336,9 @@
       "scanPhotoZip": "Collecting the scan photos of the selected cards. You can keep working.",
       "csvImport": "Adding the cards from your import.",
       "reprice": "Applying your price rules to each card.",
-      "repriceUndo": "Putting back the prices from before the reprice."
+      "repriceUndo": "Putting back the prices from before the reprice.",
+      "sandboxCopy": "Copying cards and photos into the sandbox. You can already open it.",
+      "sandboxDelete": "Deleting the sandbox and everything in it."
     },
     "finished": {
       "intakeAccept": "Intake for {{name}} finished",
@@ -10235,7 +10357,9 @@
       "scanPhotoZip": "Photo ZIP {{name}} is ready",
       "csvImport": "Cards imported into {{name}}",
       "reprice": "Repricing finished",
-      "repriceUndo": "Reprice undone"
+      "repriceUndo": "Reprice undone",
+      "sandboxCopy": "The copy of {{name}} is ready",
+      "sandboxDelete": "{{name}} is deleted"
     },
     "tray": {
       "waiting": "Waiting for its turn",
@@ -10320,7 +10444,7 @@
       "description": "Cards they're looking for most. Add any you have to your offer.",
       "inOffer": "In your offer: {{count}}",
       "addToOffer": "Add to offer",
-      "addToOfferNamed": "Add {{name}} to your offer",
+      "addToOfferNamed": "Add to offer: {{name}}",
       "addedToOffer": "{{name}} added to your offer",
       "tapDescription": "Tap the cards you have to add them to your offer.",
       "removedFromOffer": "{{name}} removed from your offer"
@@ -10405,6 +10529,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "export": "Export pile",
+    "exportMissing_one": "{{count}} card isn't in the catalog anymore, so it was left out.",
+    "exportMissing_other": "{{count}} cards aren't in the catalog anymore, so they were left out.",
     "finish": "Finish",
     "finishButton": "Finish: {{finish}}",
     "nonFoil": "Non-foil",
@@ -10432,11 +10559,14 @@
     "groupTitle_other": "{{game}} · {{language}} ({{count}} cards)",
     "chooseCollection": "Choose a collection",
     "noMatchingCollections": "No collection for this game and language yet.",
-    "newCollectionFor": "New {{language}} collection",
+    "newCollection": "New collection",
     "newCollectionName": "{{game}} {{language}}",
-    "severalGroupsTitle_one": "This pile has cards in {{count}} language",
-    "severalGroupsTitle_other": "This pile has cards in {{count}} languages",
-    "severalGroupsDescription": "Choose a collection for each language, or create one from the list.",
+    "mixedPile": {
+      "severalGames": "This pile has cards from {{gameCount}} games",
+      "severalLanguages": "This pile has cards in {{languageCount}} languages",
+      "severalGamesAndLanguages": "This pile has cards from {{gameCount}} games in {{languageCount}} languages"
+    },
+    "severalGroupsDescription": "Choose a collection for each group. Groups without one stay in the pile.",
     "file_one": "File {{count}} card",
     "file_other": "File {{count}} cards",
     "filingProgress": "Filed {{filed}} of {{total}}",
@@ -10446,15 +10576,22 @@
     "filedPartialTitle_other": "Filed {{count}} cards",
     "stopReasons": {
       "scanLimit": "You've reached today's scan limit. The rest stay in the pile.",
-      "locked": "Someone else is scanning into that collection. The rest stay in the pile, so try again when they're done.",
+      "locked": "Someone else is scanning into a collection you chose. Its cards stay in the pile, so try again when they're done.",
       "storageUnavailable": "That storage location can't be used. Choose another and try again.",
-      "collectionUnavailable": "Choose a collection for every language, then try again.",
+      "collectionUnavailable": "The other cards stay in the pile until you choose a collection for them.",
       "failed": "Some cards couldn't be filed. They stay in the pile, so try again."
     },
     "removed": "Removed {{name}} from the pile",
     "undo": "Undo",
     "remove": "Remove from pile",
     "swapDescription": "Pick the right card, or remove it from the pile.",
+    "deletePile": "Delete pile",
+    "deletePileConfirmTitle": "Delete the entire pile?",
+    "deletePileConfirmDescription": "This will remove all {{count}} card(s) from the pile. This can't be undone.",
+    "deletePileCancel": "Cancel",
+    "deletePileDelete": "Delete ({{countdown}})",
+    "deletePileDeleteReady": "Delete",
+    "deleted": "Pile deleted",
     "noAlternatives": "No other matches for this card.",
     "addBatchCards_one": "Add {{count}} card to pile",
     "addBatchCards_other": "Add {{count}} cards to pile",

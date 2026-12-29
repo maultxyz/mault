@@ -31,7 +31,8 @@ export function PublicOrgProfileShowcaseTile({ entry, onOpen }: PublicOrgProfile
         )}
       >
         <CardImage
-          src={cardTileImageUrl(entry.card.image)}
+          src={entry.card.image?.normal || cardTileImageUrl(entry.card.image)}
+          placeholderSrc={cardTileImageUrl(entry.card.image)}
           alt=""
           className={cn(entry.isFoil && "rounded-md")}
         />

@@ -107,8 +107,11 @@ import {
   LARGE_MATCH_CARD_WIDTH_CLASS,
   SIMILAR_MATCHES_ACCORDION_VALUE,
   SMALL_MATCH_CARD_WIDTH_CLASS,
+  CARD_SWIPE_SURFACE_CLASS,
+  FOCUS_REVEALED_CLASS,
 } from "@/lib/constants/cards";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useCardSwipeNavigation } from "@/features/cards/api/use-card-swipe-navigation";
 import { useScrolledPast } from "@/hooks/use-scrolled-past";
 import { CardDrawerContext } from "@/lib/card-drawer-context";
 import { CardDetailOverlayContext } from "@/lib/card-detail-overlay-context";
@@ -223,7 +226,6 @@ export function CardDetailPanel({
   wasCorrected = false,
   isReviewed = false,
   isAutoReviewed = false,
-  isDownloaded = false,
   marketplaceListings,
   isReadyToList,
   storageLocation,
@@ -633,6 +635,12 @@ export function CardDetailPanel({
         }
       : null;
   const isViewing = !!currentCard && !editing;
+  const swipesBetweenCards = isMobile && !reviewMode;
+  const cardSwipeHandlers = useCardSwipeNavigation({
+    isEnabled: swipesBetweenCards && isViewing && !scanDraft.isDirty,
+    onPrevious: hasPrev ? onPrev : undefined,
+    onNext: hasNext ? onNext : undefined,
+  });
 
   const startEditing = () => setEditing(true);
   const openCorrection = reviewMode ? focusCorrectionSearch : startEditing;
@@ -859,7 +867,7 @@ export function CardDetailPanel({
               setViewerOpen(true);
             }}
             disabled={!shownCapturedImageUrl}
-            aria-label={t("cardDetailPanel.enlargeImage")}
+            aria-label={`${t(showsCapturedBackSide ? "cardDetailPanel.capturedBackSideAlt" : "cardPicker.scannedAlt")}: ${t("cardDetailPanel.enlargeImage")}`}
             title={t("cardDetailPanel.enlargeImage")}
             className={cn(
               "relative aspect-[2.5/3.5] rounded-lg overflow-hidden border cursor-zoom-in disabled:cursor-default hover:border-primary/60 transition-colors",
@@ -1383,8 +1391,8 @@ export function CardDetailPanel({
       <dl className="flex flex-col gap-1.5 text-sm">
         {listedOnMarketplaces.map(({ marketplace, listedAt }) => (
           <div key={marketplace.key} className="flex items-center gap-2">
-            <IconTag className="size-4 shrink-0 text-foreground/70" />
-            <dt className="text-foreground/70">
+            <dt className="flex items-center gap-2 text-foreground/70">
+              <IconTag aria-hidden className="size-4 shrink-0" />
               {t("marketplaceListing.listed", { marketplace: marketplace.name })}
             </dt>
             <dd className="min-w-0 truncate font-medium">
@@ -1463,7 +1471,6 @@ export function CardDetailPanel({
           )}
           <CardTagsMenu
             scanId={scanId}
-            isDownloaded={isDownloaded}
             marketplaceListings={marketplaceListings}
             isReadyToList={isReadyToList}
             isReviewed={isReviewed}
@@ -1567,7 +1574,7 @@ export function CardDetailPanel({
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {!inCardDrawer && (
           <div className={CARD_DETAIL_TOP_BAR_CLASS}>
-            <ButtonGroup className="shrink-0">
+            <ButtonGroup className={cn("shrink-0", swipesBetweenCards && FOCUS_REVEALED_CLASS)}>
               <Button
                 size="icon"
                 variant="outline"
@@ -1635,7 +1642,11 @@ export function CardDetailPanel({
             </Button>
           </div>
         )}
-        <div ref={setScrollElement} className={CARD_DETAIL_SCROLL_CLASS}>
+        <div
+          ref={setScrollElement}
+          className={cn(CARD_DETAIL_SCROLL_CLASS, swipesBetweenCards && CARD_SWIPE_SURFACE_CLASS)}
+          {...cardSwipeHandlers}
+        >
           {inCardDrawer ? (
             <div className="flex flex-col gap-3">
               <CardDetailMobileHeader
@@ -1686,7 +1697,6 @@ export function CardDetailPanel({
                     {scanId ? (
                       <CardTagsMenu
                         scanId={scanId}
-                        isDownloaded={isDownloaded}
                         marketplaceListings={marketplaceListings}
                         isReadyToList={isReadyToList}
                         isReviewed={isReviewed}
@@ -1971,6 +1981,7 @@ export function CardDetailPanel({
               <Button
                 size="icon"
                 variant="outline"
+                className={cn(swipesBetweenCards && "not-focus-visible:sr-only")}
                 onClick={onPrev}
                 disabled={!hasPrev}
                 aria-label={t("cardDetailPanel.previousCard")}
@@ -1997,6 +2008,7 @@ export function CardDetailPanel({
               <Button
                 size="icon"
                 variant="outline"
+                className={cn(swipesBetweenCards && "not-focus-visible:sr-only")}
                 onClick={onNext}
                 disabled={!hasNext}
                 aria-label={t("cardDetailPanel.nextCard")}

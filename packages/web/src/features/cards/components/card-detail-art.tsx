@@ -70,7 +70,7 @@ export function CardDetailArt({
         <button
           type="button"
           onClick={onEnlarge}
-          aria-label={t("cardDetailPanel.enlargeImage")}
+          aria-label={[card?.name, t("cardDetailPanel.enlargeImage")].filter(Boolean).join(": ")}
           title={t("cardDetailPanel.enlargeImage")}
           className={cn(
             "relative aspect-[2.5/3.5] rounded-lg overflow-hidden border cursor-zoom-in hover:border-primary/60 transition-colors",

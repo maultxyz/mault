@@ -4,7 +4,7 @@ import {
   type MonthlyRecurringRevenue,
   type SubscriptionSummaryPlanKey,
 } from "@magic-vault/shared";
-import { inArray, sql } from "drizzle-orm";
+import { and, inArray, sql } from "drizzle-orm";
 import { db } from "../db";
 import { orgBilling } from "../db/schema";
 import {
@@ -16,6 +16,7 @@ import type {
   ActiveSubscriptionGroup,
   RecurringPriceInfo,
 } from "./interfaces/subscription-summary";
+import { notInSandboxOrganizationSql } from "./sandbox-organizations/lookup";
 import { getRecurringPriceInfo, isBillingEnabled } from "./stripe";
 
 export function monthlyAmountOfPrice(price: RecurringPriceInfo): number | null {
@@ -114,7 +115,12 @@ async function loadActiveSubscriptionGroups(): Promise<
       subscriberCount: sql<number>`count(*)::int`,
     })
     .from(orgBilling)
-    .where(inArray(orgBilling.status, [...ACTIVE_SUBSCRIPTION_STATUSES]))
+    .where(
+      and(
+        inArray(orgBilling.status, [...ACTIVE_SUBSCRIPTION_STATUSES]),
+        notInSandboxOrganizationSql(orgBilling.orgId),
+      ),
+    )
     .groupBy(orgBilling.plan, orgBilling.stripePriceId, orgBilling.status);
 }
 

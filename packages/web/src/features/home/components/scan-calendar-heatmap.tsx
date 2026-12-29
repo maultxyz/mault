@@ -129,7 +129,7 @@ export function ScanCalendarHeatmap({ days }: ScanCalendarHeatmapProps) {
                         if (event.pointerType === "mouse") setHovered(position);
                       }}
                       className={cn(
-                        "aspect-square min-w-2.5 flex-1 cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "aspect-square min-w-2.5 flex-1 cursor-pointer rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-ring",
                         SCAN_CALENDAR_LEVEL_CLASSES[cell.level],
                         isActive && "ring-2 ring-foreground",
                       )}

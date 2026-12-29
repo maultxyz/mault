@@ -1,7 +1,7 @@
 import { DESKTOP_PIP_FRAME_NAME } from "@magic-vault/shared";
 import { BrowserWindow, shell, type WebContents } from "electron";
 import path from "path";
-import { getStartUrl, getStrings, isAppOrigin } from "./app-url";
+import { getDesktopLocale, getStartUrl, getStrings, isAppOrigin } from "./app-url";
 import { ABORTED_LOAD_ERROR_CODE, EXTERNAL_PROTOCOLS } from "./constants/desktop";
 import { pipWindowOptions, trackPipWindow } from "./window-state";
 
@@ -23,6 +23,7 @@ function showOffline(webContents: WebContents, failedUrl: string) {
   void webContents.loadFile(path.join(__dirname, "offline.html"), {
     query: {
       url: isAppOrigin(failedUrl) ? failedUrl : getStartUrl(),
+      language: getDesktopLocale(),
       title: strings.offlineTitle,
       body: strings.offlineBody,
       retry: strings.retry,
