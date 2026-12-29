@@ -5,11 +5,13 @@ import { useTranslation } from "react-i18next";
 import { Alert, FlatList, View } from "react-native";
 import {
   correctedScanPileCard,
+  defaultCatalogLangOf,
   LANGUAGE_LABELS,
   scanFinishChoices,
   scanPileAlternativeKey,
   scanPileCardWithFinish,
   scanPileGroupKey,
+  summarizeScanPileGroups,
   summarizeScanSession,
   swappedScanPileCard,
   type PlayingCard,
@@ -22,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
+import { ListGroup } from "@/components/ui/list-group";
 import { ListGroupItem } from "@/components/ui/list-group-item";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -61,6 +64,7 @@ export default function ScanPileScreen() {
   const filing = useScanPileFiling(pile);
   const pileExport = useScanPileExport(pile.cards);
   const { data: games = [] } = useQuery(gamesQueryOptions);
+  const activeGames = games.filter((game) => game.isActive);
   const { activeOrgId } = useSession();
   const { data: billing } = useQuery(billingQueryOptions(activeOrgId));
   const hasSwipeActions = billing?.featureFlags?.scanPileSwipeActions === true;
@@ -71,6 +75,8 @@ export default function ScanPileScreen() {
   const [selectedScanId, setSelectedScanId] = useState<string | null>(null);
   const choosingGroup = filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
   const [correctingScanId, setCorrectingScanId] = useState<string | null>(null);
+  const [chosenCorrectionGameKey, setChosenCorrectionGameKey] = useState<string | null>(null);
+  const [correctionGamePickerOpen, setCorrectionGamePickerOpen] = useState(false);
   const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
   const [deleteCountdown, setDeleteCountdown] = useState(SCAN_PILE_DELETE_COUNTDOWN_SECONDS);
 
@@ -91,6 +97,12 @@ export default function ScanPileScreen() {
   }, [deleteDialogVisible]);
   const selectedCard = pile.cards.find((card) => card.scanId === selectedScanId) ?? null;
   const correctingCard = pile.cards.find((card) => card.scanId === correctingScanId) ?? null;
+  const correctionGameKey = chosenCorrectionGameKey ?? correctingCard?.gameKey ?? "";
+  const closeCorrection = () => {
+    setCorrectingScanId(null);
+    setChosenCorrectionGameKey(null);
+    setCorrectionGamePickerOpen(false);
+  };
   const gameName = (gameKey: string) => games.find((game) => game.key === gameKey)?.name ?? gameKey;
   const finishChoicesOf = (card: ScanPileCard | null) =>
     hasFinishChoice && card
@@ -114,7 +126,7 @@ export default function ScanPileScreen() {
   const storageLocationName =
     filing.storageLocations.find((location) => location.guid === filing.storageLocationGuid)?.name ??
     t("scan.destination.noLocation");
-  const usesSeveralGroups = filing.groups.length > 1;
+  const pileMix = summarizeScanPileGroups(filing.groups);
 
   const removeCard = (card: ScanPileCard) => {
     const removed = pile.remove([card.scanId]);
@@ -132,8 +144,8 @@ export default function ScanPileScreen() {
   };
 
   const correctCard = (card: ScanPileCard, chosen: PlayingCard) => {
-    setCorrectingScanId(null);
-    pile.replace(card.scanId, correctedScanPileCard(card, chosen));
+    closeCorrection();
+    pile.replace(card.scanId, correctedScanPileCard(card, chosen, correctionGameKey));
     showToast({ message: t("scan.panel.swapped", { name: chosen.name }), tone: "success" });
   };
 
@@ -160,10 +172,10 @@ export default function ScanPileScreen() {
 
   const filingSection = (
     <View style={{ gap: SPACING.md, paddingHorizontal: SCREEN_GUTTER, paddingBottom: SPACING.lg }}>
-      {usesSeveralGroups ? (
+      {pileMix.mix ? (
         <Callout
           tone="info"
-          title={t("scanPile.severalGroupsTitle", { count: filing.groups.length })}
+          title={t(`scanPile.mixedPile.${pileMix.mix}`, { gameCount: pileMix.gameCount, languageCount: pileMix.languageCount })}
           description={t("scanPile.severalGroupsDescription")}
         />
       ) : null}
@@ -268,7 +280,8 @@ export default function ScanPileScreen() {
                   name={item.card.name}
                   subtitle={[
                     item.card.setName,
-                    usesSeveralGroups ? languageName(item.lang) : null,
+                    pileMix.gameCount > 1 ? gameName(item.gameKey) : null,
+                    pileMix.languageCount > 1 ? languageName(item.lang) : null,
                     hasFinishChoice ? item.foilType : null,
                   ]
                     .filter(Boolean)
@@ -305,7 +318,7 @@ export default function ScanPileScreen() {
           <Button
             size="lg"
             icon="collections"
-            label={t("scanPile.file", { count: pile.cards.length })}
+            label={t("scanPile.file", { count: filing.readyCardCount || pile.cards.length })}
             loading={filing.progress != null}
             disabled={!filing.canFile}
             onPress={() => void filePile()}
@@ -342,7 +355,7 @@ export default function ScanPileScreen() {
             <Button
               variant="secondary"
               icon="plus"
-              label={t("scanPile.newCollectionFor", { language: languageName(choosingGroup.lang) })}
+              label={t("scanPile.newCollection")}
               onPress={() => {
                 const { gameKey, lang } = choosingGroup;
                 setChoosingGroupKey(null);
@@ -444,19 +457,44 @@ export default function ScanPileScreen() {
       />
       <Sheet
         visible={!!correctingCard}
-        onClose={() => setCorrectingScanId(null)}
+        onClose={closeCorrection}
         title={t("scanPile.searchForCard")}
         description={correctingCard?.card.name ?? null}
         maxHeightRatio={BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO}
       >
         {correctingCard ? (
-          <CardCorrectionSearch
-            key={correctingCard.scanId}
-            scope={{ gameKey: correctingCard.gameKey }}
-            defaultLanguage={correctingCard.lang}
-            initialQuery={correctingCard.card.name}
-            onSelect={(chosen) => correctCard(correctingCard, chosen)}
-          />
+          <View style={{ gap: SPACING.md }}>
+            {activeGames.length > 1 ? (
+              <ListGroup>
+                <ListRow
+                  icon="collections"
+                  title={t("scanPile.game")}
+                  value={gameName(correctionGameKey)}
+                  onPress={() => setCorrectionGamePickerOpen(true)}
+                />
+              </ListGroup>
+            ) : null}
+            <CardCorrectionSearch
+              key={scanPileGroupKey(correctionGameKey, correctingCard.scanId)}
+              scope={{ gameKey: correctionGameKey }}
+              defaultLanguage={
+                correctionGameKey === correctingCard.gameKey ? correctingCard.lang : defaultCatalogLangOf(correctionGameKey)
+              }
+              initialQuery={correctionGameKey === correctingCard.gameKey ? correctingCard.card.name : ""}
+              onSelect={(chosen) => correctCard(correctingCard, chosen)}
+            />
+            <OptionSheet
+              visible={correctionGamePickerOpen}
+              title={t("scanPile.game")}
+              options={activeGames.map((game) => ({ value: game.key, label: game.name }))}
+              selected={[correctionGameKey]}
+              onSelect={(gameKey) => {
+                setCorrectionGamePickerOpen(false);
+                setChosenCorrectionGameKey(gameKey);
+              }}
+              onClose={() => setCorrectionGamePickerOpen(false)}
+            />
+          </View>
         ) : null}
       </Sheet>
       <Sheet

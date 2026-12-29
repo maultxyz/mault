@@ -1,5 +1,6 @@
 import {
   formatCompactNumber,
+  formatFiveDigitCount,
   valueChangeOf,
   type OrgOverviewCard,
   type WidgetCollectionSummary,
@@ -8,6 +9,7 @@ import {
 } from "@magic-vault/shared";
 import { allTopCardsOf, mostValuableCardsOf, priceMoversOf, showcaseCardOf, toWidgetCard } from "@/features/widgets/lib/widget-cards";
 import {
+  EMPTY_SCAN_TOTAL_WIDGET_PROPS,
   EMPTY_WIDGET_CHANGE,
   HOME_WIDGET_URL,
   WIDGET_ALL_COLLECTIONS_SCOPE,
@@ -21,6 +23,7 @@ import type {
   CardReviewWidgetProps,
   CollectionValueWidgetProps,
   CollectionValueWidgetScope,
+  ScanTotalWidgetProps,
   WidgetCardListProps,
   WidgetCardListScope,
   WidgetChange,
@@ -262,6 +265,24 @@ export function buildCardReviewWidgetProps(options: WidgetSummaryPropsOptions): 
     doneTitle: t("widgets.review.doneTitle"),
     doneMessage: t("widgets.review.doneMessage"),
     moreInAppMessage: t("widgets.review.moreInApp"),
+  };
+}
+
+export function buildScanTotalWidgetProps({ t, locale, logo, summary }: WidgetSummaryPropsOptions): ScanTotalWidgetProps {
+  const count = summary.scansAllTime;
+  const figure = formatFiveDigitCount(count, locale);
+  return {
+    ...EMPTY_SCAN_TOTAL_WIDGET_PROPS,
+    status: "ready",
+    logo,
+    title: t("widgets.scanTotal.title"),
+    figure,
+    caption: t("widgets.scanTotal.caption"),
+    inlineText: t("widgets.scanTotal.count", { count, formattedCount: figure }),
+    accessibilityText: t("widgets.scanTotal.count", {
+      count,
+      formattedCount: new Intl.NumberFormat(locale).format(count),
+    }),
   };
 }
 

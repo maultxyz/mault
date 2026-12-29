@@ -147,7 +147,7 @@ export function CreateCollectionDialog({
       isPrivate: false,
       sortsByGame: false,
     });
-    setNameEdited(!!prefilledGame);
+    setNameEdited(!!prefilledGame && !prefill?.nameForLanguage);
   }, [form, activeGames, prefill]);
 
   useEffect(() => {
@@ -162,6 +162,12 @@ export function CreateCollectionDialog({
     },
     [form, setOpen],
   );
+
+  const suggestNameForLanguage = (lang: string) => {
+    const game = activeGames.find((candidate) => candidate.guid === selectedGameGuid);
+    if (nameEdited || !game || !lang || !prefill?.nameForLanguage) return;
+    form.setValue("name", prefill.nameForLanguage(game.name, lang), { shouldValidate: true });
+  };
 
   const handleCreate = useCallback(
     async (values: NewCollectionFormValues) => {
@@ -340,6 +346,9 @@ export function CreateCollectionDialog({
                       checked={field.value}
                       onCheckedChange={(matchAllLanguages) => {
                         field.onChange(matchAllLanguages);
+                        suggestNameForLanguage(
+                          matchAllLanguages ? CARD_SEARCH_ALL_LANGUAGES : form.getValues("lang"),
+                        );
                         if (matchAllLanguages && !form.getValues("lang")) {
                           form.setValue(
                             "lang",
@@ -386,7 +395,13 @@ export function CreateCollectionDialog({
                     <FieldLabel htmlFor="collection-lang">
                       {t("createDialog.langLabel")}
                     </FieldLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select
+                      value={field.value}
+                      onValueChange={(lang) => {
+                        field.onChange(lang);
+                        if (lang) suggestNameForLanguage(lang);
+                      }}
+                    >
                       <SelectTrigger
                         id="collection-lang"
                         disabled={gameLanguages.length <= 1}

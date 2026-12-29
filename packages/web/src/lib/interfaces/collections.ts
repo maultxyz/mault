@@ -74,6 +74,7 @@ export interface CreateCollectionPrefill {
   gameKey: string;
   lang: string;
   name: string;
+  nameForLanguage?: (gameName: string, lang: string) => string;
 }
 
 export interface MatchLanguagesFieldProps {

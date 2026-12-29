@@ -164,13 +164,22 @@ export interface ScannerActivityWidgetProps extends HomeWidgetBaseProps {
   recentCards: WidgetCard[];
 }
 
+export interface ScanTotalWidgetProps extends HomeWidgetBaseProps {
+  kind: "scanTotal";
+  figure: string;
+  caption: string;
+  inlineText: string;
+  accessibilityText: string;
+}
+
 export type HomeWidgetProps =
   | CollectionValueWidgetProps
   | WidgetCardListProps
   | CardReviewWidgetProps
   | TasksWidgetProps
   | ShopWidgetProps
-  | ScannerActivityWidgetProps;
+  | ScannerActivityWidgetProps
+  | ScanTotalWidgetProps;
 
 export interface ScannerActivityTimelineEntry {
   date: Date;
@@ -206,6 +215,7 @@ export interface HomeWidgetSnapshots {
   showcase?: WidgetCardListProps;
   tasks?: TasksWidgetProps;
   shop?: ShopWidgetProps;
+  scanTotal?: ScanTotalWidgetProps;
   scannerActivity?: ScannerActivityTimelineEntry[];
   collectionOptions: WidgetCollectionOptions;
 }

@@ -31,6 +31,18 @@ export interface ScanPileLanguageGroup {
   cards: ScanPileCard[];
 }
 
+export interface ScanPileFilingTarget extends ScanPileLanguageGroup {
+  collectionGuid: string | null;
+}
+
+export type ScanPileMix = "severalGames" | "severalLanguages" | "severalGamesAndLanguages";
+
+export interface ScanPileGroupsSummary {
+  mix: ScanPileMix | null;
+  gameCount: number;
+  languageCount: number;
+}
+
 export type ScanPileFilingOutcome =
   | { kind: "filed" }
   | { kind: "stopped"; reason: ScanPileFilingStopReason };
@@ -45,6 +57,12 @@ export type ScanPileFilingStopReason =
 export interface ScanPileFilingResult {
   filedScanIds: string[];
   stopReason: ScanPileFilingStopReason | null;
+}
+
+export interface FileScanPileGroupsOptions {
+  groups: readonly ScanPileFilingTarget[];
+  fileCard: (card: ScanPileCard, collectionGuid: string) => Promise<ScanPileFilingOutcome>;
+  onCardFiled: (card: ScanPileCard) => void;
 }
 
 export interface FileScanPileOptions {

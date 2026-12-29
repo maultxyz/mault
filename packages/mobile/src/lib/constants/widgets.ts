@@ -3,6 +3,7 @@ import type {
   CardReviewWidgetProps,
   CollectionValueWidgetProps,
   ScannerActivityWidgetProps,
+  ScanTotalWidgetProps,
   ShopWidgetProps,
   TasksWidgetProps,
   WidgetCardListProps,
@@ -88,6 +89,8 @@ export const WIDGET_BUSINESS_TASK_ICONS: Record<BusinessOverviewTaskKey, WidgetT
 
 export const WIDGET_BACKLOG_TASK_KEYS: BusinessOverviewTaskKey[] = ["priceUpdates", "readyToList", "noPrice"];
 
+export const SCAN_TOTAL_WIDGET_NAME = "ScanTotal";
+
 export const SCANNER_ACTIVITY_WIDGET_NAME = "ScannerActivity";
 
 export const SCANNER_ACTIVITY_WIDGET_URL = "mault:///";
@@ -168,6 +171,15 @@ export const EMPTY_SHOP_WIDGET_PROPS: ShopWidgetProps = {
   figures: [],
   cardsToPick: 0,
   cardsToPickLabel: "",
+  accessibilityText: "",
+};
+
+export const EMPTY_SCAN_TOTAL_WIDGET_PROPS: ScanTotalWidgetProps = {
+  ...EMPTY_WIDGET_BASE_PROPS,
+  kind: "scanTotal",
+  figure: "",
+  caption: "",
+  inlineText: "",
   accessibilityText: "",
 };
 
