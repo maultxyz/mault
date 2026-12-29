@@ -1818,7 +1818,11 @@
       "noBin": "Aucun bac",
       "status": "Statut",
       "needsReview": "À vérifier",
-      "hideDownloaded": "Masquer les téléchargées",
+      "exportStatus": {
+        "heading": "Déjà exportées",
+        "exported": "Exportées",
+        "notExported": "Jamais exportées"
+      },
       "reset": "Réinitialiser",
       "finish": "Finition",
       "finishes": {

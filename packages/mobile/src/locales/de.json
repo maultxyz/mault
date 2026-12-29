@@ -1818,7 +1818,11 @@
       "noBin": "Kein Fach",
       "status": "Status",
       "needsReview": "Zu prüfen",
-      "hideDownloaded": "Heruntergeladene ausblenden",
+      "exportStatus": {
+        "heading": "Bereits exportiert",
+        "exported": "Exportiert",
+        "notExported": "Nie exportiert"
+      },
       "reset": "Zurücksetzen",
       "finish": "Ausführung",
       "finishes": {

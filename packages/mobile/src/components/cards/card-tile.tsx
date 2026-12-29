@@ -72,7 +72,7 @@ export const CardTile = memo(function CardTile({
       onPress={onPress}
       onPressIn={onPressIn}
       onLongPress={onLongPress}
-      style={{ flex: 1, minWidth: 0, gap: 6 }}
+      style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}
     >
       <View
         style={{

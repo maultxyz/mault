@@ -31,6 +31,7 @@ import {
   SORTABLE_FIELD_TYPES,
   toConditionMultipliers,
   toPriceSource,
+  EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
   MARKETPLACE_KEYS,
   MARKETPLACE_LISTING_STATES,
@@ -113,29 +114,35 @@ const cardFilterValuesSchema = z
 
 const cardFilterPriceBoundSchema = z.number().finite().min(0).nullable().default(null);
 
-const cardFiltersSchema = z.object({
-  colors: z.array(z.string()).default([]),
-  colorMatch: z.enum(CARD_COLOR_MATCHES).optional(),
-  fieldConditions: z.array(binConditionSchema).max(CARD_FIELD_CONDITIONS_MAX).optional(),
-  rarities: z.array(z.string()).default([]),
-  bins: z.array(z.number().int().nullable()).default([]),
-  needsAttention: z.boolean().default(false),
-  hideDownloaded: z.boolean().default(false),
-  sets: z.array(z.string()).default([]),
-  minMatchPercent: z.number().min(0).max(100).default(0),
-  foilTypes: z.array(z.string()).default([]),
-  conditions: cardFilterValuesSchema,
-  languages: cardFilterValuesSchema,
-  finish: z.enum(PUBLIC_CARD_FINISHES).default("all"),
-  minPrice: cardFilterPriceBoundSchema,
-  maxPrice: cardFilterPriceBoundSchema,
-  intakeLotGuid: z.string().uuid().nullable().default(null),
-  listingReadiness: z.enum(LISTING_READINESS_FILTERS).nullable().default(null),
-  marketplaceListing: z
-    .object({ marketplace: z.enum(MARKETPLACE_KEYS), state: z.enum(MARKETPLACE_LISTING_STATES) })
-    .nullable()
-    .default(null),
-});
+const cardFiltersSchema = z
+  .object({
+    colors: z.array(z.string()).default([]),
+    colorMatch: z.enum(CARD_COLOR_MATCHES).optional(),
+    fieldConditions: z.array(binConditionSchema).max(CARD_FIELD_CONDITIONS_MAX).optional(),
+    rarities: z.array(z.string()).default([]),
+    bins: z.array(z.number().int().nullable()).default([]),
+    needsAttention: z.boolean().default(false),
+    hideDownloaded: z.boolean().default(false),
+    sets: z.array(z.string()).default([]),
+    minMatchPercent: z.number().min(0).max(100).default(0),
+    foilTypes: z.array(z.string()).default([]),
+    conditions: cardFilterValuesSchema,
+    languages: cardFilterValuesSchema,
+    finish: z.enum(PUBLIC_CARD_FINISHES).default("all"),
+    minPrice: cardFilterPriceBoundSchema,
+    maxPrice: cardFilterPriceBoundSchema,
+    intakeLotGuid: z.string().uuid().nullable().default(null),
+    listingReadiness: z.enum(LISTING_READINESS_FILTERS).nullable().default(null),
+    exportStatus: z.enum(EXPORT_STATUS_FILTERS).nullable().default(null),
+    marketplaceListing: z
+      .object({ marketplace: z.enum(MARKETPLACE_KEYS), state: z.enum(MARKETPLACE_LISTING_STATES) })
+      .nullable()
+      .default(null),
+  })
+  .transform(({ hideDownloaded, ...filters }) => ({
+    ...filters,
+    exportStatus: filters.exportStatus ?? (hideDownloaded ? ("notExported" as const) : null),
+  }));
 
 const binWindowsSchema = z.array(
   z.object({
@@ -366,8 +373,8 @@ export function cardFilterSql(
     );
   }
 
-  if (filters.hideDownloaded) {
-    conditions.push(sql`NOT cc.is_downloaded`);
+  if (filters.exportStatus) {
+    conditions.push(filters.exportStatus === "exported" ? sql`cc.is_downloaded` : sql`NOT cc.is_downloaded`);
   }
 
   if (filters.sets.length > 0) {

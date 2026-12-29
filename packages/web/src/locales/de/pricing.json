@@ -153,6 +153,10 @@
         "title": "Export nach Regeln",
         "description": "Exportiere nur Karten, die zu deinen Regeln für Farbe, Seltenheit, Preis und mehr passen."
       },
+      "exportedCardsFilter": {
+        "title": "Bereits exportierte Karten finden",
+        "description": "Filtere eine Sammlung nach exportierten oder nie exportierten Karten."
+      },
       "scanPileExport": {
         "title": "Export aus dem Scan-Stapel",
         "description": "Exportiere am Handy gescannte Karten, ohne sie in einer Sammlung zu speichern."

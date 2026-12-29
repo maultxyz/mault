@@ -153,6 +153,10 @@
         "title": "Export by rules",
         "description": "Export only the cards that match your rules for color, rarity, price and more."
       },
+      "exportedCardsFilter": {
+        "title": "Find cards you exported before",
+        "description": "Filter a collection to exported cards, or to the ones never exported."
+      },
       "scanPileExport": {
         "title": "Export from the scan pile",
         "description": "Export cards scanned on your phone without saving them to a collection."

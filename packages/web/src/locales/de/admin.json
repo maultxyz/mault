@@ -1565,6 +1565,10 @@
         "name": "Set-Fortschritt",
         "description": "Zeigt, welche Karten eines Sets eine Sammlung hat, und sortiert nach fehlenden."
       },
+      "exportedCardsFilter": {
+        "name": "Filter für exportierte Karten",
+        "description": "Filtert Karten danach, ob sie schon einmal exportiert wurden."
+      },
       "swipeReview": {
         "name": "Prüfen durch Wischen",
         "description": "Karten auf Handys prüfen: rechts wischen bestätigt, links wischen korrigiert."

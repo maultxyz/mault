@@ -1565,6 +1565,10 @@
         "name": "Progression des extensions",
         "description": "Voir les cartes d'une extension présentes dans une collection et trier les manquantes."
       },
+      "exportedCardsFilter": {
+        "name": "Filtre des cartes exportées",
+        "description": "Filtre les cartes selon qu'elles ont déjà été exportées ou non."
+      },
       "swipeReview": {
         "name": "Vérification par balayage",
         "description": "Vérifier les cartes sur téléphone : à droite pour accepter, à gauche pour corriger."

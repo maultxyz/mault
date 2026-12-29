@@ -1818,7 +1818,11 @@
       "noBin": "No bin",
       "status": "Status",
       "needsReview": "Needs review",
-      "hideDownloaded": "Hide downloaded",
+      "exportStatus": {
+        "heading": "Previously exported",
+        "exported": "Exported",
+        "notExported": "Never exported"
+      },
       "reset": "Reset",
       "finish": "Finish",
       "finishes": {

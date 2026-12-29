@@ -22,7 +22,7 @@ import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { formatElapsed } from "@/lib/format";
-import { ALL_CARDS_QUERY, NEW_CARDS_QUERY } from "@/lib/constants/card-filters";
+import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
@@ -50,25 +50,18 @@ export function SessionSummaryDialog({
   const elapsedMs = useScanElapsedMs(open);
   const { t } = useTranslation("cards");
   const { format } = usePriceSource();
-  const [includeDownloaded, setIncludeDownloaded] = useState(false);
   const [applyGridFilters, setApplyGridFilters] = useState(false);
   const [combineDuplicates, setCombineDuplicates] = useState(true);
 
   const { collection: activeCollection } = useViewedCollection();
 
-  const { summary, allStats: stats, totalCount } = useCollectionCardsSummary(NEW_CARDS_QUERY, {
+  const { allStats: stats, totalCount } = useCollectionCardsSummary(ALL_CARDS_QUERY, {
     isEnabled: open,
   });
-  const previouslyDownloadedCount = summary
-    ? summary.all.totalCount - summary.filtered.totalCount
-    : 0;
   const [downloading, setDownloading] = useState(false);
   const exportQuery = {
     ...ALL_CARDS_QUERY,
-    filters: {
-      ...(applyGridFilters ? gridFilters : EMPTY_CARD_FILTERS),
-      hideDownloaded: !includeDownloaded,
-    },
+    filters: applyGridFilters ? gridFilters : EMPTY_CARD_FILTERS,
   };
   const { data: exportCount } = useQuery({
     ...collectionCardsCountQueryOptions(collectionGuid, exportQuery),
@@ -234,17 +227,6 @@ export function SessionSummaryDialog({
             </div>
           </div>
         </div>
-      )}
-      {previouslyDownloadedCount > 0 && (
-        <label className="flex items-center justify-between gap-1.5 text-sm text-foreground/70">
-          {t("sessionSummaryDialog.includePreviouslyDownloaded")}
-          <Switch
-            size="sm"
-            aria-label={t("sessionSummaryDialog.includePreviouslyDownloaded")}
-            checked={includeDownloaded}
-            onCheckedChange={setIncludeDownloaded}
-          />
-        </label>
       )}
       {gridFilterCount > 0 && (
         <label className="flex items-center justify-between gap-1.5 text-sm text-foreground/70">

@@ -32,7 +32,7 @@ describe("card filter search params", () => {
       rarities: ["rare"],
       bins: [2, null],
       needsAttention: true,
-      hideDownloaded: true,
+      exportStatus: "exported",
       sets: ["Rock, Paper"],
       minMatchPercent: 80,
       foilTypes: ["Reverse Holo"],
@@ -46,6 +46,14 @@ describe("card filter search params", () => {
     writeCardFiltersToSearchParams(searchParams, filters);
     expect(searchParams.get("page")).toBe("3");
     expect(readCardFiltersFromSearchParams(searchParams)).toEqual(filters);
+  });
+
+  it("reads the old hide downloaded param as never exported, and drops it on write", () => {
+    const searchParams = new URLSearchParams("hideDownloaded=1");
+    const filters = readCardFiltersFromSearchParams(searchParams);
+    expect(filters.exportStatus).toBe("notExported");
+    writeCardFiltersToSearchParams(searchParams, filters);
+    expect(searchParams.toString()).toBe("export=notExported");
   });
 
   it("ignores unrelated params in the filters key", () => {
