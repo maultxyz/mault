@@ -18,6 +18,7 @@ import {
   usesCollectionCopyRules,
   withCardLanguageRuleField,
   withCollectionCopyRuleFields,
+  withSetCompletionRuleFields,
   withScanRuleFields,
   type BinConfig,
   type BinDirection,
@@ -211,9 +212,12 @@ async function loadRunContext(
     features.isCardLanguageRulesEnabled && collection.gameKey
       ? withCardLanguageRuleField(scanRuleFields)
       : scanRuleFields;
-  const fieldDefinitions = features.isCollectionCopyRulesEnabled
+  const copyRuleFields = features.isCollectionCopyRulesEnabled
     ? withCollectionCopyRuleFields(languageRuleFields)
     : languageRuleFields;
+  const fieldDefinitions = features.isSetCompletionEnabled
+    ? withSetCompletionRuleFields(copyRuleFields, collection.gameKey)
+    : copyRuleFields;
   const trackContents = active.isRepackMode || tracksBinCopies(active.bins);
   const windows = trackContents
     ? active.bins
@@ -363,9 +367,11 @@ export async function loadScanHostContext(
     counts: [...counts],
     storageBatchStarts: [...storageBatchStarts],
     collectionCopyCounts:
-      features.isCollectionCopyRulesEnabled &&
+      (features.isCollectionCopyRulesEnabled || features.isSetCompletionEnabled) &&
       usesCollectionCopyRules(context.configs)
-        ? await loadCollectionCopyCounts(tx, context.collectionId)
+        ? await loadCollectionCopyCounts(tx, context.collectionId, {
+            includesSetCards: features.isSetCompletionEnabled,
+          })
         : null,
   };
 }

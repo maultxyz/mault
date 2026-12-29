@@ -117,6 +117,10 @@
         "title": "Collection stats",
         "description": "Card counts, total value and charts for each collection."
       },
+      "setCompletion": {
+        "title": "Set completion",
+        "description": "See which cards or playsets of a set you have and sort out the missing ones."
+      },
       "reviewQueue": {
         "title": "Review of uncertain cards",
         "description": "Mault flags the matches it isn't sure about, so you only check those."

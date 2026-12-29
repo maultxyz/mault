@@ -458,6 +458,8 @@
     "language": "Langue",
     "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
     "collectionNameCopies": "Exemplaires dans la collection (même nom)",
+    "missingFromSet": "Manquante dans son extension",
+    "missingFromPlayset": "Manquante dans son playset",
     "binPrintingCopies": "Exemplaires dans le bac avec la même impression",
     "binNameCopies": "Exemplaires dans le bac avec le même nom",
     "binFieldCopies": "Exemplaires dans le bac avec la même valeur de {{field}}",

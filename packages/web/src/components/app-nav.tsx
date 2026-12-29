@@ -48,6 +48,7 @@ import { useReservationRequestsToPull } from "@/features/card-reservations/api/u
 import { useOrg } from "@/features/companies/api/use-organization";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { STATS_PATH } from "@/lib/constants/stats";
+import { SET_COMPLETION_PATH } from "@/lib/constants/set-completion";
 import {
   BUSINESS_PAGE_VIEW_PATHS,
   BUSINESS_STAGE_ICONS,
@@ -515,7 +516,7 @@ export function AppNav() {
     [
       {
         to: COLLECTIONS_PATH,
-        activePaths: [STORAGE_PATH, TRADES_PATH, LOOKING_FOR_PATH],
+        activePaths: [SET_COMPLETION_PATH, STORAGE_PATH, TRADES_PATH, LOOKING_FOR_PATH],
         icon: <IconAlbum size={16} />,
         label: t("nav.library"),
         badge: hasLiveSessions,

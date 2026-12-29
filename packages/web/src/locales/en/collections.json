@@ -161,6 +161,91 @@
     "confirm": "Move cards",
     "continue": "Continue"
   },
+  "setCompletion": {
+    "title": "Set completion",
+    "subtitle": "See how much of each set you have, and where it is.",
+    "back": "Back to all sets",
+    "game": "Game",
+    "collection": "Collection",
+    "allCollections": "All {{game}} collections",
+    "morePlaces_one": "+{{count}} more place",
+    "morePlaces_other": "+{{count}} more places",
+    "place": {
+      "collection": "Collection",
+      "storage": "Storage location"
+    },
+    "loadFailed": "Couldn't load the sets. Try again in a moment.",
+    "noSetsTitle": "No sets yet",
+    "noSetsDescription": "This game's card catalog has no sets in this collection's language.",
+    "noCollectionTitle": "No collection with sets",
+    "noCollectionDescription": "Create a collection for one game to track its sets.",
+    "searchSets": "Search sets",
+    "searchCards": "Search by name or number",
+    "show": "Show",
+    "sortBy": "Sort by",
+    "noRarity": "No rarity",
+    "byRarity": "By rarity",
+    "noMatches": "Nothing matches these filters",
+    "clearFilters": "Clear filters",
+    "percent": "{{percent}}%",
+    "progress": "{{owned}} of {{total}}",
+    "copies_one": "{{count}} copy",
+    "copies_other": "{{count}} copies",
+    "shownSets_one": "{{count}} set",
+    "shownSets_other": "{{count}} sets",
+    "shownCards_one": "{{count}} card",
+    "shownCards_other": "{{count}} cards",
+    "stats": {
+      "extraCopies": "Extra copies",
+      "cost": "Cost to finish",
+      "unpriced_one": "{{count}} card has no price",
+      "unpriced_other": "{{count}} cards have no price",
+      "ownedValue": "Value you own",
+      "wholeSet": "Whole set",
+      "details": "Details",
+      "mostValuableMissing": "Most valuable missing",
+      "toFinish": "{{price}} to finish",
+      "copiesNeeded_one": "{{count}} needed",
+      "copiesNeeded_other": "{{count}} needed",
+      "showMissing": "Show missing cards",
+      "cardsOwned": "Cards owned",
+      "cardsOwnedDetail": "{{percent}}% of {{total}} cards",
+      "ofSets_one": "Of {{count}} set",
+      "ofSets_other": "Of {{count}} sets"
+    },
+    "goal": {
+      "label": "Count",
+      "single": "One of each",
+      "playset": "Playset ({{size}})"
+    },
+    "playsetOwnership": {
+      "owned": "Full playset",
+      "missing": "Incomplete"
+    },
+    "cardsProgress": "{{owned}} of {{total}} cards",
+    "status": {
+      "all": "All sets",
+      "started": "In progress",
+      "complete": "Complete",
+      "notStarted": "Not started"
+    },
+    "sort": {
+      "completion": "Most complete",
+      "name": "Name",
+      "owned": "Most cards owned",
+      "missing": "Fewest missing"
+    },
+    "ownership": {
+      "all": "All cards",
+      "owned": "Owned",
+      "missing": "Missing"
+    },
+    "cardSort": {
+      "number": "Number",
+      "name": "Name",
+      "copies": "Most copies"
+    }
+  },
   "privateCollection": {
     "label": "Private collection",
     "description": "Keep these cards out of Buy and sell: orders, repricing, marketplaces, trades and shop catalogs."

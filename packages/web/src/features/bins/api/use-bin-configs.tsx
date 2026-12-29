@@ -40,6 +40,7 @@ import {
   withBinCopyLimitsAsRules,
   withBinCopyRuleFields,
   withCollectionCopyRuleFields,
+  withSetCompletionRuleFields,
   gameSortBinRules,
   gameSortMatchGameKeys,
   rememberBinsEmptiedLocally,
@@ -74,6 +75,7 @@ import {
 import { useGameRuleFieldDefinitions } from "@/features/bins/api/use-game-rule-field-definitions";
 import { useModuleCount } from "@/features/calibration/api/use-module-count";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { SET_COMPLETION_FLAG } from "@/lib/constants/set-completion";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { collectionCardsKeys } from "@/features/collections/api/collection-cards";
 import { storageLocationKeys } from "@/features/storage/api/storage-locations";
@@ -152,6 +154,7 @@ export function BinConfigsProvider({
   const usesRuleBuilder = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
   const usesCollectionCopyRules = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
   const usesBinCopyRules = useFeatureFlag(BIN_COPY_RULES_FLAG);
+  const offersMissingFromSet = useFeatureFlag(SET_COMPLETION_FLAG);
   const isMobile = useIsMobile();
   const keepsBinDrafts = usesRuleBuilder && !isMobile;
   const [binDrafts, setBinDrafts] = useState<BinDrafts>({});
@@ -224,12 +227,18 @@ export function BinConfigsProvider({
       : t("ruleBuilder.languageNeedsEveryLanguage"),
   });
   const ruleFieldDefinitions = useMemo(() => {
-    const copyRuleFields = usesCollectionCopyRules
+    const collectionCopyRuleFields = usesCollectionCopyRules
       ? withCollectionCopyRuleFields(gameRuleFieldDefinitions, {
           collectionPrintingCopies: t("scanRuleFields.collectionPrintingCopies"),
           collectionNameCopies: t("scanRuleFields.collectionNameCopies"),
         })
       : gameRuleFieldDefinitions;
+    const copyRuleFields = offersMissingFromSet
+      ? withSetCompletionRuleFields(collectionCopyRuleFields, gameKey, {
+          missingFromSet: t("scanRuleFields.missingFromSet"),
+          missingFromPlayset: t("scanRuleFields.missingFromPlayset"),
+        })
+      : collectionCopyRuleFields;
     return usesBinCopyRules
       ? withBinCopyRuleFields(copyRuleFields, {
           printing: t("scanRuleFields.binPrintingCopies"),
@@ -241,7 +250,7 @@ export function BinConfigsProvider({
           sameField: (field) => t("scanRuleFields.binCopiesSameField", { field }),
         })
       : copyRuleFields;
-  }, [gameRuleFieldDefinitions, usesBinCopyRules, usesCollectionCopyRules, t]);
+  }, [gameKey, gameRuleFieldDefinitions, offersMissingFromSet, usesBinCopyRules, usesCollectionCopyRules, t]);
 
   const [binsEmptiedLocallyAt, setBinsEmptiedLocallyAt] = useState(
     NO_BINS_EMPTIED_LOCALLY,

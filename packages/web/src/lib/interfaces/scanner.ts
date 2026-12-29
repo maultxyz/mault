@@ -11,6 +11,7 @@ import type {
   ScanSessionSummary,
   OcrRegionReadouts,
   BinFillLevel,
+  CardStatsAggregate,
 } from "@magic-vault/shared";
 import type { CAMERA_IMAGE_CONTROL_KEYS } from "@/lib/constants/scanner";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
@@ -920,6 +921,13 @@ export interface ScanStats {
   foilCount: number;
   nonFoilCount: number;
 }
+
+export type CardFacetStats = Pick<
+  ScanStats,
+  "rarities" | "colors" | "foilTypes" | "conditions" | "languages" | "foilCount" | "nonFoilCount"
+>;
+
+export type CardFacetAggregate = Pick<CardStatsAggregate, keyof CardFacetStats>;
 
 export interface BinCardCounts {
   counts: Map<number, number>;

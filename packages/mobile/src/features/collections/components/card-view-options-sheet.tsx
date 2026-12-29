@@ -51,7 +51,7 @@ export function CardViewOptionsSheet({
   onGroupedChange,
   scanTimeline,
   onScanTimelineChange,
-  sortOptions,
+  sortOptions = [],
   thenSortOptions = [],
   onSortChange,
   filters,
@@ -62,6 +62,9 @@ export function CardViewOptionsSheet({
   openBuyGuid,
   cardSize,
   onCardSizeChange,
+  title,
+  onReset,
+  children,
   onChange,
   onClose,
 }: CardViewOptionsSheetProps) {
@@ -413,12 +416,13 @@ export function CardViewOptionsSheet({
     <Sheet
       visible={visible && !propertyFilterEdit}
       onClose={onClose}
-      title={t("collection.viewOptions")}
+      title={title ?? t("collection.viewOptions")}
       contentContainerStyle={{ gap: SPACING.xl }}
       footer={
-        <Button variant="secondary" label={t("collection.filters.reset")} onPress={() => onChange(EMPTY_CARD_FILTERS)} />
+        <Button variant="secondary" label={t("collection.filters.reset")} onPress={onReset ?? (() => onChange(EMPTY_CARD_FILTERS))} />
       }
     >
+      {children}
       {onViewModeChange
         ? section(
             t("collection.layout"),
@@ -478,7 +482,7 @@ export function CardViewOptionsSheet({
             {t("collection.scanTimelineSortNote")}
           </AppText>
         </View>
-      ) : (
+      ) : sortOptions.length > 0 ? (
         section(
           t("collection.sort.title"),
           sortOptions.map((option) => (
@@ -486,11 +490,11 @@ export function CardViewOptionsSheet({
               key={option.key}
               label={option.label}
               selected={option.selected}
-              onPress={() => onSortChange(option.sortKeyOnPress)}
+              onPress={() => onSortChange?.(option.sortKeyOnPress)}
             />
           )),
         )
-      )}
+      ) : null}
       {!scanTimelineIsOn && thenSortOptions.length > 0
         ? section(
             t("collection.sort.thenBy"),
@@ -499,7 +503,7 @@ export function CardViewOptionsSheet({
                 key={option.key}
                 label={option.label}
                 selected={option.selected}
-                onPress={() => onSortChange(option.sortKeyOnPress)}
+                onPress={() => onSortChange?.(option.sortKeyOnPress)}
               />
             )),
           )

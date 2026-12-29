@@ -117,6 +117,10 @@
         "title": "Statistiques de collection",
         "description": "Nombre de cartes, valeur totale et graphiques pour chaque collection."
       },
+      "setCompletion": {
+        "title": "Progression des extensions",
+        "description": "Voyez les cartes ou playsets que vous avez dans une extension et triez les manquants."
+      },
       "reviewQueue": {
         "title": "Vérification des cartes incertaines",
         "description": "Mault signale les correspondances dont il doute, et vous ne vérifiez que celles-là."

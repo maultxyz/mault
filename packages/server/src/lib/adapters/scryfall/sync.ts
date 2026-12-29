@@ -1,4 +1,3 @@
-import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import type { ReadableStream as NodeWebReadableStream } from "node:stream/web";
 import { createGunzip } from "node:zlib";
@@ -8,6 +7,7 @@ import { SCRYFALL_VOLATILE_DATA_KEYS } from "../../constants/sync";
 import { SCRYFALL_DEFAULT_URL } from "../../constants/urls";
 import type { CardmarketCardLink } from "../../interfaces/cardmarket-links";
 import type { ScryfallBulkCard } from "../../interfaces/scryfall";
+import { readNewlineDelimitedLines } from "../../newline-delimited";
 import { downloadCardmarketProductsWithRetries } from "../../cardmarket-catalog";
 import { correctedCardmarketIds as correctedCardmarketIdsOf } from "../../cardmarket-links";
 import { loadScryfallSymbolSetIndex, withScryfallSymbolSet } from "./scryfall-sets";
@@ -126,12 +126,11 @@ async function downloadBulkData(
 
   const cards: SyncSourceCard[] = [];
   let seen = 0;
-  const lines = createInterface({
-    input: Readable.fromWeb(
+  const lines = readNewlineDelimitedLines(
+    Readable.fromWeb(
       bulkRes.body as NodeWebReadableStream<Uint8Array>,
     ).pipe(createGunzip()),
-    crlfDelay: Infinity,
-  });
+  );
 
   const borrowsEnglishCardmarketIds = !!lang && lang !== "en";
   const englishCardmarketIdByPrinting = new Map<string, number>();

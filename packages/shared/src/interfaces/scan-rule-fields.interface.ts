@@ -1,11 +1,13 @@
 export interface CollectionCopyCounts {
   printing: number;
   name: number;
+  setCard?: number | null;
 }
 
 export interface CollectionCopyCountsResponse {
   printings: [string, number][];
   names: [string, number][];
+  setCards?: [string, number][];
 }
 
 export interface ScanRuleState {
@@ -37,6 +39,8 @@ export interface ScanRuleFieldLabels {
   language?: string;
   collectionPrintingCopies?: string;
   collectionNameCopies?: string;
+  missingFromSet?: string;
+  missingFromPlayset?: string;
 }
 
 export interface BinCopyRuleFieldLabels {

@@ -1561,6 +1561,10 @@
         "name": "Stapel exportieren",
         "description": "Stapelkarten auf Handys exportieren, ohne sie in einer Sammlung abzulegen."
       },
+      "setCompletion": {
+        "name": "Set-Fortschritt",
+        "description": "Zeigt, welche Karten eines Sets eine Sammlung hat, und sortiert nach fehlenden."
+      },
       "swipeReview": {
         "name": "Prüfen durch Wischen",
         "description": "Karten auf Handys prüfen: rechts wischen bestätigt, links wischen korrigiert."

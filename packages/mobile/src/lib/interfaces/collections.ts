@@ -97,9 +97,12 @@ export interface CardViewOptionsSheetProps {
   onGroupedChange?: (grouped: boolean) => void;
   scanTimeline?: CollectionScanTimeline;
   onScanTimelineChange?: (scanTimeline: CollectionScanTimeline) => void;
-  sortOptions: CardSortOption[];
+  title?: string;
+  children?: ReactNode;
+  sortOptions?: CardSortOption[];
   thenSortOptions?: CardSortOption[];
-  onSortChange: (sort: string) => void;
+  onSortChange?: (sort: string) => void;
+  onReset?: () => void;
   filters: CardFilters;
   filterableFields?: FieldMeta[];
   showsAdvancedFilters?: boolean;

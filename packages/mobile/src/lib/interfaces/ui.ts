@@ -316,6 +316,7 @@ export interface CardTileProps {
   reroutedLabel?: string | null;
   needsFinishChoice?: boolean;
   needsTokenBack?: boolean;
+  isArtDimmed?: boolean;
   selected?: boolean;
   disabled?: boolean;
   onPress?: () => void;

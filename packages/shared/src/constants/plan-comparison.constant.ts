@@ -37,6 +37,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "collections", planLimit: "collections" },
       { key: "marketPrices" },
       { key: "collectionStats" },
+      { key: "setCompletion", releaseFlags: ["setCompletion"] },
       { key: "reviewQueue" },
       { key: "swipeReview", releaseFlags: ["swipeReview"] },
       { key: "finishChoicePrompts", releaseFlags: ["finishChoicePrompts"] },

@@ -1112,6 +1112,10 @@ export interface CardTextFilterProps {
   onChange: (text: string) => void;
 }
 
+export interface AppliedCardFiltersProps extends CardFilterPanelProps {
+  onClearAll?: () => void;
+}
+
 export interface CardResultsHeaderProps extends CardFilterPanelProps, CardSortSelectProps {
   scanTimeline?: CardScanTimeline;
 }
@@ -1120,6 +1124,7 @@ export interface CardFilterSidebarProps extends CardFilterPanelProps {
   stickyTop: string;
   scrollAreaPaddingBottom?: string;
   className?: string;
+  leadingFilters?: ReactNode;
 }
 
 export interface CardSortSelectProps {

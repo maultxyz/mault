@@ -20,6 +20,7 @@ import {
   type CardFilters,
   type CardStatsAggregate,
   type CollectionCardsQuery,
+  setCardKey,
   type CollectionCopyCountsResponse,
   type FieldMeta,
   type GroupedScannedCard,
@@ -1441,6 +1442,48 @@ export async function loadBinContents(
 }
 
 export async function loadCollectionCopyCounts(
+  tx: Transaction,
+  collectionId: number,
+  { includesSetCards }: { includesSetCards: boolean },
+): Promise<CollectionCopyCountsResponse> {
+  const counts = await loadPrintingAndNameCopyCounts(tx, collectionId);
+  return includesSetCards
+    ? { ...counts, setCards: await loadSetCardCopyCounts(tx, collectionId) }
+    : counts;
+}
+
+async function loadSetCardCopyCounts(
+  tx: Transaction,
+  collectionId: number,
+): Promise<[string, number][]> {
+  const result = await tx.execute(sql`
+    SELECT cc.card_id, cc.card_set, cc.card_collector_number,
+      min(cc.card_name) AS card_name, count(*)::int AS copies
+    FROM collection_cards cc
+    WHERE cc.collection_id = ${collectionId}
+    GROUP BY cc.card_id, cc.card_set, cc.card_collector_number
+  `);
+  const rows = result.rows as unknown as {
+    card_id: string;
+    card_set: string | null;
+    card_collector_number: string | null;
+    card_name: string | null;
+    copies: number;
+  }[];
+  const copiesByKey = new Map<string, number>();
+  for (const row of rows) {
+    const key = setCardKey({
+      id: row.card_id,
+      set: row.card_set,
+      collectorNumber: row.card_collector_number,
+      name: row.card_name,
+    });
+    if (key) copiesByKey.set(key, (copiesByKey.get(key) ?? 0) + row.copies);
+  }
+  return [...copiesByKey];
+}
+
+async function loadPrintingAndNameCopyCounts(
   tx: Transaction,
   collectionId: number,
 ): Promise<CollectionCopyCountsResponse> {

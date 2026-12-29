@@ -1561,6 +1561,10 @@
         "name": "Export de la pile",
         "description": "Exporter les cartes de la pile sur téléphone sans les ranger dans une collection."
       },
+      "setCompletion": {
+        "name": "Progression des extensions",
+        "description": "Voir les cartes d'une extension présentes dans une collection et trier les manquantes."
+      },
       "swipeReview": {
         "name": "Vérification par balayage",
         "description": "Vérifier les cartes sur téléphone : à droite pour accepter, à gauche pour corriger."
