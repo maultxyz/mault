@@ -23,6 +23,7 @@ const input: CalibrationExportInput = {
         pusherNeutral: 300,
         pusherRight: 400,
         paddleOpenDelay: 100,
+        cardSettleDelay: 250,
         pusherHoldDuration: 200,
         paddleCloseDelay: 100,
       },

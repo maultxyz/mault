@@ -192,6 +192,6 @@ export const SORTER_FEEDER_SERVO_NODE = "feederServo";
 export const SORTER_DRAWER_DELAY_FIELDS: Record<ServoName, ModuleDelayField[]> =
   {
     paddle: ["paddleOpenDelay", "paddleCloseDelay"],
-    bottom: [],
+    bottom: ["cardSettleDelay"],
     pusher: ["pusherHoldDuration"],
   };

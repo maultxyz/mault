@@ -282,7 +282,12 @@ export interface WatchDisplayProps {
   token: string;
   collectionGuid: string;
   collectionName: string;
+  browseShortUrl?: string | null;
   session: SessionMonitorState;
+}
+
+export interface WatchDisplayBrowseLinkProps {
+  browseUrl: string;
 }
 
 export interface WatchDisplayCardProps {

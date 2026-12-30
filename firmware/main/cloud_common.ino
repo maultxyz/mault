@@ -90,6 +90,28 @@ volatile uint8_t cloudLinkState = CLOUD_LINK_UNCONFIGURED;
 uint8_t cloudFrame[CLOUD_MAX_FRAME];
 uint8_t cloudTxFrame[8 + MAX_REPLY_LEN + 2];
 
+// Reply lines that never reached the server (a full send queue or a failed
+// socket write), reported in getStatus.
+unsigned long cloudRepliesDropped = 0;
+
+unsigned long cloudRepliesDroppedCount() { return cloudRepliesDropped; }
+
+// Anyone in Bluetooth range can connect, so once the board has a network
+// saved, Bluetooth can only change or forget it for WIFI_SETUP_BLE_WINDOW_MS
+// after power-on: otherwise a stranger could point the sorter at another
+// server. USB always can. The Uno R4 WiFi only runs Bluetooth while no
+// network is saved, so this never blocks it.
+#define WIFI_SETUP_BLE_WINDOW_MS 600000
+
+bool wifiSetupLockedOverBle() {
+#if BLE_SUPPORTED
+  return commandTransport == &bleReply && currentCloudSettings().ssid[0] != '\0' &&
+         millis() > WIFI_SETUP_BLE_WINDOW_MS;
+#else
+  return false;
+#endif
+}
+
 const char* wifiStateName() {
   switch (wifiLinkState) {
     case WIFI_LINK_CONNECTING: return "connecting";
@@ -372,6 +394,13 @@ void printSavedReply(bool restarting, Print& reply) {
 // {"getWifi": true} - see PROTOCOL.md. Returns false for any other command so
 // runCommand() keeps looking.
 bool handleCloudCommand(JsonDocument& doc, Print& reply) {
+  bool changesSettings =
+      !doc["setWifi"].isNull() || !doc["setCloud"].isNull() || isTrue(doc["clearWifi"]);
+  if (changesSettings && wifiSetupLockedOverBle()) {
+    reply.println(F("{\"error\":\"wifi_setup_locked\",\"reason\":\"restart the sorter and change Wi-Fi within 10 minutes, or connect it over USB\"}"));
+    return true;
+  }
+
   if (!doc["setWifi"].isNull()) {
     JsonObjectConst cfg = doc["setWifi"];
     const char* ssid = cfg["ssid"] | "";

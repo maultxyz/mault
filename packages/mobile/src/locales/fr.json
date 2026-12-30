@@ -913,7 +913,8 @@
     },
     "pausedForPower": "La trieuse redémarrait sans cesse à cause de chutes de tension au démarrage du Wi-Fi, donc le Wi-Fi est en pause et l'USB et le Bluetooth fonctionnent toujours. Utilise une alimentation plus puissante ou alimente les servos séparément, puis débranche et rebranche la trieuse ou enregistre à nouveau le Wi-Fi pour réessayer.",
     "needsFirmwareShort": "Le Wi-Fi nécessite un micrologiciel de trieuse plus récent. Mettez-le à jour depuis l'application web en USB.",
-    "forgetDescription": "La trieuse oublie ce réseau et ne se connecte plus au serveur."
+    "forgetDescription": "La trieuse oublie ce réseau et ne se connecte plus au serveur.",
+    "setupLocked": "En Bluetooth, le Wi-Fi ne se modifie que dans les 10 minutes suivant le démarrage du trieur. Redémarrez-le ou connectez-le en USB."
   },
   "sorter": {
     "rename": {
@@ -1083,6 +1084,33 @@
       "confirm": "C'est recâblé, changer",
       "done": "Disposition standard activée",
       "failed": "Impossible de changer la disposition"
+    },
+    "wifiUpdate": {
+      "title": "Le firmware {{latest}} est disponible",
+      "description": "Le trieur le télécharge par Wi-Fi et redémarre dès qu'il est inactif.",
+      "action": "Mettre à jour par Wi-Fi",
+      "errors": {
+        "ota_busy": "Une mise à jour est déjà en cours de téléchargement.",
+        "ota_url": "Le trieur ne télécharge les mises à jour que depuis son propre serveur. Reconfigurez le Wi-Fi.",
+        "ota_unavailable": "Le trieur n'est pas en Wi-Fi ou manque de mémoire. Réessayez dans un instant.",
+        "unknown": "Le trieur n'a pas accepté la mise à jour. Réessayez ou mettez-le à jour par USB."
+      },
+      "downloading": "Téléchargement de la mise à jour : {{progress}} %. Laissez le trieur allumé.",
+      "ready": "Mise à jour téléchargée. Le trieur redémarre dessus dès qu'il est inactif.",
+      "rolledBack": "Le nouveau firmware n'a pas démarré correctement, le trieur est revenu à sa version précédente.",
+      "failed": "La mise à jour n'a pas abouti ({{error}}). Le trieur garde son firmware actuel."
+    },
+    "health": {
+      "title": "État du trieur",
+      "servoRetries": "Mouvements de servo répétés",
+      "servoDropped": "Mouvements de servo échoués",
+      "abnormalResets": "Redémarrages après plantage d'affilée",
+      "cloudDropped": "Réponses Wi-Fi perdues",
+      "freeMemory": "Mémoire libre",
+      "kilobytes": "{{value}} Ko",
+      "safeBootWarning": "Le trieur a redémarré plusieurs fois d'affilée, il a donc démarré sans servos ni Wi-Fi. Vérifiez son alimentation.",
+      "servoWarning": "Certains mouvements de servo ont échoué. Vérifiez le câblage et l'alimentation du contrôleur de servos.",
+      "cloudWarning": "Certaines réponses Wi-Fi ont été perdues. Rapprochez le trieur du routeur."
     }
   },
   "retractCard": {
@@ -2873,6 +2901,10 @@
       "paddleCloseDelay": {
         "label": "Délai de fermeture de la palette (ms)",
         "description": "Attente après le poussoir avant que la palette se referme. Augmente-la si les cartes ne sont pas dégagées."
+      },
+      "cardSettleDelay": {
+        "label": "Délai de stabilisation de la carte (ms)",
+        "description": "Durée de repos d'une carte arrivée avant son tri. Réduisez-la pour trier plus vite."
       }
     },
     "pushTestLabel": "Tester le timing de poussée",
@@ -3193,7 +3225,8 @@
         "pauseDuration": "Pause (ms)",
         "settleDuration": "Délai de détection finale (ms)",
         "reverseSpeed": "Vitesse de recul",
-        "reverseDuration": "Durée de recul (ms)"
+        "reverseDuration": "Durée de recul (ms)",
+        "cardSettleDelay": "Délai de stabilisation (ms)"
       },
       "toasts": {
         "adopted": "Étalonnage du trieur enregistré dans l'application",
@@ -3397,7 +3430,8 @@
       "revertTitle": "Rétablir ces valeurs ?",
       "revertDescription": "{{part}} revient à la version du {{date}}. Une trieuse connectée est mise à jour tout de suite.",
       "reverted": "Calibration rétablie",
-      "revertFailed": "Impossible de rétablir ces valeurs"
+      "revertFailed": "Impossible de rétablir ces valeurs",
+      "cardSettleDelay": "Stabilisation de la carte"
     },
     "linkedPi": {
       "heading": "Caméra du Raspberry Pi",

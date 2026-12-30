@@ -2318,6 +2318,13 @@
       "when": 1798573676626,
       "tag": "0330_webhook_events",
       "breakpoints": true
+    },
+    {
+      "idx": 331,
+      "version": "7",
+      "when": 1798590248471,
+      "tag": "0331_card_settle_delay",
+      "breakpoints": true
     }
   ]
 }

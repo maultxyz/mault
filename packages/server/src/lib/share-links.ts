@@ -231,6 +231,27 @@ export async function findActiveShareLinkSettings(
   return row ?? null;
 }
 
+export async function findLiveShareLinkShortUrl(
+  orgId: string,
+  linkGuid: string,
+): Promise<string | null> {
+  const [row] = await db
+    .select()
+    .from(shareLinks)
+    .where(and(eq(shareLinks.guid, linkGuid), eq(shareLinks.orgId, orgId), liveShareLinkConditions))
+    .limit(1);
+  if (!row) return null;
+  return db.transaction(async (tx) => {
+    const publicOrigin = await loadOrgPublicOrigin(tx, orgId);
+    return orgPublicLinkUrl(
+      publicOrigin,
+      row.shortCode,
+      await sharedShareLinkPath(row, publicOrigin),
+      shareLinkShortDomain(row),
+    );
+  });
+}
+
 export function listSubjectShareLinks(
   tx: Transaction,
   orgId: string,

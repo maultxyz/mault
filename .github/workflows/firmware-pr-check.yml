@@ -15,6 +15,7 @@ concurrency:
 
 env:
   ESP32_CORE_VERSION: 3.3.13
+  RENESAS_CORE_VERSION: 1.6.0
   FQBN: esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,PartitionScheme=min_spiffs
   UNO_FQBN: arduino:renesas_uno:minima
   UNO_WIFI_FQBN: arduino:renesas_uno:unor4wifi
@@ -35,14 +36,18 @@ jobs:
           arduino-cli config add board_manager.additional_urls https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@${{ env.ESP32_CORE_VERSION }}
-          arduino-cli core install arduino:renesas_uno
+          arduino-cli core install arduino:renesas_uno@${{ env.RENESAS_CORE_VERSION }}
 
+      # Pinned so a library release can't change a firmware build unnoticed.
+      # --no-deps keeps dependencies at the pinned versions listed here too.
       - name: Install libraries
         run: |
-          arduino-cli lib install ArduinoJson
-          arduino-cli lib install "Adafruit PWM Servo Driver Library"
-          arduino-cli lib install ArduinoBLE
-          arduino-cli lib install "Adafruit NeoPixel"
+          arduino-cli lib install --no-deps ArduinoJson@7.4.3
+          arduino-cli lib install --no-deps "Adafruit PWM Servo Driver Library@3.0.3"
+          arduino-cli lib install --no-deps "Adafruit BusIO@1.17.4"
+          arduino-cli lib install --no-deps ArduinoBLE@2.1.1
+          arduino-cli lib install --no-deps Arduino_SpiNINA@0.0.2
+          arduino-cli lib install --no-deps "Adafruit NeoPixel@1.16.0"
 
       - name: Compile (ESP32)
         run: arduino-cli compile --fqbn "$FQBN" firmware/main

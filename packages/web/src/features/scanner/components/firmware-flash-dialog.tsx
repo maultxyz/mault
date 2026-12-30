@@ -58,6 +58,9 @@ export function FirmwareFlashDialog({
   const versionSelectId = useId();
   const [state, setState] = useState<FirmwareFlashState>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [reconnectedVersion, setReconnectedVersion] = useState<string | null>(
+    null,
+  );
   const flashLogRef = useStickToBottom(flashLog);
   const firmwareOptions = useFirmwareOptions(open);
   const [selectedOptionKey, setSelectedOptionKey] = useState(
@@ -106,6 +109,7 @@ export function FirmwareFlashDialog({
     if (!result) {
       setState("idle");
     } else if (result.success) {
+      setReconnectedVersion(result.reconnectedVersion ?? null);
       setState("success");
     } else {
       setState("error");
@@ -212,7 +216,13 @@ export function FirmwareFlashDialog({
           className="flex items-center gap-2 text-sm text-success-foreground"
         >
           <IconCircleCheck className="size-4 shrink-0" />
-          <span>{successMessage}</span>
+          <span>
+            {reconnectedVersion
+              ? t("serial.update.successReconnected", {
+                  version: reconnectedVersion,
+                })
+              : successMessage}
+          </span>
         </div>
       )}
 

@@ -1,6 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { SORTER_CONNECTION_SETUP_PATH } from "@/lib/constants/calibration";
 import {
+  ESP32_FLASH_RECONNECT_POLL_MS,
+  ESP32_FLASH_RECONNECT_TIMEOUT_MS,
+} from "@/lib/constants/firmware";
+import { delay } from "@/lib/delay";
+import {
   acquireDeviceLease,
   devicesQueryOptions,
   releaseDeviceLease,
@@ -1469,17 +1474,29 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
         const { flashEsp32Port } = await import(
           "@/features/scanner/lib/esp32-flasher"
         );
-        return await flashEsp32Port(port, firmwareUrl, {
+        const result = await flashEsp32Port(port, firmwareUrl, {
           onLog: (line) => setFlashLog((prev) => [...prev, line]),
           onClearLog: () => setFlashLog([]),
           onProgress: setFlashProgress,
         });
+        if (!result.success) return result;
+        setIsFlashing(false);
+        const deadline = Date.now() + ESP32_FLASH_RECONNECT_TIMEOUT_MS;
+        while (Date.now() < deadline && !session.transport) {
+          await delay(ESP32_FLASH_RECONNECT_POLL_MS);
+          await connectPort(port).catch(() => undefined);
+        }
+        if (!session.transport) return result;
+        const status = await session.sendParsed({ getStatus: true });
+        return typeof status?.version === "string"
+          ? { ...result, reconnectedVersion: status.version }
+          : result;
       } finally {
         setIsFlashing(false);
         setFlashProgress(null);
       }
     },
-    [disconnect, t, session],
+    [disconnect, connectPort, t, session],
   );
 
   useEffect(() => {

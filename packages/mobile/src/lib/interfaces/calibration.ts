@@ -23,7 +23,7 @@ export type SliderKey = `${number}:${ServoName}`;
 
 export type ActivePositions = Partial<Record<SliderKey, string | null>>;
 
-export type ModuleDelayField = "paddleOpenDelay" | "pusherHoldDuration" | "paddleCloseDelay";
+export type ModuleDelayField = "paddleOpenDelay" | "pusherHoldDuration" | "paddleCloseDelay" | "cardSettleDelay";
 
 export interface ServoConfig {
   name: ServoName;

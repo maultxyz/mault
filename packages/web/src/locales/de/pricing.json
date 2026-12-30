@@ -432,6 +432,14 @@
       "catalogReservationPolicy": {
         "title": "Reservierungsregeln",
         "description": "Schreib eigene Regeln, die Kunden vor dem Reservieren lesen."
+      },
+      "sorterWifiUpdates": {
+        "title": "Firmware-Updates über WLAN",
+        "description": "ESP32-Sortierer aktualisieren ihre Firmware über WLAN, ohne USB-Kabel."
+      },
+      "sorterHealthDetails": {
+        "title": "Zustand des Sortierers",
+        "description": "Fehlgeschlagene Servobewegungen, Absturz-Neustarts und Speicher je Sortierer."
       }
     }
   },

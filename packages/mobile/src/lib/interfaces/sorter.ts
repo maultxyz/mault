@@ -1,4 +1,9 @@
-import type { SorterWifiFormValues, SorterWifiStatus } from "@magic-vault/shared";
+import type {
+  SorterDiagnostics,
+  SorterWifiFormValues,
+  SorterWifiStatus,
+  SorterWifiUpdateStatus,
+} from "@magic-vault/shared";
 import type {
   BinRoute,
   RetractCardOutcome,
@@ -182,4 +187,17 @@ export interface SorterWifiControls {
   status: SorterWifiStatus | null;
   configure: (values: SorterWifiFormValues) => Promise<SorterWifiResult>;
   forget: () => Promise<SorterWifiResult>;
+}
+
+export type SorterWifiUpdateStartResult = { ok: true } | { ok: false; error: string | null };
+
+export interface SorterStatusDetails {
+  diagnostics: SorterDiagnostics | null;
+  wifiUpdate: SorterWifiUpdateStatus | null;
+  startWifiUpdate: (version: string) => Promise<SorterWifiUpdateStartResult>;
+}
+
+export interface SorterStatusFlags {
+  isHealthEnabled: boolean;
+  isWifiUpdateEnabled: boolean;
 }

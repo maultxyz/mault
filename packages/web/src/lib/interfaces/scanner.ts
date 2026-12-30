@@ -666,11 +666,17 @@ export type FlashFailureReason =
   | "flash-failed"
   | "verify-failed";
 
+export interface FirmwareManifest {
+  size: number;
+  sha256: string;
+}
+
 export interface FlashEsp32Result {
   success: boolean;
   error?: string;
   reason?: FlashFailureReason;
   chip?: string;
+  reconnectedVersion?: string;
 }
 
 export type FirmwareFlashState = "idle" | "flashing" | "success" | "error";

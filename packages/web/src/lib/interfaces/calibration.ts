@@ -126,7 +126,8 @@ export type ActivePositions = Record<string, string | null>;
 export type ModuleDelayField =
   | "paddleOpenDelay"
   | "pusherHoldDuration"
-  | "paddleCloseDelay";
+  | "paddleCloseDelay"
+  | "cardSettleDelay";
 
 export type { ServoName };
 

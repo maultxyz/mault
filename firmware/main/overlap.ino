@@ -53,11 +53,19 @@ bool overlapCardHasLeft(int module, unsigned long& clearSince) {
   return (long)(millis() - clearSince) >= OVERLAP_CLEAR_GRACE_MS;
 }
 
-void finishOverlappedRoute(int module) {
+// A dropped servo write anywhere while this card was on its way fails it:
+// overlapping routes share the servos, so the write can't be pinned on one.
+void finishOverlappedRoute(int module, bool pushFailed) {
   OverlappedRoute& route = overlappedRoutes[module - 1];
   route.phase = OVERLAP_IDLE;
   SeqPrint tagged(*route.reply, route.hasSeq, route.seq);
-  printRoutedResponse(module, route.direction, route.feedNext, tagged);
+  if (pushFailed) {
+    printPushFailed(module, tagged);
+  } else if (servoWritesDropped != route.droppedAtStart) {
+    printServoWriteFailed(tagged);
+  } else {
+    printRoutedResponse(module, route.direction, route.feedNext, tagged);
+  }
 }
 
 void abortOverlappedRoutes() {
@@ -89,7 +97,9 @@ void tickOverlappedRoute(int module) {
       return;
 
     case OVERLAP_SETTLING:
-      if (elapsed >= DELAY_CARD_ENTER) setOverlapPhase(module, OVERLAP_CLOSING_PATH);
+      if (elapsed >= (unsigned long)max(c.cardSettleDelay, 0)) {
+        setOverlapPhase(module, OVERLAP_CLOSING_PATH);
+      }
       return;
 
     // Module 1's own flap is closed by routeCardOverlapped().
@@ -142,9 +152,24 @@ void tickOverlappedRoute(int module) {
       return;
 
     // A slow feed can outlast the push. The "fed" event always goes out before
-    // the final reply, so the reply waits for it.
+    // the final reply, so the reply waits for it. A side push still seen in
+    // the module after PUSH_CLEAR_WAIT_MS gets one more push, like
+    // routeCard(). No other card can enter this module before it's idle.
     case OVERLAP_CLOSING:
-      if (elapsed >= OVERLAP_FLAP_CLOSE_MS && !route.isFeeding) finishOverlappedRoute(module);
+      if (elapsed < OVERLAP_FLAP_CLOSE_MS || route.isFeeding) return;
+      if (strcmp(route.direction, "bottom") != 0 && cardPresent(module)) {
+        if (elapsed < OVERLAP_FLAP_CLOSE_MS + PUSH_CLEAR_WAIT_MS) return;
+        if (route.pushRetried) {
+          finishOverlappedRoute(module, true);
+          return;
+        }
+        if (!servoGapElapsed()) return;
+        route.pushRetried = true;
+        setServoPosition(getChannel(module, 1), c.paddleOpen);
+        setOverlapPhase(module, OVERLAP_LOWERING_PADDLE);
+        return;
+      }
+      finishOverlappedRoute(module, false);
       return;
   }
 }
@@ -227,6 +252,8 @@ void routeCardOverlapped(int targetModule, const char* direction, bool feedNext,
   route.seenBelowModuleOne = false;
   route.nextPathModule = 2;
   route.clearSince = 0;
+  route.pushRetried = false;
+  route.droppedAtStart = servoWritesDropped;
 
   if (targetModule == 1) {
     setOverlapPhase(1, OVERLAP_CLOSING_PATH);

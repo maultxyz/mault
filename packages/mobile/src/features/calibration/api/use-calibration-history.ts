@@ -49,7 +49,7 @@ export function useCalibrationHistory(kind: CalibrationHistoryKind) {
           .filter(Boolean)
           .join(", "),
       })),
-      ...MODULE_DELAY_FIELDS.map((field) => ({
+      ...MODULE_DELAY_FIELDS.filter((field) => entry.calibration[field] !== undefined).map((field) => ({
         label: t(`calibration.history.${field}`),
         value: milliseconds(entry.calibration[field]),
       })),

@@ -29,6 +29,10 @@
 // Like the ESP32 backend, the join waits until the boot-time servo moves are
 // done, so the radio's start-up current spikes don't land on top of them.
 #define CLOUD_START_DELAY_MS 2000
+// A join or TLS handshake blocks the loop for seconds, which an app on USB
+// sees as a sorter that stopped answering. While one has sent a command in
+// the last CLOUD_USB_ACTIVE_MS, attempts are spaced CLOUD_RETRY_MAX_MS apart.
+#define CLOUD_USB_ACTIVE_MS 15000
 
 void cloudBeginWifi(const CloudSettings& s);
 uint8_t cloudConnect(const CloudSettings& s);
@@ -36,6 +40,9 @@ void writeCloudSettings(const CloudSettings& next);
 
 CloudSettings cloudSettings;
 bool cloudSettingsLoaded = false;
+// Set at boot after repeated abnormal resets (see ABNORMAL_SAFE_BOOTS): the
+// network isn't joined until the app sends Wi-Fi or server settings again.
+bool cloudPausedForPower = false;
 // Decided once at boot: whether Wi-Fi (rather than BLE) owns the radio.
 bool cloudRadioIsWifi = false;
 
@@ -57,6 +64,16 @@ unsigned long wifiBeganAt = 0;
 unsigned long wifiInfoAt = 0;
 unsigned long nextAttemptAt = 0;
 unsigned long retryDelay = CLOUD_RETRY_MIN_MS;
+unsigned long lastConnectAttemptAt = 0;
+
+bool usbAppActive() {
+  return lastSerialCommandAt != 0 && millis() - lastSerialCommandAt < CLOUD_USB_ACTIVE_MS;
+}
+
+bool blockingAttemptAllowed() {
+  return !usbAppActive() || lastConnectAttemptAt == 0 ||
+         millis() - lastConnectAttemptAt >= CLOUD_RETRY_MAX_MS;
+}
 
 void cloudIdle() { feedWatchdog(); }
 
@@ -98,8 +115,14 @@ void cloudInit() {
   // begin() would otherwise spin until the network is joined; the join is
   // polled from cloudPoll() instead.
   WiFi.setTimeout(0);
-  wifiLinkState = WIFI_LINK_CONNECTING;
   cloudStartAt = millis() + CLOUD_START_DELAY_MS;
+  cloudPausedForPower = bootingAfterRepeatedAbnormalResets();
+  if (cloudPausedForPower) {
+    wifiLinkState = WIFI_LINK_PAUSED;
+    cloudLinkState = cloudSettings.url[0] ? CLOUD_LINK_OFFLINE : CLOUD_LINK_UNCONFIGURED;
+    return;
+  }
+  wifiLinkState = WIFI_LINK_CONNECTING;
 }
 
 bool cloudIsConnected() {
@@ -107,12 +130,16 @@ bool cloudIsConnected() {
 }
 
 void cloudSendLine(const char* s) {
-  if (!cloudIsConnected() || cloudSendFailed) return;
+  if (!cloudIsConnected() || cloudSendFailed) {
+    if (cloudRadioIsWifi && cloudLinkState == CLOUD_LINK_CONNECTED) cloudRepliesDropped++;
+    return;
+  }
   static char line[MAX_REPLY_LEN + 2];
   size_t len = copyLine(line, s);
   feedWatchdog();
   if (!wsSendFrame(*cloudClient, WS_OP_TEXT, (const uint8_t*)line, len)) {
     cloudSendFailed = true;
+    cloudRepliesDropped++;
   }
 }
 
@@ -178,7 +205,7 @@ void cloudStep() {
     if (!alive || cloudSendFailed) cloudDropSocket();
     return;
   }
-  if (commandInProgress) return;
+  if (commandInProgress || cloudPausedForPower) return;
 
   if (!cloudWifiStarted) {
     if ((long)(millis() - cloudStartAt) < 0) return;
@@ -197,7 +224,8 @@ void cloudStep() {
     wifiIp[0] = '\0';
     // Rejoin from scratch now and then, so a network that was out of range
     // when the last attempt gave up gets picked up once it's back.
-    if (millis() - wifiBeganAt > WIFI_REJOIN_MS) {
+    if (millis() - wifiBeganAt > WIFI_REJOIN_MS && blockingAttemptAllowed()) {
+      lastConnectAttemptAt = millis();
       feedWatchdog();
       WiFi.disconnect();
       cloudBeginWifi(cloudSettings);
@@ -218,9 +246,10 @@ void cloudStep() {
     cloudLinkState = CLOUD_LINK_UNCONFIGURED;
     return;
   }
-  if ((long)(millis() - nextAttemptAt) < 0) return;
+  if ((long)(millis() - nextAttemptAt) < 0 || !blockingAttemptAllowed()) return;
 
   if (cloudLinkState != CLOUD_LINK_REJECTED) cloudLinkState = CLOUD_LINK_CONNECTING;
+  lastConnectAttemptAt = millis();
   uint8_t result = cloudConnect(cloudSettings);
   cloudLinkState = result;
   if (result == CLOUD_LINK_CONNECTED) {
@@ -267,6 +296,12 @@ bool cloudSaveSettings(const CloudSettings& next) {
                         strcmp(next.password, cloudSettings.password) != 0;
   writeCloudSettings(next);
   cloudSettings = next;
+  if (cloudPausedForPower) {
+    cloudPausedForPower = false;
+    consecutiveAbnormalBoots = 0;
+    storeAbnormalBoots();
+    wifiLinkState = WIFI_LINK_CONNECTING;
+  }
   if ((next.ssid[0] != '\0') != cloudRadioIsWifi) {
     cloudRestartAt = millis() + CLOUD_RESTART_DELAY_MS;
     return true;

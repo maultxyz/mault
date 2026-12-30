@@ -432,6 +432,14 @@
       "catalogReservationPolicy": {
         "title": "Reservation policy",
         "description": "Write your own terms for customers to read before they reserve."
+      },
+      "sorterWifiUpdates": {
+        "title": "Wi-Fi firmware updates",
+        "description": "ESP32 sorters update their firmware over Wi-Fi, without a USB cable."
+      },
+      "sorterHealthDetails": {
+        "title": "Sorter health",
+        "description": "See failed servo moves, crash restarts and memory for each sorter."
       }
     }
   },

@@ -22,6 +22,7 @@ export const SERVO_CALIBRATION_INPUT_KEYS = [
   "pusherHoldDuration",
   "paddleCloseDelay",
   "paddleOpenDelay",
+  "cardSettleDelay",
 ] as const satisfies readonly (keyof ServoCalibration)[];
 
 export const CALIBRATION_INPUT_VALUE_MIN = -1_000_000;

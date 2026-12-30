@@ -1,6 +1,7 @@
 import type { ShareLinkPurpose } from "@magic-vault/shared";
 export interface MonitorLinkClaims {
   collectionGuid: string;
+  linkGuid: string | null;
   collectionId: number;
   orgId: string;
   collectionName: string;

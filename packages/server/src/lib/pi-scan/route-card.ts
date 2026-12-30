@@ -63,9 +63,11 @@ export async function routeLoadedPiCard(
   }
   if (reply.error || reply.skipped === true || reply.status !== "routed") {
     throw new Error(
-      typeof reply.error === "string"
-        ? reply.error
-        : "The sorter did not confirm routing.",
+      typeof reply.reason === "string"
+        ? reply.reason
+        : typeof reply.error === "string"
+          ? reply.error
+          : "The sorter did not confirm routing.",
     );
   }
   if (reply.fedNext === true && !receivedFeed) {

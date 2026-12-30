@@ -35,6 +35,7 @@ import {
   SERIAL_BUSY_RETRY_ATTEMPTS,
   SERIAL_BUSY_RETRY_DELAY_MS,
   STORE_CONFIG_TIMEOUT_MS,
+  moduleSetConfigCommands,
 } from "@magic-vault/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -108,14 +109,18 @@ export function DeviceCalibrationSyncProvider({
   const pushCalibration = useCallback(
     async (calibration: Partial<DeviceCalibration>) => {
       for (const config of calibration.modules ?? []) {
-        await sendChecked(
-          {
-            setConfig: { module: config.moduleNumber, ...config.calibration },
-          },
-          t("useModuleConfigs.toasts.notSynced", {
-            module: config.moduleNumber,
-          }),
-        );
+        for (const command of moduleSetConfigCommands(
+          config.moduleNumber,
+          config.calibration,
+          firmwareVersion,
+        )) {
+          await sendChecked(
+            command,
+            t("useModuleConfigs.toasts.notSynced", {
+              module: config.moduleNumber,
+            }),
+          );
+        }
       }
       if (calibration.feeder) {
         await sendChecked(
@@ -124,7 +129,7 @@ export function DeviceCalibrationSyncProvider({
         );
       }
     },
-    [sendChecked, t],
+    [sendChecked, t, firmwareVersion],
   );
 
   const storeOnDevice = useCallback(async () => {

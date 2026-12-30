@@ -51,16 +51,23 @@ export function emptySetupIrSeen(): SetupIrSeen {
   return { modules: new Set(), hopper: false };
 }
 
-export const MODULE_DELAY_FIELDS: ModuleDelayField[] = ["paddleOpenDelay", "pusherHoldDuration", "paddleCloseDelay"];
+export const MODULE_DELAY_FIELDS: ModuleDelayField[] = [
+  "paddleOpenDelay",
+  "pusherHoldDuration",
+  "paddleCloseDelay",
+  "cardSettleDelay",
+];
 
 export const MODULE_DELAY_SLIDER_MAX: Record<ModuleDelayField, number> = {
   paddleOpenDelay: 1_000,
   pusherHoldDuration: 1_000,
   paddleCloseDelay: 1_000,
+  cardSettleDelay: 1_000,
 };
 
 export const MODULE_DELAY_FIRMWARE_FEATURES: Partial<Record<ModuleDelayField, FirmwareFeature>> = {
   paddleOpenDelay: "paddleOpenDelay",
+  cardSettleDelay: "cardSettleDelay",
 };
 
 export const PUSH_TEST_DIRECTIONS = ["left", "right"] as const;

@@ -368,6 +368,11 @@ jobs:
             gh release download firmware-dev --repo "${{ github.repository }}" -p esp32-latest.bin -p version.txt -D "$RUNNER_TEMP/firmware" --clobber
             cp "$RUNNER_TEMP/firmware/esp32-latest.bin" packages/web/public/firmware/esp32-latest.bin
             VERSION=$(tr -d '[:space:]' < "$RUNNER_TEMP/firmware/version.txt")
+            if [ -f packages/web/public/firmware/esp32-latest.json ]; then
+              SIZE=$(stat -c %s packages/web/public/firmware/esp32-latest.bin)
+              SHA256=$(sha256sum packages/web/public/firmware/esp32-latest.bin | cut -d " " -f 1)
+              printf '{"version":"%s","size":%s,"sha256":"%s"}\n' "$VERSION" "$SIZE" "$SHA256" > packages/web/public/firmware/esp32-latest.json
+            fi
             sed -i "s/#define FIRMWARE_VERSION \"[^\"]*\"/#define FIRMWARE_VERSION \"$VERSION\"/" firmware/main/main.ino
             echo "Using dev firmware v$VERSION"
           fi

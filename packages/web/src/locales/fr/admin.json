@@ -1724,6 +1724,14 @@
       "catalogReservationPolicy": {
         "name": "Conditions de réservation",
         "description": "Les boutiques peuvent rédiger des conditions affichées lors d'une réservation dans un catalogue."
+      },
+      "sorterWifiUpdates": {
+        "name": "Mises à jour Wi-Fi du trieur",
+        "description": "Les trieurs ESP32 téléchargent leurs mises à jour par Wi-Fi. Firmware 2.18.0 requis."
+      },
+      "sorterHealthDetails": {
+        "name": "Détails de l'état du trieur",
+        "description": "Affiche les mouvements de servo échoués, les plantages et la mémoire. Firmware 2.18.0 requis."
       }
     }
   },

@@ -14,10 +14,11 @@ export const SERVO_CALIBRATION_FIELDS: (keyof ServoCalibration)[] = [
   "pusherHoldDuration",
   "paddleCloseDelay",
   "paddleOpenDelay",
+  "cardSettleDelay",
 ];
 
 export const STORED_SERVO_CALIBRATION_OPTIONAL_FIELDS: (keyof ServoCalibration)[] =
-  ["paddleOpenDelay"];
+  ["paddleOpenDelay", "cardSettleDelay"];
 
 export const FEEDER_CALIBRATION_FIELDS: (keyof FeederCalibration)[] = [
   "speed",

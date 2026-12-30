@@ -13,6 +13,7 @@ import {
   SERVO_PULSE_MIN,
   type ServoCalibration,
   signedPercentToPulse,
+  moduleSetConfigCommands,
 } from "@magic-vault/shared";
 import {
   feederConfigQueryOptions,
@@ -199,7 +200,9 @@ export function useSetupWizard(onPushTestFailed: (detail: string | null) => void
       setPushTestingModule(module);
       try {
         const cal = calibrationFor(module);
-        await s.sendRequest({ setConfig: { module, ...cal } });
+        for (const command of moduleSetConfigCommands(module, cal, s.firmwareVersion)) {
+          await s.sendRequest(command);
+        }
         if (!(await s.sendNeutral())) return;
         const { line } = await s.sendRequest(
           {

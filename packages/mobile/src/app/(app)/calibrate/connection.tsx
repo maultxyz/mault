@@ -11,6 +11,7 @@ import { SettingsSection } from "@/features/settings/components/settings-section
 import { useDeviceTogglesDraft } from "@/features/calibration/api/use-device-toggles-draft";
 import { useCalibrationTarget } from "@/features/calibration/api/use-calibration-target";
 import { useSorter } from "@/features/sorter/api/use-sorter";
+import { SorterFirmwareDetails } from "@/features/sorter/components/sorter-firmware-details";
 
 export default function CalibrationConnectionScreen() {
   const { t } = useTranslation();
@@ -102,6 +103,7 @@ export default function CalibrationConnectionScreen() {
           title={t("sorter.firmware", { version: sorter.firmwareVersion ?? "?", board: sorter.board ?? "?" })}
           description={t("calibration.connection.firmwareNote")}
         />
+        <SorterFirmwareDetails />
       </Screen>
       <SaveBar
         visible={draft.isDirty}
