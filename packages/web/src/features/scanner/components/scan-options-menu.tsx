@@ -24,11 +24,8 @@ import { ScanOptionsSubmenuTrigger } from "@/features/scanner/components/scan-op
 import { forcedSetSummary } from "@/features/scanner/lib/forced-set-summary";
 import { FOIL_NONE_VALUE } from "@/lib/constants/scanner";
 import type { ScanOptionsMenuProps } from "@/lib/interfaces/scanner";
-import {
-  CARD_CONDITIONS,
-  DEFAULT_CARD_CONDITION,
-  isCardCondition,
-} from "@magic-vault/shared";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
+import { DEFAULT_CARD_CONDITION } from "@magic-vault/shared";
 import {
   IconAdjustmentsHorizontal,
   IconCopy,
@@ -50,15 +47,22 @@ export function ScanOptionsMenu({
     forceFoilType,
     setForceFoilType,
     scanCondition,
+    scanCardmarketCondition,
     setScanCondition,
     forceSetCodes,
   } = useScannedCards();
   const foilOptions = useFoilOptions();
+  const conditionGrades = useConditionGrades();
+  const scanGrade = conditionGrades.gradeOf({ condition: scanCondition, cardmarketCondition: scanCardmarketCondition });
+  const chooseScanGrade = (grade: string) => {
+    const fields = conditionGrades.fieldsOfGrade(grade);
+    if (fields) setScanCondition(fields.condition, fields.cardmarketCondition);
+  };
 
   const foilValue = forceFoilType ?? tCards("foilNone");
   const setValue = forcedSetSummary(forceSetCodes, t);
   const changedValues = [
-    scanCondition === DEFAULT_CARD_CONDITION ? null : scanCondition,
+    scanGrade === DEFAULT_CARD_CONDITION ? null : scanGrade,
     forceFoilType,
     forceSetCodes.length > 0 ? setValue : null,
   ].filter((value) => value !== null);
@@ -67,7 +71,7 @@ export function ScanOptionsMenu({
       ? changedValues.join(" · ")
       : t("scannerControls.scanOptions");
   const optionsLabel = t("scannerControls.scanOptionsLabel", {
-    condition: tCards(`condition.names.${scanCondition}`),
+    condition: conditionGrades.labelOfGrade(scanGrade),
     foil: foilValue,
     set: setValue,
   });
@@ -109,18 +113,16 @@ export function ScanOptionsMenu({
           <ScanOptionsSubmenuTrigger
             icon={<IconRosette />}
             label={t("scannerControls.conditionMenu")}
-            value={scanCondition}
+            value={scanGrade}
           />
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup
-              value={scanCondition}
-              onValueChange={(value: string) => {
-                if (isCardCondition(value)) setScanCondition(value);
-              }}
+              value={scanGrade}
+              onValueChange={chooseScanGrade}
             >
-              {CARD_CONDITIONS.map((condition) => (
-                <DropdownMenuRadioItem key={condition} value={condition}>
-                  {tCards(`condition.names.${condition}`)}
+              {conditionGrades.choices.map((choice) => (
+                <DropdownMenuRadioItem key={choice.value} value={choice.value}>
+                  {choice.label}
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

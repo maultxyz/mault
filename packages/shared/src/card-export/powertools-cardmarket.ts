@@ -1,7 +1,6 @@
 import {
   CARD_LANGUAGE_NAMES,
   POWERTOOLS_CARDMARKET_GAME_KEYS,
-  POWERTOOLS_CONDITION_CODES,
 } from "../constants/card-export.constant";
 import type { ExportAdapter, GroupedEntry } from "../interfaces/card-export.interface";
 import { cardPriceFor } from "../price-source";
@@ -49,7 +48,7 @@ export const powertoolsCardmarketAdapter: ExportAdapter = {
     String(entry.quantity),
     csvEscape(entry.card.name),
     csvEscape(entry.card.setName),
-    POWERTOOLS_CONDITION_CODES[entry.condition],
+    entry.cardmarketCondition,
     CARD_LANGUAGE_NAMES[entry.language] ?? entry.language,
     "false",
     listingPriceOr(entry, ctx, cardmarketPrice(entry)),

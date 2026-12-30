@@ -7,6 +7,7 @@ import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 import { ReviewGridAttributeFields } from "@/features/cards/components/review-grid-attribute-fields";
 import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { cn } from "@/lib/utils";
 import { REVIEW_GRID_TILE_OFFSCREEN_SKIP_CLASS } from "@/lib/constants/card-grid";
@@ -35,6 +36,7 @@ export function ReviewGridTile({
   followsAutoCheck = false,
 }: ReviewGridTileProps) {
   const { t } = useTranslation("cards");
+  const conditionGrades = useConditionGrades();
   const { priceOf } = usePriceSource();
   const { data: capturedImageUrl, isLoading: isCapturedImageLoading } =
     useScanImage(card.collectionGuid, card.scanId);
@@ -44,7 +46,7 @@ export function ReviewGridTile({
   const [isEditingDetails, setIsEditingDetails] = useState(false);
   const detailsId = useId();
   const attributeSummary = [
-    t(`condition.names.${attributes.condition}`),
+    conditionGrades.labelOf(attributes),
     attributes.foilType ?? t("foilNone"),
     attributes.stamp,
     LANGUAGE_LABELS[attributes.language] ?? attributes.language,

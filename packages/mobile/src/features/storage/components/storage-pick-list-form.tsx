@@ -4,6 +4,7 @@ import { File } from "expo-file-system";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { useCollectionCsvParseOptions } from "@/hooks/use-condition-grades";
 import { View } from "react-native";
 import {
   formatDecklist,
@@ -22,6 +23,7 @@ import type { StoragePickListFormProps } from "@/lib/interfaces/storage";
 
 export function StoragePickListForm({ initialDecklist, onSubmit, onCancel }: StoragePickListFormProps) {
   const { t } = useTranslation();
+  const csvParseOptions = useCollectionCsvParseOptions();
   const form = useForm<StoragePickListFormValues>({
     resolver: zodResolver(storagePickListFormSchema),
     defaultValues: { decklist: initialDecklist },
@@ -33,7 +35,7 @@ export function StoragePickListForm({ initialDecklist, onSubmit, onCancel }: Sto
       const picked = await DocumentPicker.getDocumentAsync({ type: COLLECTION_CSV_IMPORT_MIME_TYPES, copyToCacheDirectory: true });
       const asset = picked.canceled ? null : picked.assets[0];
       if (!asset) return;
-      const parsed = parseCollectionCsv(await new File(asset.uri).text());
+      const parsed = parseCollectionCsv(await new File(asset.uri).text(), csvParseOptions);
       if (!parsed.hasNameColumn || parsed.rows.length === 0) {
         setImportFailed(true);
         return;

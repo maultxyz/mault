@@ -12,7 +12,7 @@ import { useCollections } from "@/features/collections/api/use-collections";
 import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
 import { QUICK_ADD_NO_LOCATION } from "@/lib/constants/cards";
 import type { QuickAddOptionsProps } from "@/lib/interfaces/cards";
-import { CARD_CONDITIONS, toCardCondition } from "@magic-vault/shared";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { PrivateLockIcon } from "@/components/private-lock-icon";
@@ -25,7 +25,7 @@ export function QuickAddOptions({
   onLocationChange,
   showsCollections,
   showsLocations,
-  condition,
+  conditionGrade,
   onConditionChange,
   isFoilByDefault,
   onFoilByDefaultChange,
@@ -33,6 +33,7 @@ export function QuickAddOptions({
   onLanguageChange,
 }: QuickAddOptionsProps) {
   const { t } = useTranslation("cards");
+  const conditionGrades = useConditionGrades();
   const { collections } = useCollections();
   const { locations } = useStorageLocations({ withList: showsLocations });
   const collectionSelectId = useId();
@@ -108,16 +109,19 @@ export function QuickAddOptions({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={conditionSelectId}>{t("quickAdd.condition")}</Label>
         <Select
-          value={condition}
-          onValueChange={(value) => onConditionChange(toCardCondition(value))}
+          value={conditionGrade}
+          onValueChange={(value) => {
+            const fields = value ? conditionGrades.fieldsOfGrade(value) : null;
+            if (fields) onConditionChange(fields);
+          }}
         >
           <SelectTrigger id={conditionSelectId} className="w-36">
-            <SelectValue>{t(`condition.names.${condition}`)}</SelectValue>
+            <SelectValue>{conditionGrades.labelOfGrade(conditionGrade)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {CARD_CONDITIONS.map((option) => (
-              <SelectItem key={option} value={option}>
-                {t(`condition.names.${option}`)}
+            {conditionGrades.choices.map((choice) => (
+              <SelectItem key={choice.value} value={choice.value}>
+                {choice.label}
               </SelectItem>
             ))}
           </SelectContent>

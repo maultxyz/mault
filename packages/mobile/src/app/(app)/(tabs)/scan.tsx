@@ -7,7 +7,6 @@ import { AccessibilityInfo, Alert, Pressable, ScrollView, StyleSheet, View } fro
 import { TabBottomSafeAreaView } from "@/components/ui/tab-bottom-safe-area-view";
 import {
   binSetMode,
-  CARD_CONDITIONS,
   CARD_SEARCH_ALL_LANGUAGES,
   LANGUAGE_LABELS,
   matchLanguageOptionValues,
@@ -100,6 +99,7 @@ import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useAppState } from "@/hooks/use-app-state";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { useTheme } from "@/hooks/use-theme";
 import {
   ANY_SET_OPTION,
@@ -203,6 +203,7 @@ export default function ScanScreen() {
   const [setPickerOpen, setSetPickerOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [conditionPickerOpen, setConditionPickerOpen] = useState(false);
+  const conditionGrades = useConditionGrades();
   const [foilPickerOpen, setFoilPickerOpen] = useState(false);
   const [matchLanguagePickerOpen, setMatchLanguagePickerOpen] = useState(false);
   const closePickerAndReturnToOptions = (setIsPickerOpen: (isOpen: boolean) => void) => {
@@ -222,6 +223,10 @@ export default function ScanScreen() {
   const cameraTuning = useCameraTuning(device, cameraRef);
   const [isCameraTuningOpen, setIsCameraTuningOpen] = useState(false);
   const session = useScanSession({ capture, grabLiveFrame });
+  const scanConditionGrade = conditionGrades.gradeOf({
+    condition: session.scanCondition,
+    cardmarketCondition: session.scanCardmarketCondition,
+  });
   const scanPile = useScanPile();
   const inPile = session.scansIntoPile;
   const foilTypes = (inPile ? scanPile.game : collection?.game)?.foilTypes ?? [];
@@ -392,9 +397,9 @@ export default function ScanScreen() {
   const retainedSettingsDescription = retainedSettings
     ? [
         retainedSettings.foilType ? t("scan.retainedSettings.foil", { type: retainedSettings.foilType }) : null,
-        retainedSettings.condition !== DEFAULT_CARD_CONDITION
+        conditionGrades.gradeOf(retainedSettings) !== DEFAULT_CARD_CONDITION
           ? t("scan.retainedSettings.condition", {
-              condition: t(`cardDetail.conditions.${retainedSettings.condition}`),
+              condition: conditionGrades.labelOf(retainedSettings),
             })
           : null,
         retainedSettings.preferredSetCodes.length > 0
@@ -1266,8 +1271,8 @@ export default function ScanScreen() {
             >
               {(collection || inPile) && !session.removal.isEnabled ? (
                 <CameraSessionChip
-                  label={session.scanCondition}
-                  accessibilityLabel={`${t("scan.options.condition")}: ${session.scanCondition}, ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
+                  label={scanConditionGrade}
+                  accessibilityLabel={`${t("scan.options.condition")}: ${scanConditionGrade}, ${conditionGrades.labelOfGrade(scanConditionGrade)}`}
                   onPress={() => setConditionPickerOpen(true)}
                 />
               ) : null}
@@ -1474,12 +1479,12 @@ export default function ScanScreen() {
       <OptionSheet
         visible={conditionPickerOpen}
         title={t("scan.options.condition")}
-        options={CARD_CONDITIONS.map((condition) => ({ value: condition, label: t(`cardDetail.conditions.${condition}`) }))}
-        selected={[session.scanCondition]}
-        onSelect={(selectedCondition) => {
+        options={conditionGrades.choices.map((choice) => ({ value: choice.value, label: choice.label }))}
+        selected={[scanConditionGrade]}
+        onSelect={(selectedGrade) => {
           setConditionPickerOpen(false);
-          const condition = CARD_CONDITIONS.find((candidate) => candidate === selectedCondition);
-          if (condition) session.setScanCondition(condition);
+          const fields = conditionGrades.fieldsOfGrade(selectedGrade);
+          if (fields) session.setScanCondition(fields.condition, fields.cardmarketCondition);
         }}
         onClose={() => setConditionPickerOpen(false)}
       />

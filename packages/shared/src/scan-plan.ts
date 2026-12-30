@@ -90,6 +90,7 @@ export function prepareMatchedScanPlan(
     alternativeMatches: input.alternativeMatches,
     foilType,
     condition: input.condition,
+    cardmarketCondition: input.cardmarketCondition ?? undefined,
     lowConfidenceMatch:
       input.lowConfidenceMatch ||
       wasRoutedToAnotherBin ||

@@ -1,4 +1,5 @@
 import { isCardCondition } from "./card-condition";
+import { toCardmarketCondition, usConditionOfCardmarketCondition } from "./card-condition-scales";
 import { DEFAULT_CARD_CONDITION } from "./constants/card-condition.constant";
 import { DEFAULT_PERSISTED_SCAN_SETTINGS } from "./constants/scan-settings.constant";
 import type {
@@ -20,6 +21,8 @@ export function parsePersistedScanSettings(
     return DEFAULT_PERSISTED_SCAN_SETTINGS;
   }
   const value = parsed as Record<string, unknown>;
+  const condition = isCardCondition(value.condition) ? value.condition : DEFAULT_CARD_CONDITION;
+  const cardmarketCondition = toCardmarketCondition(value.cardmarketCondition);
   return {
     foilType:
       typeof value.foilType === "string" && value.foilType.length > 0
@@ -30,9 +33,10 @@ export function parsePersistedScanSettings(
           (code): code is string => typeof code === "string" && code.length > 0,
         )
       : [],
-    condition: isCardCondition(value.condition)
-      ? value.condition
-      : DEFAULT_CARD_CONDITION,
+    condition,
+    ...(cardmarketCondition && usConditionOfCardmarketCondition(cardmarketCondition) === condition
+      ? { cardmarketCondition }
+      : {}),
     gameKey: typeof value.gameKey === "string" ? value.gameKey : null,
   };
 }
@@ -40,13 +44,14 @@ export function parsePersistedScanSettings(
 export function hasNonDefaultScanSettings(
   settings: Pick<
     PersistedScanSettings,
-    "foilType" | "preferredSetCodes" | "condition"
+    "foilType" | "preferredSetCodes" | "condition" | "cardmarketCondition"
   >,
 ): boolean {
   return (
     settings.foilType !== null ||
     settings.preferredSetCodes.length > 0 ||
-    settings.condition !== DEFAULT_CARD_CONDITION
+    settings.condition !== DEFAULT_CARD_CONDITION ||
+    (!!settings.cardmarketCondition && settings.cardmarketCondition !== DEFAULT_CARD_CONDITION)
   );
 }
 

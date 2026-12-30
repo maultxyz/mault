@@ -83,6 +83,7 @@ export interface SoldCardRow {
   collector_number: string | null;
   is_foil: boolean;
   condition: string;
+  cardmarket_condition?: string | null;
   acquisition_cost: number | null;
   acquisition_currency: string | null;
   intake_lot_id: number | null;

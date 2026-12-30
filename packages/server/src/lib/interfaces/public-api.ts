@@ -57,6 +57,7 @@ export interface PublicApiCardRow {
   card_id: string;
   is_foil: boolean;
   condition: string;
+  cardmarket_condition: string | null;
   foil_type: string | null;
   stamp: string | null;
   needs_review: boolean;

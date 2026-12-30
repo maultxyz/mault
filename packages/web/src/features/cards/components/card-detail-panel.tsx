@@ -124,7 +124,6 @@ import {
 } from "@/lib/constants/storage-keys";
 import { cn } from "@/lib/utils";
 import {
-  CARD_CONDITIONS,
   CARD_LANGUAGES,
   cardFoilTypeOptions,
   unresolvedFinishOptions,
@@ -133,7 +132,6 @@ import {
   isCardLanguage,
   OCR_REGIONS_BY_GAME_KEY,
   scanLanguage,
-  isCardCondition,
   tcgplayerConditionPriceFor,
   toCardCondition,
   type CardCondition,
@@ -149,6 +147,7 @@ import {
   marketplaceSellerListingUrl,
   type ScanImageSide,
 } from "@magic-vault/shared";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { usePersistedFlag } from "@/hooks/use-persisted-state";
 import { SaveBar } from "@/components/save-bar";
@@ -233,6 +232,7 @@ export function CardDetailPanel({
   foilType,
   stamp,
   condition,
+  cardmarketCondition,
   language,
   binNumber: scannedBinNumber,
   isBinEmptied,
@@ -405,6 +405,7 @@ export function CardDetailPanel({
     savedFoilType: foilType ?? (isFoil ? t("foil") : null),
     savedStamp: stamp ?? null,
     savedCondition: toCardCondition(condition),
+    savedCardmarketCondition: cardmarketCondition ?? null,
     savedLanguage: scanLanguage({ language, card: currentCard ?? {} }),
     savedAcquisitionCost: cardPricing
       ? cardPricing.isInOpenIntake
@@ -420,6 +421,16 @@ export function CardDetailPanel({
   const currentFoilType = scanDraft.foilType;
   const currentStamp = scanDraft.stamp;
   const currentCondition = scanDraft.condition;
+  const conditionGrades = useConditionGrades();
+  const currentConditionGrade = conditionGrades.gradeOf({
+    condition: currentCondition,
+    cardmarketCondition: scanDraft.cardmarketCondition,
+  });
+  const currentConditionLabel = conditionGrades.labelOfGrade(currentConditionGrade);
+  const chooseConditionGrade = (grade: string) => {
+    const fields = conditionGrades.fieldsOfGrade(grade);
+    if (fields) scanDraft.setConditionFields(fields);
+  };
   const currentLanguage = scanDraft.language;
   const languageOptions: string[] = isCardLanguage(currentLanguage)
     ? [...CARD_LANGUAGES]
@@ -770,8 +781,11 @@ export function CardDetailPanel({
         : undefined,
       reviewCycleCondition: canCycleScanAttributes
         ? () =>
-            scanDraft.setCondition(
-              nextCycledOption(CARD_CONDITIONS, currentCondition),
+            chooseConditionGrade(
+              nextCycledOption(
+                conditionGrades.choices.map((choice) => choice.value),
+                currentConditionGrade,
+              ),
             )
         : undefined,
       reviewCycleLanguage: canCycleScanAttributes
@@ -1136,11 +1150,9 @@ export function CardDetailPanel({
           {reviewMode && !isMobile && <HotkeyHint id="reviewCycleCondition" />}
         </Label>
         <Select
-          value={currentCondition}
+          value={currentConditionGrade}
           onValueChange={(value) => {
-            if (scanId && isCardCondition(value)) {
-              scanDraft.setCondition(value);
-            }
+            if (scanId && value) chooseConditionGrade(value);
           }}
           disabled={!scanId}
           onOpenChangeComplete={(open) => {
@@ -1152,14 +1164,12 @@ export function CardDetailPanel({
             ref={conditionTriggerRef}
             className="w-40 max-md:w-full"
           >
-            <SelectValue>
-              {t(`condition.names.${currentCondition}`)}
-            </SelectValue>
+            <SelectValue>{currentConditionLabel}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {CARD_CONDITIONS.map((option) => (
-              <SelectItem key={option} value={option}>
-                {t(`condition.names.${option}`)}
+            {conditionGrades.choices.map((choice) => (
+              <SelectItem key={choice.value} value={choice.value}>
+                {choice.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -1317,14 +1327,12 @@ export function CardDetailPanel({
       )}
       <CardAttributeBadgeMenu
         label={t("condition.label")}
-        value={currentCondition}
-        options={CARD_CONDITIONS.map((option) => ({
-          value: option,
-          label: t(`condition.names.${option}`),
+        value={currentConditionGrade}
+        options={conditionGrades.choices.map((choice) => ({
+          value: choice.value,
+          label: choice.label,
         }))}
-        onChange={(value) => {
-          if (isCardCondition(value)) scanDraft.setCondition(value);
-        }}
+        onChange={chooseConditionGrade}
       />
       <CardAttributeBadgeMenu
         label={t("language")}
@@ -1446,8 +1454,8 @@ export function CardDetailPanel({
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap gap-2">
           <CardAttributeChip
-            label={t(`condition.names.${currentCondition}`)}
-            accessibleName={`${t("condition.label")}: ${t(`condition.names.${currentCondition}`)}`}
+            label={currentConditionLabel}
+            accessibleName={`${t("condition.label")}: ${currentConditionLabel}`}
             onClick={() => setAttributePicker("condition")}
           />
           <CardAttributeChip
@@ -1722,9 +1730,9 @@ export function CardDetailPanel({
                         {currentStamp}
                       </Badge>
                     )}
-                    {scanId && !usesAttributeBadgeMenus && currentCondition !== DEFAULT_CARD_CONDITION && (
+                    {scanId && !usesAttributeBadgeMenus && currentConditionGrade !== DEFAULT_CARD_CONDITION && (
                       <Badge variant="secondary" className="shrink-0">
-                        {t(`condition.names.${currentCondition}`)}
+                        {currentConditionLabel}
                       </Badge>
                     )}
                     {scanId &&
@@ -2190,11 +2198,11 @@ export function CardDetailPanel({
                     onSelect: () => scanDraft.setStamp(option),
                   }))
                 : attributePicker === "condition"
-                  ? CARD_CONDITIONS.map((option) => ({
-                      key: option,
-                      label: t(`condition.names.${option}`),
-                      icon: option === currentCondition ? <IconCheck /> : null,
-                      onSelect: () => scanDraft.setCondition(option),
+                  ? conditionGrades.choices.map((choice) => ({
+                      key: choice.value,
+                      label: choice.label,
+                      icon: choice.value === currentConditionGrade ? <IconCheck /> : null,
+                      onSelect: () => chooseConditionGrade(choice.value),
                     }))
                   : languageOptions.map((option) => ({
                       key: option,

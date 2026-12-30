@@ -41,6 +41,7 @@ import {
 } from "@magic-vault/shared";
 import type {
   CardCondition,
+  CardmarketCondition,
   PlayingCard,
   PlayingCardWithDistance,
   Result,
@@ -511,13 +512,15 @@ export function useSetStoredCardCondition() {
     mutationFn: ({
       entry,
       condition,
+      cardmarketCondition,
     }: {
       entry: StorageLocationSearchResult;
       condition: CardCondition;
+      cardmarketCondition: CardmarketCondition | null;
     }) =>
-      setCollectionCardCondition(entry.collectionGuid, entry.scanId, condition),
-    onMutate: ({ entry, condition }) =>
-      patchStoredCard(queryClient, entry, { condition }),
+      setCollectionCardCondition(entry.collectionGuid, entry.scanId, condition, cardmarketCondition),
+    onMutate: ({ entry, condition, cardmarketCondition }) =>
+      patchStoredCard(queryClient, entry, { condition, cardmarketCondition }),
     onSuccess: (result) => {
       if (!result.success) toast.error(result.message ?? t("toasts.failed"));
     },
@@ -530,7 +533,8 @@ export function useSetStoredCardCondition() {
     setCondition: (
       entry: StorageLocationSearchResult,
       condition: CardCondition,
-    ) => mutation.mutate({ entry, condition }),
+      cardmarketCondition: CardmarketCondition | null = null,
+    ) => mutation.mutate({ entry, condition, cardmarketCondition }),
   };
 }
 
@@ -660,8 +664,8 @@ export function useStoredCardActions(
     setCardStamp: (_scanId, stamp) => {
       if (entry) setStamp(entry, stamp);
     },
-    setCardCondition: (_scanId, condition) => {
-      if (entry) setCondition(entry, condition);
+    setCardCondition: (_scanId, condition, cardmarketCondition) => {
+      if (entry) setCondition(entry, condition, cardmarketCondition ?? null);
     },
     setCardLanguage: (_scanId, language) => {
       if (entry) setLanguage(entry, language);

@@ -2120,7 +2120,16 @@
       "rulesModeHint": "The card follows your pricing rules from Buy and sell > Pricing."
     },
     "previousCard": "Previous",
-    "nextCard": "Next"
+    "nextCard": "Next",
+    "cardmarketConditions": {
+      "MT": "Mint (MT)",
+      "NM": "Near Mint (NM)",
+      "EX": "Excellent (EX)",
+      "GD": "Good (GD)",
+      "LP": "Light Played (LP)",
+      "PL": "Played (PL)",
+      "PO": "Poor (PO)"
+    }
   },
   "reviewGrid": {
     "title": "Review cards",
@@ -5529,6 +5538,21 @@
       "prizesLabel": "Prizes (optional)",
       "prizesPlaceholder": "1st: booster box. Top 8: store credit.",
       "addLastDay": "Set a last day"
+    },
+    "conditionScale": {
+      "heading": "Condition grades",
+      "description": "Which grading scale your team sees and picks for every copy.",
+      "switchNote": "Switching keeps every copy's grade. TCGplayer LP is Cardmarket EX, Cardmarket LP is TCGplayer MP.",
+      "scales": {
+        "tcgplayer": {
+          "name": "TCGplayer",
+          "grades": "NM, LP, MP, HP, DMG"
+        },
+        "cardmarket": {
+          "name": "Cardmarket",
+          "grades": "MT, NM, EX, GD, LP, PL, PO"
+        }
+      }
     }
   },
   "binCorrection": {

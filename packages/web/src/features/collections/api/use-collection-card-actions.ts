@@ -108,11 +108,11 @@ export function useCollectionCardActions(
           (guid) => setCollectionCardStamp(guid, scanId, stamp),
           "update card stamp",
         ),
-      setCardCondition: (scanId, condition) =>
+      setCardCondition: (scanId, condition, cardmarketCondition) =>
         apply(
           scanId,
-          (item) => ({ ...item, condition }),
-          (guid) => setCollectionCardCondition(guid, scanId, condition),
+          (item) => ({ ...item, condition, cardmarketCondition: cardmarketCondition ?? undefined }),
+          (guid) => setCollectionCardCondition(guid, scanId, condition, cardmarketCondition ?? null),
           "update card condition",
         ),
       setCardLanguage: (scanId, language) =>

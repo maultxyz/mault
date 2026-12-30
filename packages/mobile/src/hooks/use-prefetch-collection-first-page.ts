@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { EMPTY_CARD_FILTERS } from "@magic-vault/shared";
+import { EMPTY_CARD_FILTERS, toConditionScale } from "@magic-vault/shared";
 import { collectionCardsQueryOptions } from "@/features/collections/api/collection-cards";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { buildCollectionCardsQuery, readStoredCollectionScanTimeline } from "@/features/collections/lib/card-query";
@@ -12,6 +12,7 @@ export function usePrefetchCollectionFirstPage(): (collectionGuid: string) => vo
   const orgId = useActiveOrgId();
   const { data: orgSettings } = useQuery(orgSettingsQueryOptions(orgId));
   const showsUnmatchedCardsInGrid = orgSettings?.unmatchedCardsInGrid ?? false;
+  const conditionScale = toConditionScale(orgSettings?.conditionScale);
   return useCallback(
     (collectionGuid: string) => {
       const memory = readCollectionViewMemory(orgId, collectionGuid);
@@ -21,11 +22,12 @@ export function usePrefetchCollectionFirstPage(): (collectionGuid: string) => vo
         filters: EMPTY_CARD_FILTERS,
         grouped: memory?.grouped ?? true,
         scanTimeline: readStoredCollectionScanTimeline(),
+        conditionScale,
       });
       void queryClient.prefetchInfiniteQuery(
         collectionCardsQueryOptions(collectionGuid, query, showsUnmatchedCardsInGrid),
       );
     },
-    [queryClient, orgId, showsUnmatchedCardsInGrid],
+    [queryClient, orgId, showsUnmatchedCardsInGrid, conditionScale],
   );
 }

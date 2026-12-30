@@ -38,4 +38,5 @@ export const ORG_SETTINGS_MANAGER_ONLY_KEYS = [
   "discordScanUseThreads",
   "priceSource",
   "conditionMultipliers",
+  "conditionScale",
 ] as const satisfies readonly (keyof OrgSettings)[];

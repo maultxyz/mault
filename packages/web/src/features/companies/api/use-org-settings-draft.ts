@@ -18,6 +18,7 @@ import {
   DEFAULT_ORG_SETTINGS,
   firstFormErrorPath,
   orgSettingsDraftFormSchema,
+  toConditionScale,
   type OrgSettingsDraftFormValues,
 } from "@magic-vault/shared";
 
@@ -42,6 +43,7 @@ function toOrgSettingsDraft(settings: OrgSettings): OrgSettingsDraftFormValues {
     leaderboardOptIn: settings.leaderboardOptIn,
     correctionAutoCloseSeconds: settings.correctionAutoCloseSeconds,
     conditionMultipliers: settings.conditionMultipliers,
+    conditionScale: toConditionScale(settings.conditionScale),
   };
 }
 

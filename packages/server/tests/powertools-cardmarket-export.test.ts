@@ -114,3 +114,34 @@ test("tcg powertools export: offered for Magic but not for Pokemon, which keeps 
   assert.equal(supportsGame(powertoolsCardmarketAdapter, "mtg"), true);
   assert.equal(supportsGame(powertoolsCardmarketAdapter, "pokemon"), false);
 });
+
+test("tcg powertools export: writes the Cardmarket grade of each copy as it is", () => {
+  const rows = exportRows([
+    { card: totallyLost, isFoil: false, condition: "MP", cardmarketCondition: "LP", language: "en" },
+    { card: totallyLost, isFoil: false, condition: "MP", cardmarketCondition: "GD", language: "en" },
+    { card: totallyLost, isFoil: false, condition: "NM", cardmarketCondition: "MT", language: "en" },
+  ]);
+  assert.deepEqual(
+    rows.slice(1).map((row) => [row[1], row[4]]),
+    [
+      ["1", "LP"],
+      ["1", "GD"],
+      ["1", "MT"],
+    ],
+  );
+});
+
+test("tcg powertools export: copies without a Cardmarket grade keep the converted US grade", () => {
+  const rows = exportRows(
+    (["NM", "LP", "MP", "HP", "DMG"] as const).map((condition) => ({
+      card: totallyLost,
+      isFoil: false,
+      condition,
+      language: "en",
+    })),
+  );
+  assert.deepEqual(
+    rows.slice(1).map((row) => row[4]),
+    ["NM", "EX", "GD", "PL", "PO"],
+  );
+});

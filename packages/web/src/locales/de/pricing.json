@@ -433,6 +433,10 @@
         "title": "Reservierungsregeln",
         "description": "Schreib eigene Regeln, die Kunden vor dem Reservieren lesen."
       },
+      "cardmarketConditions": {
+        "title": "Cardmarket-Zustände",
+        "description": "Erfasse Kopien als MT, NM, EX, GD, LP, PL oder PO statt nach US-Skala."
+      },
       "sorterWifiUpdates": {
         "title": "Firmware-Updates über WLAN",
         "description": "ESP32-Sortierer aktualisieren ihre Firmware über WLAN, ohne USB-Kabel."

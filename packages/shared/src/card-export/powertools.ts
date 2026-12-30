@@ -148,7 +148,7 @@ export const powertoolsAdapter: ExportAdapter = {
     "buyPrice",
   ],
   row: (entry, ctx) => {
-    const { card, quantity, isFoil, foilType, stamp, condition, language } = entry;
+    const { card, quantity, isFoil, foilType, stamp, condition, cardmarketCondition, language } = entry;
     const finishType = powertoolsFinishType(isFoil, foilType);
     return [
       powertoolsCardmarketId(entry),
@@ -156,7 +156,7 @@ export const powertoolsAdapter: ExportAdapter = {
       csvEscape(card.name),
       csvEscape(card.setName),
       card.collectorNumber.trim(),
-      condition,
+      ctx.writesCardmarketConditions ? cardmarketCondition : condition,
       CARD_LANGUAGE_NAMES[language] ?? language,
       stamp === FIRST_EDITION_STAMP ? "true" : "",
       finishType.startsWith("Reverse") ? "true" : "",

@@ -591,7 +591,7 @@ it("holds a mark made while the card is saving and sends it once the save succee
 
   await act(async () => finishSave({ success: true }));
   expect(mocks.setCondition.mock.calls).toEqual([
-    [expect.any(String), [scanId], "MP"],
+    [expect.any(String), [scanId], "MP", null],
   ]);
   expect(mocks.setFoil.mock.calls).toEqual([
     [expect.any(String), [scanId], "Foil"],

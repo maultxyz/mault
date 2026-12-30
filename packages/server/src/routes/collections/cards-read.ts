@@ -92,10 +92,10 @@ const groupedCardRankingCache = createOrgReadCache<CachedGroupedCardRanking | nu
 
 function cardFilterCacheKey(
   collectionGuid: string,
-  { search, filters, unreviewed }: CollectionCardsQuery,
+  { search, filters, unreviewed, conditionScale }: CollectionCardsQuery,
   ...extraKeyParts: string[]
 ): string {
-  return JSON.stringify([collectionGuid, search, filters, unreviewed, ...extraKeyParts]);
+  return JSON.stringify([collectionGuid, search, filters, unreviewed, conditionScale ?? null, ...extraKeyParts]);
 }
 
 async function loadUngroupedCardsPageEntries(

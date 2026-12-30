@@ -2,7 +2,7 @@ import { z } from "zod";
 import { API_KEY_NAME_MAX_LENGTH } from "../constants/api-keys.constant";
 import { SYNC_API_KEY_PERMISSIONS } from "../constants/sync-api-keys.constant";
 import { IMPERSONATION_PASSWORD_MAX_LENGTH } from "../constants/auth.constant";
-import { CARD_CONDITIONS } from "../constants/card-condition.constant";
+import { CARD_CONDITIONS, CARDMARKET_CONDITIONS, CONDITION_SCALES } from "../constants/card-condition.constant";
 import {
   FEEDER_TEST_MAX_CARD_COUNT,
   FEEDER_TEST_MIN_CARD_COUNT,
@@ -63,6 +63,8 @@ import { isPiPairingCode, normalizePiPairingCode } from "../pi-link";
 import type {
   CardCondition,
   ConditionMultipliers,
+  CardmarketCondition,
+  ConditionScale,
 } from "../interfaces/card-condition.interface";
 import type { PriceSource } from "../interfaces/price-source.interface";
 import type { BinRuleGroup } from "../interfaces/sort-bins.interface";
@@ -176,6 +178,7 @@ export const piHostClaimFormSchema = z.object({
 export const raspberryPiRunFormSchema = z.object({
   collectionGuid: z.string().min(1, formValidationMessage("collectionRequired")),
   condition: z.enum(CARD_CONDITIONS as [CardCondition, ...CardCondition[]]),
+  cardmarketCondition: z.enum(CARDMARKET_CONDITIONS as [CardmarketCondition, ...CardmarketCondition[]]).nullish(),
   autoFeed: z.boolean(),
 });
 
@@ -350,6 +353,7 @@ export const scanDraftFormSchema = z.object({
   foilType: z.string().nullable(),
   stamp: z.string().nullable(),
   condition: z.enum(CARD_CONDITIONS as [CardCondition, ...CardCondition[]]),
+  cardmarketCondition: z.enum(CARDMARKET_CONDITIONS as [CardmarketCondition, ...CardmarketCondition[]]).nullable(),
   language: z.string().min(1),
   acquisitionCost: z
     .number()
@@ -449,6 +453,7 @@ export const orgSettingsDraftFormSchema = z.object({
   leaderboardOptIn: z.boolean(),
   correctionAutoCloseSeconds: z.number().int().positive().nullable(),
   conditionMultipliers: conditionMultipliersSchema,
+  conditionScale: z.enum(CONDITION_SCALES as [ConditionScale, ...ConditionScale[]]),
 });
 
 export const soundRulesDraftFormSchema = z.object({

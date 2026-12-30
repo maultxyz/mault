@@ -8,6 +8,7 @@ import { FULL_CARD_LIST_QUEUE_FULL_MESSAGE } from "../../lib/constants/org-reque
 import type { CollectionCardIdsResult } from "../../lib/interfaces/collections";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { cardIdListQueue } from "../../lib/org-request-queue";
+import { cardQueryParamsForConditionScaleAudience } from "../../lib/condition-scale";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
   findCardsCollection,
@@ -28,7 +29,7 @@ export const collectionCardIdsRoute = new Hono<AppEnv>().get(
   async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const query = parseCardsQuery(c.req.query());
+    const query = parseCardsQuery(await cardQueryParamsForConditionScaleAudience(c));
     const jwtClaims = c.get("jwtClaims");
     const result = await collectionCardIdsCache.get(
       orgId,

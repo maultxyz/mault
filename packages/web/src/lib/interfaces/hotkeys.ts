@@ -45,6 +45,8 @@ export type HotkeyId =
   | "scanMarkMP"
   | "scanMarkHP"
   | "scanMarkDMG"
+  | "scanMarkGrade6"
+  | "scanMarkGrade7"
   | "scanMarkFinish"
   | "scanClearDevice"
   | "scanStopSession"

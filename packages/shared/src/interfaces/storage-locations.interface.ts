@@ -2,7 +2,7 @@ import type { BulkJobQueued } from "./bulk-jobs.interface";
 import type { CardMarketplaceListings } from "./marketplaces.interface";
 import type { ShareLinkPurpose } from "./monitor-links.interface";
 import type { PlayingCardWithDistance } from "./card.interface";
-import type { CardCondition, ConditionMultipliers } from "./card-condition.interface";
+import type { CardCondition, CardmarketCondition, ConditionMultipliers } from "./card-condition.interface";
 import type { CardStatsAggregate } from "./collection-cards.interface";
 import type { FieldMeta } from "./sort-bins.interface";
 import type { PickListEntry } from "./pick-list.interface";
@@ -97,6 +97,7 @@ export interface StorageLocationCard {
   foilType: string | null;
   stamp: string | null;
   condition: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   language: string | null;
   lowConfidenceMatch: boolean;
   hasAlternatives: boolean;
@@ -192,6 +193,7 @@ export interface StorageLocationExportCard {
   foilType: string | null;
   stamp: string | null;
   condition: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   language: string | null;
 }
 
@@ -244,5 +246,5 @@ export interface StorageShareLinkInfo {
 
 export type SharedStorageCard = Pick<
   StorageLocationCard,
-  "scanId" | "position" | "card" | "isFoil" | "foilType" | "stamp" | "condition" | "language"
+  "scanId" | "position" | "card" | "isFoil" | "foilType" | "stamp" | "condition" | "cardmarketCondition" | "language"
 >;

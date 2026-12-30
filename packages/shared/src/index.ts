@@ -233,6 +233,7 @@ export * from "./paddle-ocr";
 export * from "./ocr-regions-read";
 export * from "./match-validations";
 export * from "./card-condition";
+export * from "./card-condition-scales";
 export * from "./card-language";
 export * from "./card-swatches";
 export * from "./game-abbreviation";

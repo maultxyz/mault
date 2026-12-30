@@ -2,7 +2,9 @@ import {
   DEFAULT_CARD_CONDITION,
   needsTokenBackChoice,
   parseScanRouteReason,
+  newCopyConditionFields,
   toCardCondition,
+  toCardmarketCondition,
   type PlayingCardWithDistance,
   type ScanSaveRequestFields,
   type ScannedCard,
@@ -66,6 +68,7 @@ import { sorterLimitMessage } from "../../lib/plan-limit-messages";
 import { connectedSorterLimitForPlan, orgHasFeature } from "../../lib/plan-config";
 import { STORAGE_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { acceptsCardmarketConditions } from "../../lib/condition-scale";
 import { STORAGE_LOCATION_NOT_FOUND_MESSAGE } from "../../lib/constants/storage-locations";
 import { boundedScanDiagnostics } from "../../lib/scan-diagnostics";
 
@@ -91,6 +94,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
       foilType,
       stamp,
       condition: requestedCondition,
+      cardmarketCondition: requestedCardmarketCondition,
       alternativeMatches,
       lowConfidenceMatch: requestedLowConfidenceMatch,
       routeReason: requestedRouteReason,
@@ -108,9 +112,12 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
       return c.json({ success: false, message: "Invalid pick-list update." }, 400);
     if (storageLocationGuid != null && !UUID_PATTERN.test(storageLocationGuid))
       return c.json({ success: false, message: "Invalid storage location." }, 400);
-    const condition = toCardCondition(requestedCondition ?? DEFAULT_CARD_CONDITION);
     const parsedRouteReason = binNumber != null ? parseScanRouteReason(requestedRouteReason) : null;
     const isStaff = await isPlatformStaff(userId);
+    const { condition, cardmarketCondition } = newCopyConditionFields(
+      { condition: requestedCondition ?? DEFAULT_CARD_CONDITION, cardmarketCondition: requestedCardmarketCondition },
+      acceptsCardmarketConditions({ orgId, isStaff }),
+    );
     const routeReason =
       parsedRouteReason && isFeatureEnabled("routeReasons", { orgId, isStaff })
         ? parsedRouteReason
@@ -376,6 +383,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
                 foilType: cardToResort.foilType ?? undefined,
                 stamp: cardToResort.stamp ?? undefined,
                 condition: toCardCondition(cardToResort.condition),
+                cardmarketCondition: toCardmarketCondition(cardToResort.cardmarketCondition) ?? undefined,
                 alternativeMatches,
                 lowConfidenceMatch,
               } as ScannedCard,
@@ -421,6 +429,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
             foilType: foilType ?? null,
             stamp: stamp ?? null,
             condition,
+            cardmarketCondition,
             alternativeMatches: saved.alternativeMatches,
             lowConfidenceMatch: lowConfidenceMatch ?? false,
             routeReason,
@@ -468,6 +477,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
               foilType,
               stamp,
               condition,
+              cardmarketCondition: cardmarketCondition ?? undefined,
               alternativeMatches,
               lowConfidenceMatch,
               routeReason: routeReason ?? undefined,

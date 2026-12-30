@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { Alert, FlatList, View } from "react-native";
 import { scanIdsToRemove, selectableRemovalCopies, selectedRemovalCopy } from "@magic-vault/shared";
 import { CardRow } from "@/components/cards/card-row";
@@ -22,6 +23,7 @@ export function ScanRemovalQueueSheet({
   onRemoved,
 }: ScanRemovalQueueSheetProps) {
   const { t } = useTranslation();
+  const conditionGrades = useConditionGrades();
   const [copyPickerEntryId, setCopyPickerEntryId] = useState<string | null>(null);
   const copyPickerEntry = removal.entries.find((entry) => entry.entryId === copyPickerEntryId) ?? null;
   const removableCount = scanIdsToRemove(removal.entries).length;
@@ -91,7 +93,7 @@ export function ScanRemovalQueueSheet({
                   numberOfLines={2}
                   style={{ paddingHorizontal: SCREEN_GUTTER }}
                 >
-                  {queuedCopy ? describeRemovalCopy(queuedCopy, t) : t("scan.removal.noCopyLeft")}
+                  {queuedCopy ? describeRemovalCopy(queuedCopy, t, conditionGrades) : t("scan.removal.noCopyLeft")}
                 </AppText>
                 <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: SPACING.sm, paddingHorizontal: SCREEN_GUTTER }}>
                   <Button
@@ -122,7 +124,7 @@ export function ScanRemovalQueueSheet({
           copyPickerEntry
             ? selectableRemovalCopies(copyPickerEntry, removal.entries).map((copy) => ({
                 value: copy.scanId,
-                label: describeRemovalCopy(copy, t),
+                label: describeRemovalCopy(copy, t, conditionGrades),
               }))
             : []
         }

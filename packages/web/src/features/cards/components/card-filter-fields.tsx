@@ -1,3 +1,4 @@
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   CardFilterCheckboxGroup,
@@ -20,9 +21,7 @@ import {
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  CARD_CONDITIONS,
   EMPTY_CARD_FILTERS,
-  isCardCondition,
   LANGUAGE_LABELS,
   EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
@@ -78,17 +77,8 @@ export function CardFilterFields({
   const releasedMarketplaces = useReleasedMarketplaces();
   const bins = Array.from({ length: binCount ?? 0 }, (_, i) => i + 1);
   const minMatchLabelId = useId();
-  const conditionOptions = [...(filterFacets?.conditions ?? [])]
-    .sort(
-      (left, right) =>
-        CARD_CONDITIONS.indexOf(left.key as (typeof CARD_CONDITIONS)[number]) -
-        CARD_CONDITIONS.indexOf(right.key as (typeof CARD_CONDITIONS)[number]),
-    )
-    .map(({ key, count }) => ({
-      key,
-      label: isCardCondition(key) ? t(`condition.names.${key}`) : key,
-      count,
-    }));
+  const conditionGrades = useConditionGrades();
+  const conditionOptions = conditionGrades.facetOptions(filterFacets);
   const finishOptions: { key: PublicCardFinish; label: string; count?: number }[] = [
     { key: "all", label: t("publicBrowse.finishAll") },
     { key: "nonfoil", label: t("publicBrowse.finishNonFoil"), count: filterFacets?.nonFoilCount },

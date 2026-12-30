@@ -5,6 +5,7 @@ import {
   type BinConfig,
   type BinContentCard,
   type CardCondition,
+  type CardmarketCondition,
   DEFAULT_CARD_CONDITION,
   type BinRoute,
   type EmptyBinOptions,
@@ -155,6 +156,7 @@ import type {
   ScanPlacement,
   ScanCardMark,
   ScannedCardEdits,
+  SessionScanEntry,
   SessionScanEntryPatch,
 } from "@/lib/interfaces/scanner";
 import type { StationAttention } from "@/lib/interfaces/stations";
@@ -726,6 +728,7 @@ export function ScannedCardsProvider({
   const piScanSettings = usePiScanSettings({
     collectionGuid: activeCollection?.guid,
     condition: persistedScanSettings.settings.condition,
+    cardmarketCondition: persistedScanSettings.settings.cardmarketCondition,
     setCondition: persistedScanSettings.setCondition,
     foilType: persistedScanSettings.settings.foilType,
     preferredSetCodes: persistedScanSettings.settings.preferredSetCodes,
@@ -950,6 +953,7 @@ export function ScannedCardsProvider({
       foilDetection: details?.diagnostics.foilDetection,
       fallbackFoilTypes: collection.game?.foilTypes ?? [],
       condition: scanSettingsRef.current.condition,
+      cardmarketCondition: scanSettingsRef.current.cardmarketCondition,
       lowConfidenceMatch: details?.lowConfidenceMatch,
       diagnostics: details?.diagnostics,
       deviceGuid: deviceGuidRef.current,
@@ -1168,6 +1172,7 @@ export function ScannedCardsProvider({
               if (mark) {
                 sessionScans.update(record.scanId, {
                   condition: record.condition,
+                  cardmarketCondition: record.cardmarketCondition,
                   isFoil: record.isFoil,
                   foilType: record.foilType,
                   stamp: record.stamp,
@@ -1329,6 +1334,7 @@ export function ScannedCardsProvider({
               capturedImageUrl: record.capturedImageUrl,
               lowConfidence: !!record.lowConfidenceMatch,
               condition: record.condition,
+              cardmarketCondition: record.cardmarketCondition,
               isFoil: record.isFoil,
               foilType: record.foilType,
               stamp: record.stamp,
@@ -2024,15 +2030,21 @@ export function ScannedCardsProvider({
   );
 
   const patchSessionScans = useCallback(
-    (scanIds: string[], patch: SessionScanEntryPatch) => {
+    (scanIds: string[], patch: SessionScanEntryPatch | ((entry: SessionScanEntry) => SessionScanEntryPatch)) => {
       const scanIdSet = new Set(scanIds);
       const previous = sessionScans
         .getSnapshot()
         .filter((entry) => scanIdSet.has(entry.scanId));
-      for (const entry of previous) sessionScans.update(entry.scanId, patch);
+      const restores = previous.map((entry) => {
+        const applied = typeof patch === "function" ? patch(entry) : patch;
+        sessionScans.update(entry.scanId, applied);
+        const restore = Object.fromEntries(
+          Object.keys(applied).map((key) => [key, entry[key as keyof SessionScanEntryPatch]]),
+        ) as SessionScanEntryPatch;
+        return { scanId: entry.scanId, restore };
+      });
       return () => {
-        for (const { scanId, condition, isFoil, foilType } of previous)
-          sessionScans.update(scanId, { condition, isFoil, foilType });
+        for (const { scanId, restore } of restores) sessionScans.update(scanId, restore);
       };
     },
     [sessionScans],
@@ -2438,17 +2450,22 @@ export function ScannedCardsProvider({
   );
 
   const setCardsCondition = useCallback(
-    (scanIds: string[], condition: CardCondition) => {
+    (scanIds: string[], condition: CardCondition, cardmarketCondition: CardmarketCondition | null = null) => {
       if (scanIds.length === 0) return;
+      const fieldsFor = (entry: { condition?: CardCondition | null; cardmarketCondition?: CardmarketCondition }) => ({
+        condition,
+        cardmarketCondition:
+          cardmarketCondition ?? (entry.condition === condition ? entry.cardmarketCondition : undefined),
+      });
       editCards(
         scanIds,
-        (entry) => ({ ...entry, condition }),
+        (entry) => ({ ...entry, ...fieldsFor(entry) }),
         (collectionGuid) =>
-          setCollectionCardsCondition(collectionGuid, scanIds, condition),
+          setCollectionCardsCondition(collectionGuid, scanIds, condition, cardmarketCondition),
         {
           logMessage: "Failed to update condition:",
           notifiesUser: true,
-          restoreSessionScans: patchSessionScans(scanIds, { condition }),
+          restoreSessionScans: patchSessionScans(scanIds, fieldsFor),
         },
         true,
       );
@@ -2457,20 +2474,20 @@ export function ScannedCardsProvider({
   );
 
   const setCardCondition = useCallback(
-    (scanId: string, condition: CardCondition) =>
-      setCardsCondition([scanId], condition),
+    (scanId: string, condition: CardCondition, cardmarketCondition: CardmarketCondition | null = null) =>
+      setCardsCondition([scanId], condition, cardmarketCondition),
     [setCardsCondition],
   );
 
   applyScanCardMarkRef.current = (collectionGuid, scanId, mark) => {
     if (activeCollectionRef.current?.guid === collectionGuid) {
-      if (mark.condition) setCardCondition(scanId, mark.condition);
+      if (mark.condition) setCardCondition(scanId, mark.condition, mark.cardmarketCondition ?? null);
       if (mark.foilType !== undefined) setCardFoilType(scanId, mark.foilType);
       return;
     }
     Promise.all([
       mark.condition &&
-        setCollectionCardsCondition(collectionGuid, [scanId], mark.condition),
+        setCollectionCardsCondition(collectionGuid, [scanId], mark.condition, mark.cardmarketCondition ?? null),
       mark.foilType !== undefined &&
         setCollectionCardsFoilType(collectionGuid, [scanId], mark.foilType),
     ])
@@ -2499,7 +2516,7 @@ export function ScannedCardsProvider({
         ...mark,
       });
       patchSessionScans([scanId], {
-        ...(mark.condition && { condition: mark.condition }),
+        ...(mark.condition && { condition: mark.condition, cardmarketCondition: mark.cardmarketCondition ?? undefined }),
         ...(mark.foilType !== undefined && {
           isFoil: mark.foilType !== null,
           foilType: mark.foilType ?? undefined,
@@ -2605,6 +2622,7 @@ export function ScannedCardsProvider({
         forceFoilType: forceFoilTypeValue,
         forceSetCodes: forceSetCodesValue,
         scanCondition: scanConditionValue,
+        scanCardmarketCondition: piScanSettings.cardmarketCondition,
         scanTimer,
         isTimerActive,
         recentScanTimes,
@@ -2682,6 +2700,7 @@ export function ScannedCardsProvider({
       forceFoilTypeValue,
       forceSetCodesValue,
       scanConditionValue,
+      piScanSettings.cardmarketCondition,
       scanTimer,
       isTimerActive,
       recentScanTimes,

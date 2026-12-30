@@ -1,4 +1,5 @@
 import { LoadingResults } from "@/components/loading-results";
+import { useConditionScaleQuery } from "@/hooks/use-condition-scale";
 import type { CardGridProps, SelectToggleOptions } from "@/lib/interfaces/cards";
 import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -399,6 +400,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
   );
   const toolbarHeight = useElementHeight(toolbarElement);
   const [density, handleDensityChange] = useCardGridDensity();
+  const conditionScaleQuery = useConditionScaleQuery();
 
   const cardsQuery = useMemo(
     () => ({
@@ -406,8 +408,9 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
       sort: scanTimelineGrouping ? null : sortKey,
       filters,
       grouped: scanTimelineGrouping ? false : groupDuplicates,
+      ...conditionScaleQuery,
     }),
-    [searchQuery, sortKey, filters, groupDuplicates, scanTimelineGrouping],
+    [searchQuery, sortKey, filters, groupDuplicates, scanTimelineGrouping, conditionScaleQuery],
   );
   const reviewQuery = useMemo(
     () => ({ ...cardsQuery, unreviewed: true }),
@@ -1192,6 +1195,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         foilType={openEntry.foilType}
         stamp={openEntry.stamp}
         condition={openEntry.condition}
+        cardmarketCondition={openEntry.cardmarketCondition}
         language={openEntry.language}
         binNumber={openEntry.binNumber}
         isBinEmptied={openEntry.isBinEmptied}
@@ -1618,7 +1622,9 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
                   tags={availableCardTags}
                   buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
                   onSetFoilType={(foilType) => setCardsFoilType(Array.from(selectedIds), foilType)}
-                  onSetCondition={(condition) => setCardsCondition(Array.from(selectedIds), condition)}
+                  onSetCondition={(fields) =>
+                    setCardsCondition(Array.from(selectedIds), fields.condition, fields.cardmarketCondition)
+                  }
                   onSetTag={(tag, enabled) => setCardsTags(Array.from(selectedIds), [tag], enabled)}
                 />
                 <CardBulkSellMenu

@@ -16,6 +16,7 @@ import { File } from "expo-file-system";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCollectionCsvParseOptions } from "@/hooks/use-condition-grades";
 import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ import type { CollectionCsvImportFile } from "@/lib/interfaces/collections";
 export default function CollectionCsvImportScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
   const { t } = useTranslation();
+  const csvParseOptions = useCollectionCsvParseOptions();
   const colors = useTheme();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -97,7 +99,7 @@ export default function CollectionCsvImportScreen() {
       const picked = await DocumentPicker.getDocumentAsync({ type: COLLECTION_CSV_IMPORT_MIME_TYPES, copyToCacheDirectory: true });
       const asset = picked.canceled ? null : picked.assets[0];
       if (!asset) return;
-      const parsed = parseCollectionCsv(await new File(asset.uri).text());
+      const parsed = parseCollectionCsv(await new File(asset.uri).text(), csvParseOptions);
       preview.reset();
       importRows.reset();
       setFile({ fileName: asset.name, parsed });

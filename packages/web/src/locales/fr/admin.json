@@ -1729,6 +1729,10 @@
         "name": "Conditions de réservation",
         "description": "Les boutiques peuvent rédiger des conditions affichées lors d'une réservation dans un catalogue."
       },
+      "cardmarketConditions": {
+        "name": "États Cardmarket",
+        "description": "Les organisations notent leurs copies avec les sept états Cardmarket au lieu de ceux de TCGplayer."
+      },
       "sorterWifiUpdates": {
         "name": "Mises à jour Wi-Fi du trieur",
         "description": "Les trieurs ESP32 téléchargent leurs mises à jour par Wi-Fi. Firmware 2.18.0 requis."

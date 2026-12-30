@@ -5,6 +5,7 @@ import {
   STORAGE_LOCATION_NAME_MAX_LENGTH,
   STORAGE_VERIFY_CARDS_MAX,
   toCardCondition,
+  toCardmarketCondition,
   type CardStatsAggregate,
   type CollectionCardsQuery,
   compareTextInNaturalOrder,
@@ -173,6 +174,7 @@ function storedCardColumns() {
     foilType: collectionCards.foilType,
     stamp: collectionCards.stamp,
     condition: collectionCards.condition,
+    cardmarketCondition: collectionCards.cardmarketCondition,
     language: collectionCards.language,
     lowConfidenceMatch: collectionCards.lowConfidenceMatch,
     hasAlternatives: sql<boolean>`(${collectionCards.alternativeMatches} IS NOT NULL AND ${collectionCards.alternativeMatches} <> '[]'::jsonb)`,
@@ -295,6 +297,7 @@ function toStoredCard(
     foilType: r.foilType,
     stamp: r.stamp,
     condition: toCardCondition(r.condition),
+    cardmarketCondition: toCardmarketCondition(r.cardmarketCondition),
     language: r.language,
     lowConfidenceMatch: r.lowConfidenceMatch,
     hasAlternatives: r.hasAlternatives,
@@ -430,6 +433,7 @@ export function exportableStorageCard(card: StorageLocationExportCard): Exportab
     foilType: card.foilType ?? undefined,
     stamp: card.stamp ?? undefined,
     condition: card.condition,
+    cardmarketCondition: card.cardmarketCondition ?? undefined,
     language: card.language ?? undefined,
   };
 }
@@ -447,6 +451,7 @@ export async function loadStorageLocationExportCards(
       foilType: collectionCards.foilType,
       stamp: collectionCards.stamp,
       condition: collectionCards.condition,
+      cardmarketCondition: collectionCards.cardmarketCondition,
       language: collectionCards.language,
       collectionName: collections.name,
       collectionLang: collections.lang,
@@ -480,6 +485,7 @@ export async function loadStorageLocationExportCards(
     foilType: r.foilType,
     stamp: r.stamp,
     condition: toCardCondition(r.condition),
+    cardmarketCondition: toCardmarketCondition(r.cardmarketCondition),
     language: r.language,
   }));
 }

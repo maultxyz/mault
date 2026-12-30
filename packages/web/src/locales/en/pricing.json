@@ -433,6 +433,10 @@
         "title": "Reservation policy",
         "description": "Write your own terms for customers to read before they reserve."
       },
+      "cardmarketConditions": {
+        "title": "Cardmarket condition grades",
+        "description": "Record copies as MT, NM, EX, GD, LP, PL or PO instead of US grades."
+      },
       "sorterWifiUpdates": {
         "title": "Wi-Fi firmware updates",
         "description": "ESP32 sorters update their firmware over Wi-Fi, without a USB cable."

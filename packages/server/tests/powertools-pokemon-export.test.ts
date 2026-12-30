@@ -80,3 +80,15 @@ test("powertools export: a refused product stays blank, a TCGplayer-only card ke
   assert.equal(exportedRow({ ...raw, tcgtrackingCardmarketId: 0 }).cardmarketId, "");
   assert.equal(exportedRow({ product: { cardmarket_id: 864441 } }).cardmarketId, "864441");
 });
+
+test("tcg powertools pokemon export: writes Cardmarket grades only while Cardmarket conditions are on", () => {
+  const copy = { card: kyogre(raw), isFoil: false, condition: "MP" as const, cardmarketCondition: "LP" as const, language: "en" };
+  const rowWith = (ctx: typeof context) => {
+    const [header, row] = buildExportCsv(powertoolsAdapter, [copy], ctx, true)
+      .split("\n")
+      .map((line) => line.split(","));
+    return row[header.indexOf("condition")];
+  };
+  assert.equal(rowWith(context), "MP");
+  assert.equal(rowWith({ ...context, writesCardmarketConditions: true }), "LP");
+});

@@ -9,7 +9,7 @@ import { generateScanId } from "@/lib/utils";
 import type { AddScanToPile, ScanPileState } from "@/lib/interfaces/scanner";
 
 export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
-  const { sessionScans, forceFoilType, scanCondition } = useScannedCards();
+  const { sessionScans, forceFoilType, scanCondition, scanCardmarketCondition } = useScannedCards();
   const { activeOrg } = useOrg();
   const { data: orgSettings } = useQuery(orgSettingsQueryOptions(activeOrg?.id));
   const { scope, game, add } = scanPile;
@@ -34,6 +34,7 @@ export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
           isFoilStarDetectionEnabled,
           isYugiohEditionDetectionEnabled,
           condition: scanCondition,
+          cardmarketCondition: scanCardmarketCondition,
           lowConfidenceMatch: details?.lowConfidenceMatch,
           diagnostics: details?.diagnostics,
         },
@@ -56,6 +57,6 @@ export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
         saveState: "inPile",
       });
     },
-    [add, forceFoilType, game?.foilTypes, isFoilStarDetectionEnabled, isYugiohEditionDetectionEnabled, scanCondition, scope, sessionScans],
+    [add, forceFoilType, game?.foilTypes, isFoilStarDetectionEnabled, isYugiohEditionDetectionEnabled, scanCardmarketCondition, scanCondition, scope, sessionScans],
   );
 }

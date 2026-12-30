@@ -1,3 +1,4 @@
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { CardFilterCheckboxGroup, CardFilterRadioGroup } from "@/components/card-filter-groups";
 import { Button } from "@/components/ui/button";
@@ -19,10 +20,8 @@ import { PUBLIC_CARD_FILTER_SEARCHABLE_MIN_OPTIONS } from "@/lib/constants/publi
 import type { CardFilterPanelItem, CardFilterPanelProps } from "@/lib/interfaces/cards";
 import {
   CARD_COLOR_MATCHES,
-  CARD_CONDITIONS,
   cardFieldFacetFields,
   DEFAULT_CARD_COLOR_MATCH,
-  isCardCondition,
   LANGUAGE_LABELS,
   EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
@@ -52,6 +51,7 @@ export function useCardFilterPanelItems({
 }: CardFilterPanelProps): CardFilterPanelItem[] {
   const { t } = useTranslation("cards");
   const { source } = usePriceSource();
+  const conditionGrades = useConditionGrades();
   const offersExportFilter = useFeatureFlag("exportedCardsFilter");
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const releasedMarketplaces = useReleasedMarketplaces();
@@ -241,15 +241,9 @@ export function useCardFilterPanelItems({
     });
   }
 
-  const conditionLabel = (key: string) => (isCardCondition(key) ? t(`condition.names.${key}`) : key);
+  const conditionLabel = conditionGrades.labelOfGrade;
   if (filterFacets || activeFilters.conditions.length > 0) {
-    const conditionOptions = [...(filterFacets?.conditions ?? [])]
-      .sort(
-        (left, right) =>
-          CARD_CONDITIONS.indexOf(left.key as (typeof CARD_CONDITIONS)[number]) -
-          CARD_CONDITIONS.indexOf(right.key as (typeof CARD_CONDITIONS)[number]),
-      )
-      .map(({ key, count }) => ({ key, label: conditionLabel(key), count }));
+    const conditionOptions = conditionGrades.facetOptions(filterFacets);
     items.push({
       key: "condition",
       group: "copies",

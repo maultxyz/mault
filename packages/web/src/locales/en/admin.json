@@ -1729,6 +1729,10 @@
         "name": "Reservation policy",
         "description": "Lets shops write a policy that customers see when reserving from a catalog."
       },
+      "cardmarketConditions": {
+        "name": "Cardmarket conditions",
+        "description": "Organizations can grade copies with the seven Cardmarket conditions instead of TCGplayer ones."
+      },
       "sorterWifiUpdates": {
         "name": "Sorter Wi-Fi updates",
         "description": "ESP32 sorters download firmware updates over Wi-Fi. Needs firmware 2.18.0."

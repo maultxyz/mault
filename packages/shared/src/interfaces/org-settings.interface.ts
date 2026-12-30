@@ -1,4 +1,4 @@
-import type { ConditionMultipliers } from "./card-condition.interface";
+import type { ConditionMultipliers, ConditionScale } from "./card-condition.interface";
 import type { PriceSource } from "./price-source.interface";
 
 export interface OrgSettings {
@@ -24,6 +24,7 @@ export interface OrgSettings {
   correctionAutoCloseSeconds: number | null;
   priceSource: PriceSource;
   conditionMultipliers: ConditionMultipliers;
+  conditionScale?: ConditionScale;
   discordGuildId: string | null;
   canManageOrgSettings?: boolean;
 }

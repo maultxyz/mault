@@ -3,7 +3,14 @@ import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo } from "react-native";
-import { CARD_CONDITIONS, cardTagsSetOn, DEFAULT_CARD_CONDITION, hasAlternativeMatches, type CardCondition } from "@magic-vault/shared";
+import {
+  cardTagsSetOn,
+  conditionRequestFields,
+  DEFAULT_CARD_CONDITION,
+  hasAlternativeMatches,
+  toCardCondition,
+} from "@magic-vault/shared";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -38,6 +45,7 @@ import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function CardActionsSheet({ entry, collectionGuid, foilOptions, onSelect, onClose }: CardActionsSheetProps) {
   const { t } = useTranslation();
+  const conditionGrades = useConditionGrades();
   const { confirmMoveToLocation, confirmMoveToCollection } = usePrivateMoveConfirmation();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -268,16 +276,20 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onSelect,
       <OptionSheet
         visible={picker === "condition"}
         title={t("cardDetail.condition")}
-        options={CARD_CONDITIONS.map((value) => ({ value, label: t(`cardDetail.conditions.${value}`) }))}
-        selected={[entry?.condition ?? "NM"]}
+        options={conditionGrades.choices.map((choice) => ({ value: choice.value, label: choice.label }))}
+        selected={[conditionGrades.gradeOf(entry ?? {})]}
         onSelect={(value) => {
           setPicker(null);
-          const condition = value as CardCondition;
+          const fields = conditionGrades.fieldsOfGrade(value);
+          if (!fields) return;
           runUpdate({
             scanIds,
-            body: { condition },
-            undoBody: { condition: entry?.condition ?? DEFAULT_CARD_CONDITION },
-            changeMessage: t("recovery.conditionChanged", { value: t(`cardDetail.conditions.${condition}`) }),
+            body: conditionRequestFields(fields),
+            undoBody: conditionRequestFields({
+              condition: toCardCondition(entry?.condition ?? DEFAULT_CARD_CONDITION),
+              cardmarketCondition: entry?.cardmarketCondition ?? null,
+            }),
+            changeMessage: t("recovery.conditionChanged", { value: conditionGrades.labelOfGrade(value) }),
           });
         }}
         onClose={() => setPicker(null)}

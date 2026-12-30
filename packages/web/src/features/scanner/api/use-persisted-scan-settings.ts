@@ -12,6 +12,7 @@ import {
   hasNonDefaultScanSettings,
   scanSettingsForGame,
   type CardCondition,
+  type CardmarketCondition,
   type Collection,
   type PersistedScanSettings,
 } from "@magic-vault/shared";
@@ -55,7 +56,11 @@ export function usePersistedScanSettings(
         retained.foilType
           ? t("retainedScanSettings.foil", { type: retained.foilType })
           : null,
-        retained.condition !== DEFAULT_CARD_CONDITION
+        retained.cardmarketCondition && retained.cardmarketCondition !== DEFAULT_CARD_CONDITION
+          ? t("retainedScanSettings.condition", {
+              condition: tCards(`condition.cardmarketNames.${retained.cardmarketCondition}`),
+            })
+          : retained.condition !== DEFAULT_CARD_CONDITION
           ? t("retainedScanSettings.condition", {
               condition: tCards(`condition.names.${retained.condition}`),
             })
@@ -113,8 +118,8 @@ export function usePersistedScanSettings(
     [applySettings],
   );
   const setCondition = useCallback(
-    (condition: CardCondition) =>
-      applySettings({ ...settingsRef.current, condition }),
+    (condition: CardCondition, cardmarketCondition: CardmarketCondition | null = null) =>
+      applySettings({ ...settingsRef.current, condition, cardmarketCondition }),
     [applySettings],
   );
   const setPreferredSetCodesAfterCollectionSwitch = useCallback(

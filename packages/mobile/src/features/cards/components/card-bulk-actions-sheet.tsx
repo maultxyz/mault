@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BULK_MOVE_RULES_FLAG, CARD_CONDITIONS, EXPORT_RULES_FLAG, READY_TO_LIST_CARD_TAG, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
+import { BULK_MOVE_RULES_FLAG, EXPORT_RULES_FLAG, READY_TO_LIST_CARD_TAG, cardTagsFor, type CardTag } from "@magic-vault/shared";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -38,6 +39,7 @@ export function CardBulkActionsSheet({
   isExportFollowUp = false,
 }: CardBulkActionsSheetProps) {
   const { t } = useTranslation();
+  const conditionGrades = useConditionGrades();
   const [picker, setPicker] = useState<CardBulkActionsPicker | null>(null);
   const orgId = useActiveOrgId();
   const billing = useQuery(billingQueryOptions(orgId));
@@ -272,9 +274,12 @@ export function CardBulkActionsSheet({
       <OptionSheet
         visible={picker === "condition"}
         title={t("cardDetail.condition")}
-        options={CARD_CONDITIONS.map((value) => ({ value, label: t(`cardDetail.conditions.${value}`) }))}
+        options={conditionGrades.choices.map((choice) => ({ value: choice.value, label: choice.label }))}
         selected={[]}
-        onSelect={(value) => choose(() => bulk.setCondition(value as CardCondition))}
+        onSelect={(value) => {
+          const fields = conditionGrades.fieldsOfGrade(value);
+          if (fields) choose(() => bulk.setCondition(fields));
+        }}
         onClose={() => setPicker(null)}
       />
       <OptionSheet

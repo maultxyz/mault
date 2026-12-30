@@ -1,4 +1,5 @@
 import { cardLanguageFromText, unrecognizedCardLanguages } from "./card-language";
+import { conditionFieldsFromCardmarketText } from "./card-condition-scales";
 import { conditionFromText, foilFromText, parseCsvRows, parsePrice } from "./order-import";
 import {
   COLLECTION_CSV_COST_ALIASES,
@@ -15,6 +16,7 @@ import type {
   CollectionCsvFormatKey,
   CollectionCsvImportField,
   CollectionCsvImportRow,
+  CollectionCsvParseOptions,
   CollectionCsvParseResult,
 } from "./interfaces/collection-csv-import.interface";
 
@@ -22,13 +24,32 @@ function normalizeHeader(header: string): string {
   return header.trim().toLowerCase();
 }
 
-export function detectCollectionCsvFormat(headers: string[]): CollectionCsvFormatKey {
+export function detectCollectionCsvFormat(
+  headers: string[],
+  options: CollectionCsvParseOptions = {},
+): CollectionCsvFormatKey {
   const normalized = new Set(headers.map(normalizeHeader));
   return (
-    COLLECTION_CSV_FORMATS.find((format) =>
-      format.detectHeaders.every((header) => normalized.has(header)),
+    COLLECTION_CSV_FORMATS.find(
+      (format) =>
+        (!format.needsCardmarketConditions || options.cardmarketConditions) &&
+        format.detectHeaders.every((header) => normalized.has(header)),
     )?.key ?? "generic"
   );
+}
+
+function importedConditionFieldsFromText(
+  value: string | null,
+  format: CollectionCsvFormatKey,
+  options: CollectionCsvParseOptions,
+): Pick<CollectionCsvImportRow, "condition" | "cardmarketCondition"> {
+  const formatScale =
+    format === "generic"
+      ? options.conditionScale
+      : COLLECTION_CSV_FORMATS.find((entry) => entry.key === format)?.conditionScale;
+  const cardmarketFields =
+    options.cardmarketConditions && formatScale === "cardmarket" ? conditionFieldsFromCardmarketText(value) : null;
+  return cardmarketFields ?? { condition: importedConditionFromText(value) };
 }
 
 function columnIndexes(
@@ -78,11 +99,14 @@ export function importedConditionFromText(value: string | null): CardCondition |
   return conditionFromText(spaced);
 }
 
-export function parseCollectionCsv(text: string): CollectionCsvParseResult {
+export function parseCollectionCsv(
+  text: string,
+  options: CollectionCsvParseOptions = {},
+): CollectionCsvParseResult {
   const source = text.replace(/^﻿/, "").replace(COLLECTION_CSV_SEPARATOR_LINE_PATTERN, "");
   const [headerRow, ...dataRows] = parseCsvRows(source);
   const headers = (headerRow ?? []).map((header) => header.trim());
-  const format = detectCollectionCsvFormat(headers);
+  const format = detectCollectionCsvFormat(headers, options);
   const indexes = columnIndexes(headers, format);
   const cell = (row: string[], field: CollectionCsvImportField) => {
     const index = indexes[field];
@@ -114,7 +138,7 @@ export function parseCollectionCsv(text: string): CollectionCsvParseResult {
       isFoil:
         importedFoilFromText(cell(row, "foil")) ??
         (conditionText && /foil/i.test(conditionText) ? true : null),
-      condition: importedConditionFromText(conditionText),
+      ...importedConditionFieldsFromText(conditionText, format, options),
       language: cardLanguageFromText(languageText),
       cost: parsePrice(cell(row, "cost") ?? undefined),
     });

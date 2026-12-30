@@ -14,6 +14,7 @@ vi.mock("@/features/scanner/api/use-scanned-cards", () => ({
     forceFoilType: null,
     setForceFoilType: vi.fn(),
     scanCondition: "NM",
+    scanCardmarketCondition: null,
     setScanCondition: vi.fn(),
     forceSetCodes: [],
   }),

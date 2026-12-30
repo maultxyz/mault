@@ -181,7 +181,9 @@ export function cardUpdatePatch(body: CardUpdateBody): CardCachePatch {
     ...(body.isFoil !== undefined ? { isFoil: body.isFoil } : {}),
     ...(body.foilType !== undefined ? { foilType: body.foilType } : {}),
     ...(body.stamp !== undefined ? { stamp: body.stamp } : {}),
-    ...(body.condition !== undefined ? { condition: body.condition } : {}),
+    ...(body.condition !== undefined
+      ? { condition: body.condition, cardmarketCondition: body.cardmarketCondition }
+      : {}),
     ...(body.language !== undefined ? { language: body.language } : {}),
   };
 }

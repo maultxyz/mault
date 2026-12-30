@@ -8,7 +8,7 @@ import type {
 } from "./scanner.interface";
 import type { CardStorageLocation } from "./storage-locations.interface";
 import type { PublicCardFinish } from "./public-cards.interface";
-import type { CardCondition } from "./card-condition.interface";
+import type { CardCondition, CardmarketCondition, ConditionScale } from "./card-condition.interface";
 import type { Result } from "./result.interface";
 import type { MarketplaceListingFilter } from "./marketplaces.interface";
 import type { ExportStatusFilter, ListingReadinessFilter } from "./card-tags.interface";
@@ -44,6 +44,7 @@ export interface CollectionCardsQuery {
   filters: CardFilters;
   grouped: boolean;
   unreviewed?: boolean;
+  conditionScale?: ConditionScale;
 }
 
 export interface GroupedScannedCard extends ScannedCard {
@@ -105,6 +106,7 @@ export interface CardStatsAggregate {
   colors: { key: string; count: number }[];
   foilTypes: { key: string; count: number }[];
   conditions?: { key: string; count: number }[];
+  cardmarketConditions?: { key: string; count: number }[];
   languages?: { key: string; count: number }[];
   foilCount?: number;
   nonFoilCount?: number;
@@ -163,6 +165,7 @@ export interface AddManualCardRequest {
   quantity?: number;
   isFoil?: boolean;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition;
 }
 
 export interface AddManualCardResult extends Result<ScannedCard> {
