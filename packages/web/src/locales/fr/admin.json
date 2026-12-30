@@ -1295,7 +1295,7 @@
       },
       "priceSourceRuleFields": {
         "name": "Champs de prix pour chaque source dans les règles",
-        "description": "Trier les cartes selon le prix de chaque source, à commencer par Card Kingdom."
+        "description": "Trier les cartes selon d'autres prix de chaque source, comme les plus bas et les moyennes."
       },
       "collectorNumberRules": {
         "name": "Règles de numéro de collection pour tous les jeux",

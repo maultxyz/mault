@@ -1,4 +1,7 @@
-import type { SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE } from "../constants/scan-rule-fields.constant";
+import type {
+  SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE,
+  SCAN_RULE_PRICE_FIGURE_SOURCE_BY_FIELD,
+} from "../constants/scan-rule-fields.constant";
 import type { PriceSource } from "./price-source.interface";
 
 export interface CollectionCopyCounts {
@@ -28,7 +31,9 @@ export interface CardLanguageRuleFieldOptions {
 
 export type ScanRuleMarketValueField = (typeof SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE)[PriceSource];
 
-export interface ScanRuleFieldLabels extends Record<ScanRuleMarketValueField, string> {
+export type ScanRulePriceFigureField = keyof typeof SCAN_RULE_PRICE_FIGURE_SOURCE_BY_FIELD;
+
+export interface ScanRuleFieldLabels extends Record<ScanRuleMarketValueField | ScanRulePriceFigureField, string> {
   foil: string;
   foilType: string;
   matchPercent: string;

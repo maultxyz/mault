@@ -4,7 +4,13 @@ import {
   evaluateCardBin,
   PRICE_SOURCE_FIELDS,
   PRICE_SOURCES,
+  SCAN_RULE_CARD_KINGDOM_STOCK_FIELD,
+  SCAN_RULE_CARDMARKET_AVG30_FIELD,
+  SCAN_RULE_CARDMARKET_AVG7_FIELD,
+  SCAN_RULE_CARDMARKET_LOW_FIELD,
   SCAN_RULE_MARKET_VALUE_CARD_KINGDOM_FIELD,
+  SCAN_RULE_PRICE_FIGURE_FIELDS,
+  SCAN_RULE_TCGPLAYER_LOW_FIELD,
   SCAN_RULE_MARKET_VALUE_EUR_FIELD,
   SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE,
   SCAN_RULE_MARKET_VALUE_USD_FIELD,
@@ -62,4 +68,45 @@ test("price fields added after the first two stay hidden until released", () => 
   assert.ok(hidden.includes(SCAN_RULE_MARKET_VALUE_EUR_FIELD));
   assert.ok(!hidden.includes(SCAN_RULE_MARKET_VALUE_CARD_KINGDOM_FIELD));
   assert.deepEqual(withPriceSourceRuleFieldsWhenReleased(fields, true), fields);
+});
+
+const figureCard = {
+  id: "card",
+  name: "Interstellar Effigy",
+  mainFoilTypes: ["Traditional"],
+  priceRange: { low: 0.28, market: null },
+  priceRangeFoil: { low: 2, market: null },
+  cardmarketPrice: { low: 0.14, trend: null, avg: null, avg7: 0.2, avg30: 0.3 },
+  cardmarketPriceFoil: { low: 0.25, trend: null, avg: null, avg7: null, avg30: null },
+  cardKingdomPrice: { retail: 0.35, buylist: 0.01, inStock: 20, url: null },
+  cardKingdomPriceFoil: { retail: 0.49, buylist: 0.1, inStock: 8, url: null },
+} as unknown as PlayingCard;
+
+function scanValues(isFoil: boolean, stamp?: string) {
+  return (toRuleCard(figureCard, { isFoil, stamp }) as unknown as { $scan: Record<string, unknown> }).$scan;
+}
+
+test("price figure fields read the scanned finish", () => {
+  assert.deepEqual(
+    [SCAN_RULE_TCGPLAYER_LOW_FIELD, SCAN_RULE_CARDMARKET_LOW_FIELD, SCAN_RULE_CARDMARKET_AVG7_FIELD, SCAN_RULE_CARDMARKET_AVG30_FIELD, SCAN_RULE_CARD_KINGDOM_STOCK_FIELD].map((field) => scanValues(false)[field]),
+    [0.28, 0.14, 0.2, 0.3, 20],
+  );
+  assert.deepEqual(
+    [SCAN_RULE_TCGPLAYER_LOW_FIELD, SCAN_RULE_CARDMARKET_LOW_FIELD, SCAN_RULE_CARDMARKET_AVG7_FIELD, SCAN_RULE_CARD_KINGDOM_STOCK_FIELD].map((field) => scanValues(true)[field]),
+    [2, 0.25, null, 8],
+  );
+});
+
+test("price figure fields never stand in for a stamped copy", () => {
+  const values = scanValues(false, "1st Edition");
+  for (const field of SCAN_RULE_PRICE_FIGURE_FIELDS) assert.equal(values[field], null, field);
+});
+
+test("price figure fields follow their price source's games and are hidden until released", () => {
+  const pokemon = withScanRuleFields([], [], "pokemon").map((field) => field.field);
+  assert.ok(pokemon.includes(SCAN_RULE_CARDMARKET_LOW_FIELD));
+  assert.ok(!pokemon.includes(SCAN_RULE_CARD_KINGDOM_STOCK_FIELD));
+  const released = withPriceSourceRuleFieldsWhenReleased(withScanRuleFields([], [], "mtg"), false).map((field) => field.field);
+  for (const field of SCAN_RULE_PRICE_FIGURE_FIELDS) assert.ok(!released.includes(field), field);
+  assert.equal(SCAN_RULE_PRICE_CURRENCY_BY_FIELD[SCAN_RULE_CARD_KINGDOM_STOCK_FIELD], undefined);
 });

@@ -1295,7 +1295,7 @@
       },
       "priceSourceRuleFields": {
         "name": "Preisfelder für jede Preisquelle in Regeln",
-        "description": "Karten nach dem Preis jeder Preisquelle sortieren, zuerst Card Kingdom."
+        "description": "Karten nach weiteren Preisen jeder Quelle sortieren, etwa Tiefstpreisen und Durchschnitten."
       },
       "collectorNumberRules": {
         "name": "Sammlernummer-Regeln für alle Spiele",

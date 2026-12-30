@@ -22,7 +22,26 @@ export const SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE = {
 export const SCAN_RULE_MARKET_VALUE_FIELDS: ConditionField[] = PRICE_SOURCES.map(
   (source) => SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE[source],
 );
-export const SCAN_RULE_RELEASED_MARKET_VALUE_FIELDS: ConditionField[] = [
+export const SCAN_RULE_TCGPLAYER_LOW_FIELD = "tcgplayerLowUsd";
+export const SCAN_RULE_CARDMARKET_LOW_FIELD = "cardmarketLowEur";
+export const SCAN_RULE_CARDMARKET_AVG7_FIELD = "cardmarketAvg7Eur";
+export const SCAN_RULE_CARDMARKET_AVG30_FIELD = "cardmarketAvg30Eur";
+export const SCAN_RULE_CARD_KINGDOM_STOCK_FIELD = "cardKingdomStock";
+export const SCAN_RULE_PRICE_FIGURE_SOURCE_BY_FIELD = {
+  [SCAN_RULE_TCGPLAYER_LOW_FIELD]: "tcgplayer",
+  [SCAN_RULE_CARDMARKET_LOW_FIELD]: "cardmarket",
+  [SCAN_RULE_CARDMARKET_AVG7_FIELD]: "cardmarket",
+  [SCAN_RULE_CARDMARKET_AVG30_FIELD]: "cardmarket",
+  [SCAN_RULE_CARD_KINGDOM_STOCK_FIELD]: "cardkingdom",
+} as const satisfies Record<string, PriceSource>;
+export const SCAN_RULE_PRICE_FIGURE_FIELDS = Object.keys(
+  SCAN_RULE_PRICE_FIGURE_SOURCE_BY_FIELD,
+) as (keyof typeof SCAN_RULE_PRICE_FIGURE_SOURCE_BY_FIELD)[];
+export const SCAN_RULE_PRICE_FIELDS: ConditionField[] = [
+  ...SCAN_RULE_MARKET_VALUE_FIELDS,
+  ...SCAN_RULE_PRICE_FIGURE_FIELDS,
+];
+export const SCAN_RULE_RELEASED_PRICE_FIELDS: ConditionField[] = [
   SCAN_RULE_MARKET_VALUE_USD_FIELD,
   SCAN_RULE_MARKET_VALUE_EUR_FIELD,
 ];
@@ -43,6 +62,10 @@ export const SCAN_RULE_PRICE_CURRENCY_BY_FIELD: Readonly<Record<string, string>>
       PRICE_SOURCE_FIELDS[source].currency,
     ]),
   ),
+  [SCAN_RULE_TCGPLAYER_LOW_FIELD]: "USD",
+  [SCAN_RULE_CARDMARKET_LOW_FIELD]: "EUR",
+  [SCAN_RULE_CARDMARKET_AVG7_FIELD]: "EUR",
+  [SCAN_RULE_CARDMARKET_AVG30_FIELD]: "EUR",
   [SCAN_RULE_CARD_KINGDOM_BUYLIST_PRICE_FIELD]: "USD",
 };
 export const SCAN_RULE_COLLECTOR_NUMBER_FIELD = "collectorNumberValue";
@@ -117,9 +140,14 @@ export const DEFAULT_SCAN_RULE_FIELD_LABELS = {
   foil: "Foil",
   foilType: "Foil type",
   matchPercent: "Match %",
-  marketValueUsd: "Market value (USD)",
-  marketValueEur: "Market value (EUR)",
+  marketValueUsd: "TCGplayer market (USD)",
+  marketValueEur: "Cardmarket trend (EUR)",
   marketValueCardKingdom: "Card Kingdom price (USD)",
+  tcgplayerLowUsd: "TCGplayer low (USD)",
+  cardmarketLowEur: "Cardmarket low (EUR)",
+  cardmarketAvg7Eur: "Cardmarket 7-day average (EUR)",
+  cardmarketAvg30Eur: "Cardmarket 30-day average (EUR)",
+  cardKingdomStock: "Card Kingdom stock",
   cardKingdomBuylist: "On Card Kingdom buylist",
   cardKingdomBuylistPrice: "Card Kingdom buylist price (USD)",
   collectorNumber: "Collector number (numeric)",
@@ -138,7 +166,7 @@ export const SCAN_RULE_FIELDS: ConditionField[] = [
   SCAN_RULE_FOIL_FIELD,
   SCAN_RULE_FOIL_TYPE_FIELD,
   SCAN_RULE_MATCH_PERCENT_FIELD,
-  ...SCAN_RULE_MARKET_VALUE_FIELDS,
+  ...SCAN_RULE_PRICE_FIELDS,
   ...SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELDS,
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
   SCAN_RULE_GAME_FIELD,

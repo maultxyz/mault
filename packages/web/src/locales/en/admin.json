@@ -1295,7 +1295,7 @@
       },
       "priceSourceRuleFields": {
         "name": "Price rule fields for every price source",
-        "description": "Sort cards by each price source's price, starting with Card Kingdom."
+        "description": "Sort cards by more prices from each source, like lows and averages."
       },
       "collectorNumberRules": {
         "name": "Collector number rules for every game",
