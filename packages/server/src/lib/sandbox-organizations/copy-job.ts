@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { db, type Transaction } from "../../db";
+import { backgroundWorkDb, db, type Transaction } from "../../db";
 import { collectionCards, unmatchedCards } from "../../db/schema";
 import { OBJECT_STORAGE_ENABLED } from "../constants/object-storage";
 import {
@@ -104,6 +104,9 @@ export const sandboxCopyJobHandler: BulkJobHandler<SandboxCopyJobPlan> = {
     const scope = scopeOf(job);
     for (const copy of tableCopiesNeedingCards(scope)) await copyOrgRows(tx, scope, copy);
     return () => {
+      backgroundWorkDb.execute(sql`ANALYZE ${collectionCards}`).catch((error: unknown) => {
+        console.error("[sandbox] ANALYZE collection_cards after the copy failed:", error);
+      });
       invalidateOrgReadCaches(scope.sandboxOrgId);
       emitCollectionCardsChanged(scope.sandboxOrgId, "*");
     };

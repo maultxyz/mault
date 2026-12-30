@@ -1,7 +1,8 @@
 import { CARD_PRICE_RULES_VERSION } from "./constants/card-prices";
 import type { CardStatsAggregate, OrgPricing } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
-import { db, singleStatementDb, storedSnapshotDb } from "../db";
+import { db, singleStatementDb, storedSnapshotQuery } from "../db";
+import { ORG_CARD_SNAPSHOT_TRANSACTION_SETTINGS } from "./constants/database";
 import {
   collectionCardStats,
   collectionCardStatsDirty,
@@ -103,7 +104,10 @@ export function readStoredCardStats(
       );
     },
     compute: () =>
-      storedSnapshotDb.transaction((tx) => loadAllCardStats(tx, collection, pricing)),
+      storedSnapshotQuery(
+        (tx) => loadAllCardStats(tx, collection, pricing),
+        ORG_CARD_SNAPSHOT_TRANSACTION_SETTINGS,
+      ),
     store: async (stats, computeStartedAt, computeDurationMs) => {
       await db.execute(sql`
         INSERT INTO ${collectionCardStats}

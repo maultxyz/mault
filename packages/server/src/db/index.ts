@@ -88,7 +88,6 @@ export const storedSnapshotPool = createPool(
     ),
   },
 );
-export const storedSnapshotDb = drizzle(storedSnapshotPool, { schema });
 
 export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -266,6 +265,18 @@ export function storedSnapshotAuthQuery<T>(
     ...STORED_SNAPSHOT_TRANSACTION_SETTINGS,
     ...transactionSettings,
   });
+}
+
+export function storedSnapshotQuery<T>(
+  callback: (tx: Transaction) => Promise<T>,
+  transactionSettings: Readonly<Record<string, string>> = {},
+): Promise<T> {
+  const settings = { ...STORED_SNAPSHOT_TRANSACTION_SETTINGS, ...transactionSettings };
+  return runConfiguredTransaction(
+    (client) => `SELECT ${setConfigCalls(client, settings).join(", ")}`,
+    callback,
+    storedSnapshotPool,
+  );
 }
 
 async function authQueryOnPool<T>(
