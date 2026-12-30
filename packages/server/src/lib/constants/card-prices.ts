@@ -10,6 +10,8 @@ export const CARD_PRICE_COLUMNS = {
   priceEurFoil: "price_eur_foil",
   priceCardKingdom: "price_card_kingdom",
   priceCardKingdomFoil: "price_card_kingdom_foil",
+  priceManapool: "price_manapool",
+  priceManapoolFoil: "price_manapool_foil",
 } as const;
 
 export const CARD_PRICE_KEYS = Object.keys(CARD_PRICE_COLUMNS) as (keyof typeof CARD_PRICE_COLUMNS)[];
@@ -21,6 +23,7 @@ export const CARD_PRICE_DETAIL_KEYS = [
   "cardmarketPriceFoil",
   "cardKingdomPrice",
   "cardKingdomPriceFoil",
+  "manapoolUrl",
   "finishPrices",
   "mainFoilTypes",
   "hasSeveralFoilTypes",

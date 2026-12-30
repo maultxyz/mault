@@ -4,7 +4,7 @@ import {
 } from "@/lib/constants/ui";
 import type { PriceSourceToggleProps } from "@/lib/interfaces/settings";
 import { cn } from "@/lib/utils";
-import { PRICE_SOURCE_FIELDS, PRICE_SOURCES } from "@magic-vault/shared";
+import { ORG_PRICE_SOURCES, PRICE_SOURCE_FIELDS } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PriceSourceToggle({ value, disabled = false, onChange }: PriceSourceToggleProps) {
@@ -12,7 +12,7 @@ export function PriceSourceToggle({ value, disabled = false, onChange }: PriceSo
 
   return (
     <div className="flex gap-2">
-      {PRICE_SOURCES.map((source) => {
+      {ORG_PRICE_SOURCES.map((source) => {
         const isSelected = value === source;
         return (
           <button

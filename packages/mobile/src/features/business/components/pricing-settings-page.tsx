@@ -6,7 +6,7 @@ import {
   CARD_CONDITIONS,
   CONDITION_MULTIPLIER_MAX,
   PRICE_SOURCE_FIELDS,
-  PRICE_SOURCES,
+  ORG_PRICE_SOURCES,
   pricingTabOfBusinessField,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
@@ -113,7 +113,7 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
               name="priceSource"
               render={({ field }) => (
                 <ListGroup>
-                  {PRICE_SOURCES.map((source) => (
+                  {ORG_PRICE_SOURCES.map((source) => (
                     <ListRow
                       key={source}
                       title={t(`settings.pricing.sources.${source}`)}

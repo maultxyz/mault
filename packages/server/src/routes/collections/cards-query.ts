@@ -30,7 +30,7 @@ import {
   type ScanTimelineGrouping,
   SORTABLE_FIELD_TYPES,
   toConditionMultipliers,
-  toPriceSource,
+  toOrgPriceSource,
   EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
   MARKETPLACE_KEYS,
@@ -256,7 +256,7 @@ async function loadCardsCollection(
     lang: collection.lang,
     fieldDefinitions: (collection.fieldDefinitions as FieldMeta[] | null) ?? [],
     pricing: {
-      source: toPriceSource(collection.priceSource),
+      source: toOrgPriceSource(collection.priceSource),
       conditionMultipliers: toConditionMultipliers(collection.conditionMultipliers),
     },
   };
@@ -699,6 +699,8 @@ function storedPricesColumnSql(collection: CardsCollection | undefined): SQL {
       'priceEurFoil', p.price_eur_foil,
       'priceCardKingdom', p.price_card_kingdom,
       'priceCardKingdomFoil', p.price_card_kingdom_foil,
+      'priceManapool', p.price_manapool,
+      'priceManapoolFoil', p.price_manapool_foil,
       'details', p.details
     )
     FROM card_prices p

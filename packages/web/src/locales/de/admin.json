@@ -1293,6 +1293,10 @@
         "name": "Sortierregeln nach Card-Kingdom-Ankaufsliste",
         "description": "Magic-Karten nach Card-Kingdom-Ankaufsliste und Ankaufspreis sortieren. Erst nach einer Preissynchronisierung aktivieren."
       },
+      "manapoolPrices": {
+        "name": "Mana-Pool-Preise",
+        "description": "Mana-Pool-Marktpreise und Links auf Magic-Karten anzeigen."
+      },
       "priceSourceRuleFields": {
         "name": "Preisfelder für jede Preisquelle in Regeln",
         "description": "Karten nach weiteren Preisen jeder Quelle sortieren, etwa Tiefstpreisen und Durchschnitten."

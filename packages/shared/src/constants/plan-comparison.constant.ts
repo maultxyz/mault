@@ -38,6 +38,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
     rows: [
       { key: "collections", planLimit: "collections" },
       { key: "marketPrices" },
+      { key: "manapoolPrices", releaseFlags: ["manapoolPrices"] },
       { key: "collectionStats" },
       { key: "setCompletion", releaseFlags: ["setCompletion"] },
       { key: "reviewQueue" },

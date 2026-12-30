@@ -2,8 +2,8 @@ import { DEFAULT_CARD_CONDITION } from "./constants/card-condition.constant";
 import {
   CARD_PRICE_AT_SCAN_KEYS,
   DEFAULT_PRICE_SOURCE,
+  ORG_PRICE_SOURCES,
   PRICE_SOURCE_FIELDS,
-  PRICE_SOURCES,
 } from "./constants/price-source.constant";
 import { FOIL_FINISH_LABEL } from "./constants/card-export.constant";
 import { conditionFactor } from "./card-condition";
@@ -29,12 +29,12 @@ import type {
 } from "./interfaces/price-source.interface";
 import { correctedScanFoilType } from "./foil-detection";
 
-export function isPriceSource(value: unknown): value is PriceSource {
-  return PRICE_SOURCES.includes(value as PriceSource);
+export function isOrgPriceSource(value: unknown): value is PriceSource {
+  return ORG_PRICE_SOURCES.includes(value as PriceSource);
 }
 
-export function toPriceSource(value: unknown): PriceSource {
-  return isPriceSource(value) ? value : DEFAULT_PRICE_SOURCE;
+export function toOrgPriceSource(value: unknown): PriceSource {
+  return isOrgPriceSource(value) ? value : DEFAULT_PRICE_SOURCE;
 }
 
 export function toCardFinish(finish: boolean | CardFinish | null | undefined): CardFinish {
@@ -207,7 +207,7 @@ function exactFinishPrice(
 ): number | null {
   const fields = PRICE_SOURCE_FIELDS[source];
   if (finish.stamp) {
-    if (source === "cardkingdom") return null;
+    if (source === "cardkingdom" || source === "manapool") return null;
     const stampPrices: CardPricesAtScan | null = stampPricesFor(card, finish.stamp);
     return stampPrices?.[finish.isFoil ? fields.priceFoil : fields.price] ?? null;
   }

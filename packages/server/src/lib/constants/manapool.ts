@@ -2,6 +2,7 @@ import type { CardCondition, OrgRole } from "@magic-vault/shared";
 import type { ManapoolProductIdKind } from "../interfaces/manapool";
 
 export const MANAPOOL_API_BASE_URL = "https://manapool.com/api/v1";
+export const MANAPOOL_PRICES_SINGLES_URL = `${MANAPOOL_API_BASE_URL}/prices/singles`;
 export const MANAPOOL_AUTHORIZE_URL = "https://auth.manapool.com/oauth2/auth";
 export const MANAPOOL_TOKEN_URL = "https://auth.manapool.com/oauth2/token";
 export const MANAPOOL_REVOKE_URL = "https://auth.manapool.com/oauth2/revoke";

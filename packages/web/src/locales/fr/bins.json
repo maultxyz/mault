@@ -451,6 +451,7 @@
     "marketValueUsd": "Prix du marché TCGplayer (USD)",
     "marketValueEur": "Tendance Cardmarket (EUR)",
     "marketValueCardKingdom": "Prix Card Kingdom (USD)",
+    "marketValueManapool": "Prix du marché Mana Pool (USD)",
     "tcgplayerLowUsd": "Prix le plus bas TCGplayer (USD)",
     "cardmarketLowEur": "Prix le plus bas Cardmarket (EUR)",
     "cardmarketAvg7Eur": "Moyenne 7 jours Cardmarket (EUR)",

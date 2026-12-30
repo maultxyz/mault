@@ -30,6 +30,8 @@ function toPoint(row: CardPriceHistoryRow): CardPriceHistoryPoint {
     priceEurFoil: fromCents(row.priceEurFoilCents),
     priceCardKingdom: fromCents(row.priceCardKingdomCents),
     priceCardKingdomFoil: fromCents(row.priceCardKingdomFoilCents),
+    priceManapool: fromCents(row.priceManapoolCents),
+    priceManapoolFoil: fromCents(row.priceManapoolFoilCents),
   };
 }
 
@@ -85,6 +87,8 @@ export async function recordCardPriceHistory(
         priceEurFoilCents: toCents(prices.priceEurFoil),
         priceCardKingdomCents: toCents(prices.priceCardKingdom),
         priceCardKingdomFoilCents: toCents(prices.priceCardKingdomFoil),
+        priceManapoolCents: toCents(prices.priceManapool),
+        priceManapoolFoilCents: toCents(prices.priceManapoolFoil),
         startsNewPriceBasis: prices.startsNewPriceBasis ?? false,
       })),
     )
@@ -102,6 +106,8 @@ export async function recordCardPriceHistory(
         priceEurFoilCents: sql`excluded.price_eur_foil_cents`,
         priceCardKingdomCents: sql`excluded.price_card_kingdom_cents`,
         priceCardKingdomFoilCents: sql`excluded.price_card_kingdom_foil_cents`,
+        priceManapoolCents: sql`excluded.price_manapool_cents`,
+        priceManapoolFoilCents: sql`excluded.price_manapool_foil_cents`,
         startsNewPriceBasis: sql`${cardPriceHistory.startsNewPriceBasis} OR excluded.starts_new_price_basis`,
       },
     });

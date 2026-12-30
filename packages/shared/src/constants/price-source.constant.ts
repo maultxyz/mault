@@ -7,7 +7,10 @@ export const PRICE_SOURCES: PriceSource[] = [
   "tcgplayer",
   "cardmarket",
   "cardkingdom",
+  "manapool",
 ];
+
+export const ORG_PRICE_SOURCES: PriceSource[] = ["tcgplayer", "cardmarket", "cardkingdom"];
 
 export const DEFAULT_PRICE_SOURCE: PriceSource = "tcgplayer";
 
@@ -15,6 +18,7 @@ export const PRICE_SOURCE_STORE_NAME_KEYS: Record<PriceSource, string> = {
   tcgplayer: "priceTable.heading",
   cardmarket: "priceTable.cardmarketHeading",
   cardkingdom: "priceTable.cardKingdomHeading",
+  manapool: "priceTable.manapoolHeading",
 };
 
 export const CARD_PRICE_AT_SCAN_KEYS = [
@@ -24,6 +28,12 @@ export const CARD_PRICE_AT_SCAN_KEYS = [
   "priceEurFoil",
   "priceCardKingdom",
   "priceCardKingdomFoil",
+] as const;
+
+export const CARD_PRICE_KEYS = [
+  ...CARD_PRICE_AT_SCAN_KEYS,
+  "priceManapool",
+  "priceManapoolFoil",
 ] as const;
 
 export const PRICE_SOURCE_FIELDS: Record<PriceSource, PriceSourceFields> = {
@@ -42,6 +52,12 @@ export const PRICE_SOURCE_FIELDS: Record<PriceSource, PriceSourceFields> = {
   cardkingdom: {
     price: "priceCardKingdom",
     priceFoil: "priceCardKingdomFoil",
+    currency: "USD",
+    symbol: "$",
+  },
+  manapool: {
+    price: "priceManapool",
+    priceFoil: "priceManapoolFoil",
     currency: "USD",
     symbol: "$",
   },

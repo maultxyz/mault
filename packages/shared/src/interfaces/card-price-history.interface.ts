@@ -1,7 +1,7 @@
-import type { CARD_PRICE_AT_SCAN_KEYS } from "../constants/price-source.constant";
+import type { CARD_PRICE_KEYS } from "../constants/price-source.constant";
 import type { PriceSource } from "./price-source.interface";
 
-export type CardPriceHistoryPriceKey = (typeof CARD_PRICE_AT_SCAN_KEYS)[number];
+export type CardPriceHistoryPriceKey = (typeof CARD_PRICE_KEYS)[number];
 
 export type CardPriceHistoryPoint = { day: string } & Record<CardPriceHistoryPriceKey, number | null>;
 

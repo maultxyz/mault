@@ -179,4 +179,7 @@ export const scryfallAdapter: CardSearchAdapter = {
   cardkingdom: {
     scryfallIdFromRaw: (card) => (card.raw as ScryfallApiCard | undefined)?.id,
   },
+  manapool: {
+    scryfallIdFromRaw: (card) => (card.raw as ScryfallApiCard | undefined)?.id,
+  },
 };

@@ -1,5 +1,5 @@
 import {
-  toPriceSource,
+  toOrgPriceSource,
   withScanRuleFields,
   type BinRuleGroup,
   type FieldMeta,
@@ -83,7 +83,7 @@ async function loadSettings(
   const settings: DiscordScanNotificationSettings = {
     guildId: row?.discordGuildId ?? null,
     notifiesOnScan: row?.discordNotifyOnScan === true,
-    priceSource: toPriceSource(row?.priceSource),
+    priceSource: toOrgPriceSource(row?.priceSource),
     rules: [],
     ruleFields: [],
   };

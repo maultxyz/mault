@@ -43,11 +43,13 @@ const CARDMARKET_PRODUCT_ID = sql<number | null>`coalesce(
 const PRICES_CHANGED = sql`(
   ${cardPrices.price}, ${cardPrices.priceFoil}, ${cardPrices.priceEur},
   ${cardPrices.priceEurFoil}, ${cardPrices.priceCardKingdom},
-  ${cardPrices.priceCardKingdomFoil}, ${cardPrices.details}, ${cardPrices.rulesVersion}
+  ${cardPrices.priceCardKingdomFoil}, ${cardPrices.priceManapool}, ${cardPrices.priceManapoolFoil},
+  ${cardPrices.details}, ${cardPrices.rulesVersion}
 ) IS DISTINCT FROM (
   excluded.price, excluded.price_foil, excluded.price_eur,
   excluded.price_eur_foil, excluded.price_card_kingdom,
-  excluded.price_card_kingdom_foil, excluded.details, excluded.rules_version
+  excluded.price_card_kingdom_foil, excluded.price_manapool, excluded.price_manapool_foil,
+  excluded.details, excluded.rules_version
 )`;
 
 export async function refreshCardPrices({
@@ -57,7 +59,7 @@ export async function refreshCardPrices({
 }: CardPriceRefreshOptions): Promise<number> {
   let total = 0;
   for (const [gameKey, adapter] of adapterEntriesForGameKeys(gameKeys)) {
-    if (!adapter.tcgplayer && !adapter.cardmarket && !adapter.cardkingdom) {
+    if (!adapter.tcgplayer && !adapter.cardmarket && !adapter.cardkingdom && !adapter.manapool) {
       continue;
     }
 
@@ -81,6 +83,8 @@ export async function refreshCardPrices({
             priceEurFoil: cardPrices.priceEurFoil,
             priceCardKingdom: cardPrices.priceCardKingdom,
             priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
+            priceManapool: cardPrices.priceManapool,
+            priceManapoolFoil: cardPrices.priceManapoolFoil,
             rulesVersion: cardPrices.rulesVersion,
             cardmarketProductId: CARDMARKET_PRODUCT_ID,
           },
@@ -128,6 +132,8 @@ export async function refreshCardPrices({
         priceEurFoil: priced[i].priceEurFoil ?? null,
         priceCardKingdom: priced[i].priceCardKingdom ?? null,
         priceCardKingdomFoil: priced[i].priceCardKingdomFoil ?? null,
+        priceManapool: priced[i].priceManapool ?? null,
+        priceManapoolFoil: priced[i].priceManapoolFoil ?? null,
         details: detailsOf(priced[i]),
         rulesVersion: CARD_PRICE_RULES_VERSION,
       }));
@@ -152,6 +158,8 @@ export async function refreshCardPrices({
               priceEurFoil: sql`excluded.price_eur_foil`,
               priceCardKingdom: sql`excluded.price_card_kingdom`,
               priceCardKingdomFoil: sql`excluded.price_card_kingdom_foil`,
+              priceManapool: sql`excluded.price_manapool`,
+              priceManapoolFoil: sql`excluded.price_manapool_foil`,
               details: sql`excluded.details`,
               rulesVersion: sql`excluded.rules_version`,
               updatedAt: new Date(),
@@ -168,6 +176,8 @@ export async function refreshCardPrices({
             priceEurFoil: cardPrices.priceEurFoil,
             priceCardKingdom: cardPrices.priceCardKingdom,
             priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
+            priceManapool: cardPrices.priceManapool,
+            priceManapoolFoil: cardPrices.priceManapoolFoil,
             cardmarketProductId: CARDMARKET_PRODUCT_ID,
           });
         if (dataSectionIsOn("priceHistory")) {

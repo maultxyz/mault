@@ -60,6 +60,7 @@ export function purchaseLinksForProduct(
     tcgplayer: tcgplayerLink(adapter, product, searchName),
     cardmarket: cardmarketLink(adapter, product, searchName),
     cardkingdom: cardKingdomLink(adapter, product, searchName),
+    manapool: product.manapoolUrl ?? undefined,
   };
   return Object.fromEntries(
     Object.entries(links).filter(([, url]) => url != null),
@@ -102,5 +103,6 @@ export function purchaseLinksFor(
     language: card.lang,
     cardKingdomUrl:
       card.cardKingdomPrice?.url ?? card.cardKingdomPriceFoil?.url ?? null,
+    manapoolUrl: card.manapoolUrl ?? null,
   });
 }

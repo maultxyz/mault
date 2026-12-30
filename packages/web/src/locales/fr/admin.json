@@ -1293,6 +1293,10 @@
         "name": "Règles de tri selon la liste de rachat Card Kingdom",
         "description": "Trier les cartes Magic selon la liste et le prix de rachat Card Kingdom. À activer après une synchronisation des prix."
       },
+      "manapoolPrices": {
+        "name": "Prix Mana Pool",
+        "description": "Afficher les prix du marché Mana Pool et les liens sur les cartes Magic."
+      },
       "priceSourceRuleFields": {
         "name": "Champs de prix pour chaque source dans les règles",
         "description": "Trier les cartes selon d'autres prix de chaque source, comme les plus bas et les moyennes."

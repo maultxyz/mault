@@ -113,6 +113,10 @@
         "title": "Prix du marché quotidiens",
         "description": "Les prix TCGplayer, Cardmarket ou Card Kingdom, ajustés selon l'état."
       },
+      "manapoolPrices": {
+        "title": "Prix Mana Pool",
+        "description": "Prix du marché Mana Pool et liens sur les cartes Magic."
+      },
       "collectionStats": {
         "title": "Statistiques de collection",
         "description": "Nombre de cartes, valeur totale et graphiques pour chaque collection."

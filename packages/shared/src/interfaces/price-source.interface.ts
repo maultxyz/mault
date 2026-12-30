@@ -1,4 +1,4 @@
-export type PriceSource = "tcgplayer" | "cardmarket" | "cardkingdom";
+export type PriceSource = "tcgplayer" | "cardmarket" | "cardkingdom" | "manapool";
 
 export interface PriceChangeSinceScan {
   percentLabel: string;
@@ -6,8 +6,8 @@ export interface PriceChangeSinceScan {
 }
 
 export interface PriceSourceFields {
-  price: "price" | "priceEur" | "priceCardKingdom";
-  priceFoil: "priceFoil" | "priceEurFoil" | "priceCardKingdomFoil";
+  price: "price" | "priceEur" | "priceCardKingdom" | "priceManapool";
+  priceFoil: "priceFoil" | "priceEurFoil" | "priceCardKingdomFoil" | "priceManapoolFoil";
   currency: string;
   symbol: string;
 }

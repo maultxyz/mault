@@ -1293,6 +1293,10 @@
         "name": "Card Kingdom buylist sorting rules",
         "description": "Sort Magic cards by Card Kingdom buylist status and price. Turn on after a price sync."
       },
+      "manapoolPrices": {
+        "name": "Mana Pool prices",
+        "description": "Show Mana Pool market prices and links on Magic cards."
+      },
       "priceSourceRuleFields": {
         "name": "Price rule fields for every price source",
         "description": "Sort cards by more prices from each source, like lows and averages."

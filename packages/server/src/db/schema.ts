@@ -3040,6 +3040,19 @@ export const cardKingdomPrices = pgTable(
   ],
 );
 
+export const manapoolPrices = pgTable(
+  "manapool_prices",
+  {
+    manapoolCardId: text("manapool_card_id").primaryKey(),
+    scryfallId: text("scryfall_id"),
+    market: doublePrecision("market"),
+    marketFoil: doublePrecision("market_foil"),
+    url: text("url"),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [index("manapool_prices_scryfall_idx").on(table.scryfallId)],
+);
+
 export const cardPrices = pgTable(
   "card_prices",
   {
@@ -3052,6 +3065,8 @@ export const cardPrices = pgTable(
     priceEurFoil: doublePrecision("price_eur_foil"),
     priceCardKingdom: doublePrecision("price_card_kingdom"),
     priceCardKingdomFoil: doublePrecision("price_card_kingdom_foil"),
+    priceManapool: doublePrecision("price_manapool"),
+    priceManapoolFoil: doublePrecision("price_manapool_foil"),
     details: jsonb("details").$type<CardPriceDetails>(),
     rulesVersion: integer("rules_version"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -3080,6 +3095,8 @@ export const cardPriceHistory = pgTable(
     priceEurFoilCents: integer("price_eur_foil_cents"),
     priceCardKingdomCents: integer("price_card_kingdom_cents"),
     priceCardKingdomFoilCents: integer("price_card_kingdom_foil_cents"),
+    priceManapoolCents: integer("price_manapool_cents"),
+    priceManapoolFoilCents: integer("price_manapool_foil_cents"),
     startsNewPriceBasis: boolean("starts_new_price_basis").default(false).notNull(),
   },
   (table) => [

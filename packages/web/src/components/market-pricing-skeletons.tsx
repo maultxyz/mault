@@ -1,11 +1,11 @@
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CARD_CONDITIONS, PRICE_SOURCES } from "@magic-vault/shared";
+import { CARD_CONDITIONS, ORG_PRICE_SOURCES } from "@magic-vault/shared";
 
 export function PriceSourceToggleSkeleton() {
   return (
     <SkeletonStatus className="flex gap-2">
-      {PRICE_SOURCES.map((source) => (
+      {ORG_PRICE_SOURCES.map((source) => (
         <Skeleton key={source} className="h-14 w-36 rounded-lg" />
       ))}
     </SkeletonStatus>

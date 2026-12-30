@@ -141,6 +141,7 @@ export const PRICE_SOURCE_EXPORT_LABELS: Record<PriceSource, string> = {
   tcgplayer: "TCGplayer",
   cardmarket: "Cardmarket",
   cardkingdom: "Card Kingdom",
+  manapool: "Mana Pool",
 };
 
 export const GENERIC_CSV_PRIMARY_PRICE_COLUMN = "primary-price";

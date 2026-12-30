@@ -1,4 +1,4 @@
-import type { PlayingCard } from "@magic-vault/shared";
+import type { CARD_PRICE_AT_SCAN_KEYS, PlayingCard } from "@magic-vault/shared";
 import type { AnyColumn, SQL } from "drizzle-orm";
 import type {
   CARD_PRICE_COLUMNS,
@@ -6,6 +6,8 @@ import type {
 } from "../constants/card-prices";
 
 export type CardPriceKey = keyof typeof CARD_PRICE_COLUMNS;
+
+export type CardPriceAtScanKey = (typeof CARD_PRICE_AT_SCAN_KEYS)[number];
 
 export type CardPriceDetailKey = (typeof CARD_PRICE_DETAIL_KEYS)[number];
 
@@ -18,6 +20,8 @@ export interface StoredCardPrices {
   priceEurFoil: number | null;
   priceCardKingdom: number | null;
   priceCardKingdomFoil: number | null;
+  priceManapool: number | null;
+  priceManapoolFoil: number | null;
   details: CardPriceDetails | null;
 }
 
@@ -41,7 +45,7 @@ export interface StoredPriceBasis extends Omit<StoredCardPrices, "details"> {
 }
 
 export interface ScannedCardSqlColumns {
-  savedPrices: Record<CardPriceKey, SQL | AnyColumn>;
+  savedPrices: Record<CardPriceAtScanKey, SQL | AnyColumn>;
   cardLang: SQL | AnyColumn;
   language: SQL | AnyColumn;
   isFoil: SQL | AnyColumn;

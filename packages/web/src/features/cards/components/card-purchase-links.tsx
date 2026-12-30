@@ -1,3 +1,4 @@
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import type { CardPurchaseLinksProps } from "@/lib/interfaces/cards";
 import {
   PRICE_SOURCES,
@@ -8,8 +9,9 @@ import { useTranslation } from "react-i18next";
 
 export function CardPurchaseLinks({ card }: CardPurchaseLinksProps) {
   const { t } = useTranslation("cards");
+  const showsManapoolPrices = useFeatureFlag("manapoolPrices");
   const links = PRICE_SOURCES.flatMap((source) => {
-    const url = card.purchaseLinks?.[source];
+    const url = showsManapoolPrices || source !== "manapool" ? card.purchaseLinks?.[source] : undefined;
     return url ? [{ source, url }] : [];
   });
   if (links.length === 0) return null;

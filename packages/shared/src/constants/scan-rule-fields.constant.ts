@@ -14,10 +14,12 @@ export const SCAN_RULE_MATCH_PERCENT_FIELD = "matchPercent";
 export const SCAN_RULE_MARKET_VALUE_USD_FIELD = "marketValueUsd";
 export const SCAN_RULE_MARKET_VALUE_EUR_FIELD = "marketValueEur";
 export const SCAN_RULE_MARKET_VALUE_CARD_KINGDOM_FIELD = "marketValueCardKingdom";
+export const SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD = "marketValueManapool";
 export const SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE = {
   tcgplayer: SCAN_RULE_MARKET_VALUE_USD_FIELD,
   cardmarket: SCAN_RULE_MARKET_VALUE_EUR_FIELD,
   cardkingdom: SCAN_RULE_MARKET_VALUE_CARD_KINGDOM_FIELD,
+  manapool: SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD,
 } as const satisfies Record<PriceSource, ConditionField>;
 export const SCAN_RULE_MARKET_VALUE_FIELDS: ConditionField[] = PRICE_SOURCES.map(
   (source) => SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE[source],
@@ -52,8 +54,10 @@ export const SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELDS: ConditionField[] = [
   SCAN_RULE_CARD_KINGDOM_BUYLIST_PRICE_FIELD,
 ];
 export const SCAN_RULE_CARD_KINGDOM_GAME_KEYS: string[] = ["mtg"];
+export const SCAN_RULE_MANAPOOL_GAME_KEYS: string[] = ["mtg"];
 export const SCAN_RULE_MARKET_VALUE_GAME_KEYS_BY_PRICE_SOURCE: Partial<Record<PriceSource, string[]>> = {
   cardkingdom: SCAN_RULE_CARD_KINGDOM_GAME_KEYS,
+  manapool: SCAN_RULE_MANAPOOL_GAME_KEYS,
 };
 export const SCAN_RULE_PRICE_CURRENCY_BY_FIELD: Readonly<Record<string, string>> = {
   ...Object.fromEntries(
@@ -143,6 +147,7 @@ export const DEFAULT_SCAN_RULE_FIELD_LABELS = {
   marketValueUsd: "TCGplayer market (USD)",
   marketValueEur: "Cardmarket trend (EUR)",
   marketValueCardKingdom: "Card Kingdom price (USD)",
+  marketValueManapool: "Mana Pool market (USD)",
   tcgplayerLowUsd: "TCGplayer low (USD)",
   cardmarketLowEur: "Cardmarket low (EUR)",
   cardmarketAvg7Eur: "Cardmarket 7-day average (EUR)",

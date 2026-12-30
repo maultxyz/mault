@@ -16,6 +16,7 @@ import type {
 import type { CardSearchAdapter } from "../interfaces/card-search";
 import { applyCardKingdomPrices } from "./cardkingdom-prices";
 import { applyCardmarketPrices } from "./cardmarket-prices";
+import { applyManapoolPrices } from "./manapool-prices";
 import { purchaseLinksFor, purchaseLinksForTokenBack } from "./purchase-links";
 import { ADAPTERS_BY_GAME_KEY } from "./resolve";
 import { applyTcgplayerPrices } from "./tcgplayer-prices";
@@ -24,11 +25,14 @@ export async function resolveLiveCardPrices<T extends PlayingCard>(
   adapter: CardSearchAdapter,
   cards: T[],
 ): Promise<T[]> {
-  return applyCardKingdomPrices(
+  return applyManapoolPrices(
     adapter,
-    await applyCardmarketPrices(
+    await applyCardKingdomPrices(
       adapter,
-      await applyTcgplayerPrices(adapter, cards),
+      await applyCardmarketPrices(
+        adapter,
+        await applyTcgplayerPrices(adapter, cards),
+      ),
     ),
   );
 }
@@ -49,6 +53,8 @@ export async function loadStoredCardPrices(
       priceEurFoil: cardPrices.priceEurFoil,
       priceCardKingdom: cardPrices.priceCardKingdom,
       priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
+      priceManapool: cardPrices.priceManapool,
+      priceManapoolFoil: cardPrices.priceManapoolFoil,
       details: cardPrices.details,
     })
     .from(cardPrices)
@@ -179,6 +185,8 @@ export async function loadStoredScanPrices(
       priceEurFoil: cardPrices.priceEurFoil,
       priceCardKingdom: cardPrices.priceCardKingdom,
       priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
+      priceManapool: cardPrices.priceManapool,
+      priceManapoolFoil: cardPrices.priceManapoolFoil,
       details: cardPrices.details,
     })
     .from(cardPrices)

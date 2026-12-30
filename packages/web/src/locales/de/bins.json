@@ -451,6 +451,7 @@
     "marketValueUsd": "TCGplayer-Marktpreis (USD)",
     "marketValueEur": "Cardmarket-Trend (EUR)",
     "marketValueCardKingdom": "Card-Kingdom-Preis (USD)",
+    "marketValueManapool": "Mana-Pool-Marktpreis (USD)",
     "tcgplayerLowUsd": "TCGplayer-Tiefstpreis (USD)",
     "cardmarketLowEur": "Cardmarket-Tiefstpreis (EUR)",
     "cardmarketAvg7Eur": "Cardmarket-7-Tage-Durchschnitt (EUR)",

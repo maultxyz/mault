@@ -10,7 +10,7 @@ const adapters = [
   ["noprices", {}],
 ] as unknown as [string, CardSearchAdapter][];
 
-const none = { tcgplayerCategoryIds: [], cardmarketGameIds: [], hasCardKingdomChanges: false };
+const none = { tcgplayerCategoryIds: [], cardmarketGameIds: [], hasCardKingdomChanges: false, hasManapoolChanges: false };
 
 test("no source changes refresh nothing in full", () => {
   assert.deepEqual(cardPriceRefreshScope(adapters, none), {

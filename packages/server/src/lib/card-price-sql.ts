@@ -29,12 +29,17 @@ import {
 } from "./constants/card-prices";
 import type {
   CardFinishSqlColumns,
+  CardPriceAtScanKey,
   CardPriceKey,
   CardPriceMoveColumns,
   ScannedCardSqlColumns,
 } from "./interfaces/card-prices";
 import type { CatalogJoinScope } from "./interfaces/saved-cards";
 import { pgTextArray } from "./sql-arrays";
+
+function isCardPriceAtScanKey(key: CardPriceKey): key is CardPriceAtScanKey {
+  return (CARD_PRICE_AT_SCAN_KEYS as readonly string[]).includes(key);
+}
 
 function storedCardPriceSelect(cols: ScannedCardSqlColumns, select: SQL): SQL {
   return sql`(
@@ -180,7 +185,7 @@ function priceAtScanSql(
     pricing,
     cols,
     cardPricesAlias,
-    (key) => sql`${cols.savedPrices[key]}`,
+    (key) => (isCardPriceAtScanKey(key) ? sql`${cols.savedPrices[key]}` : sql`NULL::float8`),
     { includesFinishAndStampPrices: false },
   );
 }
@@ -256,7 +261,9 @@ export function joinedCardPricesJsonSql(cardPricesAlias = "cp"): SQL {
       'priceEur', ${cp}.price_eur,
       'priceEurFoil', ${cp}.price_eur_foil,
       'priceCardKingdom', ${cp}.price_card_kingdom,
-      'priceCardKingdomFoil', ${cp}.price_card_kingdom_foil
+      'priceCardKingdomFoil', ${cp}.price_card_kingdom_foil,
+      'priceManapool', ${cp}.price_manapool,
+      'priceManapoolFoil', ${cp}.price_manapool_foil
     ) || COALESCE(${cp}.details, '{}'::jsonb))`;
 }
 

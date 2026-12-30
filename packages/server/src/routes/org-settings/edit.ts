@@ -5,10 +5,10 @@ import {
   DEFAULT_ORG_SETTINGS,
   ORG_SETTINGS_MANAGER_ONLY_KEYS,
   isConditionMultiplier,
-  isPriceSource,
+  isOrgPriceSource,
   toConditionMultipliers,
   toCorrectionAutoCloseSeconds,
-  toPriceSource,
+  toOrgPriceSource,
   type OrgPricing,
 } from "@magic-vault/shared";
 import { Hono } from "hono";
@@ -67,7 +67,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
         400,
       );
     }
-    if ("priceSource" in body && !isPriceSource(body.priceSource)) {
+    if ("priceSource" in body && !isOrgPriceSource(body.priceSource)) {
       return c.json(
         { success: false, message: "Invalid price source." },
         400,
@@ -201,7 +201,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
             ? body.correctionAutoCloseSeconds
             : existing?.correctionAutoCloseSeconds,
         ),
-        priceSource: toPriceSource(
+        priceSource: toOrgPriceSource(
           "priceSource" in body ? body.priceSource : existing?.priceSource,
         ),
         conditionMultipliers: toConditionMultipliers(
@@ -218,7 +218,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           existing?.discordNotifyOnScan ?? DEFAULT_ORG_SETTINGS.discordNotifyOnScan,
         discordScanUseThreads:
           existing?.discordScanUseThreads ?? DEFAULT_ORG_SETTINGS.discordScanUseThreads,
-        priceSource: toPriceSource(existing?.priceSource),
+        priceSource: toOrgPriceSource(existing?.priceSource),
         conditionMultipliers: toConditionMultipliers(existing?.conditionMultipliers),
       };
       const changesManagerOnlySetting = ORG_SETTINGS_MANAGER_ONLY_KEYS.some(
