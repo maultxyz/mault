@@ -93,6 +93,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       # The Pi version is the app version from packages/server/package.json
       # (the Release workflow bumps it), never bumped here: the API compares

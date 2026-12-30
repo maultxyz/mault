@@ -9,8 +9,27 @@ on:
   # it only deploys when something changed since the last release tag (or with
   # force). A dispatch with environment "development" redeploys the dev
   # instance by hand from any branch (a dev Firmware Release does this).
+  #
+  # A push that touches none of these paths starts no run at all. Keep the
+  # list in step with the patterns in the plan job's change detection.
   push:
     branches: [master]
+    paths:
+      - "packages/web/**"
+      - "packages/shared/**"
+      - "packages/server/**"
+      - "packages/api-docs/**"
+      - "packages/bot/**"
+      - "packages/shortener/**"
+      - "drizzle/**"
+      - "Dockerfile.web"
+      - "Dockerfile.server"
+      - "Dockerfile.api-docs"
+      - "Dockerfile.bot"
+      - "Dockerfile.shortener"
+      - "nginx.conf"
+      - "docker/web-env.sh"
+      - "docker/api-docs-nginx.conf"
   workflow_dispatch:
     inputs:
       environment:
@@ -107,6 +126,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
           ref: ${{ inputs.rollback_tag || github.ref }}
 
       # A rollback deploys a release tag's code under that tag's version. The
@@ -504,6 +524,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - name: Download release overlay
         uses: actions/download-artifact@v4
@@ -564,11 +585,14 @@ jobs:
       url: ${{ vars.APP_URL }}
     env:
       VERSION: ${{ needs.plan.outputs.version }}
+    outputs:
+      announced: ${{ steps.announce.outcome == 'success' }}
     steps:
       # Shows an in-app banner while the deploy runs. Non-fatal: a failure
       # here must never block the deploy itself. The announcement expires on
       # its own (durationMinutes) if the notify stage never removes it.
       - name: Announce deploy
+        id: announce
         if: needs.plan.outputs.web_server == 'true' && needs.plan.outputs.coolify == 'true'
         continue-on-error: true
         env:
@@ -749,8 +773,10 @@ jobs:
     env:
       FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
     steps:
+      # Only when the announce call worked: otherwise there is no banner, and
+      # the same refused key would make every retry below fail too.
       - name: Remove deploy announcement
-        if: needs.plan.outputs.should_deploy == 'true' && needs.plan.outputs.web_server == 'true' && needs.plan.outputs.coolify == 'true'
+        if: needs.deploy-apps.outputs.announced == 'true'
         continue-on-error: true
         env:
           API_URL: ${{ secrets.MAULT_API_URL }}
