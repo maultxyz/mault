@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { recordPublicRouteUsage } from "../../lib/api-usage";
+import { UNCACHED_PUBLIC_ROUTE_CACHE_CONTROL } from "../../lib/constants/http-caching";
 import { usageEndpointOf } from "../../lib/public-api/usage-endpoint";
 import type { AppEnv } from "../../middleware/auth";
 import { publicCardShareLinkRoute } from "./card-share-link";
@@ -25,6 +26,9 @@ import { webhookStripeRoute } from "./webhook-stripe";
 const router = new Hono<AppEnv>()
   .use("*", async (c, next) => {
     await next();
+    if (!c.res.headers.has("Cache-Control")) {
+      c.res.headers.set("Cache-Control", UNCACHED_PUBLIC_ROUTE_CACHE_CONTROL);
+    }
     recordPublicRouteUsage(
       usageEndpointOf(c.req.method, c.req.path),
       c.res.status === 429,

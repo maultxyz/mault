@@ -3,12 +3,16 @@ import { pageRequestParams } from "@/lib/api/page-request";
 import {
   FULFILMENT_ORDER_ASSIGNED_TO_ME,
   FULFILMENT_ORDER_ASSIGNEE_PARAM,
+  SORTER_STATUS_FALLBACK_REFETCH_MS,
   EmployeeTitleInput,
   EmployeeTitlesResponse,
+  type MarkedReadyToListBatch,
+  type MarkReadyToListRequest,
+  type ReadyToListBatch,
+  type UndoReadyToListRequest,
 } from "@magic-vault/shared";
 import { announceQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import {
-  FLEET_REFETCH_MS,
   INTAKE_LOT_CARDS_PAGE_SIZE,
 } from "@/lib/constants/business";
 import type { SalesReportFilters } from "@/lib/interfaces/business";
@@ -937,7 +941,7 @@ export const fleetQueryOptions = (orgId: string | undefined) =>
     queryFn: () =>
       apiGet<Result<FleetHealth>>("/api/business/fleet").then(unwrap),
     enabled: !!orgId,
-    refetchInterval: FLEET_REFETCH_MS,
+    refetchInterval: SORTER_STATUS_FALLBACK_REFETCH_MS,
   });
 
 export const priceLabelCardsQueryOptions = (
@@ -1025,3 +1029,15 @@ export const inventoryMarginQueryOptions = (orgId: string | undefined, enabled: 
       apiGet<Result<InventoryMargin>>("/api/business/inventory/margin").then(unwrap),
     enabled: !!orgId && enabled,
   });
+
+export async function markReadyToList(request: MarkReadyToListRequest): Promise<MarkedReadyToListBatch> {
+  const batch = unwrap(await apiPost<Result<MarkedReadyToListBatch>>("/api/business/ready-to-list", request));
+  if (!batch) throw new Error("Failed to change which cards are ready to list.");
+  return batch;
+}
+
+export async function undoReadyToList(request: UndoReadyToListRequest): Promise<ReadyToListBatch> {
+  const batch = unwrap(await apiPost<Result<ReadyToListBatch>>("/api/business/ready-to-list/undo", request));
+  if (!batch) throw new Error("Failed to change which cards are ready to list.");
+  return batch;
+}

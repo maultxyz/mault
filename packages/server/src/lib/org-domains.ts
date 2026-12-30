@@ -21,7 +21,7 @@ import {
 } from "@magic-vault/shared";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type { Context } from "hono";
-import { db, type Transaction } from "../db";
+import { db, singleStatementDb, type Transaction } from "../db";
 import { authProvider } from "../auth";
 import { orgCustomDomains, orgProfiles, orgSettings, shopCatalogs } from "../db/schema";
 import {
@@ -86,7 +86,7 @@ export function orgSubdomainHostnameOf(
 }
 
 export async function isOrgSubdomainUsedByOtherOrg(orgId: string, subdomain: string): Promise<boolean> {
-  const [row] = await db
+  const [row] = await singleStatementDb
     .select({ id: orgSettings.id })
     .from(orgSettings)
     .where(and(eq(orgSettings.subdomain, subdomain), ne(orgSettings.orgId, orgId)))

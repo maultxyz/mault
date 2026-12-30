@@ -16,6 +16,7 @@ export function toGameFormValues(game?: Game | null): GameFormValues {
       cardThickness: null,
       isActive: true,
       fieldDefinitions: [],
+      deprecatedDefaultFields: [],
     };
   }
   return {
@@ -34,6 +35,7 @@ export function toGameFormValues(game?: Game | null): GameFormValues {
       isDeprecated: f.isDeprecated ?? false,
       originalField: f.field,
     })),
+    deprecatedDefaultFields: game.deprecatedDefaultFields ?? [],
   };
 }
 
@@ -83,5 +85,6 @@ export function toGameInput(values: GameFormValues): GameInput {
     cardThickness: values.cardThickness,
     isActive: values.isActive,
     fieldDefinitions: toFieldDefinitions(values.fieldDefinitions),
+    deprecatedDefaultFields: values.deprecatedDefaultFields,
   };
 }

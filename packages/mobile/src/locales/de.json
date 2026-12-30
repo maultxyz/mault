@@ -29,7 +29,8 @@
     "cancel": "Abbrechen",
     "decreaseBy": "Um {{step}} verringern",
     "increaseBy": "Um {{step}} erhöhen",
-    "changesSaved": "Änderungen gespeichert"
+    "changesSaved": "Änderungen gespeichert",
+    "loadingResults": "Ergebnisse werden geladen"
   },
   "tabs": {
     "search": "Suche",
@@ -49,7 +50,8 @@
   "topBar": {
     "openMenu": "Menü öffnen",
     "switchOrganization": "Organisation wechseln",
-    "switchOrganizationFrom": "{{name}}, Organisation wechseln"
+    "switchOrganizationFrom": "{{name}}, Organisation wechseln",
+    "intake": "Wareneingang"
   },
   "auth": {
     "tagline": "Scanne, sortiere und verwalte deine Karten vom Handy aus.",
@@ -913,7 +915,8 @@
     },
     "pausedForPower": "Der Sortierer ist beim Start des WLANs wegen Spannungseinbrüchen immer wieder neu gestartet. Daher ist WLAN pausiert, USB und Bluetooth funktionieren weiter. Nutze ein stärkeres Netzteil oder versorge die Servos separat, trenne den Sortierer dann kurz vom Strom oder speichere das WLAN erneut, um es noch einmal zu versuchen.",
     "needsFirmwareShort": "WLAN braucht eine neuere Sortierer-Firmware. Aktualisiere sie in der Web-App über USB.",
-    "forgetDescription": "Der Sortierer vergisst dieses Netzwerk und verbindet sich nicht mehr mit dem Server."
+    "forgetDescription": "Der Sortierer vergisst dieses Netzwerk und verbindet sich nicht mehr mit dem Server.",
+    "setupLocked": "Über Bluetooth lässt sich das WLAN nur in den ersten 10 Minuten nach dem Start ändern. Starte den Sortierer neu oder verbinde ihn per USB."
   },
   "sorter": {
     "rename": {
@@ -1083,6 +1086,33 @@
       "confirm": "Neu verkabelt, wechseln",
       "done": "Zur Standardanordnung gewechselt",
       "failed": "Die Anordnung konnte nicht gewechselt werden"
+    },
+    "wifiUpdate": {
+      "title": "Firmware {{latest}} ist verfügbar",
+      "description": "Der Sortierer lädt sie über WLAN und startet neu, sobald er frei ist.",
+      "action": "Über WLAN aktualisieren",
+      "errors": {
+        "ota_busy": "Ein Update wird bereits heruntergeladen.",
+        "ota_url": "Der Sortierer lädt Updates nur von seinem eigenen Server. Richte das WLAN neu ein.",
+        "ota_unavailable": "Der Sortierer ist nicht im WLAN oder hat zu wenig Speicher. Versuche es gleich noch einmal.",
+        "unknown": "Der Sortierer hat das Update nicht angenommen. Versuche es erneut oder aktualisiere per USB."
+      },
+      "downloading": "Update wird heruntergeladen: {{progress}} %. Lass den Sortierer eingeschaltet.",
+      "ready": "Update heruntergeladen. Der Sortierer startet damit neu, sobald er frei ist.",
+      "rolledBack": "Die neue Firmware startete nicht sauber, daher nutzt der Sortierer wieder die vorherige Version.",
+      "failed": "Das Update wurde nicht abgeschlossen ({{error}}). Der Sortierer behält seine aktuelle Firmware."
+    },
+    "health": {
+      "title": "Zustand des Sortierers",
+      "servoRetries": "Wiederholte Servobewegungen",
+      "servoDropped": "Fehlgeschlagene Servobewegungen",
+      "abnormalResets": "Absturz-Neustarts in Folge",
+      "cloudDropped": "Verlorene WLAN-Antworten",
+      "freeMemory": "Freier Speicher",
+      "kilobytes": "{{value}} KB",
+      "safeBootWarning": "Der Sortierer ist mehrmals hintereinander neu gestartet und läuft daher ohne Servos und WLAN. Prüfe das Netzteil.",
+      "servoWarning": "Einige Servobewegungen sind fehlgeschlagen. Prüfe Verkabelung und Stromversorgung des Servotreibers.",
+      "cloudWarning": "Einige WLAN-Antworten gingen verloren. Stelle den Sortierer näher an den Router."
     }
   },
   "retractCard": {
@@ -1551,8 +1581,8 @@
       "start": "Wareneingang starten",
       "openBuy": "Wareneingang öffnen",
       "cancelFailed": "Wareneingang konnte nicht abgebrochen werden",
-      "chipTitle_one": "{{name}} · {{count}} Karte",
-      "chipTitle_other": "{{name}} · {{count}} Karten",
+      "chipTitle_one": "Wareneingang: {{name}} · {{count}} Karte",
+      "chipTitle_other": "Wareneingang: {{name}} · {{count}} Karten",
       "chipCash": "Bar {{amount}}",
       "chipCredit": "Guthaben {{amount}}",
       "chipMarket": "Markt {{amount}}",
@@ -1667,7 +1697,8 @@
         "medium": "Solides Tempo",
         "slow": "Langsam und gründlich",
         "unknown": "Noch nicht genug Scans"
-      }
+      },
+      "close": "Rückblick schließen"
     },
     "cameraTuning": {
       "title": "Zoom und Fokus",
@@ -2153,6 +2184,14 @@
     "scanRuleFields": {
       "cardKingdomBuylist": "Auf der Card-Kingdom-Ankaufsliste",
       "cardKingdomBuylistPrice": "Card-Kingdom-Ankaufspreis (USD)",
+      "marketValueCardKingdom": "Card-Kingdom-Preis (USD)",
+      "marketValueUsd": "TCGplayer-Marktpreis (USD)",
+      "marketValueEur": "Cardmarket-Trend (EUR)",
+      "tcgplayerLowUsd": "TCGplayer-Tiefstpreis (USD)",
+      "cardmarketLowEur": "Cardmarket-Tiefstpreis (EUR)",
+      "cardmarketAvg7Eur": "Cardmarket-7-Tage-Durchschnitt (EUR)",
+      "cardmarketAvg30Eur": "Cardmarket-30-Tage-Durchschnitt (EUR)",
+      "cardKingdomStock": "Card-Kingdom-Bestand",
       "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
       "missingFromSet": "Fehlt im eigenen Set",
       "missingFromPlayset": "Fehlt im eigenen Playset",
@@ -2882,6 +2921,10 @@
       "paddleCloseDelay": {
         "label": "Paddel-Schließverzögerung (ms)",
         "description": "Wartezeit nach dem Schieber, bis sich das Paddel schließt. Erhöhen, wenn Karten nicht frei sind."
+      },
+      "cardSettleDelay": {
+        "label": "Karten-Ruhezeit (ms)",
+        "description": "Wie lange eine gelandete Karte ruht, bevor sie sortiert wird. Niedriger sortiert schneller."
       }
     },
     "pushTestLabel": "Schiebe-Timing testen",
@@ -3041,7 +3084,12 @@
       "overlappingRoutesConfirmDescription": "Karten können zusammenstoßen, klemmen, beschädigt werden oder im falschen Fach landen. Teste mit Karten, bei denen Schäden egal sind, und bleib beim Sortierer.",
       "overlappingRoutesConfirm": "Einschalten",
       "overlappingRoutesDescription": "Sortiert mehrere Karten gleichzeitig. Erfordert „Nächste Karte während des Sortierens scannen“. Ausschalten, wenn Karten klemmen.",
-      "firmwareNote": "Firmware-Updates brauchen die Desktop-App, da sie über USB geflasht werden."
+      "firmwareNote": "Firmware-Updates brauchen die Desktop-App, da sie über USB geflasht werden.",
+      "commLogTitle": "Kommunikationsprotokoll",
+      "commLogDescription": "Die letzten Nachrichten zwischen dieser App und dem Sortierer, die neueste zuerst.",
+      "commLogCopy": "Kommunikationsprotokoll kopieren",
+      "commLogCopied": "Kommunikationsprotokoll kopiert",
+      "commLogCopyFailed": "Kommunikationsprotokoll konnte nicht kopiert werden"
     },
     "ir": {
       "label": "IR-Sensoren",
@@ -3202,7 +3250,8 @@
         "pauseDuration": "Pause (ms)",
         "settleDuration": "Verzögerung letzte Erkennung (ms)",
         "reverseSpeed": "Rücklaufgeschwindigkeit",
-        "reverseDuration": "Rücklaufzeit (ms)"
+        "reverseDuration": "Rücklaufzeit (ms)",
+        "cardSettleDelay": "Karten-Ruhezeit (ms)"
       },
       "toasts": {
         "adopted": "Kalibrierung des Sortierers in der App gespeichert",
@@ -3406,7 +3455,8 @@
       "revertTitle": "Diese Werte wiederherstellen?",
       "revertDescription": "{{part}} wird auf den Stand vom {{date}} zurückgesetzt. Ein verbundener Sortierer wird sofort aktualisiert.",
       "reverted": "Kalibrierung wiederhergestellt",
-      "revertFailed": "Diese Werte konnten nicht wiederhergestellt werden"
+      "revertFailed": "Diese Werte konnten nicht wiederhergestellt werden",
+      "cardSettleDelay": "Karten-Ruhezeit"
     },
     "linkedPi": {
       "heading": "Raspberry-Pi-Kamera",
@@ -3503,11 +3553,13 @@
         "picked": "{{name}} aus {{location}}, Platz {{position}} herausgesucht",
         "failed": "Scannen fehlgeschlagen. Versuche es erneut.",
         "title": "Zum Abhaken scannen",
-        "hint": "Halte eine Karte in den Rahmen und tippe auf den Auslöser.",
+        "hint": "Halte eine Karte ins Bild. Sie wird automatisch gescannt.",
         "done": "Fertig",
         "remaining": "Noch {{count}} herauszusuchen",
         "loadingModels": "Scanner wird vorbereitet",
-        "alreadyPicked": "Alle Exemplare von {{name}} auf deiner Pickliste sind bereits herausgesucht."
+        "alreadyPicked": "Alle Exemplare von {{name}} auf deiner Pickliste sind bereits herausgesucht.",
+        "undo": "Rückgängig",
+        "scanAgain": "Erneut scannen"
       },
       "finishFailed": "Die herausgesuchten Karten konnten nicht entfernt werden. Versuche es erneut.",
       "finishCount_one": "{{count}} herausgesuchte Karte aus ihrem Lagerort entfernen",
@@ -3536,7 +3588,7 @@
         "verified": "{{name}} geprüft, Platz {{position}}",
         "alreadyVerified": "Alle Exemplare von {{name}} an diesem Lagerort sind bereits geprüft.",
         "notInLocation": "{{name}} ist nicht an diesem Lagerort gelagert.",
-        "hint": "Halte eine Karte von diesem Lagerort in den Rahmen und tippe auf den Auslöser.",
+        "hint": "Halte eine Karte von diesem Lagerort ins Bild. Sie wird automatisch gescannt.",
         "title": "Karten prüfen",
         "remaining": "Noch {{count}} zu prüfen"
       },
@@ -6590,6 +6642,11 @@
           "thicknessPositive": "Gib eine Zahl größer als 0 ein"
         }
       },
+      "defaultFields": {
+        "heading": "Standardfelder",
+        "description": "Eingebaute Regelfelder jedes Spiels; veraltete fehlen in neuen Regeln.",
+        "switchDescription": "Veraltet: in neuen Regeln ausblenden"
+      },
       "fields": {
         "heading": "Felder",
         "description": "Lege fest, welche Felder Fach-Regeln, Sortierung und Benachrichtigungen für dieses Spiel nutzen können.",
@@ -7173,7 +7230,7 @@
       "getEmptyScan": "Scanne oder suche, um die Karten hinzuzufügen, die du bekommst.",
       "scanAddedGiven": "{{name}} zu den Karten hinzugefügt, die du gibst",
       "scanNotOwned": "Du hast keine weiteren Exemplare von {{name}} zum Geben",
-      "scanGiveHint": "Halte eine Karte, die du gibst, in den Rahmen und scanne sie.",
+      "scanGiveHint": "Halte eine Karte, die du gibst, ins Bild. Sie wird automatisch gescannt.",
       "scanUnsure": "Dieser Treffer ist unsicher. Prüfe die Druckversion.",
       "scanUndo": "Rückgängig",
       "chooseCopyTitle": "Welches Exemplar gibst du?",
@@ -7230,7 +7287,7 @@
       "scanAdded": "{{name}} zu den Karten hinzugefügt, die du bekommst",
       "scannedCount_one": "{{count}} gescannt",
       "scannedCount_other": "{{count}} gescannt",
-      "scanHint": "Halte eine Karte, die du bekommst, in den Rahmen und tippe auf den Auslöser.",
+      "scanHint": "Halte eine Karte, die du bekommst, ins Bild. Sie wird automatisch gescannt.",
       "reviewTitle": "Tausch vor Ort mit {{name}}",
       "recordedOn": "Vor Ort erfasst am {{date}}",
       "youGave_one": "Du hast {{count}} Karte gegeben",
@@ -7448,8 +7505,7 @@
     "noCollectionCards": "Keine Karten gefunden",
     "collectionCardsLoadFailed": "Die Karten dieser Sammlung konnten nicht geladen werden",
     "scanCollectionLabel": "Karten abgleichen mit",
-    "scanHint": "Halte eine deiner Karten in den Rahmen und tippe auf den Auslöser.",
-    "scanButton": "Karte scannen",
+    "scanHint": "Halte eine deiner Karten ins Bild. Sie wird automatisch gescannt.",
     "scanNoMatch": "Karte nicht erkannt. Versuch es noch einmal.",
     "scanFailed": "Scannen fehlgeschlagen. Versuch es noch einmal.",
     "sendTitle": "Angebot senden",
@@ -7459,7 +7515,8 @@
       "description_other": "Du möchtest {{count}} Karten von {{source}}. Angebote mit Karten oder Bargeld werden eher angenommen.",
       "confirm": "Trotzdem senden",
       "cancel": "Etwas hinzufügen"
-    }
+    },
+    "scanAgain": "Erneut scannen"
   },
   "widgets": {
     "collectionValueTitle": "Sammlungswert",
@@ -7712,6 +7769,11 @@
       "weeks_one": "vor {{count}} Woche",
       "weeks_other": "vor {{count}} Wochen",
       "date": "am {{date}}"
+    },
+    "splitView": {
+      "nothingSelectedTitle": "Nichts ausgewählt",
+      "chooseCollection": "Wähle eine Sammlung, um ihre Karten zu sehen.",
+      "chooseStorageLocation": "Wähle einen Lagerort, um seine Karten zu sehen."
     }
   },
   "business": {
@@ -8112,7 +8174,6 @@
       },
       "overrideLabel": "Anderen Gesamtbetrag verwenden",
       "overrideAmount": "Gesamtbetrag bar",
-      "costBasisNote": "Erfasster Einkaufspreis: {{amount}}",
       "transfer": "Karten in den Bestand verschieben",
       "contact": "Kontakt",
       "notesTitle": "Notizen",
@@ -8182,7 +8243,11 @@
       },
       "reference": "Referenz",
       "noCardsLeft": "Keine dieser Karten ist noch im Bestand.",
-      "addCollection": "Neue Sammlung"
+      "addCollection": "Neue Sammlung",
+      "inProgress": {
+        "title": "Wareneingang läuft: {{name}}",
+        "description": "Jede Karte, die du in {{collection}} scannst, landet in diesem Wareneingang."
+      }
     },
     "transfer": {
       "title": "Karten des Wareneingangs verschieben",
@@ -8268,7 +8333,7 @@
       },
       "scan": {
         "title": "Scannen zum Picken",
-        "hint": "Halte eine Karte aus dem Pick in den Rahmen und tippe auf den Auslöser.",
+        "hint": "Halte eine Karte aus dem Pick ins Bild. Sie wird automatisch gescannt.",
         "remaining_one": "Noch {{count}} zu picken",
         "remaining_other": "Noch {{count}} zu picken",
         "picked": "{{name}} aus {{spot}} gepickt",
@@ -8686,7 +8751,15 @@
         "move": "In den Bestand",
         "moveHint": "Öffnet das Verschieben für diesen Wareneingang"
       },
-      "contactAndNotes": "Kontakt und Notizen"
+      "contactAndNotes": "Kontakt und Notizen",
+      "scanPileTitle": "Karten bereits im Stapel",
+      "scanPileMessage_one": "Dein Stapel enthält {{count}} Karte. Für diesen Wareneingang verwenden oder zuerst in einer Sammlung speichern?",
+      "scanPileMessage_other": "Dein Stapel enthält {{count}} Karten. Für diesen Wareneingang verwenden oder zuerst in einer Sammlung speichern?",
+      "scanPileUse": "Für diesen Wareneingang verwenden",
+      "scanPileSave": "In einer Sammlung speichern",
+      "scanPileLeft_one": "{{count}} Karte bleibt im Stapel, weil diese Sammlung sie nicht aufnehmen kann.",
+      "scanPileLeft_other": "{{count}} Karten bleiben im Stapel, weil diese Sammlung sie nicht aufnehmen kann.",
+      "totalPaidCreditHint": "Barbetrag vor dem Bonus. Das gesamte Guthaben wird zum Einkaufspreis der Karten."
     },
     "sales": {
       "fromBuy": "Aus {{name}}",
@@ -9537,11 +9610,6 @@
         "heading": "Nach Sammlung"
       },
       "partialLoadFailed": "Zu sendende Preise und Marktplatz-Aktivitäten konnten nicht geladen werden.",
-      "nextStep": {
-        "title": "Wähle aus, was verkauft wird",
-        "description": "Füge Karten in einer Sammlung die Markierung Bereit zum Einstellen hinzu, um sie anzubieten.",
-        "action": "{{collection}} öffnen"
-      },
       "empty": {
         "title": "Nichts auf Lager zum Einstellen",
         "description": "Kaufe Karten an oder scanne sie in eine Sammlung, um sie anzubieten.",
@@ -9672,6 +9740,43 @@
         "clearFilters": "Filter zurücksetzen"
       },
       "open": "Alle angebotenen Karten ansehen"
+    },
+    "splitView": {
+      "intake": {
+        "emptyTitle": "Kein Wareneingang ausgewählt"
+      },
+      "pick": {
+        "emptyTitle": "Kein Pick ausgewählt"
+      },
+      "emptyDescription": "Wähle einen Eintrag aus der Liste, um ihn hier zu sehen."
+    },
+    "pricingReadyToList": {
+      "title_one": "{{formattedCount}} Karte ist nicht zum Einstellen markiert",
+      "title_other": "{{formattedCount}} Karten sind nicht zum Einstellen markiert",
+      "description": "Nur markierte Karten werden angeboten. Karten auswählen, dann Aktionen, Bereit zum Einstellen.",
+      "action": "Karten auswählen"
+    },
+    "readyToList": {
+      "markAll": "Alle als bereit markieren",
+      "markAllIn": "Alle als bereit markieren: {{name}}",
+      "description": "Nur markierte Karten werden angeboten. Markiere alle oder wähle einzelne aus.",
+      "intakeDescription": "Markiert die Karten dieses Ankaufs als Bereit zum Einstellen.",
+      "marked_one": "{{formattedCount}} Karte als bereit markiert.",
+      "marked_other": "{{formattedCount}} Karten als bereit markiert.",
+      "skippedForReview_one": "{{formattedCount}} Karte muss zuerst geprüft werden.",
+      "skippedForReview_other": "{{formattedCount}} Karten müssen zuerst geprüft werden.",
+      "nothingMarked": "Keine neuen Karten zum Markieren.",
+      "undo": "Rückgängig",
+      "undone_one": "{{formattedCount}} Karte ist nicht mehr markiert.",
+      "undone_other": "{{formattedCount}} Karten sind nicht mehr markiert.",
+      "markFailed": "Es konnten nicht alle Karten markiert werden.",
+      "undoFailed": "Die Markierung konnte nicht vollständig rückgängig gemacht werden.",
+      "howAutomatic": "Mault stellt deine als bereit markierten Karten für dich ein.",
+      "manapool": {
+        "action": "Bereite Karten einstellen",
+        "title": "Alle bereiten Karten auf Mana Pool einstellen?",
+        "description": "Alle als bereit markierten Magic-Karten werden zu deinen Verkaufspreisen angeboten."
+      }
     }
   },
   "machines": {
@@ -10623,7 +10728,6 @@
     "cancel": "Abbrechen"
   },
   "quickAdd": {
-    "button": "Schnell hinzufügen",
     "title": "Karten schnell hinzufügen",
     "description": "Gib eine Karte ein und tippe auf die Eingabetaste, um sie hinzuzufügen.",
     "searchLabel": "Hinzuzufügende Karte",

@@ -396,7 +396,6 @@
     "acceptTitle": "Finish this intake",
     "acceptDescription_one": "Add {{count}} card from {{name}} to your stock. Its offer becomes its cost.",
     "acceptDescription_other": "Add {{count}} cards from {{name}} to your stock. Their offers become their costs.",
-    "costBasisNote": "Cost recorded: {{amount}}",
     "accepted": "Intake finished",
     "acceptProgress": {
       "finishedTitle": "Intake finished",
@@ -470,7 +469,8 @@
       "printReceipt": "Print a receipt",
       "destination": "The cards stay in {{collection}}.",
       "destinationWithLocation": "The cards stay in {{collection}} and move into {{location}}.",
-      "legacyMoveNote": "You can move them into your stock next."
+      "legacyMoveNote": "You can move them into your stock next.",
+      "totalPaidCreditHint": "Cash amount before the bonus. The store credit total becomes the cards' cost."
     },
     "performance": {
       "heading": "Performance",
@@ -580,7 +580,16 @@
         "collectionDeleted": "Collection deleted"
       }
     },
-    "addCollection": "New collection"
+    "addCollection": "New collection",
+    "scanPile": {
+      "title": "Cards already in your pile",
+      "message_one": "Your pile has {{count}} card. Use it for this intake, or save it to a collection first?",
+      "message_other": "Your pile has {{count}} cards. Use them for this intake, or save them to a collection first?",
+      "use": "Use for this intake",
+      "save": "Save to a collection",
+      "left_one": "{{count}} card stayed in the pile because this collection can't hold it.",
+      "left_other": "{{count}} cards stayed in the pile because this collection can't hold them."
+    }
   },
   "receipt": {
     "title": "Purchase receipt",
@@ -660,7 +669,7 @@
     "scanToPick": {
       "open": "Scan to pick",
       "close": "Hide camera",
-      "hint": "Hold a card from the pick in the frame and tap Scan card.",
+      "hint": "Hold a card from the pick in view. It scans by itself.",
       "picked": "Picked {{name}} from {{spot}}",
       "alreadyPicked": "Every copy of {{name}} on this pick is already picked.",
       "notOnPick": "{{name}} isn't left on this pick."
@@ -1840,12 +1849,13 @@
     "cardCount_one": "{{count}} card",
     "cardCount_other": "{{count}} cards",
     "offer": "Offer {{amount}}",
-    "chipTitle_one": "{{name}} · {{count}} card",
-    "chipTitle_other": "{{name}} · {{count}} cards",
+    "chipTitle_one": "Intake: {{name}} · {{count}} card",
+    "chipTitle_other": "Intake: {{name}} · {{count}} cards",
     "chipCash": "Cash {{amount}}",
     "chipCredit": "Credit {{amount}}",
     "chipMarket": "Market {{amount}}",
-    "chipOpen": "Show the running intake"
+    "chipOpen": "Show the running intake",
+    "topBar": "Intake"
   },
   "pricingRules": {
     "heading": "Pricing rules",
@@ -2131,6 +2141,13 @@
       "buying": "Buying",
       "updates": "Price updates",
       "changes": "Price changes"
+    },
+    "readyToList": {
+      "title_one": "{{formattedCount}} card isn't marked ready to list",
+      "title_other": "{{formattedCount}} cards aren't marked ready to list",
+      "description": "Only marked cards go on sale. Select cards, then choose Sell and Ready to list.",
+      "phoneDescription": "Only marked cards go on sale. Open a card and add the Ready to list tag.",
+      "action": "Choose cards"
     }
   },
   "manapool": {
@@ -2496,11 +2513,6 @@
       "heading": "To take down"
     },
     "partialLoadFailed": "Couldn't load prices to send and marketplace activity.",
-    "nextStep": {
-      "title": "Choose what goes on sale",
-      "description": "Add the Ready to list tag to cards in a collection to offer them.",
-      "action": "Open {{collection}}"
-    },
     "empty": {
       "title": "Nothing in stock to list",
       "description": "Buy cards in or scan them into a collection to put them on sale.",
@@ -2579,5 +2591,27 @@
     "confirmFailed": "Couldn't mark these prices as sent.",
     "hint": "Export a price file to update {{marketplace}}.",
     "pricingToolHint": "Update {{marketplace}} with the Mault Pricing Tool, or export a price file."
+  },
+  "readyToList": {
+    "markAll": "Mark all ready",
+    "markAllIn": "Mark all ready: {{name}}",
+    "description": "Only marked cards go on sale. Mark them all, or choose which ones.",
+    "marked_one": "{{formattedCount}} card marked ready to list.",
+    "marked_other": "{{formattedCount}} cards marked ready to list.",
+    "skippedForReview_one": "{{formattedCount}} card needs review first.",
+    "skippedForReview_other": "{{formattedCount}} cards need review first.",
+    "nothingMarked": "No new cards to mark.",
+    "undo": "Undo",
+    "undone_one": "{{formattedCount}} card is no longer marked.",
+    "undone_other": "{{formattedCount}} cards are no longer marked.",
+    "markFailed": "Couldn't mark every card ready.",
+    "undoFailed": "Couldn't undo marking every card.",
+    "howAutomatic": "Mault lists your Ready to list cards for you.",
+    "manapool": {
+      "action": "List ready cards",
+      "title": "List every ready card on Mana Pool?",
+      "description": "All Magic cards marked Ready to list go on sale at your sell prices.",
+      "cancel": "Cancel"
+    }
   }
 }

@@ -6,7 +6,7 @@ import {
   type PriceWarningSummary,
 } from "@magic-vault/shared";
 import { eq, sql, type SQL } from "drizzle-orm";
-import { db, type Transaction } from "../db";
+import { backgroundWorkDb, type db, type Transaction } from "../db";
 import { cardPriceWatches } from "../db/schema";
 import { loadCardSellPrices, loadSellPriceConfig } from "./card-pricing";
 import {
@@ -133,8 +133,8 @@ export async function checkOrgPriceWatches(runner: Runner, check: PriceWatchChec
 
 export function applyPriceWarningSettingsInBackground(check: PriceWatchCheck): void {
   const work = check.settings.isEnabled
-    ? checkOrgPriceWatches(db, check)
-    : db.delete(cardPriceWatches).where(eq(cardPriceWatches.orgId, check.orgId));
+    ? checkOrgPriceWatches(backgroundWorkDb, check)
+    : backgroundWorkDb.delete(cardPriceWatches).where(eq(cardPriceWatches.orgId, check.orgId));
   void Promise.resolve(work).catch((error: unknown) =>
     console.error("[price-warnings] Applying settings failed for org", check.orgId, error),
   );
@@ -256,13 +256,13 @@ export async function markPriceWarningsReviewed(
 
 export async function checkOrgPriceWarningsAfterPriceSync(orgId: string): Promise<number> {
   if (!isFeatureEnabled("priceWarnings", { orgId, isStaff: false })) return 0;
-  const check = await db.transaction(async (tx) => {
+  const check = await backgroundWorkDb.transaction(async (tx) => {
     if (!(await orgHasFeature(tx, orgId, "businessTools"))) return null;
     const settings = (await loadSellPriceConfig(tx, orgId)).priceWarnings;
     return settings.isEnabled ? { orgId, settings, pricing: await loadOrgPricing(tx, orgId) } : null;
   });
   if (!check) return 0;
-  const newWarningCount = await checkOrgPriceWatches(db, check);
+  const newWarningCount = await checkOrgPriceWatches(backgroundWorkDb, check);
   if (newWarningCount > 0) {
     try {
       await notifyPriceWarnings(orgId, newWarningCount);

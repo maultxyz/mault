@@ -57,6 +57,7 @@ import {
   type ScanRegion,
   SERVO_PULSE_CENTER,
   type ServoCalibration,
+  moduleSetConfigCommands,
 } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -156,6 +157,7 @@ export function useCalibrationPage() {
         paddleOpenDelay: valueOf("paddleOpenDelay"),
         pusherHoldDuration: valueOf("pusherHoldDuration"),
         paddleCloseDelay: valueOf("paddleCloseDelay"),
+        cardSettleDelay: valueOf("cardSettleDelay"),
       };
     }
     return vals;
@@ -311,9 +313,13 @@ export function useCalibrationPage() {
       const saved =
         configsRef.current.find((c) => c.moduleNumber === moduleNumber)
           ?.calibration ?? DEFAULT_CALIBRATION;
-      await sendAndAwaitReply({
-        setConfig: { module: moduleNumber, ...saved, ...pending },
-      });
+      for (const command of moduleSetConfigCommands(
+        moduleNumber,
+        { ...saved, ...pending },
+        firmwareVersion,
+      )) {
+        await sendAndAwaitReply(command);
+      }
       onDevice.modules.add(moduleNumber);
     }
     const { config, draft } = feederStateRef.current;
@@ -324,7 +330,7 @@ export function useCalibrationPage() {
       await sendAndAwaitReply({ setFeederConfig: { ...config, ...draft } });
       onDevice.feeder = true;
     }
-  }, [sendAndAwaitReply]);
+  }, [sendAndAwaitReply, firmwareVersion]);
 
   const feederTest = useFeederTest({
     moduleCount,
@@ -343,16 +349,20 @@ export function useCalibrationPage() {
       const saved =
         configsRef.current.find((c) => c.moduleNumber === moduleNumber)
           ?.calibration ?? DEFAULT_CALIBRATION;
-      await sendAndAwaitReply({
-        setConfig: { module: moduleNumber, ...saved },
-      });
+      for (const command of moduleSetConfigCommands(
+        moduleNumber,
+        saved,
+        firmwareVersion,
+      )) {
+        await sendAndAwaitReply(command);
+      }
     }
     if (restoreFeeder) {
       await sendAndAwaitReply({
         setFeederConfig: feederStateRef.current.config,
       });
     }
-  }, [sendAndAwaitReply]);
+  }, [sendAndAwaitReply, firmwareVersion]);
 
   const restoreSavedOnDeviceRef = useRef(restoreSavedOnDevice);
   restoreSavedOnDeviceRef.current = restoreSavedOnDevice;

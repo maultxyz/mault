@@ -12,6 +12,12 @@ export interface PickedField {
   path: string;
 }
 
+export interface RememberedGames {
+  appVersion: string;
+  savedAt: number;
+  games: Game[];
+}
+
 export interface GamesTransferMenuProps {
   games: Game[];
 }
@@ -34,4 +40,8 @@ export interface JsonNodeProps {
 export interface SampleCardBrowserProps {
   gameKey: string;
   onPick: (field: PickedField) => void;
+}
+
+export interface GameDefaultFieldsEditorProps {
+  foilTypes: string[];
 }

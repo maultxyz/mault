@@ -6,7 +6,7 @@ import {
   type PlayingCardCardmarketPrice,
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
-import { db } from "../../db";
+import { singleStatementDb } from "../../db";
 import { cardmarketPrices, cardmarketProducts } from "../../db/schema";
 import type { CardSearchAdapter, CardmarketPricing } from "../interfaces/card-search";
 import { onlyPriceRecord } from "./only-price-record";
@@ -45,7 +45,7 @@ async function resolveProductIds(
   const candidates =
     names.length === 0
       ? []
-      : await db
+      : await singleStatementDb
           .select({
             productId: cardmarketProducts.productId,
             matchName: cardmarketProducts.matchName,
@@ -203,7 +203,7 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
   ];
   if (productIds.length === 0) return cards;
 
-  const rows = await db
+  const rows = await singleStatementDb
     .select()
     .from(cardmarketPrices)
     .where(inArray(cardmarketPrices.productId, productIds));

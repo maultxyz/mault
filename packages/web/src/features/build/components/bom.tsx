@@ -24,7 +24,7 @@ import {
 
 export function BuildBom() {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType, mountType, usingKit } = useBuildSetup();
+  const { moduleCount, boardType, mountType, usingKit, usesAllInOneBoard } = useBuildSetup();
   const { checked, toggle } = usePartsChecklist();
   const [openSections, setOpenSections] = useState<string[]>(["parts"]);
 
@@ -41,8 +41,8 @@ export function BuildBom() {
   }, [hash]);
 
   const groups = useMemo(
-    () => visibleBomGroups(boardType, mountType),
-    [boardType, mountType],
+    () => visibleBomGroups(boardType, mountType, usesAllInOneBoard),
+    [boardType, mountType, usesAllInOneBoard],
   );
   const allRows = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
   const doneCount = allRows.filter((r) => checked[r.key]).length;
@@ -57,7 +57,7 @@ export function BuildBom() {
         heading={t("bom.heading")}
       >
         <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>
-          {t("bom.description", {
+          {t(usesAllInOneBoard ? "allInOne.bom.description" : "bom.description", {
             modules: moduleCount,
             irSensors: moduleCount + 1,
             channelsUsed,

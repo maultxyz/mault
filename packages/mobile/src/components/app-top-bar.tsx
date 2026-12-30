@@ -12,10 +12,13 @@ import { BrandIcon } from "@/components/ui/brand-icon";
 import { useMobileAccountToolsEnabled } from "@/features/org/api/use-mobile-account-tools-enabled";
 import { useTrayNotifications } from "@/features/stream/api/use-tray-notifications";
 import { AlertsSheet } from "@/features/stream/components/alerts-sheet";
+import { useQueuedOperationsEnabled } from "@/features/bulk-jobs/api/use-queued-operations-enabled";
+import { BackgroundTasksTopBarButton } from "@/features/bulk-jobs/components/background-tasks-top-bar-button";
 import { BACKGROUND_TASKS_PATHNAME } from "@/lib/constants/bulk-jobs";
 import { useSession } from "@/lib/auth/session";
 import { ValidateMatchesTopBarButton } from "@/features/match-validations/components/validate-matches-top-bar-button";
 import { useMatchValidationsEnabled } from "@/features/match-validations/api/use-match-validations-enabled";
+import { OpenIntakeTopBarChip } from "@/features/business/components/open-intake-top-bar-chip";
 import { PlanPreviewTopBarChip } from "@/features/admin/components/plan-preview-top-bar-chip";
 import { useActiveOrg, useSwitchOrg } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
@@ -39,6 +42,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
   const colors = useTheme();
   const org = useActiveOrg();
   const showsMatchValidations = useMatchValidationsEnabled();
+  const showsBackgroundTasks = useQueuedOperationsEnabled();
   const { user, organizations } = useSession();
   const switchOrg = useSwitchOrg();
   const canCreateOrganization = useMobileAccountToolsEnabled();
@@ -96,6 +100,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
           </AppText>
         ) : null}
       </View>
+      <OpenIntakeTopBarChip />
       <PlanPreviewTopBarChip />
       {showsMatchValidations ? <ValidateMatchesTopBarButton /> : null}
       <Pressable
@@ -137,6 +142,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
           </View>
         ) : null}
       </Pressable>
+      {showsBackgroundTasks ? <BackgroundTasksTopBarButton /> : null}
       {showsMenuButton ? (
         <Pressable
           accessibilityRole="button"

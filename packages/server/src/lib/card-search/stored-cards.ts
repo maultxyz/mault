@@ -18,7 +18,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
-import { db } from "../../db";
+import { db, singleStatementDb } from "../../db";
 import { cardImageVectors } from "../../db/schema";
 import {
   CATALOG_SEARCH_MAX_OFFSET,
@@ -61,7 +61,7 @@ async function loadStoredCards(
   if (ids.length === 0) return new Map();
   const priceScope = { gameKey, lang };
   const [rows, pricesOfRequestedIds] = await Promise.all([
-    db
+    singleStatementDb
       .select({ cardId: cardImageVectors.cardId, data: cardImageVectors.data })
       .from(cardImageVectors)
       .where(

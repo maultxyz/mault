@@ -15,6 +15,8 @@ import {
   FEEDER_TYPES,
   KIT_BOARD_TYPE,
   KIT_MODULE_COUNT,
+  KIT_TYPE_ICONS,
+  KIT_TYPES,
   MAX_MODULES,
   MIN_MODULES,
   RECOMMENDED_BOARD_TYPE,
@@ -42,6 +44,8 @@ export function BuildSetup() {
     boardType,
     mountType,
     usingKit,
+    kitType,
+    usesAllInOneBoard,
     feederType,
     updateSetup,
   } = useBuildSetup();
@@ -121,6 +125,32 @@ export function BuildSetup() {
           </div>
         </GuideSetupStep>
 
+        {usingKit && (
+          <GuideSetupStep label={t("setup.kitType.label")}>
+            <div
+              role="radiogroup"
+              aria-label={t("setup.kitType.label")}
+              className="grid gap-2 sm:grid-cols-2"
+            >
+              {KIT_TYPES.map((type) => (
+                <OptionCard
+                  key={type}
+                  icon={KIT_TYPE_ICONS[type]}
+                  title={t(`setup.kitType.${type}.title`)}
+                  description={t(`setup.kitType.${type}.description`)}
+                  selected={kitType === type}
+                  onSelect={() =>
+                    updateSetup({
+                      kitType: type,
+                      moduleCount: KIT_MODULE_COUNT,
+                    })
+                  }
+                />
+              ))}
+            </div>
+          </GuideSetupStep>
+        )}
+
         {usingKit ? (
           <GuideSetupStep label={t("setup.board.label")}>
             <p className="flex max-w-2xl items-start gap-2 rounded-lg border bg-card px-3 py-2 text-sm/relaxed">
@@ -130,7 +160,7 @@ export function BuildSetup() {
               />
               <span>
                 <span className="font-medium">
-                  {t("setup.board.kitSummary", {
+                  {t(usesAllInOneBoard ? "setup.board.allInOneSummary" : "setup.board.kitSummary", {
                     board: BOARD_INFO[KIT_BOARD_TYPE].displayName,
                   })}
                 </span>{" "}

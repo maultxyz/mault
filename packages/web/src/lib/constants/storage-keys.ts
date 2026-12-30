@@ -97,6 +97,8 @@ export const SORTER_BOOT_NOTICES_STORAGE_KEY =
 export const SORTER_MODEL_BETA_STORAGE_KEY = "magic-vault:sorter-model-beta";
 export const PLAN_PREVIEW_STORAGE_KEY = "mault:plan-preview";
 
+export const SCAN_RATE_MODE_STORAGE_KEY = "magic-vault:scan-rate-mode";
+
 export const SCAN_STATS_PANEL_EXPANDED_STORAGE_KEYS = {
   overview: "magic-vault:scan-stats-overview-expanded",
   rarity: "magic-vault:scan-stats-rarity-expanded",

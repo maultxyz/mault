@@ -685,6 +685,7 @@ export interface CameraTuningToggleProps extends CameraTuningControlsProps {
 export interface ScanCaptureSource extends LiveFrameSource {
   photoOutput: CameraPhotoOutput;
   capture: () => Promise<CapturedFrame>;
+  capturesVideoFrames: boolean;
 }
 
 export interface PrintingCheckInput {
@@ -705,6 +706,20 @@ export interface PrintingCheckResultProps {
 }
 
 export interface TorchControlProps {
+  torch: CameraTorch;
+}
+
+export interface TorchToggleProps extends TorchControlProps {
+  variant?: "camera" | "neutral";
+}
+
+export interface CameraPickerToggleProps {
+  camera: CameraChoice;
+  variant?: "camera" | "neutral";
+}
+
+export interface CameraSourceControlsProps {
+  camera: CameraChoice;
   torch: CameraTorch;
 }
 
@@ -735,9 +750,46 @@ export interface LiveDetectedFrame extends CornerDetectionWithPixels {
 }
 
 export interface QueuedHandScanCard {
+  context: string;
   liveFrame: LiveDetectedFrame;
   expectsDifferentCard: boolean;
   scanTargetKey: string;
+}
+
+export interface HandScanCaptureEvent {
+  liveFrame: LiveDetectedFrame | null;
+  expectsDifferentCard: boolean;
+  context: string;
+}
+
+export interface HandScanCaptureInput {
+  isActive: boolean;
+  tracksCards: boolean;
+  capturesVideoFrames: boolean;
+  isReady: () => boolean;
+  canQueue: () => boolean;
+  targetKey?: () => string;
+  captureContext?: () => string;
+  onCapture: (event: HandScanCaptureEvent) => void;
+}
+
+export interface HandScanCaptureState {
+  trackLiveCorners: LiveDetectionListener;
+  holdStillProgress: number;
+}
+
+export interface AutomaticCardScanInput {
+  collection: Collection | null;
+  scanCapture: Pick<ScanCaptureSource, "capture" | "capturesVideoFrames">;
+  isActive: boolean;
+  captureContext?: () => string;
+  onIdentified: (outcome: IdentifyOutcome, context: string) => void | Promise<void>;
+  onFailed: () => void;
+}
+
+export interface AutomaticCardScan extends HandScanCaptureState {
+  isIdentifying: boolean;
+  scanAgain: () => void;
 }
 
 export interface CameraPermissionEmptyStateProps {
@@ -823,6 +875,54 @@ export interface SessionStoryProps {
 export interface SessionStorySlideProps {
   slide: WrappedStorySlide;
   collectionName: string;
+}
+
+export interface SessionRecapPayload {
+  slides: WrappedSlide[];
+  recap: ScanSessionRecap;
+  collectionName: string;
+}
+
+export interface SessionRecapStoryProps extends SessionRecapPayload {
+  onClose: () => void;
+}
+
+export interface SessionRecapSlideProps {
+  slide: WrappedStorySlide;
+  collectionName: string;
+}
+
+export interface SessionRecapMeshProps {
+  slideType: WrappedStorySlide["type"];
+}
+
+export interface SessionRecapProgressProps {
+  slideKeys: string[];
+  index: number;
+  progress: SharedValue<number>;
+}
+
+export interface SessionRecapProgressSegmentProps extends Pick<SessionRecapProgressProps, "index" | "progress"> {
+  position: number;
+}
+
+export interface SessionRecapHero {
+  text: string;
+  finalText?: string;
+  isNumber: boolean;
+  caption?: string;
+  detail?: string;
+  price?: string;
+}
+
+export interface SessionRecapBarProps {
+  fraction: number;
+  color: string;
+}
+
+export interface SessionRecapOutroProps {
+  recap: ScanSessionRecap;
+  onDone: () => void;
 }
 
 export interface SessionStorySlideText {
@@ -939,6 +1039,7 @@ export interface ScanPileFilingState {
   canFile: boolean;
   progress: ScanPileFilingProgress | null;
   file: () => Promise<ScanPileFilingResult>;
+  fileIntoCollection: (collection: Collection) => Promise<ScanPileFilingResult>;
 }
 
 export interface ScanDestinationState {

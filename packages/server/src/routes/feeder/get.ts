@@ -4,7 +4,7 @@ import {
 } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
-import { getDeviceByGuid } from "../../lib/devices";
+import { readDeviceIdentity } from "../../lib/devices";
 import { readOrgSettingsResource } from "../../lib/org-resource-read-cache";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { rowToCalibration } from "./shared";
@@ -18,7 +18,7 @@ export const getFeederRoute = new Hono<AppEnv>().get(
     const deviceGuid = c.req.param("guid") as string;
     const result = await readOrgSettingsResource(orgId, `devices:feeder:${deviceGuid}`, () =>
       authQuery(c.get("jwtClaims"), async (tx) => {
-        const device = await getDeviceByGuid(tx, orgId, deviceGuid);
+        const device = await readDeviceIdentity(tx, orgId, deviceGuid);
         if (!device) return { success: false, message: "Device not found." };
         const row = await tx.query.feederConfigs.findFirst({
           where: (t, { eq }) => eq(t.deviceId, device.id),

@@ -8,7 +8,7 @@ export function SwitchControl({ value }: SwitchControlProps) {
   const colors = useTheme();
   const colorScheme = useNativeColorScheme();
   return (
-    <Host colorScheme={colorScheme} matchContents pointerEvents="none" style={{ flexShrink: 0, flexGrow: 0 }}>
+    <Host colorScheme={colorScheme} ignoreSafeArea="all" matchContents pointerEvents="none" style={{ flexShrink: 0, flexGrow: 0 }}>
       <Toggle isOn={value} modifiers={[labelsHidden(), fixedSize(), tint(colors.primary)]} />
     </Host>
   );

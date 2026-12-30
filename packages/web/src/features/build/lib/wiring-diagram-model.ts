@@ -146,15 +146,10 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
   const boardBottom = rowY(rowCount - 1) + pitch / 2 + layout.board.bottomPadding;
   const driverY = boardY;
   const driverRowY = (row: number) => driverY + layout.servoDriver.headerTop + row * pitch;
-  const wagoEntryYs = (groundWagoIsUpper: boolean) => {
-    const upper = driverRowY(4);
-    const lower = upper + layout.wago.groundDrop;
-    return groundWagoIsUpper ? { power: lower, ground: upper } : { power: upper, ground: lower };
-  };
+  const wagoEntryY = driverRowY(5);
   const routeGeometry = (
     attachX: { left: number; right: number },
     targetX: Record<WiringControllerRole, number>,
-    groundWagoIsUpper: boolean,
   ): WiringRouteGeometry => ({
     pointOf: (pinId) => ({ x: sideOf(pinId) === 0 ? attachX.left : attachX.right, y: rowY(pinRows.get(pinId)?.row ?? 0) }),
     sideOf,
@@ -166,18 +161,16 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
       gnd: { x: targetX.gnd, y: driverRowY(0) },
       scl: { x: targetX.scl, y: driverRowY(2) },
       sda: { x: targetX.sda, y: driverRowY(3) },
-      vcc: { x: targetX.vcc, y: wagoEntryYs(groundWagoIsUpper).power },
-      sensorGnd: { x: targetX.sensorGnd, y: wagoEntryYs(groundWagoIsUpper).ground },
+      vcc: { x: targetX.vcc, y: driverRowY(4) },
+      sensorGnd: { x: targetX.sensorGnd, y: wagoEntryY },
     },
   });
   const searchTargetX = WIRING_ROUTE_SEARCH_TARGET_X;
   const routeChoice = chooseControllerRouting(
-    (groundWagoIsUpper) =>
-      routeGeometry(
-        { left: 0, right: WIRING_ROUTE_SEARCH_RIGHT_ATTACH_X },
-        { gnd: searchTargetX.driver, scl: searchTargetX.driver, sda: searchTargetX.driver, vcc: searchTargetX.powerWago, sensorGnd: searchTargetX.groundWago },
-        groundWagoIsUpper,
-      ),
+    routeGeometry(
+      { left: 0, right: WIRING_ROUTE_SEARCH_RIGHT_ATTACH_X },
+      { gnd: searchTargetX.driver, scl: searchTargetX.driver, sda: searchTargetX.driver, vcc: searchTargetX.driver, sensorGnd: searchTargetX.groundWago },
+    ),
     {
       signalPinIds: sensorPinIds,
       fixedPins: { scl: roles.scl, sda: roles.sda, vcc: roles.vcc },
@@ -186,7 +179,6 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
     },
   );
   const controllerPinOf = routeChoice.pinOf;
-  const { power: powerWagoEntryY, ground: groundWagoEntryY } = wagoEntryYs(routeChoice.groundWagoIsUpper);
   const usedControllerPins = new Set([...Object.values(controllerPinOf), ...sensorPinIds]);
   const driverBoundPins = Object.values(controllerPinOf);
   const leftSignals = sensorPinIds.filter((pinId) => sideOf(pinId) === 0);
@@ -258,19 +250,16 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
       leverCount * (layout.wago.leverWidth + layout.wago.leverGap) + 24,
       sensorCount * layout.wago.entryPitch + 40,
     );
-  const groundLevers = sensorCount + 1;
-  const powerLevers = sensorCount + 2;
+  const leversPerWago = sensorCount + 1;
   const groundWagoX = rightLanesEnd + layout.wago.afterLanes;
-  const groundWagoWidth = wagoWidth(groundLevers);
-  const powerWagoX = groundWagoX + groundWagoWidth + layout.wago.gap;
-  const powerWagoWidth = wagoWidth(powerLevers);
-  const powerWagoY = powerWagoEntryY - layout.wago.entryY;
-  const groundWagoY = groundWagoEntryY - layout.wago.entryY;
-  const wagoBottomEntryX = (wagoX: number, width: number, index: number) =>
-    wagoX + width / 2 + (index - (sensorCount - 1) / 2) * layout.wago.entryPitch;
-  const wagoSensorPins = (wagoX: number, width: number, wagoY: number, kind: WiringPinKind) =>
+  const wagoComponentWidth = wagoWidth(leversPerWago);
+  const powerWagoX = groundWagoX + wagoComponentWidth + layout.wago.gap;
+  const wagoY = wagoEntryY - layout.wago.entryY;
+  const wagoBottomEntryX = (wagoX: number, index: number) =>
+    wagoX + wagoComponentWidth / 2 + (index - (sensorCount - 1) / 2) * layout.wago.entryPitch;
+  const wagoSensorPins = (wagoX: number, kind: WiringPinKind) =>
     Array.from({ length: sensorCount }, (_, index) =>
-      pin(`sensor-${index}`, "", { x: wagoBottomEntryX(wagoX, width, index), y: wagoY + layout.wago.height }, "bottom", { kind, isLabelHidden: true }),
+      pin(`sensor-${index}`, "", { x: wagoBottomEntryX(wagoX, index), y: wagoY + layout.wago.height }, "bottom", { kind, isLabelHidden: true }),
     );
   const groundWago: WiringComponent = {
     id: "wago-ground",
@@ -278,31 +267,30 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
     title: t("wiring.canvas.components.wagoGround"),
     subtitle: "",
     x: groundWagoX,
-    y: groundWagoY,
-    width: groundWagoWidth,
+    y: wagoY,
+    width: wagoComponentWidth,
     height: layout.wago.height,
     captions: [],
-    leverCount: groundLevers,
+    leverCount: leversPerWago,
     pins: [
-      pin("in", "", { x: groundWagoX, y: groundWagoY + layout.wago.entryY }, "left", { kind: "ground", isLabelHidden: true }),
-      ...wagoSensorPins(groundWagoX, groundWagoWidth, groundWagoY, "ground"),
+      pin("in", "", { x: groundWagoX, y: wagoEntryY }, "left", { kind: "ground", isLabelHidden: true }),
+      ...wagoSensorPins(groundWagoX, "ground"),
     ],
   };
   const powerWago: WiringComponent = {
     id: "wago-power",
     kind: "wago",
-    title: t("wiring.canvas.components.wagoPower", { voltage }),
+    title: t("wiring.canvas.components.wagoPower"),
     subtitle: "",
     x: powerWagoX,
-    y: powerWagoY,
-    width: powerWagoWidth,
+    y: wagoY,
+    width: wagoComponentWidth,
     height: layout.wago.height,
     captions: [],
-    leverCount: powerLevers,
+    leverCount: leversPerWago,
     pins: [
-      pin("in", "", { x: powerWagoX, y: powerWagoEntryY }, "left", { kind: "power", isLabelHidden: true }),
-      pin("driver", "", { x: powerWagoX + powerWagoWidth, y: powerWagoEntryY }, "right", { kind: "power", isLabelHidden: true }),
-      ...wagoSensorPins(powerWagoX, powerWagoWidth, powerWagoY, "power"),
+      pin("in", "", { x: powerWagoX + wagoComponentWidth, y: wagoEntryY }, "right", { kind: "power", isLabelHidden: true }),
+      ...wagoSensorPins(powerWagoX, "power"),
     ],
   };
 
@@ -314,7 +302,7 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
   const driverWidth = channelColumnOffset(layout.channel.count - 1) + driverLayout.channelBlockInset;
   const servoLayout = layout.servo;
   const groupLayout = layout.moduleGroup;
-  const servosX = powerWagoX + powerWagoWidth + layout.wago.beforeServos + groupLayout.insetLeft;
+  const servosX = powerWagoX + wagoComponentWidth + layout.wago.beforeServos + groupLayout.insetLeft;
   const servosRight = servosX + servoLayout.width;
   const driverX = servosRight + servoLayout.gapToColumns + layout.channel.strandSpread - driverLayout.channelBlockInset;
   const driverRight = driverX + driverWidth;
@@ -327,7 +315,7 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
   ]);
   const terminalPositiveX = driverX + driverWidth / 2 - driverLayout.terminalHalfGap;
   const terminalNegativeX = driverX + driverWidth / 2 + driverLayout.terminalHalfGap;
-  const usedDriverHeaderPins = new Set(["gnd", "scl", "sda", "vcc"]);
+  const usedDriverHeaderPins = new Set(["gnd", "scl", "sda", "vcc", "v-plus"]);
   const servoDriver: WiringComponent = {
     id: "servo-driver",
     kind: "servoDriver",
@@ -459,15 +447,15 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
   });
   const servosBottom = servoCenterY(servoChannels.length - 1) + servoLayout.height / 2 + groupLayout.padding;
 
-  const lowerTop = Math.max(boardBottom + routeChoice.underRoles.length * layout.bus.pitch, Math.max(groundWagoY, powerWagoY) + layout.wago.height, servosBottom);
+  const lowerTop = Math.max(boardBottom + routeChoice.underRoles.length * layout.bus.pitch, wagoY + layout.wago.height, servosBottom);
   const signalBusY = (index: number) => lowerTop + layout.bus.first + index * layout.bus.pitch;
   const lastSignalBusY = signalBusY(sensorCount - 1);
   const sensorX = (index: number) => layout.margin + index * layout.sensor.pitch;
 
-  const fanLevels = (wagoX: number, width: number, pinOffset: number) => {
+  const fanLevels = (wagoX: number, pinOffset: number) => {
     const entries = Array.from({ length: sensorCount }, (_, index) => ({
       index,
-      entryX: wagoBottomEntryX(wagoX, width, index),
+      entryX: wagoBottomEntryX(wagoX, index),
       pinX: sensorX(index) + pinOffset,
     }));
     const leftGoing = entries.filter((entry) => entry.pinX < entry.entryX).sort((a, b) => a.pinX - b.pinX);
@@ -477,8 +465,8 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
     rightGoing.forEach((entry, level) => levels.set(entry.index, level));
     return { levels, count: Math.max(leftGoing.length, rightGoing.length) };
   };
-  const groundFan = fanLevels(groundWagoX, groundWagoWidth, layout.sensor.gndOffset);
-  const powerFan = fanLevels(powerWagoX, powerWagoWidth, layout.sensor.vccOffset);
+  const groundFan = fanLevels(groundWagoX, layout.sensor.gndOffset);
+  const powerFan = fanLevels(powerWagoX, layout.sensor.vccOffset);
   const fanTop = lastSignalBusY + layout.fanGap;
   const groundFanY = (index: number) => fanTop + (groundFan.levels.get(index) ?? 0) * layout.bus.pitch;
   const powerFanY = (index: number) => fanTop + (groundFan.count + (powerFan.levels.get(index) ?? 0)) * layout.bus.pitch;
@@ -508,8 +496,7 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
 
   const finalGeometry = routeGeometry(
     { left: leftAttachX, right: rightAttachX },
-    { gnd: driverX, scl: driverX, sda: driverX, vcc: powerWagoX, sensorGnd: groundWagoX },
-    routeChoice.groundWagoIsUpper,
+    { gnd: driverX, scl: driverX, sda: driverX, vcc: driverX, sensorGnd: groundWagoX },
   );
   const signalLanes = assignSignalLanes(finalGeometry, sensorPinIds);
   const signalPaths = sensorPinIds.map((pinId, index) => {
@@ -546,40 +533,32 @@ export function buildWiringDiagramModel({ boardType, moduleCount, usingKit, t }:
   });
 
   const logicNote = isPi ? t("pi.logic") : boardType === "esp32" ? t("wiring.sections.i2c.esp32Note") : null;
-  const sensorNote = isPi ? t("pi.sensors") : boardType === "esp32" ? t("wiring.irSensors.esp32Note") : null;
-  const wagoNote = (levers: number) =>
-    levers > WAGO_PORTS_PER_CONNECTOR
-      ? `${t("wiring.canvas.notes.wago")} ${t("wiring.canvas.notes.wagoLink", { count: levers, ports: WAGO_PORTS_PER_CONNECTOR })}`
+  const sensorNote = isPi ? t("pi.sensors") : t("wiring.irSensors.powerNote", { board: board.shortName, voltage });
+  const wagoNote =
+    leversPerWago > WAGO_PORTS_PER_CONNECTOR
+      ? `${t("wiring.canvas.notes.wago")} ${t("wiring.canvas.notes.wagoLink", { count: leversPerWago, ports: WAGO_PORTS_PER_CONNECTOR })}`
       : t("wiring.canvas.notes.wago");
-  const kitColorsNote = usingKit ? t("wiring.canvas.notes.kitSensorColors", { board: board.shortName, voltage }) : null;
+  const kitColorsNote = usingKit ? t("wiring.canvas.notes.kitSensorColors", { board: board.shortName }) : null;
   const joinedNotes = (...notes: (string | null)[]) => notes.filter(Boolean).join(" ") || null;
-  const sensorGroundFanWire = usingKit ? wire("vcc") : wire("gnd");
-  const sensorPowerFanWire = usingKit ? wire("gnd") : wire("vcc");
+  const sensorGroundFanWire = usingKit ? wire("psuPositive") : wire("gnd");
+  const sensorPowerFanWire = usingKit ? wire("gnd") : wire("psuPositive");
   const fanPath = (wagoComponent: WiringComponent, index: number, pinX: number, busY: number) => {
     const entry = wagoComponent.pins.find((item) => item.id === `sensor-${index}`)?.point ?? { x: pinX, y: busY };
     return [[entry, { x: entry.x, y: busY }, { x: pinX, y: busY }, { x: pinX, y: sensorsTop }]];
   };
 
-  const powerWagoRight = powerWagoX + powerWagoWidth;
-  const powerWagoToDriverPath =
-    powerWagoEntryY === driverRowY(4)
-      ? [{ x: powerWagoRight, y: powerWagoEntryY }, { x: driverX, y: driverRowY(4) }]
-      : [
-          { x: powerWagoRight, y: powerWagoEntryY },
-          { x: powerWagoRight + layout.lane.first, y: powerWagoEntryY },
-          { x: powerWagoRight + layout.lane.first, y: driverRowY(4) },
-          { x: driverX, y: driverRowY(4) },
-        ];
-
   const connections: WiringConnection[] = [
     connection("gnd-link", "logic", t("wiring.canvas.wires.logicGround"), wire("gnd"), end("controller", controllerPinOf.gnd), [end("servo-driver", "gnd")], driverBoundPath("gnd"), { note: t("wiring.canvas.notes.sharedGround") }),
     connection("scl", "logic", t("wiring.canvas.wires.scl"), wire("scl"), end("controller", controllerPinOf.scl), [end("servo-driver", "scl")], driverBoundPath("scl"), { note: logicNote }),
     connection("sda", "logic", t("wiring.canvas.wires.sda"), wire("sda"), end("controller", controllerPinOf.sda), [end("servo-driver", "sda")], driverBoundPath("sda"), { note: logicNote }),
-    connection("logic-vcc", "logic", t("wiring.canvas.wires.logicPower", { voltage }), wire("vcc"), end("controller", controllerPinOf.vcc), [end("wago-power", "in")], driverBoundPath("vcc"), { note: joinedNotes(wagoNote(powerLevers), kitColorsNote) }),
-    connection("wago-power-driver", "logic", t("wiring.canvas.wires.wagoToDriver", { voltage }), wire("vcc"), end("wago-power", "driver"), [end("servo-driver", "vcc")], [powerWagoToDriverPath], { note: logicNote, showsLabel: false }),
-    connection("sensor-gnd-feed", "sensors", t("wiring.canvas.wires.sensorGroundFeed"), wire("gnd"), end("controller", controllerPinOf.sensorGnd), [end("wago-ground", "in")], driverBoundPath("sensorGnd"), { note: joinedNotes(wagoNote(groundLevers), kitColorsNote) }),
+    connection("logic-vcc", "logic", t("wiring.canvas.wires.logicPower", { voltage }), wire("vcc"), end("controller", controllerPinOf.vcc), [end("servo-driver", "vcc")], driverBoundPath("vcc"), { note: logicNote }),
+    connection("sensor-power-feed", "sensors", t("wiring.canvas.wires.sensorPowerFeed"), wire("psuPositive"), end("servo-driver", "v-plus"), [end("wago-power", "in")], [[
+      { x: driverX, y: wagoEntryY },
+      { x: powerWagoX + wagoComponentWidth, y: wagoEntryY },
+    ]], { note: joinedNotes(sensorNote, wagoNote, kitColorsNote) }),
+    connection("sensor-gnd-feed", "sensors", t("wiring.canvas.wires.sensorGroundFeed"), wire("gnd"), end("controller", controllerPinOf.sensorGnd), [end("wago-ground", "in")], driverBoundPath("sensorGnd"), { note: joinedNotes(wagoNote, kitColorsNote) }),
     ...sensors.flatMap((sensor, index) => [
-      connection(`${sensor.id}-signal`, "sensors", t("wiring.canvas.wires.sensorSignal", { sensor: sensor.title }), wire("irSignal"), end("controller", sensorPinIds[index]), [end(sensor.id, "out")], signalPaths[index], { note: sensorNote ?? t("wiring.canvas.notes.activeLow"), showsLabel: false }),
+      connection(`${sensor.id}-signal`, "sensors", t("wiring.canvas.wires.sensorSignal", { sensor: sensor.title }), wire("irSignal"), end("controller", sensorPinIds[index]), [end(sensor.id, "out")], signalPaths[index], { note: joinedNotes(t("wiring.canvas.notes.activeLow"), sensorNote), showsLabel: false }),
       connection(`${sensor.id}-gnd`, "sensors", t("wiring.canvas.wires.sensorGround", { sensor: sensor.title }), sensorGroundFanWire, end("wago-ground", `sensor-${index}`), [end(sensor.id, "gnd")], fanPath(groundWago, index, sensor.x + layout.sensor.gndOffset, groundFanY(index)), { note: kitColorsNote, showsLabel: false }),
       connection(`${sensor.id}-vcc`, "sensors", t("wiring.canvas.wires.sensorPower", { sensor: sensor.title }), sensorPowerFanWire, end("wago-power", `sensor-${index}`), [end(sensor.id, "vcc")], fanPath(powerWago, index, sensor.x + layout.sensor.vccOffset, powerFanY(index)), { note: joinedNotes(sensorNote, kitColorsNote), showsLabel: false }),
     ]),

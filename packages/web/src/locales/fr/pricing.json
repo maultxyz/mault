@@ -436,6 +436,18 @@
       "cardmarketConditions": {
         "title": "États Cardmarket",
         "description": "Notez vos exemplaires en MT, NM, EX, GD, LP, PL ou PO plutôt qu'en grades US."
+      },
+      "sorterWifiUpdates": {
+        "title": "Mises à jour du firmware par Wi-Fi",
+        "description": "Les trieurs ESP32 mettent leur firmware à jour par Wi-Fi, sans câble USB."
+      },
+      "sorterHealthDetails": {
+        "title": "État du trieur",
+        "description": "Mouvements de servo échoués, plantages et mémoire pour chaque trieur."
+      },
+      "quickListing": {
+        "title": "Tout marquer prêt à vendre",
+        "description": "Marquez une collection, un rachat ou tout votre stock prêt à vendre en une fois."
       }
     }
   },

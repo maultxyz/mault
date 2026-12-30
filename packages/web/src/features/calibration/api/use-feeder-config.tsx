@@ -6,7 +6,7 @@ import { useDevice } from "@/features/calibration/api/use-device";
 import { useDeviceCalibrationSync } from "@/features/calibration/api/use-device-calibration-sync";
 import { useSerial } from "@/features/scanner/api/use-serial";
 import { FEEDER_PREVIEW_STOP_MS } from "@/lib/constants/timing";
-import { useSecondaryRequestsEnabled } from "@/lib/initial-load-context";
+import { useScannerStateEnabled } from "@/lib/initial-load-context";
 import {
   DEFAULT_FEEDER_CALIBRATION,
   type FeederCalibration,
@@ -35,7 +35,7 @@ export function FeederConfigProvider({
   const toast = useStationToast();
   const queryClient = useQueryClient();
   const device = useDevice();
-  const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
+  const isScannerStateEnabled = useScannerStateEnabled();
   const { sendCommand } = useSerial();
   const { applyToDevice } = useDeviceCalibrationSync();
 
@@ -43,7 +43,7 @@ export function FeederConfigProvider({
   const { data: feederConfig = { ...DEFAULT_FEEDER_CALIBRATION } } =
     useQuery({
       ...queryOpts,
-      enabled: !!device?.guid && areSecondaryRequestsEnabled,
+      enabled: !!device?.guid && isScannerStateEnabled,
     });
 
   const saveConfigMutation = useMutation({

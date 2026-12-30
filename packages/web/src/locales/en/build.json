@@ -31,7 +31,7 @@
       "label": "Where are your parts from?",
       "kit": {
         "title": "A Mault kit",
-        "description": "ESP32-S3 on its breakout board, 3 modules, and the firmware already flashed. Bring your own 6V 3A power supply."
+        "description": "ESP32-S3, 3 modules, and the firmware already flashed. Bring your own 6V 3A power supply."
       },
       "diy": {
         "title": "Sourcing my own",
@@ -53,7 +53,8 @@
       "orange-pi-zero4": {
         "description": "GPIO header · Linux host and controller"
       },
-      "kitSummary": "{{board}} on its breakout board."
+      "kitSummary": "{{board}} on its breakout board.",
+      "allInOneSummary": "{{board}} on the all-in-one board."
     },
     "mount": {
       "label": "ESP32 mounting",
@@ -93,10 +94,22 @@
       "bare": "Bare board",
       "modules_one": "{{count}} module",
       "modules_other": "{{count}} modules",
-      "autoFeeder": "Auto feeder"
+      "autoFeeder": "Auto feeder",
+      "allInOne": "All-in-one board"
     },
     "shopNote": "Would rather not source every part yourself? The <0>Mault shop</0> sells kits with everything except the 3D-printed parts. You'll still need to print those yourself.",
-    "recommended": "Recommended"
+    "recommended": "Recommended",
+    "kitType": {
+      "label": "Which kit do you have?",
+      "original": {
+        "title": "Original kit",
+        "description": "Separate breakout board and PCA9685 servo driver, joined with jumper wires."
+      },
+      "allInOne": {
+        "title": "All-in-one board",
+        "description": "One board holds the ESP32-S3. Servos, sensors and power plug straight in."
+      }
+    }
   },
   "bom": {
     "heading": "Bill of materials",
@@ -168,7 +181,7 @@
         "items": {
           "psu": {
             "part": "6V regulated power supply, 3A",
-            "notes": "Dedicated servo power into the PCA9685 V+ terminal. Never power the servos from the {{board}}'s onboard 5V. 5.5mm x 2.1mm barrel plug, center positive."
+            "notes": "Powers the servos and IR sensors through the PCA9685 V+ terminal. Never power the servos from the {{board}}'s onboard 5V. 5.5mm x 2.1mm barrel plug, center positive."
           },
           "usbCable": {
             "part": "USB-A–to–USB-C cable",
@@ -309,9 +322,9 @@
     }
   },
   "wiring": {
-    "description": "Everything hangs off one I²C bus (PCA9685) and {{count}} digital input pins (IR sensors). The {{board}}'s onboard supply powers the PCA9685's logic side. Its <pin>V+</pin> servo rail must come from the external supply, and that supply's ground must be tied back to the {{board}}'s ground.",
+    "description": "Everything hangs off one I²C bus (PCA9685) and {{count}} digital input pins (IR sensors). The {{board}}'s onboard supply powers the PCA9685's logic side. Its <pin>V+</pin> rail, which powers the servos and IR sensors, must come from the external supply, and that supply's ground must be tied back to the {{board}}'s ground.",
     "wireColorNote": "Wire colors vary between parts and suppliers, so don't rely on the colors in the diagram or photos. Trace each wire from its pin label and make sure it ends up at the correct place.",
-    "powerSupplyWarning": "Use a 6V 3A power supply for the servos. Anything higher can burn out the servos or the servo control board.",
+    "powerSupplyWarning": "Use a 6V 3A power supply for the servos and IR sensors. Anything higher can burn out the servos, the sensors or the servo control board.",
     "sections": {
       "i2c": {
         "title": "I²C bus",
@@ -345,7 +358,7 @@
     },
     "irSensors": {
       "description": "All {{count}} read active-<strong>LOW</strong> (pin goes low when a card is present) using the {{board}}'s internal pull-up. Wire the sensor's digital <pin>OUT</pin> straight to the pin, no external pull-up resistor needed.",
-      "esp32Note": "Power these sensors' VCC from the ESP32's 3.3V pin if the module supports it, not 5V. Their digital OUT tends to swing up to whatever VCC they're fed, and 5V on OUT risks damaging the GPIO it's wired to. Check your specific sensor's datasheet accepts 3.3V."
+      "powerNote": "Power the sensors from the 6V supply through the PCA9685's V+ pin, not from the {{board}}. Check that your sensor accepts 6V and that OUT never goes above {{voltage}}. On many modules OUT follows VCC, so use a level shifter on OUT or the 6V can damage the {{board}}'s input pin."
     },
     "irTable": {
       "colSensor": "Sensor",
@@ -435,8 +448,9 @@
         "servoDriverAddress": "I²C address 0x40",
         "barrelAdapter": "Barrel jack adapter",
         "powerSupply": "6V 3A power supply",
-        "wagoPower": "Wago: power {{voltage}}",
-        "wagoGround": "Wago: ground"
+        "wagoPower": "Wago: power 6V",
+        "wagoGround": "Wago: ground",
+        "powerSupplyNote": "Barrel plug, center positive"
       },
       "pins": {
         "channel": "CH {{n}}"
@@ -458,17 +472,17 @@
         "servoPositive": "Servo power +6V",
         "servoNegative": "Servo power ground",
         "servoCable": "{{servo}} cable",
-        "wagoToDriver": "PCA9685 logic power {{voltage}}",
-        "sensorGroundFeed": "Sensor ground"
+        "sensorGroundFeed": "Sensor ground",
+        "sensorPowerFeed": "Sensor power +6V"
       },
       "notes": {
         "sharedGround": "The controller, the PCA9685 and the 6V supply must share ground, or the servos twitch or ignore commands.",
         "activeLow": "Reads LOW when a card blocks the sensor. The board's internal pull-up is used, so no resistor is needed.",
         "servoPlug": "Brown goes to GND, red to V+ and orange to PWM.",
-        "servoPower": "The 6V supply is only for the servos. Never connect it to the {{board}} or to the PCA9685's VCC pin.",
-        "wago": "A Wago lever connector joins every wire clipped into it. Strip about 11 mm, lift a lever, push the wire in and close the lever. One connector carries power, the other ground, so the sensors and the PCA9685 never need two wires on one controller pin.",
+        "servoPower": "The 6V supply powers the servos and the IR sensors. Never connect it to the {{board}} or to the PCA9685's VCC pin.",
+        "wago": "A Wago lever connector joins every wire clipped into it. Strip about 11 mm, lift a lever, push the wire in and close the lever. One connector carries power, the other ground, so the sensors never need two wires on one pin.",
         "wagoLink": "This one needs {{count}} wires and a Wago holds {{ports}}, so link two connectors with a short wire.",
-        "kitSensorColors": "Kit cables: the IR sensor wires in the kit swap colors at the Wago connectors. Power runs red from the {{board}}'s {{voltage}} pin to the power Wago, then black from that Wago to each sensor's VCC. Ground runs black from the {{board}}'s GND pin to the ground Wago, then red from that Wago to each sensor's GND. Go by the pins, not the colors."
+        "kitSensorColors": "Kit cables: the IR sensor wires in the kit swap colors at the Wago connectors. Power runs red from the PCA9685's V+ pin to the power Wago, then black from that Wago to each sensor's VCC. Ground runs black from the {{board}}'s GND pin to the ground Wago, then red from that Wago to each sensor's GND. Go by the pins, not the colors."
       },
       "headers": {
         "power": "Power",
@@ -754,7 +768,7 @@
           },
           "wireSensors": {
             "text": "Wire the {{count}} IR sensors to the digital pins in the table below. Module gates and the hopper throat sensor don't all fall on consecutive pins.",
-            "note": "The sensors share power and ground: join the {{count}} power wires into one and the {{count}} ground wires into one, using Wago connectors, a breadboard or solder. You'll set each sensor's range in a later step.",
+            "note": "The sensors share power and ground: join the {{count}} power wires into one and the {{count}} ground wires into one, using Wago connectors, a breadboard or solder. Connect power to the PCA9685's V+ pin (6V) and ground to the {{board}}'s GND. You'll set each sensor's range in a later step.",
             "title": "Wire the IR sensors",
             "needs": "Wago connectors, a breadboard or solder"
           },
@@ -794,7 +808,7 @@
             "title": "Tune the feeder"
           },
           "adjustIr": {
-            "text": "Set all {{count}} IR sensors to see a card 1 inch (2.5 cm) in front of them. With the board powered, use a small screwdriver on the screw of each sensor's blue box (the potentiometer). First turn it until the sensor's indicator LED goes off with nothing in front of it. Then hold a card 1 inch in front of the sensor and turn the screw slowly back the other way until the LED just comes on.",
+            "text": "Set all {{count}} IR sensors to see a card 1 inch (2.5 cm) in front of them. With the board and the 6V supply powered, use a small screwdriver on the screw of each sensor's blue box (the potentiometer). First turn it until the sensor's indicator LED goes off with nothing in front of it. Then hold a card 1 inch in front of the sensor and turn the screw slowly back the other way until the LED just comes on.",
             "note": "Check it by pulling the card back to about 2 inches (5 cm): the LED should go off again. If it stays on, back the screw off a little. A sensor set too far reaches past the card path and reports cards that aren't there.",
             "title": "Set the IR sensor range",
             "needs": "small screwdriver, a card"
@@ -960,7 +974,7 @@
   "pi": {
     "pin": "Physical pin",
     "logic": "Use a PCA9685 board that supports 3.3V logic power and signals. Connect VCC to physical pin 1 (3.3V), never 5V. Pi SDA, SCL and GPIO inputs must not receive 5V. Disconnect all power before wiring.",
-    "sensors": "IR sensor OUT must be 3.3V safe. Power compatible sensors from 3.3V, or use a suitable level shifter for 5V outputs. Connect sensor grounds to Pi GND. Numbers in this table are physical header pins, not GPIO line numbers.",
+    "sensors": "Power the IR sensors from the 6V supply through the PCA9685's V+ pin, not from the Pi. Check that your sensor accepts 6V. OUT must never go above 3.3V: on many modules it follows VCC, so use a level shifter on OUT. Connect sensor grounds to Pi GND. Numbers in this table are physical header pins, not GPIO line numbers.",
     "power": "Power the Pi with its own model-appropriate supply. Plug the separate 6V servo supply into the barrel adapter and connect the adapter’s + and − leads to PCA9685 V+ and GND. Keep the Pi-to-PCA9685 logic GND connection. Never connect servo 6V to Pi power or logic VCC.",
     "connect": "Open your own Mault installation and select the built-in GPIO sorter. The Pi controls the sorter directly; no USB serial connection is needed.",
     "install": "Install Mault on this Pi using the Pi/Linux GPIO installation guide before calibrating.",
@@ -972,6 +986,62 @@
     "wirePower": "Connect the separate 6V servo power supply through the barrel adapter to PCA9685 V+ and GND.",
     "installTitle": "Install Mault on the Pi",
     "connectTitle": "Open Mault and pick the built-in sorter"
+  },
+  "allInOne": {
+    "overview": "The all-in-one board replaces the breakout board, the PCA9685, the barrel jack adapter and the jumper wires. The {{board}} plugs into it, and so do the servos, the {{count}} IR sensors and the 6V power supply.",
+    "board": {
+      "title": "All-in-one board",
+      "subtitle": "Mault TCG Sorter v1",
+      "barrelJack": "Barrel jack (J29)",
+      "esp32Subtitle": "Plugs into J1 and J2",
+      "powerSupplySubtitle": "Plugs into the barrel jack"
+    },
+    "wires": {
+      "sensorCable": "{{sensor}} cable",
+      "sensorCableColors": "Sensor cable (3 wires)"
+    },
+    "notes": {
+      "servoPlug": "Brown goes to G (GND), red to V (V+) and orange to P (PWM).",
+      "sensorPlug": "Connect V to the sensor's VCC, G to GND and S to OUT. Check the labels at both ends, because the pin order can differ."
+    },
+    "legend": {
+      "plug": "Dark block: a plug pushed onto a header's three pins.",
+      "sensorCable": "Sensor cable: red is V, black is G and white is S"
+    },
+    "tables": {
+      "servoTitle": "Servo headers",
+      "colHeader": "Header on the board",
+      "colServo": "Servo"
+    },
+    "bom": {
+      "description": "Quantities follow your module count: {{modules}} modules × 3 servos plus 1 feeder servo, and {{irSensors}} IR sensors. The all-in-one board runs up to 5 modules. Check off each part as you gather it. Checkmarks are saved in this browser.",
+      "board": {
+        "part": "Mault all-in-one board",
+        "notes": "Replaces the breakout board, the PCA9685, the barrel jack adapter and the jumper wires."
+      },
+      "psuNotes": "Plugs into the all-in-one board's barrel jack. 5.5mm x 2.1mm barrel plug, center positive.",
+      "m2x6PartSpec": "(17 per module, +4 for the all-in-one board, +1 for the feeder)",
+      "m2x6Notes": "Per module: the paddle and pusher arms, plus 6 to fix the bottom and side paddles to the housing. The rest mount the all-in-one board and the feeder."
+    },
+    "steps": {
+      "seatEsp32": {
+        "title": "Plug the ESP32-S3 into the board",
+        "text": "Line up the ESP32-S3's two pin rows with J1 and J2, with its antenna at the end marked ANT and its USB ports at the end marked USB. Press it down evenly until it sits flat.",
+        "alert": "Unplug all power first. A reversed or shifted ESP32-S3 can be damaged when you power it on."
+      },
+      "wireServos": {
+        "text": "Plug all {{count}} servos into the headers marked with their module: BOT is the bottom paddle, SID the side paddles and PSH the pusher. The feeder servo goes on Feed."
+      },
+      "wireSensors": {
+        "title": "Plug in the IR sensors",
+        "text": "Plug the {{count}} IR sensors into the headers marked IR. The number matches the module, and IRH is the hopper sensor."
+      },
+      "wirePower": {
+        "title": "Plug in the 6V supply",
+        "text": "Plug the 6V supply into the barrel jack (J29) in the corner of the all-in-one board.",
+        "note": "Do this last, once every servo and sensor plug is checked."
+      }
+    }
   },
   "calibrationStartingValues": {
     "title": "Starting values",

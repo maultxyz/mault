@@ -50,3 +50,5 @@ export const CELEBRATION_PIECES = [
   { angleDegrees: 194, distance: 58, size: 8 },
   { angleDegrees: 232, distance: 66, size: 6 },
 ] as const;
+
+export const REFRESHING_LIST_ENTER_DELAY_MS = 150;

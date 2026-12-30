@@ -436,6 +436,18 @@
       "cardmarketConditions": {
         "title": "Cardmarket condition grades",
         "description": "Record copies as MT, NM, EX, GD, LP, PL or PO instead of US grades."
+      },
+      "sorterWifiUpdates": {
+        "title": "Wi-Fi firmware updates",
+        "description": "ESP32 sorters update their firmware over Wi-Fi, without a USB cable."
+      },
+      "sorterHealthDetails": {
+        "title": "Sorter health",
+        "description": "See failed servo moves, crash restarts and memory for each sorter."
+      },
+      "quickListing": {
+        "title": "Mark all ready to list",
+        "description": "Mark a collection, an intake or all your stock ready to list at once."
       }
     }
   },

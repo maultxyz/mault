@@ -69,6 +69,30 @@ export const PUBLIC_CARDS_RATE_LIMITED_STATUS = 429;
 export const PUBLIC_CARD_DETAIL_SKELETON_FIELD_ROWS = 5;
 export const WATCH_DISPLAY_RECENT_CARD_COUNT = 10;
 export const WATCH_DISPLAY_CARD_COUNT = WATCH_DISPLAY_RECENT_CARD_COUNT + 1;
+export const WATCH_DISPLAY_LAYOUT_CLASS =
+  "flex flex-1 flex-col gap-5 p-4 display-fit:grid display-fit:min-h-0 display-fit:gap-4 display-tall:grid-cols-[minmax(0,1fr)_auto] display-tall:grid-rows-[minmax(0,1fr)_auto_auto] display-wide:grid-cols-[min(42vw,52vh)_minmax(0,1fr)_auto] display-wide:grid-rows-[auto_minmax(0,1fr)] display-wide:gap-x-8 display-short:grid-cols-[min(42vw,56vh)_minmax(0,1fr)_auto] display-short:gap-x-5 display-short:gap-y-2 display-short:p-3";
+export const WATCH_DISPLAY_ART_BOX_CLASS =
+  "flex items-center justify-center display-fit:min-h-0 display-fit:[container-type:size] display-tall:col-span-full display-tall:row-start-1 display-tall:px-[calc(var(--display-qr)+1rem)] display-wide:col-start-1 display-wide:row-[1/3]";
+export const WATCH_DISPLAY_ART_CLASS =
+  "relative aspect-[5/7] w-[min(72vw,20rem)] shrink-0 rounded-xl display-fit:w-[min(100cqw,calc(100cqh*5/7))]";
+export const WATCH_DISPLAY_DETAILS_CLASS =
+  "flex min-w-0 flex-col items-center gap-2.5 text-center display-tall:col-span-full display-wide:col-start-2 display-wide:row-start-1 display-wide:min-h-0 display-wide:items-start display-wide:overflow-hidden display-wide:text-left display-short:gap-1.5";
+export const WATCH_DISPLAY_QR_CLASS =
+  "hidden w-(--display-qr) shrink-0 display-fit:col-[-2/-1] display-fit:row-start-1 display-fit:self-start display-fit:justify-self-end";
+export const WATCH_DISPLAY_BOTTOM_CLASS =
+  "flex min-w-0 shrink-0 flex-col border-t pt-4 display-tall:col-span-full display-wide:col-[2/-1] display-wide:row-start-2 display-wide:min-h-0 display-short:pt-2 display-short:[@media(height<22.5rem)]:hidden";
+export const WATCH_DISPLAY_RECENT_GRID_CLASS =
+  "grid grid-cols-3 gap-3 display-fit:auto-rows-[0] display-fit:grid-cols-[repeat(auto-fill,minmax(var(--display-tile),1fr))] display-fit:grid-rows-[auto] display-fit:gap-y-0 display-fit:overflow-hidden display-wide:grid-cols-[repeat(auto-fill,var(--display-tile))] display-wide:justify-between";
+export const WATCH_DISPLAY_RECENT_SECTION_CLASS =
+  "flex min-w-0 flex-1 flex-col gap-2 display-wide:h-full display-wide:min-h-0";
+export const WATCH_DISPLAY_RECENT_FILL_CLASS =
+  "watch-display-recent display-wide:min-h-0 display-wide:flex-1 display-wide:[container-type:size]";
+export const WATCH_DISPLAY_LABEL_CLASS =
+  "text-sm font-semibold text-foreground/70 display-short:text-xs";
+export const WATCH_DISPLAY_VERY_SHORT_LABEL_CLASS = "display-short:[@media(height<22.5rem)]:sr-only";
+export const WATCH_DISPLAY_VERY_SHORT_NAME_CLASS =
+  "display-short:[@media(height<22.5rem)]:line-clamp-1";
+export const WATCH_DISPLAY_HERO_BADGE_CLASS = "h-6 px-2 text-xs display-short:h-5";
 export const WATCH_LINK_RECHECK_DELAY_MS = 10_000;
 
 export const WATCH_DISPLAY_ROUTE_PATH = `${WATCH_PATH_PREFIX}/:collectionGuid/${WATCH_DISPLAY_PATH_SEGMENT}`;

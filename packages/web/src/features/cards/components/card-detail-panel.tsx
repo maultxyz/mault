@@ -1541,6 +1541,7 @@ export function CardDetailPanel({
         isFoil={isFoil}
         foilType={foilType}
         scannedBinNumber={scannedBinNumber}
+        collectionGuid={collection?.guid}
       />
     </div>
   );

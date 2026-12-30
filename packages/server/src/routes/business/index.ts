@@ -19,6 +19,7 @@ import { pricingRulesRoute } from "./pricing-rules";
 import { priceChangesRoute } from "./price-changes";
 import { priceWarningsRoute } from "./price-warnings";
 import { pricingPipelineRoute } from "./pricing-pipeline";
+import { readyToListRoute } from "./ready-to-list";
 import { repriceRoute } from "./reprice";
 import { reportsRoute } from "./reports";
 import { reservationsRoute } from "./reservations";
@@ -33,6 +34,7 @@ const router = new Hono<AppEnv>()
   .route("/", ordersRoute)
   .route("/", overviewRoute)
   .route("/", listedCardsRoute)
+  .route("/", readyToListRoute)
   .route("/", marketplacePriceUpdatesRoute)
   .route("/", marketplacesRoute)
   .route("/", cardPricingRoute)

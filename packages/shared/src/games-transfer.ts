@@ -22,6 +22,7 @@ export function buildGamesExport(games: Game[]): GamesExport {
         ...(f.missingCountsAsZero ? { missingCountsAsZero: true } : {}),
         ...(f.isDeprecated ? { isDeprecated: true } : {}),
       })),
+      ...(g.deprecatedDefaultFields?.length ? { deprecatedDefaultFields: g.deprecatedDefaultFields } : {}),
     })),
   };
 }
@@ -38,6 +39,7 @@ export function gameInputFromExport(game: ExportedGame): GameInput {
     cardThickness: game.cardThickness,
     isActive: game.isActive,
     fieldDefinitions: game.fieldDefinitions.map(buildFieldDefinition),
+    ...(game.deprecatedDefaultFields ? { deprecatedDefaultFields: game.deprecatedDefaultFields } : {}),
   };
 }
 

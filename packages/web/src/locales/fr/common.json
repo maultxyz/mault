@@ -251,6 +251,7 @@
       "selfHost": "Auto-hébergement",
       "discordBot": "Bot Discord",
       "chromeExtension": "Extension Chrome",
+      "mobileApp": "Application mobile",
       "download": "Application de bureau",
       "shop": "Boutique",
       "makerWorld": "MakerWorld"
@@ -878,7 +879,7 @@
       "getEmptyScan": "Scannez ou cherchez pour ajouter les cartes que vous recevez.",
       "scanAddedGiven": "{{name}} ajoutée aux cartes que vous donnez",
       "scanNotOwned": "Vous n'avez plus d'exemplaire de {{name}} à donner",
-      "scanGiveHint": "Placez une carte que vous donnez dans le cadre et scannez-la.",
+      "scanGiveHint": "Présentez une carte que vous donnez. Elle est scannée automatiquement.",
       "scanUnsure": "Correspondance incertaine. Vérifiez l'impression.",
       "scanUndo": "Annuler",
       "chooseCopyTitle": "Quel exemplaire donnez-vous ?",
@@ -890,7 +891,7 @@
       "scanSide": "Côté à scanner",
       "scanButton": "Scanner la carte",
       "scanAdded": "{{name}} ajoutée aux cartes que vous recevez",
-      "scanGetHint": "Placez une carte que vous recevez devant la caméra et scannez-la.",
+      "scanGetHint": "Présentez une carte que vous recevez. Elle est scannée automatiquement.",
       "scanNoMatch": "Aucune correspondance. Tenez la carte à plat et réessayez.",
       "scanFailed": "Impossible de scanner la carte. Réessayez.",
       "cameraFailed": "La caméra n'a pas pu démarrer. Vérifiez que ce navigateur est autorisé à l'utiliser.",
@@ -949,7 +950,8 @@
       "searchCatalog": "Chercher des cartes",
       "noResults": "Aucune carte trouvée",
       "editCardHint": "Modifier la quantité, l'état ou le foil",
-      "remove": "Retirer"
+      "remove": "Retirer",
+      "scanAgain": "Scanner à nouveau"
     },
     "received": {
       "title_one": "Ajouter la carte reçue",

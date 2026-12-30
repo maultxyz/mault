@@ -8,9 +8,28 @@ on:
   # than :latest. Production releases are manual: dispatch it on master, and
   # it only deploys when something changed since the last release tag (or with
   # force). A dispatch with environment "development" redeploys the dev
-  # instance by hand (a dev Firmware Release does this).
+  # instance by hand from any branch (a dev Firmware Release does this).
+  #
+  # A push that touches none of these paths starts no run at all. Keep the
+  # list in step with the patterns in the plan job's change detection.
   push:
     branches: [master]
+    paths:
+      - "packages/web/**"
+      - "packages/shared/**"
+      - "packages/server/**"
+      - "packages/api-docs/**"
+      - "packages/bot/**"
+      - "packages/shortener/**"
+      - "drizzle/**"
+      - "Dockerfile.web"
+      - "Dockerfile.server"
+      - "Dockerfile.api-docs"
+      - "Dockerfile.bot"
+      - "Dockerfile.shortener"
+      - "nginx.conf"
+      - "docker/web-env.sh"
+      - "docker/api-docs-nginx.conf"
   workflow_dispatch:
     inputs:
       environment:
@@ -92,12 +111,14 @@ jobs:
       bot_image: ${{ steps.images.outputs.bot }}
       shortener_image: ${{ steps.images.outputs.shortener }}
     steps:
-      # Dispatching from any other branch would deploy unmerged code, so only
-      # master is allowed, for both environments.
+      # Production only ships merged code. Development takes any branch, so
+      # work can be tried there before it is merged.
       - name: Check branch
+        env:
+          BRANCH: ${{ github.ref }}
         run: |
-          if [ "${{ github.ref_name }}" != "master" ]; then
-            echo "::error::Deploys run from master only, not ${{ github.ref_name }}."
+          if [ "$IS_DEV" != "true" ] && [ "$BRANCH" != "refs/heads/master" ]; then
+            echo "::error::Production deploys run from master only, not $BRANCH. To deploy this branch, pick the development environment."
             exit 1
           fi
 
@@ -105,6 +126,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
           ref: ${{ inputs.rollback_tag || github.ref }}
 
       # A rollback deploys a release tag's code under that tag's version. The
@@ -366,6 +388,11 @@ jobs:
             gh release download firmware-dev --repo "${{ github.repository }}" -p esp32-latest.bin -p version.txt -D "$RUNNER_TEMP/firmware" --clobber
             cp "$RUNNER_TEMP/firmware/esp32-latest.bin" packages/web/public/firmware/esp32-latest.bin
             VERSION=$(tr -d '[:space:]' < "$RUNNER_TEMP/firmware/version.txt")
+            if [ -f packages/web/public/firmware/esp32-latest.json ]; then
+              SIZE=$(stat -c %s packages/web/public/firmware/esp32-latest.bin)
+              SHA256=$(sha256sum packages/web/public/firmware/esp32-latest.bin | cut -d " " -f 1)
+              printf '{"version":"%s","size":%s,"sha256":"%s"}\n' "$VERSION" "$SIZE" "$SHA256" > packages/web/public/firmware/esp32-latest.json
+            fi
             sed -i "s/#define FIRMWARE_VERSION \"[^\"]*\"/#define FIRMWARE_VERSION \"$VERSION\"/" firmware/main/main.ino
             echo "Using dev firmware v$VERSION"
           fi
@@ -497,6 +524,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - name: Download release overlay
         uses: actions/download-artifact@v4
@@ -557,11 +585,14 @@ jobs:
       url: ${{ vars.APP_URL }}
     env:
       VERSION: ${{ needs.plan.outputs.version }}
+    outputs:
+      announced: ${{ steps.announce.outcome == 'success' }}
     steps:
       # Shows an in-app banner while the deploy runs. Non-fatal: a failure
       # here must never block the deploy itself. The announcement expires on
       # its own (durationMinutes) if the notify stage never removes it.
       - name: Announce deploy
+        id: announce
         if: needs.plan.outputs.web_server == 'true' && needs.plan.outputs.coolify == 'true'
         continue-on-error: true
         env:
@@ -742,8 +773,10 @@ jobs:
     env:
       FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
     steps:
+      # Only when the announce call worked: otherwise there is no banner, and
+      # the same refused key would make every retry below fail too.
       - name: Remove deploy announcement
-        if: needs.plan.outputs.should_deploy == 'true' && needs.plan.outputs.web_server == 'true' && needs.plan.outputs.coolify == 'true'
+        if: needs.deploy-apps.outputs.announced == 'true'
         continue-on-error: true
         env:
           API_URL: ${{ secrets.MAULT_API_URL }}

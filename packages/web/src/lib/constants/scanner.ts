@@ -23,7 +23,7 @@ import {
 import type { ApiPostFormOptions } from "@/lib/interfaces/api-client";
 import { runtimeEnv } from "@/lib/runtime-env";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
-import type { CommLogEntry, DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
+import type { DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
 import type { FeatureFlagKey } from "@magic-vault/shared";
 import type {
   FeederCardSetup,
@@ -203,7 +203,11 @@ export const ONNX_RUNTIME_FAILURE_TOAST_ID = "onnx-runtime-failure";
 export const SCAN_IMAGE_URL_STALE_MS = 50 * 60 * 1000;
 
 export const AUTO_CONNECT_PLUG_DELAY_MS = 1000;
+export const AUTO_CONNECT_PAGE_LOAD_DELAY_MS = 2500;
 export const AUTO_CONNECT_SETTLE_MS = 750;
+export const AUTO_CONNECT_MAX_ATTEMPTS_PER_PORT = 3;
+export const AUTO_CONNECT_ATTEMPT_WINDOW_MS = 60_000;
+export const AUTO_CONNECT_TOAST_ID = "sorter-auto-connect";
 
 export const SCAN_RATE_BUCKET_MS = 60_000;
 export const SCAN_RATE_BUCKET_COUNT = 12;
@@ -312,6 +316,8 @@ export const MOBILE_SCAN_TOP_SCRIM_CLASS =
   "bg-linear-to-b from-black/60 via-black/60 via-65% to-transparent";
 export const MOBILE_SCAN_RESULT_CHIP_CLASS =
   "pointer-events-auto flex min-h-11 items-center gap-2 rounded-lg bg-black/55 px-3 py-1.5 text-white backdrop-blur-md active:bg-black/70";
+export const MOBILE_SCAN_BUY_CHIP_CLASS =
+  "pointer-events-auto flex min-h-11 items-stretch rounded-lg bg-black/55 text-white backdrop-blur-md";
 export const MOBILE_SCAN_PANEL_CLASS =
   "pointer-events-auto rounded-xl bg-black/60 p-3 text-white backdrop-blur-md";
 export const MOBILE_SCAN_PANEL_ROW_CLASS = "flex touch-pan-y items-center gap-3 select-none";
@@ -324,14 +330,6 @@ export const PI_SCAN_POLL_TIMEOUT_MS = 5000;
 export const PI_CAMERA_HEALTH_RETRY_MS = 2000;
 
 export const PI_SCAN_SESSION_API = `/api${PI_SCAN_SESSION_PATH}`;
-export const COMM_LOG_MARKER_LABELS: Partial<
-  Record<CommLogEntry["direction"], string>
-> = {
-  connected: "New connection",
-  disconnected: "Disconnected",
-  restarted: "Sorter restarted",
-};
-
 export const DESKTOP_PIP_OPEN_DELAY_MS = 400;
 export const DESKTOP_PIP_DRAG_THRESHOLD_PX = 4;
 export const DESKTOP_PIP_CONTROL_ICONS: Record<DesktopScannerIcon, Icon> = {
@@ -366,6 +364,7 @@ export const SCAN_PAGE_CARD_EDGES: ReadonlyArray<readonly [ContourCornerName, Co
 ];
 export const SCANNER_HELPER_DPI = 300;
 export const SCAN_PAGE_CARD_CROP_MARGIN_MM = 2;
+export const SCAN_PAGE_CARD_MAX_LONG_SIDE_MM = 110;
 export const SCAN_PAGE_BACKGROUND_SAMPLE_PX = 256;
 export const MM_PER_INCH = 25.4;
 export const SCAN_IMAGE_IMPORT_MATCHES_NEEDED = 1;
@@ -544,6 +543,7 @@ export const NO_SESSION_STORAGE_BATCH_STARTS: SessionStorageBatchStart[] = [];
 export const SERVER_VERSION_QUERY_KEY = ["server-version"] as const;
 
 export const MOBILE_CARD_LIST_LOAD_AHEAD_MARGIN = "0px 0px 600px 0px";
+export const MOBILE_MONITOR_TOOLBAR_HEIGHT = "4rem";
 
 export const SESSION_SCANS_LIMIT = 500;
 export const SESSION_SCANS_IMAGE_LIMIT = 30;
@@ -581,3 +581,12 @@ export const SCAN_SAVE_STATE_ICONS = {
 } as const satisfies Record<ScanSaveState, Icon>;
 
 export const FOIL_LIGHTING_LOG_PIXEL_STRIDE = 7;
+
+export const CAMERA_PILL_NAME_MAX_LENGTH = 10;
+export const CAMERA_NAME_USB_ID_SUFFIX = /\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i;
+
+export const CAMERA_OVERLAY_BUTTON_CLASS =
+  "grid size-11 place-items-center rounded-full bg-black/60 text-white active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:size-8";
+
+export const SCANNER_STATUS_PILL_CLASS =
+  "rounded-full bg-background/85 backdrop-blur-sm hover:bg-background aria-expanded:bg-background dark:bg-background/85 dark:hover:bg-background dark:aria-expanded:bg-background";

@@ -1,15 +1,19 @@
 import { FULFILMENT_ORDER_READY_FILTER, SALES_REPORT_BUY_PARAM } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 import { Callout } from "@/components/ui/callout";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Screen } from "@/components/ui/screen";
+import { SplitView } from "@/components/ui/split-view";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { useBusinessStages } from "@/features/business/api/use-business-stages";
 import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
 import { AccuracyReport } from "@/features/business/components/accuracy-report";
+import { BusinessSplitDetail } from "@/features/business/components/business-split-detail";
 import { BusinessStageSwitcher } from "@/features/business/components/business-stage-switcher";
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
@@ -28,7 +32,9 @@ import { useReservationSelection } from "@/features/business/lib/use-reservation
 import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-workflow-enabled";
 import { usePickSelection } from "@/features/business/lib/use-pick-selection";
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
+import { useLayoutClass } from "@/hooks/use-layout-class";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { useTheme } from "@/hooks/use-theme";
 import {
   BUSINESS_ACCURACY_VIEW,
   BUSINESS_CATALOGS_VIEW,
@@ -44,11 +50,18 @@ import {
   BUSINESS_QUERY_KEY,
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_SALES_VIEW,
+  BUSINESS_SPLIT_RECORD_KIND_BY_VIEW,
   BUSINESS_STAFF_VIEW,
   BUSINESS_TIPS_TOPIC_BY_VIEW,
   BUSINESS_VIEWS,
 } from "@/lib/constants/business";
-import type { BusinessHubProps, BusinessStageView, BusinessView } from "@/lib/interfaces/business";
+import type {
+  BusinessHubProps,
+  BusinessSplitSelection,
+  BusinessSplitState,
+  BusinessStageView,
+  BusinessView,
+} from "@/lib/interfaces/business";
 
 export function BusinessHub({ onBack }: BusinessHubProps) {
   const { t } = useTranslation();
@@ -86,6 +99,27 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   const canSelectReservations = useBusinessWorkflowEnabled() && isSellingToolsEnabled && canManageReservations;
   const isReservations = view === BUSINESS_RESERVATIONS_VIEW;
   const isSelectingReservations = isReservations && reservationSelection.isSelecting;
+  const colors = useTheme();
+  const { isRegularWidth, showsSplitView } = useLayoutClass();
+  const splitRecordKind = showsSplitView ? BUSINESS_SPLIT_RECORD_KIND_BY_VIEW[view] : undefined;
+  const [storedSplit, setStoredSplit] = useState<BusinessSplitState>({ view, selectedGuid: null, firstRecordGuid: undefined });
+  const split: BusinessSplitState =
+    storedSplit.view === view ? storedSplit : { view, selectedGuid: null, firstRecordGuid: undefined };
+  const changeFirstRecord = useCallback(
+    (firstRecordGuid: string | null | undefined) =>
+      setStoredSplit((previous) =>
+        previous.view === view ? { ...previous, firstRecordGuid } : { view, selectedGuid: null, firstRecordGuid },
+      ),
+    [view],
+  );
+  const selectRecord = (selectedGuid: string | null) => setStoredSplit({ ...split, selectedGuid });
+  const splitSelection: BusinessSplitSelection | undefined = splitRecordKind
+    ? {
+        selectedGuid: split.selectedGuid ?? split.firstRecordGuid ?? null,
+        onSelect: selectRecord,
+        onFirstRecordChange: changeFirstRecord,
+      }
+    : undefined;
   const openView = (nextView: BusinessView | BusinessStageView) => {
     if (nextView === BUSINESS_PRICING_VIEW) {
       router.push(BUSINESS_PRICING_PATH);
@@ -140,9 +174,10 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   if (view === BUSINESS_STAFF_VIEW) return <StaffReport header={header} />;
   if (view === BUSINESS_ACCURACY_VIEW) return <AccuracyReport header={header} />;
 
-  return (
+  const screenWith = (screenHeader: ReactNode) => (
     <Screen
       onRefresh={() => queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY })}
+      fullWidth={isOverview && isRegularWidth}
       footer={
         isSelectingPicks ? (
           <PickSelectionBar
@@ -155,13 +190,13 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
           <ReservationSelectionBar selection={reservationSelection} canAct={canManageReservations} />
         ) : undefined
       }
-      header={header}
+      header={screenHeader}
     >
       {isLocked ? <Callout tone="info" title={t("business.locked")} description={t("business.lockedDescription")} /> : null}
       {isOverview ? (
         <BusinessOverviewView stages={stages} onOpenView={openView} onOpenReadyPicks={openReadyPicks} />
       ) : isIntake ? (
-        <IntakeLotsView canAct={canCreateIntake} />
+        <IntakeLotsView canAct={canCreateIntake} splitSelection={splitSelection} />
       ) : view === BUSINESS_LISTINGS_VIEW ? (
         <ListingsView onOpenIntakes={() => openView(BUSINESS_INTAKE_VIEW)} />
       ) : view === BUSINESS_CATALOGS_VIEW ? (
@@ -184,9 +219,27 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
           canAct={!!access.data?.canFulfilOrders}
           initialFilter={pickFilter}
           selection={isSellingToolsEnabled ? pickSelection : undefined}
+          splitSelection={splitSelection}
         />
       )}
       {tipsTopic ? <BusinessTipsSheet topic={tipsTopic} visible={tips.isOpen} onClose={tips.close} /> : null}
     </Screen>
+  );
+
+  if (!splitRecordKind) return screenWith(header);
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      {header}
+      <SplitView
+        list={screenWith(null)}
+        detail={
+          <BusinessSplitDetail
+            kind={splitRecordKind}
+            guid={split.selectedGuid ?? split.firstRecordGuid}
+            onClosed={() => selectRecord(null)}
+          />
+        }
+      />
+    </View>
   );
 }

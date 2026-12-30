@@ -24,7 +24,8 @@ Protocol: `firmware/PROTOCOL.md`. Firmware has no bins; the app maps bin -> (mod
 
 Sketch:
 
-- One command at a time; every blocking wait goes through `waitMs()`; pusher moves through `setServoPosition()`.
+- One command at a time; every blocking wait goes through `waitMs()`; pusher moves through `setServoPosition()`, whose `false` (every retry failed) a command reports as `servo_write_failed`.
+- Previews (`feederValue`, raw `channel`) go through `startPreview()` so they stop after `PREVIEW_MAX_MS` or when their transport drops. LED frames go out through `ledsPushFrame()` (current cap).
 - `handleCommand` parses its line as `const char*` and prints replies directly.
 - New `ModuleConfig`/`FeederConfig` fields go in `MODULE_FIELDS`/`FEEDER_FIELDS`; changing `ModuleConfig` needs an EEPROM layout migration.
 - A function whose signature uses a sketch-defined struct needs a manual prototype right after the struct.
@@ -49,6 +50,7 @@ App side:
 
 Boards and Wi-Fi:
 
-- ESP32-S3 boards reboot when a USB port opens and their boot banner can answer the first `getStatus`, so identify asks again. Builds pin `FlashMode=dio`, `PartitionScheme=min_spiffs`; `esp32-flasher.ts` writes around NVS, never whole at 0.
-- Wi-Fi remote: the relay is in process, so board and browser must reach the same server process. Wi-Fi is configured only over USB/BLE; never flash over `cloud`. Gate on `useSerial().hasWifi`, not board type.
+- ESP32-S3 boards reboot when a USB port opens and their boot banner can answer the first `getStatus`, so identify asks again. Opening one mid-reboot (a refresh closes the old page's port) can hang the whole browser on Windows, so web auto-connect waits `AUTO_CONNECT_PAGE_LOAD_DELAY_MS` on load and gives up on a port after `AUTO_CONNECT_MAX_ATTEMPTS_PER_PORT` tries a minute; `SerialTransport.close()` releases the read lock first, or `port.close()` fails and the port stays open. Builds pin `FlashMode=dio`, `PartitionScheme=min_spiffs`; `esp32-flasher.ts` writes around NVS, never whole at 0, checks the download against a `.json` manifest next to it when one exists, and `flashEsp32` reconnects afterwards to read the new version (the replug message is the fallback).
+- Wi-Fi remote: the relay is in process, so board and browser must reach the same server process. Wi-Fi is configured only over USB/BLE (BLE only in the first 10 minutes after boot once a network is saved, 2.18.0+); never stream firmware through `cloud`. Gate on `useSerial().hasWifi`, not board type.
+- Wi-Fi updates (flag `sorterWifiUpdates`, ESP32 2.18.0+, `ota_esp32.ino`): the app sends `otaUpdate` with shared `sorterWifiUpdateUrl` and the board downloads from its own linked server host, restarts only when idle, and rolls back after repeated abnormal resets. Board health comes from `getHealth`, never `getStatus` (flag `sorterHealthDetails`, shared `statusDiagnostics`/`statusWifiUpdate`): Bluetooth and Wi-Fi cut lines over `MAX_REPLY_LEN`, and a cut `getStatus` loses the board id.
 - Uno R4 WiFi: Wi-Fi and BLE share the co-processor, one per boot; no joins or TLS handshakes while a command runs.

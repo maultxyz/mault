@@ -13,13 +13,14 @@ import {
   UNIDENTIFIED_SORTER_LEASE_KEY,
 } from "./device-leases";
 import { sendDiscordNotification } from "./discord";
+import { announceSortersChanged } from "./sorter-changes";
 import { invalidateOrgReadCaches } from "./org-read-cache";
 import { notifySorterAlert } from "./push-notifications/notify";
 import type { DeviceAlertInput } from "./interfaces/business";
 import type { MatchedScanStatsRecord } from "./interfaces/matched-scan-stats";
 import { dataSectionIsOn } from "./data-sections";
 import { matchedScanStatsInsert, recordMatchedScanStats } from "./scan-stats";
-import { emitSorterAlertWebhook } from "./webhooks/events";
+import { recordWebhookEvent, wakeWebhookEvents } from "./webhooks/event-outbox";
 
 async function findDevice(orgId: string, deviceGuid: string | null) {
   if (!deviceGuid) return null;
@@ -40,13 +41,30 @@ async function findDevice(orgId: string, deviceGuid: string | null) {
 export async function raiseDeviceAlert(input: DeviceAlertInput): Promise<void> {
   try {
     const device = await findDevice(input.orgId, input.deviceGuid);
-    await db.insert(deviceAlerts).values({
-      orgId: input.orgId,
-      deviceId: device?.id ?? null,
-      type: input.type,
-      title: input.title,
-      description: input.description,
+    await db.transaction(async (tx) => {
+      await tx.insert(deviceAlerts).values({
+        orgId: input.orgId,
+        deviceId: device?.id ?? null,
+        type: input.type,
+        title: input.title,
+        description: input.description,
+      });
+      await recordWebhookEvent(tx, input.orgId, {
+        type: "sorter.alert",
+        alert: {
+          object: "sorter_alert",
+          type: input.type,
+          title: input.title,
+          description: input.description,
+          sorter:
+            device?.guid != null
+              ? { object: "sorter", id: device.guid, name: device.name }
+              : null,
+        },
+      });
     });
+    wakeWebhookEvents();
+    announceSortersChanged(input.orgId);
     invalidateOrgReadCaches(input.orgId);
     notifySorterAlert(input.orgId, input.title, device?.name ?? null);
     const description = device
@@ -68,16 +86,6 @@ export async function raiseDeviceAlert(input: DeviceAlertInput): Promise<void> {
       undefined,
       input.collectionGuid,
     );
-    emitSorterAlertWebhook(input.orgId, {
-      object: "sorter_alert",
-      type: input.type,
-      title: input.title,
-      description: input.description,
-      sorter:
-        device?.guid != null
-          ? { object: "sorter", id: device.guid, name: device.name }
-          : null,
-    });
   } catch (err) {
     console.error("[device-alerts] Failed to raise alert:", err);
   }

@@ -15,7 +15,7 @@ import {
   type ShortenerLink,
 } from "@magic-vault/shared";
 import { and, asc, eq, sql } from "drizzle-orm";
-import { db, type Transaction } from "../db";
+import { db, publicReadQuery, type Transaction } from "../db";
 import { collectionCards, collections, orgProfiles, shopCatalogs } from "../db/schema";
 import { SHARE_LINK_CACHE_MAX_ENTRIES, SHARED_STORAGE_READS_CACHE_TTL_MS } from "./constants/api-keys";
 import { ORG_PROFILE_CACHE_MAX_ENTRIES, ORG_PROFILE_CACHE_TTL_MS } from "./constants/org-profiles";
@@ -45,12 +45,11 @@ import {
   shopCatalogLinkToken,
 } from "./shop-catalogs";
 import {
-  deleteShortLinks,
   findShortLinkTargetPath,
   listCustomShortLinks,
-  registerShortLinks,
   shortLinksEnabled,
 } from "./shortener-client";
+import { deleteShortLinksAfterCommit, registerShortLinksAfterCommit } from "./short-link-changes";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
 import { createTtlCache } from "./ttl-cache";
 
@@ -83,19 +82,19 @@ export function orgProfileShortTarget(handle: string): ShortenerLink {
   return { code: handle, targetPath: orgProfilePath(handle), targetOrigin: orgProfilesOrigin(), expiresAt: null };
 }
 
-export async function syncOrgProfileShortLink(
+export function syncOrgProfileShortLink(
   tx: Transaction,
   { previous, next }: OrgProfileShortLinkChange,
-): Promise<void> {
+): void {
   const previousRegisteredHandle = previous?.isPublished ? previous.handle : null;
   if (
     previousRegisteredHandle &&
     (!next.isPublished || previousRegisteredHandle !== next.handle)
   ) {
-    await deleteShortLinks([previousRegisteredHandle]);
+    deleteShortLinksAfterCommit(tx, [previousRegisteredHandle]);
   }
   if (next.isPublished) {
-    await registerShortLinks([orgProfileShortTarget(next.handle)]);
+    registerShortLinksAfterCommit(tx, [orgProfileShortTarget(next.handle)]);
   }
 }
 
@@ -379,7 +378,7 @@ export async function saveOrgProfileRow(
 async function loadPublishedOrgProfileUncached(
   handle: string,
 ): Promise<PublishedOrgProfile | null> {
-  return db.transaction(async (tx) => {
+  return publicReadQuery(async (tx) => {
     const row = await tx.query.orgProfiles.findFirst({
       where: (t, { and, eq }) => and(eq(t.handle, handle), eq(t.isPublished, true)),
     });

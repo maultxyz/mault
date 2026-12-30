@@ -1,3 +1,4 @@
+import type { BuyStartFormValues } from "../schemas/business-forms.schema";
 import type { ScannedCard } from "./scanner.interface";
 
 export type ScanPileCard = Pick<
@@ -69,4 +70,9 @@ export interface FileScanPileOptions {
   cards: readonly ScanPileCard[];
   fileCard: (card: ScanPileCard) => Promise<ScanPileFilingOutcome>;
   onCardFiled: (card: ScanPileCard) => void;
+}
+
+export interface BuyStartRequest {
+  values: BuyStartFormValues;
+  usesScanPile: boolean;
 }

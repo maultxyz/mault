@@ -70,11 +70,11 @@ export async function movePublicApiCard(
   const result = await withCardAudit(tx, audit, { where: liveCardScopeSql(orgId, scanId) }, () => tx.execute(sql`
     UPDATE collection_cards cc
     SET location_id = ${locationId},
-        location_position = (
+        location_position = CASE WHEN cc.location_id = ${locationId} THEN cc.location_position ELSE (
           SELECT coalesce(max(location_position), 0) + 1
           FROM collection_cards
           WHERE location_id = ${locationId}
-        )
+        ) END
     WHERE ${liveCardSql(orgId, scanId)}
     RETURNING cc.id
   `));

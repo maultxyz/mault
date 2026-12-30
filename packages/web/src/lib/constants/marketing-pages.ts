@@ -8,6 +8,7 @@ export const MARKETING_PAGE_PATHS = {
   selfHost: "/self-host",
   discordBot: "/discord-bot",
   chromeExtension: "/chrome-extension",
+  mobileApp: "/mobile-app",
   download: "/download",
   privacy: "/privacy",
   terms: "/terms",
@@ -62,6 +63,13 @@ export const MARKETING_PAGES = [
     metaPath: ["meta"],
     openGraphImageKey: "chromeExtension",
     structuredDataKind: "webPage",
+  },
+  {
+    path: MARKETING_PAGE_PATHS.mobileApp,
+    namespace: "mobile-app",
+    metaPath: ["meta"],
+    openGraphImageKey: "mobileApp",
+    structuredDataKind: "mobileApplication",
   },
   {
     path: MARKETING_PAGE_PATHS.download,

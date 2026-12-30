@@ -1,6 +1,10 @@
 import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
 import { useOrg } from "@/features/companies/api/use-organization";
-import type { ConditionScaleProviderProps } from "@/lib/interfaces/condition-grades";
+import type {
+  ConditionScaleProviderProps,
+  ConditionScaleQueryParams,
+  OrgConditionScaleProviderProps,
+} from "@/lib/interfaces/condition-grades";
 import {
   conditionGradesFor,
   DEFAULT_CONDITION_SCALE,
@@ -11,7 +15,7 @@ import {
 } from "@magic-vault/shared";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useQuery } from "@tanstack/react-query";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 const ConditionScaleContext = createContext<ConditionScale>(DEFAULT_CONDITION_SCALE);
@@ -20,7 +24,7 @@ export function ConditionScaleProvider({ value, children }: ConditionScaleProvid
   return <ConditionScaleContext.Provider value={value}>{children}</ConditionScaleContext.Provider>;
 }
 
-export function OrgConditionScaleProvider({ children }: { children: ReactNode }) {
+export function OrgConditionScaleProvider({ children }: OrgConditionScaleProviderProps) {
   const { activeOrg } = useOrg();
   const { data } = useQuery(orgSettingsQueryOptions(activeOrg?.id));
   return (
@@ -32,7 +36,7 @@ export function useConditionScale(): ConditionScale {
   return useContext(ConditionScaleContext);
 }
 
-export function useConditionScaleQuery(): { conditionScale?: "cardmarket" } {
+export function useConditionScaleQuery(): ConditionScaleQueryParams {
   const scale = useConditionScale();
   return useMemo(() => (scale === "cardmarket" ? { conditionScale: scale } : {}), [scale]);
 }

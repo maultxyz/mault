@@ -3,7 +3,8 @@ import {
   type BulkJobProgressEvent,
 } from "@magic-vault/shared";
 import { and, asc, eq, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
-import { db } from "../../db";
+import { backgroundWorkDb } from "../../db";
+import { wakeWebhookEvents } from "../webhooks/event-outbox";
 import { bulkJobs } from "../../db/schema";
 import { createAuditRecorder } from "../audit/audit-log";
 import {
@@ -58,7 +59,7 @@ async function prepareNextBulkJobChunk(jobId: number): Promise<void> {
   const kindsWithPreparation = Object.entries(BULK_JOB_HANDLERS).flatMap(([kind, handler]) =>
     handler.prepareChunk ? [kind] : [],
   );
-  const [row]: BulkJobRowWithChunkItems[] = await db
+  const [row]: BulkJobRowWithChunkItems[] = await backgroundWorkDb
     .select({ ...bulkJobRowColumns, chunkItems: chunkItemsSql() })
     .from(bulkJobs)
     .where(
@@ -78,7 +79,7 @@ async function prepareNextBulkJobChunk(jobId: number): Promise<void> {
 }
 
 async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> {
-  return db.transaction(async (tx) => {
+  return backgroundWorkDb.transaction(async (tx) => {
     const [row]: BulkJobRowWithChunkItems[] = await tx
       .select({ ...bulkJobRowColumns, chunkItems: chunkItemsSql() })
       .from(bulkJobs)
@@ -114,6 +115,7 @@ async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> 
         changesNonCardData: handler.finishChangesNonCardData,
         leavesCardsUnchanged: handler.leavesCardsUnchanged === true,
         afterCommit: () => {
+          wakeWebhookEvents();
           afterChunk();
           afterFinish();
         },
@@ -130,13 +132,16 @@ async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> 
       outcome: "progress",
       changesNonCardData: false,
       leavesCardsUnchanged: handler.leavesCardsUnchanged === true,
-      afterCommit: afterChunk,
+      afterCommit: () => {
+        wakeWebhookEvents();
+        afterChunk();
+      },
     };
   });
 }
 
 async function markBulkJobFailed(jobId: number): Promise<void> {
-  const [job] = await db
+  const [job] = await backgroundWorkDb
     .update(bulkJobs)
     .set({ status: "failed", failedAt: new Date() })
     .where(eq(bulkJobs.id, jobId))
@@ -176,7 +181,7 @@ export function announceAndStartBulkJob(row: BulkJobRow): void {
 }
 
 async function resumeBulkJobs(where: SQL | undefined): Promise<void> {
-  const unfinished = await db
+  const unfinished = await backgroundWorkDb
     .select({ id: bulkJobs.id, orgId: bulkJobs.orgId })
     .from(bulkJobs)
     .where(and(eq(bulkJobs.status, "running"), where))

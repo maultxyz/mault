@@ -9,13 +9,13 @@ import {
   type ScannedCard,
   type UnmatchedCard,
 } from "@magic-vault/shared";
+import { createStreamReconnectPolicy } from "@/features/stream/lib/stream-reconnect";
 import { getRequestAuth } from "@/lib/api/client";
 import { API_BASE } from "@/lib/constants/config";
 import {
   INITIAL_MONITOR_STATE,
   MONITOR_EVENTS,
   MONITOR_MAX_ERRORS,
-  STREAM_RECONNECT_DELAY_MS,
 } from "@/lib/constants/monitor";
 import type { MonitorState } from "@/lib/interfaces/scanner";
 
@@ -35,6 +35,7 @@ export function useSessionStream(collectionGuid: string): MonitorState {
     let source: EventSource<string> | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
+    const reconnectPolicy = createStreamReconnectPolicy();
     setState(INITIAL_MONITOR_STATE);
 
     const handle = (name: (typeof MONITOR_EVENTS)[number], data: string | null) => {
@@ -136,13 +137,15 @@ export function useSessionStream(collectionGuid: string): MonitorState {
         });
       }
       es.addEventListener("open", () => {
+        reconnectPolicy.opened();
         setState((prev) => ({ ...prev, status: "connected" }));
       });
-      es.addEventListener("error", () => {
+      es.addEventListener("error", (event) => {
         setState((prev) => ({ ...prev, status: "error" }));
         es.close();
         if (cancelled) return;
-        reconnectTimer = setTimeout(() => void connect(), STREAM_RECONNECT_DELAY_MS);
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(() => void connect(), reconnectPolicy.delayAfterError(event));
       });
     };
 

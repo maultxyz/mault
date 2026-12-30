@@ -23,6 +23,7 @@ import { nearestCardFaceRowsOffMainThread } from "./card-match-search-pool";
 import type {
   CardFaceMatch,
   CardMatchRowFlag,
+  CardMatchSearchQueueOptions,
   CardMatchSegment,
   NearestCardFaceRow,
   CardMatchSegmentBuilder,
@@ -449,10 +450,11 @@ export async function nearestCardFacesOffMainThread(
   segments: CardMatchSegment[],
   query: Float32Array,
   limit: number,
+  options?: CardMatchSearchQueueOptions,
 ): Promise<CardFaceMatch[]> {
   return toCardFaceMatches(
     segments,
-    await nearestCardFaceRowsOffMainThread(segments, query, limit),
+    await nearestCardFaceRowsOffMainThread(segments, query, limit, options),
   );
 }
 

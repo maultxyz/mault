@@ -106,7 +106,7 @@ export const orgProfileRouter = new Hono<AppEnv>()
         { showcaseCollectionCardIds, shopCatalogIds },
       );
       await ensureOrgSubdomain(tx, orgId);
-      await syncOrgProfileShortLink(tx, { previous: previous ?? null, next: saved });
+      syncOrgProfileShortLink(tx, { previous: previous ?? null, next: saved });
       return { profile: await toOrgProfile(tx, saved, showsContact) };
     });
     if (previous) forgetOrgProfile(previous.handle);

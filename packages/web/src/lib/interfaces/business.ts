@@ -12,6 +12,7 @@ import type {
   EmployeeTitle,
   EmployeeTitleInput,
   EmployeeTitleMember,
+  ReadyToListScope,
 } from "@magic-vault/shared";
 import type {
   AutoRepriceRun,
@@ -166,6 +167,14 @@ export interface BuyStartDialogProps {
   onStarted?: (intakeGuid: string) => void;
 }
 
+export interface BuyStartScanPileChoiceProps {
+  pileCardCount: number;
+  isStarting: boolean;
+  onUseForIntake: () => void;
+  onSaveToCollection: () => void;
+  onCancel: () => void;
+}
+
 export interface OpenBuyState {
   openBuy: IntakeLot | null;
   acceptingBuy: IntakeLot | null;
@@ -229,8 +238,10 @@ export interface MobileScannerBuyTriggerContext {
   acceptingBuy: IntakeLot | null;
   canStartBuy: boolean;
   canFinish: boolean;
+  canCancel: boolean;
   openSheet: () => void;
   requestFinish: () => void;
+  requestCancel: () => void;
   requestStart: () => void;
 }
 
@@ -331,6 +342,10 @@ export interface OrderReopenDialogProps {
 
 export interface IntakeStatusBadgeProps {
   status: IntakeLot["status"];
+}
+
+export interface OpenIntakeNoticeProps {
+  collectionGuid: string;
 }
 
 export interface MobileScanBuyChipProps {
@@ -850,6 +865,7 @@ export interface BusinessRecentSalesProps {
 
 export interface BusinessListingReadinessDialogProps {
   listingReadiness: BusinessOverviewListingReadiness;
+  opensUnmarkedCards?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -1387,4 +1403,20 @@ export interface PriceFileDialogProps {
   marketplaces: { key: MarketplaceKey; name: string; copyCount: number }[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+}
+
+export interface MarkReadyToListState {
+  canMarkAll: boolean;
+  isMarking: boolean;
+  markAll: (scope: ReadyToListScope) => void;
+}
+
+export interface MarkReadyToListButtonProps {
+  scope: ReadyToListScope;
+  scopeName?: string;
+  variant?: "default" | "outline";
+}
+
+export interface OpenIntakeTopBarChipProps {
+  isCompact?: boolean;
 }

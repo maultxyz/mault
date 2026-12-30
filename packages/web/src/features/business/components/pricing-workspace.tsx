@@ -19,6 +19,7 @@ import { PricingHeaderActions } from "@/features/business/components/pricing-hea
 import { PricingMarketplacesPanel } from "@/features/business/components/pricing-marketplaces-panel";
 import { PricingNewRulePanel } from "@/features/business/components/pricing-new-rule-panel";
 import { PricingNextStep } from "@/features/business/components/pricing-next-step";
+import { ReadyToListNotice } from "@/features/business/components/ready-to-list-notice";
 import { PricingRepriceStatus } from "@/features/business/components/pricing-reprice-status";
 import { PricingReviewHistory } from "@/features/business/components/pricing-review-history";
 import { PricingReviewPanel } from "@/features/business/components/pricing-review-panel";
@@ -198,6 +199,7 @@ export function PricingWorkspace({ drafts }: PricingDraftsProps) {
             </PricingWorkspaceRail>
           }
         >
+          {(isLanding || isReviewing) && <ReadyToListNotice />}
           {showsNextStep && <PricingNextStep updateCount={reviewWork.counts.updates ?? 0} />}
           <div
             ref={containerRef}

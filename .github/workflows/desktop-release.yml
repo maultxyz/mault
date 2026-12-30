@@ -65,6 +65,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       # The shell is packages/desktop plus the desktop bridge types and
       # constants in shared; the web app it loads is deployed separately. The

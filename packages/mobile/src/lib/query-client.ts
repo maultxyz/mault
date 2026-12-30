@@ -1,3 +1,4 @@
+import { isRetryableRequestError, requestRetryDelayMs } from "@magic-vault/shared";
 import { focusManager, onlineManager, QueryClient } from "@tanstack/react-query";
 import { addNetworkStateListener, getNetworkStateAsync } from "expo-network";
 import { AppState } from "react-native";
@@ -19,7 +20,13 @@ onlineManager.setEventListener((setOnline) => {
 
 export const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: QUERY_RETRY_COUNT, refetchOnWindowFocus: false, staleTime: QUERY_STALE_MS, gcTime: QUERY_GC_MS },
+    queries: {
+      retry: (failureCount, error) => failureCount < QUERY_RETRY_COUNT && isRetryableRequestError(error),
+      retryDelay: (failureCount) => requestRetryDelayMs(failureCount),
+      refetchOnWindowFocus: false,
+      staleTime: QUERY_STALE_MS,
+      gcTime: QUERY_GC_MS,
+    },
     mutations: { networkMode: "always" },
   },
 });

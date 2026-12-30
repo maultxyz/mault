@@ -14,6 +14,8 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       },
       { key: "phoneScanning" },
       { key: "desktopApp" },
+      { key: "sorterWifiUpdates", releaseFlags: ["sorterWifiUpdates"] },
+      { key: "sorterHealthDetails", releaseFlags: ["sorterHealthDetails"] },
       { key: "discordRichPresence", releaseFlags: ["discordRichPresence"] },
       { key: "fullResolutionScanPhotos", planFeature: "fullResolutionScanPhotos" },
     ],
@@ -145,6 +147,11 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
         key: "marketplaceListings",
         planFeature: "businessTools",
         releaseFlags: ["marketplaceListings"],
+      },
+      {
+        key: "quickListing",
+        planFeature: "businessTools",
+        releaseFlags: ["marketplaceListings", "quickListing"],
       },
       {
         key: "marketplacePriceUpdates",

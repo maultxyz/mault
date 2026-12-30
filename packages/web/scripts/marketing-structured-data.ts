@@ -7,6 +7,7 @@ import {
 import type { MarketingPageDefinition } from "../src/lib/interfaces/seo";
 import {
   DESKTOP_OPERATING_SYSTEMS,
+  MOBILE_OPERATING_SYSTEMS,
   SITE_HOME_BREADCRUMB_NAME,
   SITE_LANGUAGE,
   SITE_NAME,
@@ -22,6 +23,7 @@ import {
   SOFTWARE_PRICE_CURRENCY,
   SUPPORTED_GAME_NAMES,
 } from "../src/lib/constants/seo";
+import { IOS_APP_STORE_URL } from "../src/lib/constants/mobile-app";
 
 interface PageStructuredDataInput {
   root: string;
@@ -97,6 +99,19 @@ function pageEntity({ root, page, url, title, description, imageUrl }: PageStruc
         applicationCategory: SOFTWARE_APPLICATION_CATEGORY,
         operatingSystem: DESKTOP_OPERATING_SYSTEMS,
         downloadUrl: url,
+        isAccessibleForFree: true,
+        offers: freeOffer(),
+        publisher: { "@id": SITE_ORGANIZATION_ID },
+        isPartOf: { "@id": SITE_SOFTWARE_ID },
+      };
+    case "mobileApplication":
+      return {
+        "@type": "MobileApplication",
+        ...common,
+        name: `${SITE_NAME} mobile app`,
+        applicationCategory: SOFTWARE_APPLICATION_CATEGORY,
+        operatingSystem: MOBILE_OPERATING_SYSTEMS,
+        downloadUrl: IOS_APP_STORE_URL,
         isAccessibleForFree: true,
         offers: freeOffer(),
         publisher: { "@id": SITE_ORGANIZATION_ID },

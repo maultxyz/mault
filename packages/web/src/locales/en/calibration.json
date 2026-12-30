@@ -181,7 +181,9 @@
     "paddleCloseDelayLabel": "Paddle Close Delay (ms)",
     "paddleCloseDelayDescription": "Wait after the pusher fires before the paddle closes. Raise it if cards aren't clear.",
     "pushTestLabel": "Test Push Timing",
-    "pushTestTooltip": "Runs this module's push with the timings above. Drop a card in first to test it."
+    "pushTestTooltip": "Runs this module's push with the timings above. Drop a card in first to test it.",
+    "cardSettleDelayLabel": "Card Settle Delay (ms)",
+    "cardSettleDelayDescription": "How long a landed card rests before it's sorted. Lower it to sort faster."
   },
   "scanRegionCalibrationPanel": {
     "instructions": "Drag the box to move it, or drag the handle to resize. Line it up with a card sitting at module 1.",
@@ -582,7 +584,8 @@
       "pauseDuration": "Pause (ms)",
       "settleDuration": "Final detection delay (ms)",
       "reverseSpeed": "Roll back speed",
-      "reverseDuration": "Roll back time (ms)"
+      "reverseDuration": "Roll back time (ms)",
+      "cardSettleDelay": "Card settle delay (ms)"
     },
     "toasts": {
       "adopted": "Saved the sorter's calibration to the app",
@@ -630,7 +633,8 @@
       "bottom": "Bottom",
       "paddle": "Paddle",
       "pusherHoldDuration": "Pusher Hold Time",
-      "paddleCloseDelay": "Paddle Close Delay"
+      "paddleCloseDelay": "Paddle Close Delay",
+      "cardSettleDelay": "Card settle delay"
     },
     "feederHistory": {
       "speed": "Speed",
@@ -860,7 +864,33 @@
     "unsupported": "This browser can't flash boards. Use Chrome or Edge on a computer.",
     "cloudNote": "Flashing doesn't work over Wi-Fi. Connect the sorter with a USB cable.",
     "bundled": "Bundled with Mault",
-    "piDescription": "The built-in GPIO controller is updated with Mault on this Pi."
+    "piDescription": "The built-in GPIO controller is updated with Mault on this Pi.",
+    "wifiUpdate": {
+      "action": "Update over Wi-Fi",
+      "startFailed": "Couldn't start the update",
+      "errors": {
+        "ota_busy": "An update is already downloading.",
+        "ota_url": "The sorter only downloads updates from its own server. Set up Wi-Fi again.",
+        "ota_unavailable": "The sorter isn't on Wi-Fi or is low on memory. Try again shortly.",
+        "unknown": "The sorter didn't accept the update. Try again, or update over USB."
+      },
+      "downloading": "Downloading the update: {{progress}}%. Keep the sorter powered.",
+      "ready": "Update downloaded. The sorter restarts into it once it's idle.",
+      "rolledBack": "The new firmware didn't start cleanly, so the sorter went back to its previous version.",
+      "failed": "The update didn't finish ({{error}}). The sorter keeps its current firmware."
+    },
+    "health": {
+      "title": "Sorter health",
+      "servoRetries": "Retried servo moves",
+      "servoDropped": "Failed servo moves",
+      "abnormalResets": "Crash restarts in a row",
+      "cloudDropped": "Dropped Wi-Fi replies",
+      "freeMemory": "Free memory",
+      "kilobytes": "{{value}} KB",
+      "safeBootWarning": "The sorter restarted several times in a row, so it started with servos and Wi-Fi off. Check its power supply.",
+      "servoWarning": "Some servo moves failed. Check the servo driver's wiring and power.",
+      "cloudWarning": "Some Wi-Fi replies were dropped. Move the sorter closer to the router."
+    }
   },
   "sectionIntros": {
     "connection": "Connect the sorter, update its firmware and choose what happens when it connects.",
@@ -1050,5 +1080,9 @@
     "offlineHint": "Connect the sorter to preview the lights. You can still save the brightness.",
     "previewFailed": "The sorter didn't confirm the lights. Check that the LED strip is connected to GPIO 14 and update the sorter's firmware.",
     "unsupported": "This sorter can't control an LED strip. Lights need firmware {{version}} or newer on an Arduino or ESP32 board."
+  },
+  "commLog": {
+    "title": "Communication log",
+    "description": "Every message between this app and the sorter, newest at the bottom."
   }
 }

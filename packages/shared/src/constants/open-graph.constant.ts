@@ -110,6 +110,16 @@ export const MARKETING_OPEN_GRAPH_PAGES = {
       { icon: "shop", text: "TCGplayer" },
     ],
   },
+  mobileApp: {
+    eyebrow: "Mobile app",
+    headline: "Scan and manage your cards from your phone",
+    subtitle: "Camera scanning, collections, prices and trades on iPhone.",
+    stats: [
+      { icon: "cards", text: "Camera scans" },
+      { icon: "price", text: "Prices" },
+      { icon: "tradeOffers", text: "Trades" },
+    ],
+  },
   download: {
     eyebrow: "Desktop app",
     headline: "Keep sorting while you do something else",

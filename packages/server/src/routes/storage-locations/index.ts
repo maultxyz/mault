@@ -69,14 +69,18 @@ import {
   moveCardsToLocation,
   moveCollectionToLocation,
 } from "../../lib/storage-locations";
-import { emitCardsStoredWebhook } from "../../lib/webhooks/events";
+import { recordCardsStoredWebhookEvents } from "../../lib/webhooks/event-outbox";
 import { hydrateSavedCards } from "../../lib/saved-cards";
 import { canViewCardCosts } from "../../lib/business-access";
 import { emitToSession } from "../../lib/session-stream";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { containsLikePattern } from "../../lib/sql-like";
 import { buildCardExport, cardExportResponse } from "../../lib/card-export";
-import { acceptsCardmarketConditions } from "../../lib/condition-scale";
+import {
+  acceptsCardmarketConditions,
+  cardQueryParamsForConditionScaleAudience,
+  cardStatsForConditionScaleAudience,
+} from "../../lib/condition-scale";
 import {
   isCsvExportTemplatesEnabledFor,
   loadCsvExportTemplateForFormat,
@@ -643,7 +647,7 @@ const router = new Hono<AppEnv>()
       Number.parseInt(c.req.query("page") ?? "", 10) || 1,
       1,
     );
-    const query = parseStoredCardsQuery(c.req.query());
+    const query = parseStoredCardsQuery(await cardQueryParamsForConditionScaleAudience(c));
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const locationId = await findLocationId(tx, orgId, guid);
       if (locationId === null) {
@@ -673,7 +677,7 @@ const router = new Hono<AppEnv>()
   .get("/:guid/cards/ids", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const query = parseStoredCardsQuery(c.req.query());
+    const query = parseStoredCardsQuery(await cardQueryParamsForConditionScaleAudience(c));
     const queuedLoad = cardIdListQueue.tryRun(orgId, () => authQuery(c.get("jwtClaims"), async (tx) => {
       const locationId = await findLocationId(tx, orgId, guid);
       if (locationId === null) {
@@ -721,7 +725,7 @@ const router = new Hono<AppEnv>()
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
     const scanId = c.req.param("scanId");
-    const query = parseStoredCardsQuery(c.req.query());
+    const query = parseStoredCardsQuery(await cardQueryParamsForConditionScaleAudience(c));
     if (!UUID_PATTERN.test(scanId)) {
       return c.json({ success: false, message: "Invalid card id." }, 400);
     }
@@ -795,12 +799,14 @@ const router = new Hono<AppEnv>()
     if (!data) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE });
     }
-    const showsAdvancedFilters = isFeatureEnabled("advancedCardFilters", {
-      orgId,
-      isStaff: await isPlatformStaff(c.get("userId")),
-    });
-    const { filterableFields, ...summary } = data;
-    return c.json({ success: true, data: showsAdvancedFilters ? data : summary });
+    const isStaff = await isPlatformStaff(c.get("userId"));
+    const showsAdvancedFilters = isFeatureEnabled("advancedCardFilters", { orgId, isStaff });
+    const summaryForAudience = {
+      ...data,
+      stats: cardStatsForConditionScaleAudience(data.stats, acceptsCardmarketConditions({ orgId, isStaff })),
+    };
+    const { filterableFields, ...summary } = summaryForAudience;
+    return c.json({ success: true, data: showsAdvancedFilters ? summaryForAudience : summary });
   })
   .get("/:guid/cards/export", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
@@ -1054,18 +1060,13 @@ const router = new Hono<AppEnv>()
         .update(storageLocations)
         .set({ lastUsedAt: new Date() })
         .where(eq(storageLocations.id, locationId));
+      await recordCardsStoredWebhookEvents(tx, orgId, guid, movedScanIds);
       return {
         success: true,
-        movedScanIds,
         data: { moved: movedScanIds.length },
       };
     });
     jobs.startAfterCommit();
-    if (result.success && "movedScanIds" in result && result.movedScanIds) {
-      const { movedScanIds, ...body } = result;
-      emitCardsStoredWebhook(orgId, guid, movedScanIds);
-      return c.json(body);
-    }
     return c.json(result);
   })
   .post("/:guid/cards", requireAuth, requireOrg, async (c) => {
@@ -1111,6 +1112,7 @@ const router = new Hono<AppEnv>()
               eq(collectionCards.orgId, orgId),
               eq(collections.isDeleted, false),
               sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
+              sql`${collectionCards.locationId} IS DISTINCT FROM ${location.id}`,
             ),
           )
           .orderBy(collectionCards.scannedAt, collectionCards.id);
@@ -1145,18 +1147,13 @@ const router = new Hono<AppEnv>()
         .update(storageLocations)
         .set({ lastUsedAt: new Date() })
         .where(eq(storageLocations.id, location.id));
+      await recordCardsStoredWebhookEvents(tx, orgId, guid, movedScanIds);
       return {
         success: true,
-        movedScanIds,
         data: { moved: movedScanIds.length },
       };
     });
     jobs.startAfterCommit();
-    if (result.success && "movedScanIds" in result && result.movedScanIds) {
-      const { movedScanIds, ...body } = result;
-      emitCardsStoredWebhook(orgId, guid, movedScanIds);
-      return c.json(body);
-    }
     return c.json(result);
   })
   .delete("/:guid/cards/:scanId", requireAuth, requireOrg, async (c) => {

@@ -1,4 +1,4 @@
-import { db, type Transaction } from "../../db";
+import { backgroundWorkDb, type Transaction } from "../../db";
 import { automaticAuditRecorder } from "../audit/audit-log";
 import {
   MARKETPLACE_STOCK_SYNC_BUSY_ERROR_CODE,
@@ -50,7 +50,7 @@ export async function setAsideHeldListedCopies(tx: Transaction, audit: AuditReco
 export async function syncMarketplaceStock(orgId: string): Promise<MarketplaceStockSyncResults> {
   const marketplaces = await loadStockSyncMarketplaces(orgId);
   if (marketplaces.length === 0) return {};
-  const changedCollectionGuids = await db.transaction((tx) =>
+  const changedCollectionGuids = await backgroundWorkDb.transaction((tx) =>
     queueHeldListedCopies(tx, automaticAuditRecorder(tx, orgId), orgId, marketplaces),
   );
   for (const guid of changedCollectionGuids) emitCollectionCardsChanged(orgId, guid);
@@ -62,7 +62,7 @@ export async function syncMarketplaceStock(orgId: string): Promise<MarketplaceSt
     results[marketplace] = result;
     if (result.errorCode === MARKETPLACE_STOCK_SYNC_BUSY_ERROR_CODE) continue;
     if (result.removedCount > 0 || result.errorCode) {
-      await recordMarketplaceActivity(db, orgId, marketplace, "stockSync", result.errorCode);
+      await recordMarketplaceActivity(backgroundWorkDb, orgId, marketplace, "stockSync", result.errorCode);
     }
   }
   return results;

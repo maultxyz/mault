@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { authReadQuery } from "../../db";
+import { cardQueryParamsForConditionScaleAudience } from "../../lib/condition-scale";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { readCardsPage } from "./cards-read";
 
@@ -12,7 +13,7 @@ export const listCollectionCardsRoute = new Hono<AppEnv>().get(
       (fn) => authReadQuery(c.get("jwtClaims"), fn),
       c.req.param("guid"),
       c.get("orgId"),
-      c.req.query(),
+      await cardQueryParamsForConditionScaleAudience(c),
     );
     if (!data) {
       return c.json({ success: false, message: "Collection not found." });

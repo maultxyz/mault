@@ -75,6 +75,7 @@ async function loadMonitorLinkClaims(
   if (!lifetime) return null;
   return {
     collectionGuid: verified.subjectGuid,
+    linkGuid: verified.linkGuid,
     collectionId: collection.id,
     orgId: verified.orgId,
     collectionName: collection.name,

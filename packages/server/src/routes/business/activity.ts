@@ -10,7 +10,7 @@ import {
 } from "@magic-vault/shared";
 import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { db } from "../../db";
+import { singleStatementDb } from "../../db";
 import { auditLog, scanStats } from "../../db/schema";
 import { SCAN_OUTCOME_MATCHED } from "../../lib/constants/scan-stats";
 import {
@@ -84,7 +84,7 @@ export const activityRoute = new Hono<AppEnv>()
     return businessQuery(c, async (tx, access, audit) => {
       if (!access.canViewActivity) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const scans = await db
+      const scans = await singleStatementDb
         .select({
           userId: scanStats.scannedByUserId,
           scans: sql<number>`count(*)::int`,

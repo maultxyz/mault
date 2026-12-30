@@ -24,6 +24,7 @@ export const SITE_REPOSITORY_URL = "https://github.com/maultxyz/mault";
 export const SOFTWARE_APPLICATION_CATEGORY = "UtilitiesApplication";
 export const SOFTWARE_OPERATING_SYSTEMS = "Web, Windows, Linux, iOS, Android";
 export const DESKTOP_OPERATING_SYSTEMS = "Windows 10 or later, Linux";
+export const MOBILE_OPERATING_SYSTEMS = "iOS";
 export const SOFTWARE_FREE_PRICE = "0";
 export const SOFTWARE_PRICE_CURRENCY = "USD";
 export const SUPPORTED_GAME_NAMES = [

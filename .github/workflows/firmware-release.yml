@@ -28,8 +28,10 @@ concurrency:
 
 env:
   ESP32_CORE_VERSION: 3.3.13
+  RENESAS_CORE_VERSION: 1.6.0
   FQBN: esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,PartitionScheme=min_spiffs
   FIRMWARE_DEST: packages/web/public/firmware/esp32-latest.bin
+  FIRMWARE_MANIFEST_DEST: packages/web/public/firmware/esp32-latest.json
   UNO_FQBN: arduino:renesas_uno:minima
   UNO_WIFI_FQBN: arduino:renesas_uno:unor4wifi
   DEV_TAG: firmware-dev
@@ -131,19 +133,23 @@ jobs:
           arduino-cli config add board_manager.additional_urls https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@${{ env.ESP32_CORE_VERSION }}
-          arduino-cli core install arduino:renesas_uno
+          arduino-cli core install arduino:renesas_uno@${{ env.RENESAS_CORE_VERSION }}
 
       - name: Verify Arduino cores
         run: |
           arduino-cli core list
           arduino-cli board listall | grep -E "UNO R4|unor4"
 
+      # Pinned so a library release can't change a firmware build unnoticed.
+      # --no-deps keeps dependencies at the pinned versions listed here too.
       - name: Install libraries
         run: |
-          arduino-cli lib install ArduinoJson
-          arduino-cli lib install "Adafruit PWM Servo Driver Library"
-          arduino-cli lib install ArduinoBLE
-          arduino-cli lib install "Adafruit NeoPixel"
+          arduino-cli lib install --no-deps ArduinoJson@7.4.3
+          arduino-cli lib install --no-deps "Adafruit PWM Servo Driver Library@3.0.3"
+          arduino-cli lib install --no-deps "Adafruit BusIO@1.17.4"
+          arduino-cli lib install --no-deps ArduinoBLE@2.1.1
+          arduino-cli lib install --no-deps Arduino_SpiNINA@0.0.2
+          arduino-cli lib install --no-deps "Adafruit NeoPixel@1.16.0"
 
       - name: Compile (ESP32)
         run: arduino-cli compile --fqbn "$FQBN" --export-binaries "$SKETCH_DIR"
@@ -193,6 +199,16 @@ jobs:
           mkdir -p "$(dirname "$FIRMWARE_DEST")"
           cp "$BUILD_DIR/main.ino.merged.bin" "$FIRMWARE_DEST"
 
+      # The browser flasher checks the download against this before writing.
+      - name: Write firmware manifest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          SIZE=$(stat -c %s "$FIRMWARE_DEST")
+          SHA256=$(sha256sum "$FIRMWARE_DEST" | cut -d " " -f 1)
+          printf '{"version":"%s","size":%s,"sha256":"%s"}\n' "$VERSION" "$SIZE" "$SHA256" > "$FIRMWARE_MANIFEST_DEST"
+          cat "$FIRMWARE_MANIFEST_DEST"
+
       # The branch's main.ino carries the new version line; the binaries are
       # what publish commits and attaches to the release.
       - name: Upload firmware
@@ -205,6 +221,7 @@ jobs:
             dist/
             firmware/main/main.ino
             ${{ env.FIRMWARE_DEST }}
+            ${{ env.FIRMWARE_MANIFEST_DEST }}
 
   publish:
     needs: build
@@ -232,7 +249,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add firmware/main/main.ino "$FIRMWARE_DEST"
+          git add firmware/main/main.ino "$FIRMWARE_DEST" "$FIRMWARE_MANIFEST_DEST"
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else

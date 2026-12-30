@@ -94,6 +94,7 @@ import { gamesQueryOptions } from "@/features/games/api/games";
 import { emptyRuleGroup } from "@/lib/rule-groups";
 import { applyBinDrafts } from "@/features/bins/lib/bin-drafts";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useScannerStateEnabled } from "@/lib/initial-load-context";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   BIN_COPY_RULES_FLAG,
@@ -181,9 +182,10 @@ export function BinConfigsProvider({
     setPendingBinNumber(null);
   };
 
+  const isScannerStateEnabled = useScannerStateEnabled();
   const { data: allSets = [] } = useQuery({
     ...binsQueryOptions,
-    enabled: !!activeOrg,
+    enabled: !!activeOrg && isScannerStateEnabled,
   });
 
   const targetCollection = activeCollection;
@@ -214,7 +216,10 @@ export function BinConfigsProvider({
     [sets, editingPresetGuid],
   );
 
-  const { data: allGames = [] } = useQuery(gamesQueryOptions);
+  const { data: allGames = [] } = useQuery({
+    ...gamesQueryOptions,
+    enabled: isScannerStateEnabled,
+  });
   const matchedGameOptions = useMemo(
     () => presetMatchedGameOptions(selectedSet, allGames),
     [selectedSet, allGames],

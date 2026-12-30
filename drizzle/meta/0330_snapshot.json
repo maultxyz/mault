@@ -1,5 +1,5 @@
 {
-  "id": "0a42993f-32f7-4816-ae12-87db788ea9f7",
+  "id": "eb5257ca-0237-4703-b0de-4cef9273d366",
   "prevId": "23f9a2ba-3fbb-4a98-9669-65d0cea5d660",
   "version": "7",
   "dialect": "postgresql",
@@ -3647,12 +3647,6 @@
           "notNull": true,
           "default": "'NM'"
         },
-        "cardmarket_condition": {
-          "name": "cardmarket_condition",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "sale_price": {
           "name": "sale_price",
           "type": "double precision",
@@ -4349,12 +4343,6 @@
           "notNull": true,
           "default": "'NM'"
         },
-        "cardmarket_condition": {
-          "name": "cardmarket_condition",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "language": {
           "name": "language",
           "type": "text",
@@ -4908,6 +4896,12 @@
             },
             {
               "expression": "has_alternative_matches",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "is_reviewed",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -10809,13 +10803,6 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
-        },
-        "condition_scale": {
-          "name": "condition_scale",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'tcgplayer'"
         },
         "buylist_config": {
           "name": "buylist_config",

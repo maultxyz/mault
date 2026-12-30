@@ -89,6 +89,7 @@ import {
   SERVO_PULSE_MIN,
   type ServoCalibration,
   signedPercentToPulse,
+  moduleSetConfigCommands,
 } from "@magic-vault/shared";
 import {
   IconAlertTriangle,
@@ -330,7 +331,9 @@ export function DeviceSetupWizard() {
     setPushTestingModule(module);
     try {
       const cal = calibrationFor(module);
-      await sendRequest({ setConfig: { module, ...cal } });
+      for (const command of moduleSetConfigCommands(module, cal, firmwareVersion)) {
+        await sendRequest(command);
+      }
       if (!(await resetToNeutral())) return;
       const response = await sendPushTest({
         module,

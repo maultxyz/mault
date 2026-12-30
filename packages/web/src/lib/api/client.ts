@@ -115,12 +115,12 @@ async function checkResponse(
   if (res.status === 401 && wasImpersonating) leaveEndedImpersonation();
   if (wasImpersonating) await handleViewOnlyRefusal(res);
   await handleForbidden(res);
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  if (!res.ok) throw new ApiStatusError(res.status);
 }
 
 export async function publicGet<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`);
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  if (!res.ok) throw new ApiStatusError(res.status);
   return res.json();
 }
 

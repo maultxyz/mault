@@ -308,11 +308,17 @@ export interface QrDecodeWorkerScope {
 export interface ScanTimerStore {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => number;
+  getSinceStartMs: (now: number) => number;
 }
 
 export interface WritableScanTimerStore extends ScanTimerStore {
   set: (elapsedMs: number) => void;
+  markStarted: (startedAt: number) => void;
+  markStopped: (stoppedAt: number) => void;
+  clearSinceStart: (restartAt: number | null) => void;
 }
+
+export type ScanRateMode = "active" | "sinceStart";
 
 export type AddScanToPile = (
   matches: PlayingCardWithDistance[],
@@ -371,6 +377,7 @@ export interface ScanPileFilingState {
   canFile: boolean;
   progress: ScanPileFilingProgress | null;
   file: () => Promise<ScanPileFilingResult>;
+  fileIntoCollection: (collection: Collection) => Promise<ScanPileFilingResult>;
 }
 
 export interface SessionScanEntry {
@@ -674,11 +681,17 @@ export type FlashFailureReason =
   | "flash-failed"
   | "verify-failed";
 
+export interface FirmwareManifest {
+  size: number;
+  sha256: string;
+}
+
 export interface FlashEsp32Result {
   success: boolean;
   error?: string;
   reason?: FlashFailureReason;
   chip?: string;
+  reconnectedVersion?: string;
 }
 
 export type FirmwareFlashState = "idle" | "flashing" | "success" | "error";
@@ -1000,6 +1013,11 @@ export interface CommLogEntriesProps {
   entries: CommLogEntry[];
 }
 
+export interface CommLogViewProps {
+  entries: CommLogEntry[];
+  className?: string;
+}
+
 export type ConnectionStatus = "connecting" | "connected" | "error" | "closed";
 
 export interface SessionError {
@@ -1045,6 +1063,7 @@ export interface MonitorCardsState {
   setGroupDuplicates: (grouped: boolean) => void;
   entries: GroupedScannedCard[];
   isLoading: boolean;
+  isRefreshing: boolean;
   hasMoreCards: boolean;
   isLoadingMoreCards: boolean;
   loadMoreCards: () => void;
@@ -1062,6 +1081,7 @@ export interface MobileSessionMonitorProps {
   collectionGuid: string;
   header?: ReactNode;
   toolbarLeading?: ReactNode;
+  notice?: ReactNode;
   binCount?: number;
   canEditCards: boolean;
   backHref?: string;
@@ -1526,6 +1546,19 @@ export interface QueuedHandScanCard {
   expectsDifferentCard: boolean;
 }
 
+export interface AutoCardCaptureInput {
+  stream: MediaStream | null;
+  isEnabled: boolean;
+  canCapture: boolean;
+  getVideo: () => HTMLVideoElement | null;
+  getOutlineCanvas: () => HTMLCanvasElement | null;
+  onCapture: (card: QueuedHandScanCard) => void;
+}
+
+export interface AutoCardCapture {
+  isDetectionUnavailable: boolean;
+}
+
 export interface CardImageSearchExtras {
   timing?: ScanTiming;
   settledCapture?: SettledCardCapture | null;
@@ -1801,6 +1834,7 @@ export type ScannerConnectionState =
 
 export interface ConnectionStatusPillProps extends ComponentProps<"button"> {
   label: string;
+  accessibleLabel?: string;
   stateLabel: string;
   state: ScannerConnectionState;
   icon: ReactNode;
@@ -1808,6 +1842,7 @@ export interface ConnectionStatusPillProps extends ComponentProps<"button"> {
 }
 
 export interface ScannerStatusBarProps {
+  torch: CameraTorchControl;
   isCameraActive: boolean;
   isConnected: boolean;
   autoFeed: boolean;
@@ -2398,6 +2433,8 @@ export interface ScanImageRegion {
   height: number;
 }
 
+export type ScanImagePadding = "solidColor" | "repeatedEdgePixels";
+
 export interface ScanImageCanvas {
   canvas: HTMLCanvasElement;
   imageContour: CardContour;
@@ -2525,6 +2562,7 @@ export interface ScanGiftSparkleBurstProps {
 }
 
 export interface MonitorCardPages {
+  isRefreshing: boolean;
   entries: GroupedScannedCard[];
   firstPage: CollectionCardsPage | undefined;
   isFirstPagePending: boolean;
@@ -2567,4 +2605,21 @@ export interface ConnectSorterButtonsProps {
   onConnectBluetooth: (bluetoothDevice?: BluetoothDevice) => void;
   onConnectCloud: (deviceGuid: string) => void;
   offersOtherConnections: boolean;
+}
+
+export interface CameraOptions {
+  cameras: MediaDeviceInfo[];
+  activeCameraId: string | null;
+}
+
+export interface CameraOverlayControlsProps extends CameraOptions {
+  torch: CameraTorchControl;
+  onSelectCamera: (cameraId: string) => void;
+}
+
+export interface TorchButtonProps {
+  torch: CameraTorchControl;
+  size?: "xl";
+  variant?: "outline" | "secondary";
+  className?: string;
 }

@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import EventSource from "react-native-sse";
 import type { PhoneCameraMessage, ScanRegion } from "@magic-vault/shared";
 import { postPhoneCameraSignal, uploadPhoneCameraCapture } from "@/features/scanner/api/phone-camera";
+import { createStreamReconnectPolicy } from "@/features/stream/lib/stream-reconnect";
 import { getRequestAuth } from "@/lib/api/client";
 import { API_BASE } from "@/lib/constants/config";
-import { STREAM_RECONNECT_DELAY_MS } from "@/lib/constants/monitor";
 import { PHONE_CAMERA_HEARTBEAT_MS } from "@/lib/constants/phone-camera";
 import type { PhoneCameraResponder, PhoneCameraResponderOptions } from "@/lib/interfaces/scanner";
 
@@ -27,6 +27,7 @@ export function usePhoneCameraResponder({
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
     let latestRequestId: string | null = null;
+    const reconnectPolicy = createStreamReconnectPolicy();
     const send = (message: PhoneCameraMessage) => void postPhoneCameraSignal(collectionGuid, message).catch(() => {});
 
     const handle = async (message: PhoneCameraMessage) => {
@@ -68,12 +69,16 @@ export function usePhoneCameraResponder({
           void handle(JSON.parse(data) as PhoneCameraMessage);
         } catch {}
       });
-      es.addEventListener("open", () => setConnected(true));
-      es.addEventListener("error", () => {
+      es.addEventListener("open", () => {
+        reconnectPolicy.opened();
+        setConnected(true);
+      });
+      es.addEventListener("error", (event) => {
         setConnected(false);
         es.close();
         if (cancelled) return;
-        reconnectTimer = setTimeout(() => void connect(), STREAM_RECONNECT_DELAY_MS);
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(() => void connect(), reconnectPolicy.delayAfterError(event));
       });
     };
 

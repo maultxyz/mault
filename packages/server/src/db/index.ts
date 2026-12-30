@@ -4,9 +4,13 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { Pool, type PoolClient } from "pg";
 import {
   DB_BACKGROUND_LOAD_QUERY_TIMEOUT_MS,
+  DB_BACKGROUND_WORK_CONNECTION_TIMEOUT_MS,
+  DB_BACKGROUND_WORK_POOL_MAX,
   DB_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS,
   DB_IDLE_TIMEOUT_MS,
   DB_KEEPALIVE_INITIAL_DELAY_MS,
+  DB_PUBLIC_READ_STATEMENT_TIMEOUT_MS,
+  DB_SINGLE_STATEMENT_POOL_MAX,
   DB_STORED_SNAPSHOT_CONNECTION_TIMEOUT_MS,
   DB_STORED_SNAPSHOT_POOL_MAX,
   STORED_SNAPSHOT_TRANSACTION_SETTINGS,
@@ -25,25 +29,32 @@ function createPool(
   {
     connectionTimeoutMs = parseInt(process.env.DB_CONNECTION_TIMEOUT_MS ?? "10000"),
     queryTimeoutMs,
-  }: { connectionTimeoutMs?: number; queryTimeoutMs?: number } = {},
+    allowExitOnIdle = false,
+  }: { connectionTimeoutMs?: number; queryTimeoutMs?: number; allowExitOnIdle?: boolean } = {},
 ): Pool {
-  return new Pool({
+  const createdPool = new Pool({
     connectionString: process.env.DATABASE_URL!,
     ssl: process.env.DATABASE_SSL !== "false",
     max: maxConnections,
     idleTimeoutMillis: parseInt(process.env.DB_IDLE_TIMEOUT_MS ?? String(DB_IDLE_TIMEOUT_MS)),
     connectionTimeoutMillis: connectionTimeoutMs,
     query_timeout: queryTimeoutMs,
+    allowExitOnIdle,
     keepAlive: true,
     keepAliveInitialDelayMillis: DB_KEEPALIVE_INITIAL_DELAY_MS,
   });
+  createdPool.on("error", () => undefined);
+  createdPool.on("connect", (client) => {
+    client.on("error", (error) => console.error("[db] Lost a database connection:", error.message));
+  });
+  return createdPool;
 }
 
 export const pool = createPool(parseInt(process.env.DB_POOL_MAX ?? "10"));
 export const db = drizzle(pool, { schema });
 
 export const singleStatementPool = createPool(
-  parseInt(process.env.DB_SINGLE_STATEMENT_POOL_MAX ?? "4"),
+  parseInt(process.env.DB_SINGLE_STATEMENT_POOL_MAX ?? String(DB_SINGLE_STATEMENT_POOL_MAX)),
 );
 export const singleStatementDb = drizzle(singleStatementPool, { schema });
 
@@ -57,6 +68,17 @@ export const backgroundLoadPool = createPool(
   },
 );
 export const backgroundLoadDb = drizzle(backgroundLoadPool, { schema });
+
+export const backgroundWorkPool = createPool(
+  parseInt(process.env.DB_BACKGROUND_WORK_POOL_MAX ?? String(DB_BACKGROUND_WORK_POOL_MAX)),
+  {
+    connectionTimeoutMs: parseInt(
+      process.env.DB_BACKGROUND_WORK_CONNECTION_TIMEOUT_MS ?? String(DB_BACKGROUND_WORK_CONNECTION_TIMEOUT_MS),
+    ),
+    allowExitOnIdle: true,
+  },
+);
+export const backgroundWorkDb = drizzle(backgroundWorkPool, { schema });
 
 export const storedSnapshotPool = createPool(
   parseInt(process.env.DB_STORED_SNAPSHOT_POOL_MAX ?? String(DB_STORED_SNAPSHOT_POOL_MAX)),
@@ -219,6 +241,20 @@ export async function authReadQuery<T>(
     console.warn("[db] authReadQuery wrote to the database; rerunning it as authQuery", error);
     return authQuery(jwtClaims, callback);
   }
+}
+
+export function publicReadQuery<T>(callback: (tx: Transaction) => Promise<T>): Promise<T> {
+  const settings = {
+    ...defaultTransactionSettings,
+    statement_timeout:
+      process.env.DB_PUBLIC_READ_STATEMENT_TIMEOUT_MS ?? String(DB_PUBLIC_READ_STATEMENT_TIMEOUT_MS),
+  };
+  return runConfiguredTransaction(
+    (client) => `SELECT ${setConfigCalls(client, settings).join(", ")}`,
+    callback,
+    pool,
+    { isReadOnly: true },
+  );
 }
 
 export function storedSnapshotAuthQuery<T>(

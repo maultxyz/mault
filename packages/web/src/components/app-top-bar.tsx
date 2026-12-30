@@ -5,6 +5,7 @@ import { useMatchValidationsEnabled } from "@/features/match-validations/api/use
 import { UserMenu } from "@/features/account/components/user-menu";
 import { FeatureHighlightsButton } from "@/features/feature-highlights/components/feature-highlights-button";
 import { PresetMenu } from "@/features/bins/components/preset-menu";
+import { OpenIntakeTopBarChip } from "@/features/business/components/open-intake-top-bar-chip";
 import { CollectionMenu } from "@/features/collections/components/collection-menu";
 import { CollectionSessionButton } from "@/features/collections/components/collection-session-button";
 import { StationAttentionButton } from "@/features/scanner/components/station-attention-button";
@@ -43,6 +44,7 @@ export function AppTopBar() {
         <BreadcrumbSeparator />
         <CollectionMenu />
         <CollectionSessionButton />
+        <OpenIntakeTopBarChip />
         <BreadcrumbSeparator />
         <PresetMenu />
       </div>

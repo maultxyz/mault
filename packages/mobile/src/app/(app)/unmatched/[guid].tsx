@@ -4,6 +4,8 @@ import { UNMATCHED_BULK_SELECTION_MAX, type UnmatchedCard } from "@magic-vault/s
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, View } from "react-native";
+import { useAdaptiveColumns } from "@/hooks/use-adaptive-columns";
+import { CARD_TILE_TARGET_WIDTH } from "@/lib/constants/layout";
 import { ScanPhoto } from "@/components/cards/scan-photo";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import { AppText } from "@/components/ui/app-text";
@@ -53,7 +55,8 @@ export default function UnmatchedCardsScreen() {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const width = usePanelWidth();
-  const tileWidth = (width - CARD_GRID_GUTTER * 2 - CARD_GRID_GAP_X * (CARD_GRID_COLUMNS - 1)) / CARD_GRID_COLUMNS;
+  const gridColumns = useAdaptiveColumns(CARD_GRID_COLUMNS, CARD_TILE_TARGET_WIDTH.medium);
+  const tileWidth = (width - CARD_GRID_GUTTER * 2 - CARD_GRID_GAP_X * (gridColumns - 1)) / gridColumns;
   const unmatched = useInfiniteQuery(unmatchedCardsQueryOptions(guid));
   const cards = unmatched.data?.pages.flatMap((page) => page.cards) ?? [];
   const total = unmatched.data?.pages[0]?.total ?? 0;
@@ -132,7 +135,8 @@ export default function UnmatchedCardsScreen() {
       <FlatList
         data={cards}
         keyExtractor={(card) => card.scanId}
-        numColumns={CARD_GRID_COLUMNS}
+        key={gridColumns}
+        numColumns={gridColumns}
         columnWrapperStyle={{ gap: CARD_GRID_GAP_X }}
         contentContainerStyle={{ paddingHorizontal: CARD_GRID_GUTTER, paddingBottom: SPACING.xxl, gap: CARD_GRID_GAP_Y }}
         onEndReachedThreshold={LIST_END_THRESHOLD}

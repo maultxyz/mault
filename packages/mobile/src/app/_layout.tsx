@@ -2,6 +2,7 @@ import "@/lib/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from "expo-router";
+import * as ScreenOrientation from "expo-screen-orientation";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo } from "react";
 import { useColorScheme } from "react-native";
@@ -17,6 +18,7 @@ import { PriceUpdateToasts } from "@/features/business/components/price-update-t
 import { HomeWidgetSync } from "@/features/widgets/components/home-widget-sync";
 import { useTheme } from "@/hooks/use-theme";
 import { applyThemePreference, readThemePreference } from "@/lib/appearance";
+import { isTabletDevice } from "@/lib/device";
 import { restoreSession, useSession } from "@/lib/auth/session";
 import { FONT_ASSETS } from "@/lib/constants/fonts";
 import { queryClient } from "@/lib/query-client";
@@ -78,6 +80,9 @@ function RootNavigator() {
 export default function RootLayout() {
   useEffect(() => {
     void restoreSession();
+    if (!isTabletDevice()) {
+      void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
+    }
   }, []);
 
   return (

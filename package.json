@@ -1,6 +1,6 @@
 {
   "name": "magic-vault-monorepo",
-  "version": "1.0.253",
+  "version": "1.0.255",
   "private": true,
   "scripts": {
     "dev": "turbo dev --filter=!@magic-vault/bot --filter=!@magic-vault/shortener --filter=!@maultxyz/mault",
@@ -8,7 +8,8 @@
     "dev:shortener": "turbo dev --filter=@magic-vault/shortener",
     "build": "turbo build",
     "lint": "turbo lint",
-    "uptime:sync": "node --env-file-if-exists=.env scripts/better-stack-uptime.mjs"
+    "uptime:sync": "node --env-file-if-exists=.env scripts/better-stack-uptime.mjs",
+    "load-test": "node scripts/load-test.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.4"

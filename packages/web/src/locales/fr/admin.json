@@ -1293,6 +1293,10 @@
         "name": "Règles de tri selon la liste de rachat Card Kingdom",
         "description": "Trier les cartes Magic selon la liste et le prix de rachat Card Kingdom. À activer après une synchronisation des prix."
       },
+      "priceSourceRuleFields": {
+        "name": "Champs de prix pour chaque source dans les règles",
+        "description": "Trier les cartes selon d'autres prix de chaque source, comme les plus bas et les moyennes."
+      },
       "collectorNumberRules": {
         "name": "Règles de numéro de collection pour tous les jeux",
         "description": "Trier par numéro de collection dans chaque jeu qui en a, pas seulement Magic."
@@ -1647,7 +1651,7 @@
       },
       "mobileScanTools": {
         "name": "Outils de scan et de cartes sur téléphone",
-        "description": "Ajoute statistiques de session, niveaux des bacs et ajout rapide sur mobile. Marquer le dernier scan demande aussi cette fonctionnalité."
+        "description": "Ajoute statistiques de session et niveaux des bacs sur mobile. Marquer le dernier scan demande aussi cette fonctionnalité."
       },
       "mobileSorterTools": {
         "name": "Outils de trieuse sur téléphone",
@@ -1728,6 +1732,30 @@
       "cardmarketConditions": {
         "name": "États Cardmarket",
         "description": "Les organisations notent leurs copies avec les sept états Cardmarket au lieu de ceux de TCGplayer."
+      },
+      "sorterWifiUpdates": {
+        "name": "Mises à jour Wi-Fi du trieur",
+        "description": "Les trieurs ESP32 téléchargent leurs mises à jour par Wi-Fi. Firmware 2.18.0 requis."
+      },
+      "sorterHealthDetails": {
+        "name": "Détails de l'état du trieur",
+        "description": "Affiche les mouvements de servo échoués, les plantages et la mémoire. Firmware 2.18.0 requis."
+      },
+      "intakeScanPileChoice": {
+        "name": "Pile au début d'une entrée de stock",
+        "description": "Demande sur téléphone quoi faire des cartes de la pile au début d'une entrée de stock."
+      },
+      "sessionRecapStory": {
+        "name": "Récap de session en plein écran",
+        "description": "Affiche le récap de session en plein écran sur téléphone, avec des diapositives animées."
+      },
+      "tabletLayouts": {
+        "name": "Mises en page tablette",
+        "description": "Utilise des mises en page larges, des vues divisées et une barre latérale sur iPad et tablette."
+      },
+      "quickListing": {
+        "name": "Mise en vente rapide",
+        "description": "Ajoute Tout marquer prêt, avec annulation, et la mise en vente groupée sur Mana Pool."
       }
     }
   },

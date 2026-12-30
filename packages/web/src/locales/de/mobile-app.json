@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "title": "Die Mobile App | Mault",
+    "description": "Hol dir die Mault-App für das iPhone. Scanne Sammelkarten mit der Kamera, durchsuche deine Sammlungen und Lagerorte, prüfe Preise, tausche per Link und steuere deinen Sortierer über Bluetooth oder WLAN. Android folgt bald."
+  },
+  "hero": {
+    "title": "Deine ganze Sammlung in der Hosentasche",
+    "description": "Scanne Karten mit der Kamera und verwalte deine Sammlung von überall.",
+    "appStore": "Im App Store laden",
+    "note": "Kostenlos, Anmeldung mit deinem mault.xyz-Konto. Android folgt bald."
+  },
+  "features": {
+    "title": "Alles, was du unterwegs brauchst",
+    "description": "Dasselbe Konto und dieselben Karten wie in der Web-App, gemacht für dein Handy.",
+    "items": [
+      {
+        "title": "Mit der Kamera scannen",
+        "description": "Halte eine Karte hoch und Mault findet und speichert die genaue Druckversion."
+      },
+      {
+        "title": "Sammlungen und Lagerorte",
+        "description": "Durchsuche jede Sammlung und finde, wo jede Karte liegt."
+      },
+      {
+        "title": "Sieh, was deine Karten wert sind",
+        "description": "Preise und Sammlungswert, wo immer du bist."
+      },
+      {
+        "title": "Tauschen per Link",
+        "description": "Sende Tauschangebote und beantworte sie auf dem Handy."
+      },
+      {
+        "title": "Steuere deinen Sortierer",
+        "description": "Verbinde dich über Bluetooth oder WLAN, um einen Sortiervorgang zu starten, zu pausieren und zu verfolgen."
+      },
+      {
+        "title": "Werkzeuge für An- und Verkauf",
+        "description": "Kartenläden erledigen Picks, Reservierungen und Ankäufe direkt im Laden."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Nimm deine Karten mit",
+    "subtitle": "Installiere die App, melde dich an und scanne deine erste Karte."
+  }
+}

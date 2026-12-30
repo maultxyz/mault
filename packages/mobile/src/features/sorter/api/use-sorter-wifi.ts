@@ -10,6 +10,7 @@ import {
 } from "@magic-vault/shared";
 import { createSorterLink, deleteSorterLink } from "@/features/devices/api/devices";
 import { useSorter } from "@/features/sorter/api/use-sorter";
+import { SORTER_LINKS_QUERY_KEY } from "@/lib/constants/query";
 import { API_BASE } from "@/lib/constants/config";
 import { SORTER_WIFI_RESPONSE_TIMEOUT_MS, SORTER_WIFI_STATUS_REFETCH_MS } from "@/lib/constants/sorter";
 import type { SorterWifiControls, SorterWifiResult } from "@/lib/interfaces/sorter";
@@ -61,7 +62,7 @@ export function useSorterWifi(): SorterWifiControls {
   }, [isSupported, refresh]);
 
   const invalidateLinks = useCallback(
-    () => queryClient.invalidateQueries({ queryKey: ["sorter-links"] }),
+    () => queryClient.invalidateQueries({ queryKey: [SORTER_LINKS_QUERY_KEY] }),
     [queryClient],
   );
 

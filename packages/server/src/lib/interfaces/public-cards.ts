@@ -31,6 +31,7 @@ export interface PublicCardBrowseRouteOptions {
   resolveScope: (c: Context<AppEnv>) => Promise<PublicCardBrowseScope | null>;
   infoExtras?: (c: Context<AppEnv>, orgId: string) => Promise<Record<string, unknown>>;
   readsCache: TtlCache<unknown> | null;
+  isEdgeCacheable?: (c: Context<AppEnv>) => boolean;
 }
 
 export interface PublicCardsRequest {

@@ -1,3 +1,4 @@
+import { RefreshingList } from "@/components/ui/refreshing-list";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
@@ -117,115 +118,116 @@ export function SetCompletionLibraryView({ title, viewSwitcher }: LibraryViewPro
           onGoalChange={setGoal}
         />
       ) : null}
-      <FlatList
-        data={sets}
-        style={{ opacity: isPlaceholderData ? 0.6 : 1 }}
-        onEndReachedThreshold={LIST_END_THRESHOLD}
-        onEndReached={() => {
-          if (hasNextPage && !isFetchingNextPage && !isPlaceholderData) void fetchNextPage();
-        }}
-        ListFooterComponent={
-          isFetchingNextPage ? <ListLoadingFooter /> : undefined
-        }
-        keyExtractor={(set) => set.code}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: SPACING.xxl }}
-        refreshControl={<PullToRefreshControl onRefresh={() => refetch()} />}
-        renderItem={({ item, index }) => (
-          <ListGroupItem index={index} count={sets?.length ?? 0}>
-            <SetCompletionRow set={item} onPress={openSet} />
-          </ListGroupItem>
-        )}
-        ListHeaderComponent={
-          <View style={{ gap: SPACING.md, paddingVertical: SPACING.md }}>
-            {games.length > 1 ? (
-              <PickerCard
-                icon="game"
-                label={t("setCompletion.game")}
-                value={selectedGame?.collection.game?.name ?? null}
-                placeholder={t("setCompletion.game")}
-                onPress={() => setIsPickingGame(true)}
-              />
-            ) : null}
-            {scopeOptions.length > 0 ? (
-              <PickerCard
-                icon="collections"
-                label={t("setCompletion.collection")}
-                value={selectedScope ? scopeLabel(selectedScope) : null}
-                placeholder={t("setCompletion.collection")}
-                onPress={() => setIsPickingCollection(true)}
-              />
-            ) : null}
-            {totals && totals.setCount > 0 ? (
-              <>
-                <StatGroup>
-                  <StatTile
-                    label={t("setCompletion.stats.cardsOwned")}
-                    value={formatCompactNumber(totals.ownedCardCount, i18n.language)}
-                    exactValue={String(totals.ownedCardCount)}
-                    isCompact
-                  />
-                  <StatTile
-                    label={t("setCompletion.status.started")}
-                    value={String(totals.startedCount)}
-                    isCompact
-                    onPress={() => setStatus("started")}
-                  />
-                  <StatTile
-                    label={t("setCompletion.status.complete")}
-                    value={String(totals.completeCount)}
-                    isCompact
-                    onPress={() => setStatus("complete")}
-                  />
-                </StatGroup>
-                <AppText size="xs" tone="secondary" accessibilityLiveRegion="polite">
-                  {t("setCompletion.shownSets", { count: shownSetCount })}
-                </AppText>
-              </>
-            ) : null}
-          </View>
-        }
-        ListEmptyComponent={
-          failedQuery ? (
-            <QueryErrorState
-              title={t("setCompletion.loadFailed")}
-              error={failedQuery.error}
-              onRetry={() => void failedQuery.refetch()}
-              isRetrying={failedQuery.isFetching}
-            />
-          ) : hasNoCollection ? (
-            <EmptyState
-              icon="collections"
-              title={t("setCompletion.noCollectionTitle")}
-              description={t("setCompletion.noCollectionDescription")}
-            />
-          ) : !sets ? (
-            <ListSkeleton rows={SET_COMPLETION_LIST_SKELETON_ROWS} leading="thumbnail" hasSubtitle />
-          ) : totals?.setCount === 0 ? (
-            <EmptyState
-              icon="collections"
-              title={t("setCompletion.noSetsTitle")}
-              description={t("setCompletion.noSetsDescription")}
-            />
-          ) : (
-            <EmptyState
-              icon="search"
-              title={t("setCompletion.noMatches")}
-              action={
-                <Button
-                  variant="secondary"
-                  label={t("setCompletion.clearFilters")}
-                  onPress={() => {
-                    setSearch("");
-                    setStatus("all");
-                  }}
+      <RefreshingList isRefreshing={isPlaceholderData}>
+        <FlatList
+          data={sets}
+          onEndReachedThreshold={LIST_END_THRESHOLD}
+          onEndReached={() => {
+            if (hasNextPage && !isFetchingNextPage && !isPlaceholderData) void fetchNextPage();
+          }}
+          ListFooterComponent={
+            isFetchingNextPage ? <ListLoadingFooter /> : undefined
+          }
+          keyExtractor={(set) => set.code}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: SPACING.xxl }}
+          refreshControl={<PullToRefreshControl onRefresh={() => refetch()} />}
+          renderItem={({ item, index }) => (
+            <ListGroupItem index={index} count={sets?.length ?? 0}>
+              <SetCompletionRow set={item} onPress={openSet} />
+            </ListGroupItem>
+          )}
+          ListHeaderComponent={
+            <View style={{ gap: SPACING.md, paddingVertical: SPACING.md }}>
+              {games.length > 1 ? (
+                <PickerCard
+                  icon="game"
+                  label={t("setCompletion.game")}
+                  value={selectedGame?.collection.game?.name ?? null}
+                  placeholder={t("setCompletion.game")}
+                  onPress={() => setIsPickingGame(true)}
                 />
-              }
-            />
-          )
-        }
-      />
+              ) : null}
+              {scopeOptions.length > 0 ? (
+                <PickerCard
+                  icon="collections"
+                  label={t("setCompletion.collection")}
+                  value={selectedScope ? scopeLabel(selectedScope) : null}
+                  placeholder={t("setCompletion.collection")}
+                  onPress={() => setIsPickingCollection(true)}
+                />
+              ) : null}
+              {totals && totals.setCount > 0 ? (
+                <>
+                  <StatGroup>
+                    <StatTile
+                      label={t("setCompletion.stats.cardsOwned")}
+                      value={formatCompactNumber(totals.ownedCardCount, i18n.language)}
+                      exactValue={String(totals.ownedCardCount)}
+                      isCompact
+                    />
+                    <StatTile
+                      label={t("setCompletion.status.started")}
+                      value={String(totals.startedCount)}
+                      isCompact
+                      onPress={() => setStatus("started")}
+                    />
+                    <StatTile
+                      label={t("setCompletion.status.complete")}
+                      value={String(totals.completeCount)}
+                      isCompact
+                      onPress={() => setStatus("complete")}
+                    />
+                  </StatGroup>
+                  <AppText size="xs" tone="secondary" accessibilityLiveRegion="polite">
+                    {t("setCompletion.shownSets", { count: shownSetCount })}
+                  </AppText>
+                </>
+              ) : null}
+            </View>
+          }
+          ListEmptyComponent={
+            failedQuery ? (
+              <QueryErrorState
+                title={t("setCompletion.loadFailed")}
+                error={failedQuery.error}
+                onRetry={() => void failedQuery.refetch()}
+                isRetrying={failedQuery.isFetching}
+              />
+            ) : hasNoCollection ? (
+              <EmptyState
+                icon="collections"
+                title={t("setCompletion.noCollectionTitle")}
+                description={t("setCompletion.noCollectionDescription")}
+              />
+            ) : !sets ? (
+              <ListSkeleton rows={SET_COMPLETION_LIST_SKELETON_ROWS} leading="thumbnail" hasSubtitle />
+            ) : totals?.setCount === 0 ? (
+              <EmptyState
+                icon="collections"
+                title={t("setCompletion.noSetsTitle")}
+                description={t("setCompletion.noSetsDescription")}
+              />
+            ) : (
+              <EmptyState
+                icon="search"
+                title={t("setCompletion.noMatches")}
+                action={
+                  <Button
+                    variant="secondary"
+                    label={t("setCompletion.clearFilters")}
+                    onPress={() => {
+                      setSearch("");
+                      setStatus("all");
+                    }}
+                  />
+                }
+              />
+            )
+          }
+        />
+      </RefreshingList>
       <OptionSheet
         visible={isPickingStatus}
         title={t("setCompletion.show")}

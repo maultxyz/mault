@@ -3,7 +3,9 @@ import { MarketingHero } from "@/components/marketing-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { LandingCustomPcbGoalMet } from "@/features/landing/components/custom-pcb-goal-met";
 import { HeroPileSort } from "@/features/landing/components/hero-pile-sort";
+import { LandingMobileAppAnnouncement } from "@/features/landing/components/mobile-app-announcement";
 import { LandingCommunityStats } from "@/features/landing/components/stats";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { MARKETING_CONTAINER_CLASS } from "@/lib/constants/marketing-pages";
 import { cn } from "@/lib/utils";
 import { Trans, useTranslation } from "react-i18next";
@@ -40,7 +42,8 @@ export function LandingHero() {
           </a>
         </div>
       </MarketingHero>
-      <div className={MARKETING_CONTAINER_CLASS}>
+      <div className={cn(MARKETING_CONTAINER_CLASS, "flex flex-col gap-3")}>
+        {IS_HOSTED_INSTANCE && <LandingMobileAppAnnouncement />}
         <LandingCustomPcbGoalMet />
       </div>
       <section

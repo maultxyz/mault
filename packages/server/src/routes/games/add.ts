@@ -1,5 +1,6 @@
 import {
   PLATFORM_STAFF_ROLES,
+  storableDeprecatedDefaultFields,
   withStoredMissingCountsAsZero,
   withStoredRuleFieldDeprecation,
 } from "@magic-vault/shared";
@@ -25,6 +26,7 @@ export const addGameRoute = new Hono<AppEnv>().post(
       apiDocsUrl,
       cardThickness,
       isActive,
+      deprecatedDefaultFields,
     } = await c.req.json<GameInput>();
 
     if (!key?.trim() || !name?.trim()) {
@@ -66,6 +68,9 @@ export const addGameRoute = new Hono<AppEnv>().post(
           apiDocsUrl: apiDocsUrl?.trim() || null,
           cardThickness: cardThickness ?? null,
           isActive: isActive ?? true,
+          deprecatedDefaultFields: isFeatureEnabled("deprecatedRuleFields", { orgId: null, isStaff: true })
+            ? storableDeprecatedDefaultFields(deprecatedDefaultFields)
+            : [],
         })
         .returning();
 

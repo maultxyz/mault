@@ -22,7 +22,7 @@ import {
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { emitCollectionCardsChanged, emitToSession } from "../../lib/session-stream";
 import { moveCardsToLocation } from "../../lib/storage-locations";
-import { emitCardsStoredWebhook } from "../../lib/webhooks/events";
+import { recordCardsStoredWebhookEvents } from "../../lib/webhooks/event-outbox";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { findLocationId } from "../storage-locations/shared";
 import { toScannedCard } from "./shared";
@@ -152,6 +152,7 @@ export const addManualCollectionCardRoute = new Hono<AppEnv>().post(
           .update(storageLocations)
           .set({ lastUsedAt: new Date() })
           .where(eq(storageLocations.id, locationId));
+        if (locationGuid) await recordCardsStoredWebhookEvents(tx, orgId, locationGuid, scanIds);
       }
 
       await tx
@@ -196,7 +197,6 @@ export const addManualCollectionCardRoute = new Hono<AppEnv>().post(
       emitToSession(orgId, guid, "card_added", addedCard);
     }
     emitCollectionCardsChanged(orgId, guid);
-    if (locationGuid) emitCardsStoredWebhook(orgId, locationGuid, scanIds);
     const result: AddManualCardResult = {
       success: true,
       data: outcome.cards[0],

@@ -10,7 +10,8 @@ import type {
 import { revokeShareLinksForSubjects } from "./share-links";
 import { forgetSharedStorageReads } from "./shared-storage-reads-cache";
 import { generateShortLinkCode } from "./short-link-codes";
-import { deleteShortLinks, registerShortLinks, shortLinkUrlFor } from "./shortener-client";
+import { deleteShortLinksAfterCommit, registerShortLinksAfterCommit } from "./short-link-changes";
+import { deleteShortLinks, shortLinkUrlFor } from "./shortener-client";
 import { integerArraySql, textArraySql } from "./sql-arrays";
 import { forgetVerifiedStorageShareLinks } from "./storage-share-links";
 
@@ -58,7 +59,8 @@ export async function ensureStorageLabelLinks(
       AND ${storageLocations.labelShortCode} IS NULL
     RETURNING ${storageLocations.guid} AS guid, ${storageLocations.labelShortCode} AS label_short_code
   `);
-  await registerShortLinks(
+  registerShortLinksAfterCommit(
+    tx,
     (assigned.rows as { guid: string; label_short_code: string }[]).map((row) =>
       storageLabelShortTarget({ guid: row.guid, orgId, labelShortCode: row.label_short_code }),
     ),
@@ -89,7 +91,7 @@ export async function releaseDeletedStorageLocationLinks(
     .update(storageLocations)
     .set({ labelShortCode: null })
     .where(and(eq(storageLocations.orgId, orgId), inArray(storageLocations.guid, locationGuids)));
-  await deleteShortLinks(labelShortCodes);
+  deleteShortLinksAfterCommit(tx, labelShortCodes);
 }
 
 export function forgetDeletedStorageLocationLinks(locationGuids: string[]): void {

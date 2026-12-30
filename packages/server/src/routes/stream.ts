@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { streamSSE } from "hono/streaming";
 import { findOrgAccessLock } from "../lib/org-access-lock";
-import { authQuery, db } from "../db";
+import { authReadQuery, publicReadQuery } from "../db";
 import { collections } from "../db/schema";
 import {
   MAX_TIMER_DELAY_MS,
@@ -18,6 +18,8 @@ import {
   DEPLOY_STATUS_EVENT,
   MACHINES_INIT_EVENT,
   ORG_ACCESS_LOCK_HTTP_STATUS,
+  STREAM_READY_EVENT,
+  streamWatchRequestSchema,
 } from "@magic-vault/shared";
 import {
   loadActiveDeployNotice,
@@ -39,10 +41,12 @@ import {
   findOrgMembership,
   getUserDisplayName,
   isPlatformStaff,
+  requireAuth,
   verifyRequestToken,
   type AppEnv,
 } from "../middleware/auth";
-import { loadSessionInitWithStoredCardCount } from "./session-init";
+import { loadStoredCollectionCardCounts } from "../lib/collection-card-stats";
+import { loadSessionInitWithStoredCardCount, querySessionInit } from "./session-init";
 import type { SseWriter } from "../lib/interfaces/sse";
 import {
   pricesForShareLink,
@@ -53,10 +57,18 @@ import { rejectWhenShareLinkRateLimited } from "../lib/share-link-rate-limit";
 import { recordPublicRouteUsage } from "../lib/api-usage";
 import { MONITOR_LINK_STREAM_USAGE_ENDPOINT } from "../lib/constants/api-keys";
 import {
+  MONITOR_LINK_STREAM_RETRY_MIN_MS,
+  MONITOR_LINK_STREAM_RETRY_SPREAD_MS,
   STREAM_CONNECTION_LIMIT_MESSAGE,
-  STREAM_WATCHED_COLLECTIONS_MAX,
+  STREAM_NOT_FOUND_MESSAGE,
+  STREAM_WATCH_INVALID_MESSAGE,
 } from "../lib/constants/sse";
 import { claimUserStream } from "../lib/stream-connections";
+import {
+  createWatchedCollections,
+  findOpenStream,
+  registerOpenStream,
+} from "../lib/watched-collections";
 
 async function streamMonitorLink(c: Context<AppEnv>, shareToken: string) {
   const rateLimited = rejectWhenShareLinkRateLimited(c, shareToken);
@@ -90,6 +102,9 @@ async function streamMonitorLink(c: Context<AppEnv>, shareToken: string) {
       write(`session:${guid}:${event}`, data);
     };
 
+    const retryMs = MONITOR_LINK_STREAM_RETRY_MIN_MS + Math.random() * MONITOR_LINK_STREAM_RETRY_SPREAD_MS;
+    stream.write(`retry: ${Math.round(retryMs)}\n\n`).catch(() => {});
+
     const unsubs = [
       subscribeSession(
         guid,
@@ -111,7 +126,7 @@ async function streamMonitorLink(c: Context<AppEnv>, shareToken: string) {
 
     try {
       const initial = await loadSessionInitWithStoredCardCount(
-        (fn) => db.transaction(fn),
+        publicReadQuery,
         guid,
         orgId,
         [],
@@ -134,9 +149,7 @@ export const streamRoute = new Hono<AppEnv>().get("/", async (c) => {
   const token = c.req.query("token");
   const orgId = c.req.query("orgId");
   const guidsParam = c.req.query("guids");
-  const watchGuids = [
-    ...new Set(guidsParam ? guidsParam.split(",").filter(Boolean) : []),
-  ].slice(0, STREAM_WATCHED_COLLECTIONS_MAX);
+  const watchGuids = guidsParam ? guidsParam.split(",").filter(Boolean) : [];
 
   if (!token) return c.json({ success: false, message: "Unauthorized" }, 401);
 
@@ -198,10 +211,29 @@ export const streamRoute = new Hono<AppEnv>().get("/", async (c) => {
 
     if (orgId) {
       unsubs.push(subscribeOrgEvents(orgId, write));
+      const watched = createWatchedCollections({
+        orgId,
+        userId,
+        displayName,
+        write,
+        run: (callback) => authReadQuery(jwtClaims!, callback),
+        prepareSessionLoader: async () => {
+          const storedCardCounts = await loadStoredCollectionCardCounts(orgId);
+          return (tx, guid) =>
+            querySessionInit(
+              tx,
+              guid,
+              orgId,
+              getSessionViewers(guid),
+              (collectionId) => storedCardCounts.get(collectionId) ?? null,
+            );
+        },
+      });
+      const { streamId, unregister } = registerOpenStream({ userId, watched });
+      unsubs.push(unregister, watched.close);
 
-      let orgGuids: string[] = [];
       try {
-        const guids = await authQuery(jwtClaims!, async (tx) =>
+        const guids = await authReadQuery(jwtClaims!, async (tx) =>
           tx
             .select({ guid: collections.guid })
             .from(collections)
@@ -212,48 +244,30 @@ export const streamRoute = new Hono<AppEnv>().get("/", async (c) => {
               ),
             ),
         );
-        orgGuids = guids.map((r) => r.guid!).filter(Boolean);
+        const orgGuids = guids.map((r) => r.guid!).filter(Boolean);
         write("lock_init", { locks: getLocksForGuids(orgGuids) });
         write(MACHINES_INIT_EVENT, { machines: listMachineStatuses(orgId) });
         write("live_init", {
           counts: getLiveCountsForGuids(orgGuids),
           viewers: getSessionViewersForGuids(orgGuids),
         });
-      } catch {}
-
-      const orgGuidSet = new Set(orgGuids);
-      const watchedOrgGuids = watchGuids.filter((guid) => orgGuidSet.has(guid));
-      for (const guid of watchedOrgGuids) {
-        const sessionWrite: SseWriter = (event, data, serializedData) =>
-          write(`session:${guid}:${event}`, data, serializedData);
-        unsubs.push(
-          subscribeSession(guid, orgId, userId, displayName, sessionWrite),
-        );
+      } catch (err) {
+        console.error("[stream] Failed to load the organization's live state:", err);
       }
 
-      await Promise.all(
-        watchedOrgGuids.map(async (guid) => {
-          try {
-            const initial = await loadSessionInitWithStoredCardCount(
-              (fn) => authQuery(jwtClaims!, fn),
-              guid,
-              orgId,
-              getSessionViewers(guid),
-            );
-            if (!initial) {
-              console.warn(`[stream] Session ${guid} not found in org ${orgId}`);
-            } else {
-              write(`session:${guid}:session_init`, initial);
-            }
-          } catch (err) {
-            console.error(`[stream] Failed to load session ${guid}:`, err);
-          }
-        }),
-      );
+      void watched.watch(watchGuids);
+      write(STREAM_READY_EVENT, { streamId });
     }
 
     await aborted;
     streamClosed = true;
     for (const unsub of unsubs) unsub();
   });
+}).post("/:streamId/watch", requireAuth, async (c) => {
+  const parsed = streamWatchRequestSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ success: false, message: STREAM_WATCH_INVALID_MESSAGE }, 400);
+  const stream = findOpenStream(c.req.param("streamId"), c.get("userId"));
+  if (!stream) return c.json({ success: false, message: STREAM_NOT_FOUND_MESSAGE }, 404);
+  void stream.watched.watch(parsed.data.guids);
+  return c.json({ success: true });
 });

@@ -73,6 +73,10 @@ import {
   FULFILMENT_ORDER_ASSIGNEE_PARAM,
   type PagedList,
   type Result,
+  type MarkedReadyToListBatch,
+  type MarkReadyToListRequest,
+  type ReadyToListBatch,
+  type UndoReadyToListRequest,
 } from "@magic-vault/shared";
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { apiDelete, apiGet, apiGetText, apiPost, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
@@ -554,4 +558,12 @@ export function createCardReservationPick(
   return unwrap(
     apiPost<Result<CreatedCardReservationPick>>(`/api/business/reservations/requests/${requestGuid}/pick`, request),
   );
+}
+
+export function markReadyToList(request: MarkReadyToListRequest): Promise<MarkedReadyToListBatch> {
+  return unwrap(apiPost<Result<MarkedReadyToListBatch>>("/api/business/ready-to-list", request));
+}
+
+export function undoReadyToList(request: UndoReadyToListRequest): Promise<ReadyToListBatch> {
+  return unwrap(apiPost<Result<ReadyToListBatch>>("/api/business/ready-to-list/undo", request));
 }

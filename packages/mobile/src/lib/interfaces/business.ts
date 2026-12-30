@@ -12,6 +12,7 @@ import type {
   PickSortGroup,
   StaffReport,
   ListedCard,
+  ReadyToListScope,
 } from "@magic-vault/shared";
 import type { PICK_WALK_VIEWS, SALES_CUSTOM_RANGE } from "@/lib/constants/business";
 import type {
@@ -152,6 +153,32 @@ export interface BusinessHubProps {
   onBack?: () => void;
 }
 
+export type BusinessSplitRecordKind = "intake" | "pick";
+
+export interface BusinessSplitState {
+  view: BusinessView;
+  selectedGuid: string | null;
+  firstRecordGuid: string | null | undefined;
+}
+
+export interface BusinessSplitSelection {
+  selectedGuid: string | null;
+  onSelect: (guid: string) => void;
+  onFirstRecordChange: (guid: string | null | undefined) => void;
+}
+
+export interface BusinessRecordDetailProps {
+  guid: string;
+  onBack?: () => void;
+  onClosed: () => void;
+}
+
+export interface BusinessSplitDetailProps {
+  kind: BusinessSplitRecordKind;
+  guid: string | null | undefined;
+  onClosed: () => void;
+}
+
 export interface PickWalk {
   openOrders: FulfilmentOrderDetail[];
   closedOrderCount: number;
@@ -201,11 +228,13 @@ export interface CardsToListSheetProps {
   collections: BusinessOverviewListingCollection[];
   visible: boolean;
   onClose: () => void;
+  onOpenCollection?: (guid: string) => void;
 }
 
 export interface ListingCollectionRowsProps {
   collections: BusinessOverviewListingCollection[];
   onOpenCollection: (guid: string) => void;
+  offersMarkAll?: boolean;
 }
 
 export interface ListingsViewProps {
@@ -216,6 +245,7 @@ export interface ListingMarketplaceRow {
   marketplace: Marketplace;
   listedCardCount: number;
   recentlyListedCardCount: number;
+  readyCardCount: number;
   priceUpdateCount: number | null;
   status: MarketplaceStatus | null;
 }
@@ -250,6 +280,10 @@ export interface MarketplaceListingTilesProps {
 
 export interface BusinessListViewProps {
   canAct: boolean;
+}
+
+export interface IntakeLotsViewProps extends BusinessListViewProps {
+  splitSelection?: BusinessSplitSelection;
 }
 
 export interface ReservationsViewProps extends BusinessListViewProps {
@@ -385,6 +419,7 @@ export interface PickSelectionBarProps {
 
 export interface OrdersViewProps extends BusinessListViewProps {
   selection?: PickSelection;
+  splitSelection?: BusinessSplitSelection;
   initialFilter?: FulfilmentOrderListFilter | null;
 }
 
@@ -447,6 +482,7 @@ export interface IntakeLotRowProps {
   lot: IntakeLot;
   onPress: () => void;
   onPressIn: () => void;
+  isActive?: boolean;
 }
 
 export type IntakeLotCardAmountMode = "editOffer" | "showOffer" | "showCost" | "none";
@@ -496,9 +532,15 @@ export interface IntakeOfferSummaryProps {
   isLive: boolean;
 }
 
+export interface OpenIntakeNoticeProps {
+  lot: IntakeLot;
+}
+
 export interface ScanBuyChipProps {
   buy: IntakeLot;
   onPress: () => void;
+  onCancel?: () => void;
+  isCancelling?: boolean;
 }
 
 export interface OrderRowProps {
@@ -508,6 +550,7 @@ export interface OrderRowProps {
   onCancel?: () => void;
   onStartSelecting?: () => void;
   isSelected?: boolean;
+  isActive?: boolean;
 }
 
 export interface OrderLineRowProps {
@@ -900,3 +943,9 @@ export interface ListedCardRowProps {
 }
 
 export type ListedCardsFilterSheet = "marketplace" | "collection" | "sort";
+
+export interface MarkReadyToListState {
+  canMarkAll: boolean;
+  isMarking: boolean;
+  markAll: (scope: ReadyToListScope) => void;
+}

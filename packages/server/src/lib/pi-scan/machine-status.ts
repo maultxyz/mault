@@ -3,6 +3,7 @@ import {
   MACHINE_PI_HOST_POLL_MS,
   MACHINE_STATUS_HEARTBEAT_MS,
   PI_HOST_MACHINE_ID,
+  machineProgressWaitMs,
   machineWorkflowStep,
   type MachineStatusInput,
   type MachineWorkflowStep,
@@ -15,7 +16,7 @@ import { getPiScanMachineSource, listPiScanSessionOrgIds } from "./session";
 import { piScanMachineStatusInput } from "./machine-status-input";
 import type { PiScanRunContext } from "../interfaces/pi-scan";
 
-const publishedByOrg = new Map<string, { signature: string; publishedAt: number }>();
+const publishedByOrg = new Map<string, { signature: string; status: MachineStatusInput; publishedAt: number }>();
 const workflowStepByKey = new Map<string, MachineWorkflowStep | null>();
 const workflowStepLoads = new Set<string>();
 
@@ -52,8 +53,9 @@ function publishChangedPiHostStatuses() {
       now - previous.publishedAt < MACHINE_STATUS_HEARTBEAT_MS
     )
       continue;
+    if (machineProgressWaitMs(previous ?? null, status, now) > 0) continue;
     publishMachineStatus(orgId, PI_HOST_MACHINE_ID, "piHost", status);
-    publishedByOrg.set(orgId, { signature, publishedAt: now });
+    publishedByOrg.set(orgId, { signature, status, publishedAt: now });
   }
 }
 

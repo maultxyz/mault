@@ -1355,6 +1355,7 @@ export function useCardScanner({
             pages.face,
             undefined,
             pages.detectsCardOnce,
+            dpi,
           ).catch(() => null);
           if (!source) return null;
           if (source.cardContourOnPage) pages.reportCardPosition?.(source.cardContourOnPage);

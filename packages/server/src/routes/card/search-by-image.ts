@@ -30,7 +30,7 @@ import {
   printedLanguageCodeFromImageBuffer,
 } from "../../lib/printing-marks/scan";
 import { databaseErrorResponse } from "../../lib/database-error-response";
-import { CardMatchIndexLoadingError } from "../../lib/card-match-index";
+import { CardMatchUnavailableError } from "../../lib/card-match-unavailable";
 import { toPortraitCardImage } from "../../lib/card-image";
 
 export const searchByImageRoute = new Hono<AppEnv>().post(
@@ -126,6 +126,7 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
             embeddings,
             preferredSetCodes,
             skipsUnloadedIndex: matchScope.gameKey !== resolved.gameKey,
+            refusesWhenSearchIsBusy: true,
             printedLanguageCode:
               matchScope.gameKey === resolved.gameKey
                 ? printedLanguageCode
@@ -152,7 +153,7 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
         scopes.length > 1 ? tagWithGame(attached, scope.gameKey) : attached,
       );
     } catch (err) {
-      if (err instanceof CardMatchIndexLoadingError) throw err;
+      if (err instanceof CardMatchUnavailableError) throw err;
       const orgId = c.req.header("X-Org-Id");
       if (orgId) {
         void sendDiscordNotification(

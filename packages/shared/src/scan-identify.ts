@@ -14,7 +14,9 @@ import {
   PREFERRED_ORIENTATION_MAX_DISTANCE,
 } from "./constants/scanner.constant";
 import { PRINTING_MARK_CONFIRM_MARGIN } from "./constants/printing-regions.constant";
+import { RETRYABLE_HTTP_STATUSES } from "./constants/app-stream.constant";
 import { OrgAccessLockError } from "./org-access-lock";
+import { httpStatusOfError, randomizedDelayMs } from "./retry-policy";
 import type {
   CardSearchResult,
   CardTextSearchResult,
@@ -440,15 +442,8 @@ export class ScanIdentifyRequestError extends Error {
 
 export function isRetryableIdentifyError(error: unknown): boolean {
   if (error instanceof OrgAccessLockError) return false;
-  if (
-    error &&
-    typeof error === "object" &&
-    "status" in error &&
-    typeof error.status === "number"
-  ) {
-    return error.status >= 500;
-  }
-  return true;
+  const status = httpStatusOfError(error);
+  return status === null || RETRYABLE_HTTP_STATUSES.includes(status);
 }
 
 export async function requestIdentifyWithRetries<T>(
@@ -457,7 +452,7 @@ export async function requestIdentifyWithRetries<T>(
     retryDelaysMs = IDENTIFY_REQUEST_RETRY_DELAYS_MS,
     timeoutsMs,
     wait = (delayMs) =>
-      new Promise<void>((resolve) => setTimeout(resolve, delayMs)),
+      new Promise<void>((resolve) => setTimeout(resolve, randomizedDelayMs(delayMs))),
   }: IdentifyRequestRetryOptions = {},
 ): Promise<T> {
   for (let attempt = 0; ; attempt++) {

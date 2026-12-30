@@ -66,8 +66,13 @@ export interface CardMatchWorkerReply {
   rows: NearestCardFaceRow[];
 }
 
+export interface CardMatchSearchQueueOptions {
+  refusesWhenBusy?: boolean;
+}
+
 export interface CardMatchSearchJob {
   request: CardMatchWorkerRequest;
+  queuedAt: number;
   resolve: (rows: NearestCardFaceRow[]) => void;
   reject: (error: Error) => void;
 }

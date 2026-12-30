@@ -204,35 +204,66 @@ export async function restoreRemovedCards(
       FROM (${kept}) kept
       ORDER BY kept.before ->> 'id', kept.id DESC
     ),
+    slot_choices AS (
+      SELECT card.*,
+        slot.location_id AS slot_location_id,
+        slot.used_slots,
+        coalesce(slot.old_slot_is_free AND row_number() OVER (
+          PARTITION BY slot.location_id, card.location_position ORDER BY card.id
+        ) = 1, false) AS keeps_old_slot
+      FROM latest
+      CROSS JOIN LATERAL jsonb_populate_record(NULL::collection_cards, latest.before) AS card
+      LEFT JOIN LATERAL (
+        SELECT sl.id AS location_id,
+          NOT EXISTS (
+            SELECT 1 FROM collection_cards occupant
+            WHERE occupant.location_id = sl.id AND occupant.location_position = card.location_position
+          ) AS old_slot_is_free,
+          (
+            SELECT coalesce(max(occupant.location_position), 0)
+            FROM collection_cards occupant
+            WHERE occupant.location_id = sl.id
+          ) AS used_slots
+        FROM storage_locations sl
+        WHERE sl.id = card.location_id
+          AND sl.org_id = ${orgId}
+          AND sl.is_deleted = false
+      ) slot ON true
+    ),
+    slotted AS (
+      SELECT choice.*,
+        CASE
+          WHEN choice.slot_location_id IS NULL THEN NULL
+          WHEN choice.keeps_old_slot THEN choice.location_position
+          ELSE greatest(
+            choice.used_slots,
+            coalesce(max(choice.location_position) FILTER (WHERE choice.keeps_old_slot) OVER (
+              PARTITION BY choice.slot_location_id
+            ), 0)
+          ) + row_number() OVER (
+            PARTITION BY choice.slot_location_id, choice.keeps_old_slot
+            ORDER BY choice.location_position, choice.id
+          )
+        END AS slot_position
+      FROM slot_choices choice
+    ),
     restored AS (
       INSERT INTO collection_cards (
         ${columnList}, location_id, location_position, bin_emptied_at, scanned_by_device_id,
         intake_lot_id, ready_to_list_at, updated_at
       )
       SELECT ${cardColumnList},
-        slot.location_id,
-        CASE WHEN slot.location_id IS NOT NULL THEN card.location_position END,
+        card.slot_location_id,
+        card.slot_position,
         CASE
-          WHEN card.location_id IS NOT NULL AND slot.location_id IS NULL THEN coalesce(card.bin_emptied_at, now())
+          WHEN card.location_id IS NOT NULL AND card.slot_location_id IS NULL THEN coalesce(card.bin_emptied_at, now())
           ELSE card.bin_emptied_at
         END,
         (SELECT d.id FROM devices d WHERE d.id = card.scanned_by_device_id),
         (SELECT il.id FROM intake_lots il WHERE il.id = card.intake_lot_id),
         CASE WHEN card.marketplace_listings = '{}'::jsonb THEN card.ready_to_list_at END,
         now()
-      FROM latest
-      CROSS JOIN LATERAL jsonb_populate_record(NULL::collection_cards, latest.before) AS card
-      LEFT JOIN LATERAL (
-        SELECT sl.id AS location_id
-        FROM storage_locations sl
-        WHERE sl.id = card.location_id
-          AND sl.org_id = ${orgId}
-          AND sl.is_deleted = false
-          AND NOT EXISTS (
-            SELECT 1 FROM collection_cards occupant
-            WHERE occupant.location_id = sl.id AND occupant.location_position = card.location_position
-          )
-      ) slot ON true
+      FROM slotted card
       ON CONFLICT DO NOTHING
       RETURNING id, guid, collection_id
     )

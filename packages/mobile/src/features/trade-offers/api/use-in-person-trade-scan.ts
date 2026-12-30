@@ -7,7 +7,7 @@ import {
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { findInPersonTradeGivenCopies } from "@/features/trade-offers/api/in-person-trades";
@@ -26,6 +26,19 @@ export function useInPersonTradeScan({ collection, showNotice }: InPersonTradeSc
   const { t } = useTranslation();
   const { data: orgSettings } = useQuery(orgSettingsQueryOptions(useActiveOrgId()));
   const [copyChoices, setCopyChoices] = useState<InPersonTradeGivenCopy[]>([]);
+  const finishCopyChoiceRef = useRef<(() => void) | null>(null);
+
+  const waitForCopyChoice = (copies: InPersonTradeGivenCopy[]) =>
+    new Promise<void>((resolve) => {
+      finishCopyChoiceRef.current = resolve;
+      setCopyChoices(copies);
+    });
+  const closeCopyChoice = () => {
+    setCopyChoices([]);
+    finishCopyChoiceRef.current?.();
+    finishCopyChoiceRef.current = null;
+  };
+  useEffect(() => () => finishCopyChoiceRef.current?.(), []);
 
   const giveCopy = (copy: InPersonTradeGivenCopy, isUnsureMatch: boolean) => {
     const isAdded = addGivenTradeCard({
@@ -62,7 +75,7 @@ export function useInPersonTradeScan({ collection, showNotice }: InPersonTradeSc
       );
       if (readInPersonTradeDraft().receiveCollectionGuid !== collection.guid) return;
       if (choice.kind === "not-owned") showNotice({ kind: "not-owned", cardName: card.name });
-      else if (choice.kind === "choose") setCopyChoices(choice.copies);
+      else if (choice.kind === "choose") await waitForCopyChoice(choice.copies);
       else giveCopy(choice.copy, isUnsureMatch);
       return;
     }
@@ -99,9 +112,9 @@ export function useInPersonTradeScan({ collection, showNotice }: InPersonTradeSc
     copyChoices,
     chooseCopy: (scanId) => {
       const copy = copyChoices.find((candidate) => candidate.scanId === scanId);
-      setCopyChoices([]);
       if (copy) giveCopy(copy, false);
+      closeCopyChoice();
     },
-    cancelCopyChoice: () => setCopyChoices([]),
+    cancelCopyChoice: closeCopyChoice,
   };
 }

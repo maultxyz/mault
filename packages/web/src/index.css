@@ -5,6 +5,26 @@
 @import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant display-fit {
+  @media (orientation: landscape) and (width >= 40rem) and (height >= 19rem), (orientation: portrait) and (width >= 48rem) and (height >= 48rem) {
+    @slot;
+  }
+}
+@custom-variant display-tall {
+  @media (orientation: portrait) and (width >= 48rem) and (height >= 48rem) {
+    @slot;
+  }
+}
+@custom-variant display-wide {
+  @media (orientation: landscape) and (width >= 40rem) and (height >= 19rem) {
+    @slot;
+  }
+}
+@custom-variant display-short {
+  @media (orientation: landscape) and (width >= 40rem) and (height >= 19rem) and (height < 40rem) {
+    @slot;
+  }
+}
 
 body {
   @apply m-0;
@@ -407,6 +427,75 @@ code {
     --text-control: 0.9375rem;
     --text-control--line-height: 1.375rem;
   }
+}
+
+.watch-display {
+  --display-title: 1.75rem;
+  --display-tile: 5.5rem;
+  --display-qr: calc(1.4 * var(--display-tile));
+}
+
+@media (width >= 48rem) {
+  .watch-display {
+    --display-rem: max(1rem, min(100vmax / 76, 100vmin / 43));
+    --spacing: calc(0.25 * var(--display-rem));
+    --radius: calc(0.375 * var(--display-rem));
+    --card-radius: calc(0.5 * var(--display-rem));
+    --text-2xs: calc(0.625 * var(--display-rem));
+    --text-2xs--line-height: 1.4;
+    --text-xs: calc(0.75 * var(--display-rem));
+    --text-xs--line-height: 1.35;
+    --text-control: calc(0.75 * var(--display-rem));
+    --text-control--line-height: 1.35;
+    --text-sm: calc(0.8125 * var(--display-rem));
+    --text-sm--line-height: 1.5;
+    --text-base: calc(0.875 * var(--display-rem));
+    --text-base--line-height: 1.55;
+    --text-lg: calc(1 * var(--display-rem));
+    --text-lg--line-height: 1.5;
+  }
+}
+
+@media (orientation: portrait) and (width >= 48rem) and (height >= 48rem) {
+  .watch-display {
+    --display-title: max(2rem, 5.5vw);
+    --display-tile: max(5.5rem, min(14vw, 10vh));
+  }
+}
+
+@media (orientation: landscape) and (width >= 40rem) and (height >= 19rem) {
+  .watch-display {
+    --display-title: max(1.5rem, min(3.4vw, 6.5vh));
+    --display-tile: max(3.5rem, min(8.5vw, 14vh));
+    --display-qr: max(5rem, calc(1.4 * var(--display-tile)));
+  }
+}
+
+@media (orientation: landscape) and (width >= 40rem) and (height >= 19rem) {
+  .watch-display-recent {
+    --display-recent-caption: calc(var(--spacing) * 14);
+    --display-tile: clamp(
+      max(3.5rem, var(--spacing) * 22),
+      (100cqh - var(--display-recent-caption)) * 5 / 7,
+      (100cqw - var(--spacing) * 9) / 4
+    );
+  }
+}
+
+@media (orientation: landscape) and (width >= 40rem) and (height >= 19rem) and (height < 40rem) {
+  .watch-display-recent {
+    --display-recent-caption: 0px;
+    --display-tile: clamp(
+      3.5rem,
+      100cqh * 5 / 7,
+      (100cqw - var(--spacing) * 9) / 4
+    );
+  }
+}
+
+@utility text-display-title {
+  font-size: var(--display-title);
+  line-height: 1.1;
 }
 
 @media print {

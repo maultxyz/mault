@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { KeyboardAvoidingView, Platform, type TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, type TextInputInstance, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { PageHeader } from "@/components/ui/page-header";
@@ -20,8 +20,8 @@ export default function SignUpScreen() {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [emailAwaitingVerification, setEmailAwaitingVerification] = useState<string | null>(null);
-  const emailInputRef = useRef<TextInput>(null);
-  const passwordInputRef = useRef<TextInput>(null);
+  const emailInputRef = useRef<TextInputInstance>(null);
+  const passwordInputRef = useRef<TextInputInstance>(null);
   const { control, handleSubmit, formState } = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpFormSchema),
     defaultValues: { name: "", email: "", password: "" },

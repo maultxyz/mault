@@ -78,6 +78,14 @@ function ModuleHistoryBody({ entry }: { entry: ModuleConfigAuditEntry }) {
         </span>
         <span>{t("calibratePage.msValue", { value: c.paddleCloseDelay })}</span>
       </div>
+      {c.cardSettleDelay !== undefined && (
+        <div className="flex gap-2">
+          <span className="w-16 shrink-0 text-foreground/70">
+            {t("calibratePage.moduleHistory.cardSettleDelay")}
+          </span>
+          <span>{t("calibratePage.msValue", { value: c.cardSettleDelay })}</span>
+        </div>
+      )}
     </div>
   );
 }

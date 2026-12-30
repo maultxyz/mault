@@ -26,6 +26,7 @@ export async function findGameOnlyMatch(
         await cardMatchSegments(scope),
         query,
         GAME_ONLY_MATCH_FACE_LIMIT,
+        { refusesWhenBusy: true },
       );
       return face ? { scope, face } : null;
     }),

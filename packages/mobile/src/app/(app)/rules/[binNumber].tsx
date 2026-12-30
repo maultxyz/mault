@@ -4,7 +4,8 @@ import { router, useLocalSearchParams, useNavigation, usePreventRemove } from "e
 import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { Alert, ScrollView, View } from "react-native";
+import { KeyboardAvoidingScreen } from "@/components/ui/keyboard-avoiding-screen";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -299,7 +300,7 @@ export default function BinEditorScreen() {
   ];
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingScreen backgroundColor={colors.background}>
       <PageHeader
         title={t("rules.bin", { number: binNumber })}
         subtitle={activeSet?.name}
@@ -740,6 +741,6 @@ export default function BinEditorScreen() {
         }}
         errorMessage={save.isError ? t("rules.saveFailed") : undefined}
       />
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingScreen>
   );
 }

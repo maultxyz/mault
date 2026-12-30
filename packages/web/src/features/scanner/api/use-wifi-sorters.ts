@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
   linkedSorterGuidsMissingFromDevices,
-  SORTER_LINKS_REFETCH_MS,
+  SORTER_STATUS_FALLBACK_REFETCH_MS,
 } from "@magic-vault/shared";
 
 export function useWifiSorters(poll: boolean): WifiSorters {
@@ -16,7 +16,7 @@ export function useWifiSorters(poll: boolean): WifiSorters {
   const devices = useQuery(devicesQueryOptions(activeOrg?.id));
   const links = useQuery({
     ...sorterLinksQueryOptions(activeOrg?.id),
-    refetchInterval: poll ? SORTER_LINKS_REFETCH_MS : false,
+    refetchInterval: poll ? SORTER_STATUS_FALLBACK_REFETCH_MS : false,
   });
 
   const linkedGuidsMissingFromDevices = linkedSorterGuidsMissingFromDevices(

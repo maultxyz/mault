@@ -5,13 +5,14 @@ import { router, useNavigation, usePreventRemove } from "expo-router";
 import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { Alert, ScrollView, View } from "react-native";
 import {
   getRepackSiftBin,
   REPACK_UNIQUE_BY_NAME,
   REPACK_UNIQUE_BY_PRINTING,
   type RepackSlot,
 } from "@magic-vault/shared";
+import { KeyboardAvoidingScreen } from "@/components/ui/keyboard-avoiding-screen";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
 import { IconButton } from "@/components/ui/icon-button";
@@ -130,7 +131,7 @@ export default function RepackEditorScreen() {
   const uniqueBy = form.watch("repackUniqueBy");
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingScreen backgroundColor={colors.background}>
       <PageHeader title={t("rules.repack.title")} subtitle={activeSet?.name} onBack={() => router.back()} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -333,6 +334,6 @@ export default function RepackEditorScreen() {
         onDiscard={() => form.reset(undefined, DISCARD_RESET_OPTIONS)}
         errorMessage={save.isError ? t("rules.repack.saveFailed") : undefined}
       />
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingScreen>
   );
 }

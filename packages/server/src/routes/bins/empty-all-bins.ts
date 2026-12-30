@@ -13,7 +13,7 @@ import {
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { assignBinToLocation } from "../../lib/storage-locations";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
-import { emitCardsStoredWebhook } from "../../lib/webhooks/events";
+import { recordCardsStoredWebhookEvents } from "../../lib/webhooks/event-outbox";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
   loadSets,
@@ -217,6 +217,9 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
             .set({ lastUsedAt: now })
             .where(eq(storageLocations.id, locationId));
         }
+        for (const [locationGuid, scanIds] of stored) {
+          await recordCardsStoredWebhookEvents(tx, orgId, locationGuid, scanIds);
+        }
       }
 
       await markBinsEmptied(tx, audit, orgId, emptiedBinNumbers, collection?.id);
@@ -252,10 +255,7 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
       };
     });
     if (result.success && "stored" in result) {
-      const { stored, ...body } = result;
-      for (const [locationGuid, scanIds] of stored) {
-        emitCardsStoredWebhook(orgId, locationGuid, scanIds);
-      }
+      const { stored: _stored, ...body } = result;
       return c.json(body);
     }
     return c.json(result);

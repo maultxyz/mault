@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { authReadQuery } from "../../db";
+import { cardQueryParamsForConditionScaleAudience } from "../../lib/condition-scale";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { readScanTimelineBuckets } from "./cards-read";
 
@@ -12,7 +13,7 @@ export const collectionCardsScanTimelineRoute = new Hono<AppEnv>().get(
       (fn) => authReadQuery(c.get("jwtClaims"), fn),
       c.req.param("guid"),
       c.get("orgId"),
-      c.req.query(),
+      await cardQueryParamsForConditionScaleAudience(c),
     );
     if (data === "invalid_params") {
       return c.json(

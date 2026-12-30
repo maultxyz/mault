@@ -241,6 +241,7 @@ export interface SortTestResultProps {
   isFoil: boolean;
   foilType?: string | null;
   scannedBinNumber?: number;
+  isCardInCollection?: boolean;
   unsavedRules?: Pick<RulePreview, "binSet" | "configs">;
 }
 
@@ -249,6 +250,7 @@ export interface CardSortTestButtonProps {
   isFoil: boolean;
   foilType?: string | null;
   scannedBinNumber?: number;
+  collectionGuid?: string;
 }
 
 export interface SortTestGroupCheckListProps {

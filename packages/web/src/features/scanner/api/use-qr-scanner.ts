@@ -6,11 +6,13 @@ import {
 import type { QrScannerStatus } from "@/lib/interfaces/scanner";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { stopMediaStream } from "@/features/scanner/lib/camera-stream";
+import { openChosenCamera, saveChosenCameraId } from "@/features/scanner/lib/camera-choice";
 import { decodeQrCode } from "@/features/scanner/lib/qr-code";
 
 export function useQrScanner(onResult: (text: string) => void) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<QrScannerStatus>("starting");
+  const [openStream, setOpenStream] = useState<MediaStream | null>(null);
   const [attempt, setAttempt] = useState(0);
   const onResultRef = useRef(onResult);
 
@@ -42,10 +44,12 @@ export function useQrScanner(onResult: (text: string) => void) {
     Promise.resolve()
       .then(() => {
         assertHardwareAllowedWhileImpersonating();
-        return navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
-          audio: false,
-        });
+        return openChosenCamera((cameraId) =>
+          navigator.mediaDevices.getUserMedia({
+            video: cameraId ? { deviceId: { exact: cameraId } } : { facingMode: { ideal: "environment" } },
+            audio: false,
+          }),
+        );
       })
       .then(async (media) => {
         if (cancelled) {
@@ -59,6 +63,7 @@ export function useQrScanner(onResult: (text: string) => void) {
           await video.play().catch(() => undefined);
         }
         if (cancelled) return;
+        setOpenStream(media);
         setStatus("scanning");
         tick();
       })
@@ -74,9 +79,18 @@ export function useQrScanner(onResult: (text: string) => void) {
   }, [attempt]);
 
   const retry = useCallback(() => {
+    setOpenStream(null);
     setStatus("starting");
     setAttempt((value) => value + 1);
   }, []);
 
-  return { videoRef, status, retry };
+  const selectCamera = useCallback(
+    (cameraId: string) => {
+      saveChosenCameraId(cameraId);
+      retry();
+    },
+    [retry],
+  );
+
+  return { videoRef, status, stream: openStream, retry, selectCamera };
 }

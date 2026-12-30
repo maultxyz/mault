@@ -1,4 +1,5 @@
 import { CARD_SEARCH_FIELDS } from "../lib/constants/collections";
+import type { RecordedWebhookEvent } from "../lib/interfaces/webhooks";
 import type { CardPriceDetails } from "../lib/interfaces/card-prices";
 import type { BulkJobPlan, BulkJobTotals } from "../lib/interfaces/bulk-jobs";
 import type { AuditActor } from "../lib/interfaces/audit";
@@ -239,6 +240,7 @@ export const games = pgTable(
     foilTypes: jsonb("foil_types").notNull().default([]),
     apiDocsUrl: text("api_docs_url"),
     cardThickness: doublePrecision("card_thickness"),
+    deprecatedDefaultFields: jsonb("deprecated_default_fields").notNull().default([]),
     cardBackEmbedding: vector("card_back_embedding"),
     cardBackRotatedEmbedding: vector("card_back_rotated_embedding"),
     cardBackEmbeddingVersion: smallint("card_back_embedding_version"),
@@ -867,6 +869,7 @@ export const moduleConfigs = pgTable(
     pusherHoldDuration: integer("pusher_hold_duration").notNull().default(150),
     paddleCloseDelay: integer("paddle_close_delay").notNull().default(150),
     paddleOpenDelay: integer("paddle_open_delay").notNull().default(300),
+    cardSettleDelay: integer("card_settle_delay").notNull().default(300),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -1271,6 +1274,7 @@ export const collectionCards = pgTable(
       table.isCorrected,
       table.lowConfidenceMatch,
       table.hasAlternativeMatches,
+      table.isReviewed,
       table.acquisitionCost,
       table.acquisitionCurrency,
     ),
@@ -1459,6 +1463,27 @@ export const webhookDeliveries = pgTable(
   },
   (table) => [
     index("webhook_deliveries_next_attempt_idx").on(table.nextAttemptAt),
+  ],
+).enableRLS();
+
+export const webhookEvents = pgTable(
+  "webhook_events",
+  {
+    id: serial().primaryKey(),
+    orgId: text("org_id").notNull(),
+    event: jsonb("event").$type<RecordedWebhookEvent>().notNull(),
+    attempt: integer("attempt").notNull().default(0),
+    nextAttemptAt: timestamp("next_attempt_at").defaultNow().notNull(),
+    lockedUntil: timestamp("locked_until"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("webhook_events_next_attempt_idx").on(table.nextAttemptAt),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
   ],
 ).enableRLS();
 

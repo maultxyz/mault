@@ -5,6 +5,7 @@ import {
   isOverrideBin,
 } from "./evaluate-bin";
 import { resolveScanBin } from "./scan-routing";
+import { withCollectionCopies } from "./scan-rule-fields";
 import { isRuleGroup } from "./interfaces/sort-bins.interface";
 import type { SourceCard } from "./interfaces/card.interface";
 import type { BinRuleGroup, FieldMeta } from "./interfaces/sort-bins.interface";
@@ -39,11 +40,21 @@ export function checkRuleGroup(
 }
 
 export function explainSortTest({
-  card,
+  card: testedCard,
   binSet,
   configs,
   fieldDefinitions,
+  collectionCopyCounter,
+  isCardInCollection = false,
 }: SortTestInput): SortTestExplanation {
+  const card = collectionCopyCounter
+    ? withCollectionCopies(
+        testedCard,
+        isCardInCollection
+          ? collectionCopyCounter.countsFor(testedCard)
+          : collectionCopyCounter.countsWithNewCopy(testedCard),
+      )
+    : testedCard;
   const decision = resolveScanBin(card, {
     binSet,
     configs,

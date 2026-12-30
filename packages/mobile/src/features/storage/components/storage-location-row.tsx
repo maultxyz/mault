@@ -20,6 +20,7 @@ export function StorageLocationRow({
   value,
   exactValue,
   onPress,
+  isSelected,
   onPressIn,
   onLongPress,
   longPressLabel,
@@ -39,6 +40,7 @@ export function StorageLocationRow({
     >
       <Pressable
         accessibilityRole="button"
+        accessibilityState={isSelected === undefined ? undefined : { selected: isSelected }}
         accessibilityLabel={[location.name, location.isPrivate ? t("storage.private") : null, subtitle, exactValue]
           .filter(Boolean)
           .join(", ")}

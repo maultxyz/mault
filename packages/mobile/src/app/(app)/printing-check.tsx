@@ -29,9 +29,12 @@ import { cardSetsQueryOptions, setPrintingsQueryOptions } from "@/features/cards
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
+import { useCameraFrameAspectRatio } from "@/features/scanner/api/use-camera-frame-aspect-ratio";
+import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { useCameraTuning } from "@/features/scanner/api/use-camera-tuning";
 import { useScanCapture } from "@/features/scanner/api/use-scan-capture";
 import { CameraPermissionEmptyState } from "@/features/scanner/components/camera-permission-empty-state";
+import { CameraSourceControls } from "@/features/scanner/components/camera-source-controls";
 import { CameraTuningControls } from "@/features/scanner/components/camera-tuning-controls";
 import { PrintingCheckResult } from "@/features/scanner/components/printing-check-result";
 import { ScanRegionOverlay } from "@/features/scanner/components/scan-region-overlay";
@@ -42,7 +45,7 @@ import { useAppState } from "@/hooks/use-app-state";
 import { useCameraMountReady } from "@/hooks/use-camera-mount-ready";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
-import { CAMERA_ASPECT_RATIO, PRINTING_CHECK_VISIBLE_OPTIONS_MAX } from "@/lib/constants/scanner";
+import { PRINTING_CHECK_VISIBLE_OPTIONS_MAX } from "@/lib/constants/scanner";
 import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
 
 export default function PrintingCheckScreen() {
@@ -52,10 +55,13 @@ export default function PrintingCheckScreen() {
   const isCameraMounted = useCameraMountReady(isFocused);
   const appState = useAppState();
   const permission = useCameraPermission();
-  const { device } = useCameraChoice();
+  const camera = useCameraChoice();
+  const device = camera.device;
   const cameraRef = useRef<CameraRef>(null);
+  const torch = useCameraTorch(device, cameraRef);
   const cameraTuning = useCameraTuning(device, cameraRef);
   const { photoOutput, liveFrameOutput, capture } = useScanCapture(cameraRef);
+  const frameAspectRatio = useCameraFrameAspectRatio();
   const { areModelsReady, haveModelsFailed, retryModels } = useScanModelsReady();
   const sorter = useSorter();
   const { collection, collectionsQuery } = useScanTarget();
@@ -127,7 +133,7 @@ export default function PrintingCheckScreen() {
             style={{
               alignSelf: "center",
               width: "70%",
-              aspectRatio: CAMERA_ASPECT_RATIO,
+              aspectRatio: frameAspectRatio,
               overflow: "hidden",
               borderRadius: SURFACE_RADIUS,
               backgroundColor: colors.camera,
@@ -143,11 +149,15 @@ export default function PrintingCheckScreen() {
                 resizeMode="cover"
                 orientationSource="interface"
                 zoom={cameraTuning.appliedZoom}
-                onStarted={cameraTuning.onCameraStarted}
+                onStarted={() => {
+                  torch.onCameraStarted();
+                  cameraTuning.onCameraStarted();
+                }}
               />
             ) : null}
-            <ScanRegionOverlay region={region} frameAspect={CAMERA_ASPECT_RATIO} strokeColor={colors.onCamera} />
+            <ScanRegionOverlay region={region} frameAspect={frameAspectRatio} strokeColor={colors.onCamera} />
           </View>
+          <CameraSourceControls camera={camera} torch={torch} />
           {cameraTuning.isAvailable ? (
             <Surface>
               <CameraTuningControls tuning={cameraTuning} />

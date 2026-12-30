@@ -5,6 +5,11 @@ import type { IconName } from "@/lib/interfaces/ui";
 
 export type { ScanLockInfo };
 
+export interface StreamReconnectPolicy {
+  opened: () => void;
+  delayAfterError: (event: { type: string; xhrStatus?: number }) => number;
+}
+
 export interface AppAlert {
   id: string;
   severity: AnnouncementSeverity;

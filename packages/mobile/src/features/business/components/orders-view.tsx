@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
 import {
@@ -40,7 +40,7 @@ import {
 import { SPACING } from "@/lib/constants/theme";
 import type { OrdersViewProps } from "@/lib/interfaces/business";
 
-export function OrdersView({ canAct, initialFilter = null, selection }: OrdersViewProps) {
+export function OrdersView({ canAct, initialFilter = null, selection, splitSelection }: OrdersViewProps) {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const queryClient = useQueryClient();
@@ -92,7 +92,13 @@ export function OrdersView({ canAct, initialFilter = null, selection }: OrdersVi
   const items = orders.data?.pages.flatMap((page) => page.items) ?? [];
   const openOrders = items.filter((order) => order.status === "open");
   const closedOrders = items.filter((order) => order.status !== "open");
-  const openOrderPage = (guid: string) => router.push({ pathname: "/business/order/[guid]", params: { guid } });
+  const firstOrderGuid = orders.isPending ? undefined : ((openOrders[0] ?? closedOrders[0])?.guid ?? null);
+  const onFirstRecordChange = splitSelection?.onFirstRecordChange;
+  useEffect(() => onFirstRecordChange?.(firstOrderGuid), [onFirstRecordChange, firstOrderGuid]);
+  const openOrderPage = (guid: string) =>
+    splitSelection
+      ? splitSelection.onSelect(guid)
+      : router.push({ pathname: "/business/order/[guid]", params: { guid } });
   const isSelecting = selection?.isSelecting === true;
   const selectedGuids = new Set(selection?.orders.map((order) => order.guid));
   const rowPropsFor = (order: FulfilmentOrder) => ({
@@ -101,6 +107,7 @@ export function OrdersView({ canAct, initialFilter = null, selection }: OrdersVi
     onPressIn: () => prefetchOrder(order.guid),
     onStartSelecting: selection && !isSelecting ? () => selection.start(order) : undefined,
     isSelected: isSelecting ? selectedGuids.has(order.guid) : undefined,
+    isActive: splitSelection && !isSelecting ? splitSelection.selectedGuid === order.guid : undefined,
   });
   const { run: runAction } = useBusinessAction();
   const isManager = access.data?.canAssignPicks ?? false;

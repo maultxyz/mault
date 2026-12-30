@@ -1,3 +1,4 @@
+import { isFirmwareFeatureSupported } from "./constants/firmware.constant";
 import { DEFAULT_CALIBRATION } from "./constants/module-configs.constant";
 import {
   FEEDER_CALIBRATION_FIELDS,
@@ -30,6 +31,22 @@ function pickNumbers<K extends string>(
     picked[field] = value;
   }
   return picked;
+}
+
+export function moduleSetConfigCommands(
+  module: number,
+  calibration: Partial<ServoCalibration>,
+  firmwareVersion: string | null | undefined,
+): object[] {
+  const { cardSettleDelay, ...positionsAndTimings } = calibration;
+  const commands: object[] = [{ setConfig: { module, ...positionsAndTimings } }];
+  if (
+    cardSettleDelay !== undefined &&
+    isFirmwareFeatureSupported(firmwareVersion, "cardSettleDelay")
+  ) {
+    commands.push({ setConfig: { module, cardSettleDelay } });
+  }
+  return commands;
 }
 
 export function parseStoredModule(reply: unknown): ServoCalibration | null {

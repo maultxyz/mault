@@ -8,7 +8,7 @@ import { eq, sql } from "drizzle-orm";
 import { createHmac, randomBytes } from "node:crypto";
 import http from "node:http";
 import https from "node:https";
-import { db } from "../../db";
+import { backgroundWorkDb } from "../../db";
 import { webhookEndpoints } from "../../db/schema";
 import {
   WEBHOOK_AUTO_DISABLED_REASON,
@@ -101,7 +101,7 @@ export async function recordWebhookDelivery(
 ): Promise<void> {
   const now = new Date();
   if (result.ok) {
-    await db
+    await backgroundWorkDb
       .update(webhookEndpoints)
       .set({
         lastDeliveryAt: now,
@@ -114,7 +114,7 @@ export async function recordWebhookDelivery(
   }
   const failures = sql`${webhookEndpoints.consecutiveFailures} + 1`;
   const reachedLimit = sql`${failures} >= ${WEBHOOK_MAX_CONSECUTIVE_FAILURES}`;
-  await db
+  await backgroundWorkDb
     .update(webhookEndpoints)
     .set({
       lastDeliveryAt: now,

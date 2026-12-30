@@ -102,6 +102,14 @@
     "loadError": "Aucune carte d'exemple trouvée pour cette recherche.",
     "sampleName": "Exemple : {{name}}"
   },
+  "defaultFieldsEditor": {
+    "heading": "Champs par défaut",
+    "description": "Champs de règle intégrés à chaque jeu ; les obsolètes sont masqués des nouvelles règles.",
+    "columns": {
+      "deprecated": "Obsolète"
+    },
+    "deprecateField": "Masquer {{name}} des nouvelles règles"
+  },
   "fieldDefinitionsEditor": {
     "heading": "Champs",
     "description": "Définis quels champs les règles des bacs, le tri et les notifications peuvent utiliser pour ce jeu.",

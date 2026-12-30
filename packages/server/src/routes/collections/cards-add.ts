@@ -49,9 +49,9 @@ import {
 import { fullBinFromFill } from "./bin-limit";
 import { isScanSaved } from "./scan-saved";
 import {
-  emitCardScannedWebhook,
-  emitCardsStoredWebhook,
-} from "../../lib/webhooks/events";
+  recordCardsStoredWebhookEvents,
+  recordWebhookEvent,
+} from "../../lib/webhooks/event-outbox";
 import { notifyCardScanned } from "./notify-card-scanned";
 import { loadOrgPlan } from "./scan-limit";
 import { databaseErrorResponse } from "../../lib/database-error-response";
@@ -364,6 +364,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
             capturedBackImage: cardToResort.hasCapturedImage ? null : storedBackImage,
           });
           await applyScanPickListUpdate(tx, orgId, pickListUpdate);
+          await recordWebhookEvent(tx, orgId, { type: "card.scanned", scanId });
           if (cardToResort.hasCapturedImage) keepOnlyExistingImage = true;
           await tx
             .update(collections)
@@ -440,8 +441,10 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
           })
           .onConflictDoNothing()
           .returning({ id: collectionCards.id });
-        if (inserted.length > 0)
+        if (inserted.length > 0) {
           await applyScanPickListUpdate(tx, orgId, pickListUpdate);
+          await recordWebhookEvent(tx, orgId, { type: "card.scanned", scanId });
+        }
 
         const placesInStorageLocation =
           storageLocationId !== null &&
@@ -457,6 +460,8 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
             .update(storageLocations)
             .set({ lastUsedAt: new Date() })
             .where(eq(storageLocations.id, storageLocationId));
+          if (storageLocationGuid)
+            await recordCardsStoredWebhookEvents(tx, orgId, storageLocationGuid, [scanId]);
         }
 
         return {
@@ -529,9 +534,6 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
           gameId,
           capturedImageUrl,
         });
-        emitCardScannedWebhook(orgId, scanId);
-        if (storageLocationGuid)
-          emitCardsStoredWebhook(orgId, storageLocationGuid, [scanId]);
       }
       if (
         !result.success &&

@@ -14,6 +14,7 @@ import {
   getSorterLinkStatus,
   hashSorterLinkToken,
 } from "../../lib/sorter-link";
+import { announceSortersChanged } from "../../lib/sorter-changes";
 import { rejectAccountChangesWhileImpersonating, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
 export const listSorterLinksRoute = new Hono<AppEnv>().get(
@@ -64,6 +65,7 @@ export const createSorterLinkRoute = new Hono<AppEnv>().post(
       return c.json({ success: false, message: "Device not found." }, 404);
     }
     closeDeviceLink(guid, SORTER_LINK_CLOSE_REVOKED);
+    announceSortersChanged(orgId);
     const data: SorterLinkCredentials = { token, url: getSorterLinkUrl() };
     return c.json({ success: true, message: "Created sorter link.", data });
   },
@@ -90,6 +92,7 @@ export const deleteSorterLinkRoute = new Hono<AppEnv>().delete(
       return c.json({ success: false, message: "Device not found." }, 404);
     }
     closeDeviceLink(guid, SORTER_LINK_CLOSE_REVOKED);
+    announceSortersChanged(orgId);
     return c.json({ success: true, message: "Removed sorter link." });
   },
 );

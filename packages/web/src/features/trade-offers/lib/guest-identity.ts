@@ -1,11 +1,12 @@
 import {
+  SHARE_LINK_GUEST_CLAIMS_STORAGE_KEY,
   SHARE_LINK_GUEST_CONTACT_STORAGE_KEY,
   SHARE_LINK_GUEST_KEY_BYTES,
   SHARE_LINK_GUEST_KEY_STORAGE_KEY,
   SHARE_LINK_GUEST_NAME_STORAGE_KEY,
 } from "@/lib/constants/share-links";
 import { getAuthSession } from "@/lib/auth/session";
-import { SHARE_LINK_GUEST_KEY_HEADER } from "@magic-vault/shared";
+import { SHARE_LINK_GUEST_KEY_HEADER, type GuestClaimKind, type GuestClaims } from "@magic-vault/shared";
 
 let sessionGuestKey: string | null = null;
 
@@ -27,7 +28,40 @@ export function shareLinkGuestKey(): string {
   }
 }
 
+function readGuestClaims(): GuestClaims {
+  try {
+    return JSON.parse(localStorage.getItem(SHARE_LINK_GUEST_CLAIMS_STORAGE_KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export function unclaimedGuestKey(kind: GuestClaimKind, userId: string): string | null {
+  try {
+    const guestKey = localStorage.getItem(SHARE_LINK_GUEST_KEY_STORAGE_KEY);
+    return guestKey && readGuestClaims()[kind] !== userId ? guestKey : null;
+  } catch {
+    return sessionGuestKey;
+  }
+}
+
+export function rememberGuestClaim(kind: GuestClaimKind, userId: string): void {
+  try {
+    localStorage.setItem(
+      SHARE_LINK_GUEST_CLAIMS_STORAGE_KEY,
+      JSON.stringify({ ...readGuestClaims(), [kind]: userId }),
+    );
+  } catch {}
+}
+
+function forgetGuestClaims(): void {
+  try {
+    localStorage.removeItem(SHARE_LINK_GUEST_CLAIMS_STORAGE_KEY);
+  } catch {}
+}
+
 export async function guestRequestHeaders(): Promise<Record<string, string>> {
+  forgetGuestClaims();
   const session = await getAuthSession().catch(() => null);
   return {
     [SHARE_LINK_GUEST_KEY_HEADER]: shareLinkGuestKey(),

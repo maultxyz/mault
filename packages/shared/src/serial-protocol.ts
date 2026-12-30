@@ -5,16 +5,21 @@ import {
   SERIAL_FEED_TIMEOUT_ERROR_PREFIX,
   SERIAL_JAM_ERROR,
   SERIAL_MODULE_ONE_CLEAR_EVENT,
+  SERIAL_PUSH_FAILED_ERROR,
   SERIAL_READY_STATUS,
   SERIAL_RESET_REASONS,
   SERIAL_RETRACTED_STATUS,
   SERIAL_ROLLBACK_OFF_ERROR,
   SERIAL_SERVO_DRIVER_MISSING,
   SERIAL_STOPPED_ERROR,
+  SORTER_WIFI_UPDATE_STATES,
 } from "./constants/firmware.constant";
 import type {
   RetractCardOutcome,
   SerialResetReason,
+  SorterDiagnostics,
+  SorterWifiUpdateState,
+  SorterWifiUpdateStatus,
 } from "./interfaces/firmware.interface";
 import type {
   FeedReplyOptions,
@@ -111,6 +116,46 @@ export function statusResetReason(message: unknown): SerialResetReason | null {
     : "other";
 }
 
+function numberField(fields: Record<string, unknown>, key: string): number | null {
+  const value = fields[key];
+  return typeof value === "number" ? value : null;
+}
+
+export function statusDiagnostics(message: unknown): SorterDiagnostics | null {
+  const fields = asFields(message);
+  const servoWritesDropped = fields
+    ? numberField(fields, "servoWritesDropped")
+    : null;
+  if (!fields || servoWritesDropped === null) return null;
+  return {
+    servoWriteFailures: numberField(fields, "servoWriteFailures") ?? 0,
+    servoWritesDropped,
+    abnormalResets: numberField(fields, "abnormalResets") ?? 0,
+    safeBoot: fields.safeBoot === true,
+    cloudRepliesDropped: numberField(fields, "cloudRepliesDropped"),
+    freeHeap: numberField(fields, "freeHeap"),
+    minFreeHeap: numberField(fields, "minFreeHeap"),
+  };
+}
+
+export function statusWifiUpdate(
+  message: unknown,
+): SorterWifiUpdateStatus | null {
+  const fields = asFields(message);
+  const state = fields?.ota;
+  if (
+    typeof state !== "string" ||
+    !(SORTER_WIFI_UPDATE_STATES as readonly string[]).includes(state)
+  ) {
+    return null;
+  }
+  return {
+    state: state as SorterWifiUpdateState,
+    progress: numberField(fields!, "otaProgress") ?? 0,
+    error: typeof fields!.otaError === "string" ? fields!.otaError : null,
+  };
+}
+
 export function isServoDriverMissing(message: unknown): boolean {
   return asFields(message)?.servoDriver === SERIAL_SERVO_DRIVER_MISSING;
 }
@@ -176,12 +221,17 @@ export function classifyRouteReply(reply: unknown): RouteReplyOutcome {
   if (fields.skipped) return { kind: "skipped" };
   if (fields.noLoadedCard) return { kind: "noLoadedCard" };
   if (fields.empty) return { kind: "hopperEmpty" };
+  if (fields.error === SERIAL_PUSH_FAILED_ERROR && typeof fields.module === "number") {
+    return { kind: "jam", module: fields.module };
+  }
   if (fields.error) {
     const message = String(fields.error);
     const jam = message.match(ROUTE_TIMEOUT_MODULE_PATTERN);
-    return jam
-      ? { kind: "jam", module: Number(jam[1]) }
-      : { kind: "error", message };
+    if (jam) return { kind: "jam", module: Number(jam[1]) };
+    return {
+      kind: "error",
+      message: typeof fields.reason === "string" ? fields.reason : message,
+    };
   }
   return { kind: "routed", fedNext: !!fields.fedNext };
 }

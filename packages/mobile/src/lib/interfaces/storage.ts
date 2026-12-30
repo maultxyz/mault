@@ -1,3 +1,4 @@
+import type { HandScanCaptureState, ScanCaptureSource } from "@/lib/interfaces/scanner";
 import type {
   PickListEntry,
   PickListEntryInput,
@@ -47,6 +48,7 @@ export interface CardScanNotice {
   cardName?: string;
   locationName?: string;
   position?: string;
+  checkedScanId?: string;
 }
 
 export interface StoragePickListFormProps {
@@ -83,6 +85,20 @@ export interface ScanCheckSource {
   onNotListed: ((cardName: string) => void) | undefined;
 }
 
+export interface CardCheckScanInput {
+  source: ScanCheckSource;
+  scanCapture: Pick<ScanCaptureSource, "capture" | "capturesVideoFrames">;
+  isActive: boolean;
+}
+
+export interface CardCheckScan extends HandScanCaptureState {
+  canScan: boolean;
+  isIdentifying: boolean;
+  notice: CardScanNotice | null;
+  scanAgain: () => void;
+  undoCheck: (scanId: string) => void;
+}
+
 export interface OpenStorageLabelOptions {
   replacesCurrentScreen?: boolean;
 }
@@ -114,6 +130,7 @@ export interface ScanModelsReadyState {
 
 export interface StorageLocationRowProps {
   location: StorageLocation;
+  isSelected?: boolean;
   showsLastUsed: boolean;
   value: string;
   exactValue: string;
@@ -121,4 +138,11 @@ export interface StorageLocationRowProps {
   onPressIn: () => void;
   onLongPress?: () => void;
   longPressLabel?: string;
+}
+
+export interface StorageLocationDetailProps {
+  guid: string;
+  availableWidth?: number;
+  onBack?: () => void;
+  onDeleted: () => void;
 }

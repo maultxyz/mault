@@ -1,0 +1,2 @@
+DROP INDEX "collection_cards_inventory_group_idx";--> statement-breakpoint
+CREATE INDEX "collection_cards_inventory_group_idx" ON "collection_cards" USING btree ("collection_id","card_id","card_lang","is_foil","foil_type","stamp","condition","language","card_saved_price","card_saved_price_foil","card_saved_price_eur","card_saved_price_eur_foil","card_saved_price_card_kingdom","card_saved_price_card_kingdom_foil","intake_lot_id","org_id","created_at","is_corrected","low_confidence_match","has_alternative_matches","is_reviewed","acquisition_cost","acquisition_currency");

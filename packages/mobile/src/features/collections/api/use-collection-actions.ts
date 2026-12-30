@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
@@ -35,7 +34,6 @@ export function useCollectionActions({
   const collectionsOptions = collectionsQueryOptions(orgId);
   const canGiveUpSession = useQuery(billingQueryOptions(orgId)).data?.featureFlags?.mobileGiveUpSession === true;
   const isCatchUpEnabled = useMobileCatchUpEnabled();
-  const hasScanTools = useMobileScanToolsEnabled();
   const isSetCompletionEnabled = useSetCompletionEnabled();
   const locks = useScanLocks();
   const { user } = useSession();
@@ -78,7 +76,6 @@ export function useCollectionActions({
         : t("collections.shareLink"),
     },
     { value: "addCard", label: t("collections.addCard") },
-    ...(hasScanTools ? [{ value: "quickAdd", label: t("quickAdd.button") }] : []),
     ...(isSetCompletionEnabled ? [{ value: "setCompletion", label: t("setCompletion.title") }] : []),
     { value: "edit", label: t("collections.edit") },
     { value: "importCsv", label: t("collections.importCsv.button") },
@@ -93,8 +90,6 @@ export function useCollectionActions({
     } else if (action === "giveUpSession") {
       giveUpSession.mutate(collection.guid);
     } else if (action === "addCard") {
-      router.push({ pathname: "/add-card", params: { addToCollection: collection.guid } });
-    } else if (action === "quickAdd") {
       router.push({ pathname: "/quick-add", params: { collectionGuid: collection.guid } });
     } else if (action === "setCompletion") {
       router.navigate({ pathname: "/collections", params: { view: "sets", collection: collection.guid } });

@@ -24,6 +24,7 @@ Key facts:
 - [Self-hosting guide](https://mault.xyz/self-host): running Mault with Docker Compose, Coolify or on a Raspberry Pi or Linux host
 - [Discord bot](https://mault.xyz/discord-bot): posting sorted cards, sorter alerts and collection stats to a Discord server
 - [Chrome extension](https://mault.xyz/chrome-extension): coming soon, listing cards marked ready in Mault on TCGplayer at prices from your pricing rules
+- [Mobile app](https://mault.xyz/mobile-app): the iPhone app for scanning cards with the camera and managing collections, prices and trades; Android is coming soon
 - [Desktop app](https://mault.xyz/download): the Windows and Linux app that keeps scanning in the background
 
 ## Source and community

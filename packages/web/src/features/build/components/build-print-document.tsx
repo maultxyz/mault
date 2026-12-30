@@ -84,12 +84,12 @@ export function BuildPrintDocument() {
   const phases = useBuildPhases();
   const { checked } = useBuildChecklist();
   const { checked: checkedParts } = usePartsChecklist();
-  const { moduleCount, boardType, mountType, guideVersion } = useBuildSetup();
+  const { moduleCount, boardType, mountType, usesAllInOneBoard, guideVersion } = useBuildSetup();
   const selectionItems = useBuildSelectionItems();
   const stepNumbers = useMemo(() => buildStepNumbers(phases), [phases]);
   const bomGroups = useMemo(
-    () => visibleBomGroups(boardType, mountType),
-    [boardType, mountType],
+    () => visibleBomGroups(boardType, mountType, usesAllInOneBoard),
+    [boardType, mountType, usesAllInOneBoard],
   );
   const guideUrl = `${window.location.origin}${window.location.pathname}${window.location.search}`;
   const websiteUrl = window.location.origin;

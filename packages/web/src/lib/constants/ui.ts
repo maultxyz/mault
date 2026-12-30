@@ -98,6 +98,8 @@ export const TOGGLE_TILE_UNSELECTED_CLASS =
 
 export const REDUCED_MOTION_MEDIA_QUERY = "(prefers-reduced-motion: reduce)";
 
+export const FULLSCREEN_DISPLAY_MODE_MEDIA_QUERY = "(display-mode: fullscreen)";
+
 export const STAT_TILE_GRID_CLASS =
   "grid overflow-hidden rounded-card border bg-card";
 

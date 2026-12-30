@@ -25,6 +25,7 @@ import {
   MY_TRADE_OFFERS_CHANGED_EVENT,
   ORG_CARD_STATS_REFRESHED_EVENT,
   PRICES_CHANGED_EVENT,
+  SORTERS_CHANGED_EVENT,
   PI_HOST_STATUS_EVENT,
   applyPiHostStatusEvent,
   isUnknownPiHostStatusEvent,
@@ -57,6 +58,7 @@ import {
 import { OUTGOING_TRADE_OFFERS_QUERY_KEY, TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import { MY_CARD_RESERVATIONS_QUERY_KEY } from "@/lib/constants/card-reservations";
 import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
+import { BUSINESS_FLEET_QUERY_KEY, SORTER_LINKS_QUERY_KEY } from "@/lib/constants/query";
 import { BULK_JOB_NOTICES_QUERY_KEY, BULK_JOBS_QUERY_KEY } from "@/lib/constants/bulk-jobs";
 import { WIDGET_SUMMARY_QUERY_KEY } from "@/lib/constants/widgets";
 import { wasBulkJobStartedHere } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
@@ -65,7 +67,8 @@ import type { RaspberryPiList } from "@/lib/interfaces/raspberry-pis";
 import { getRequestAuth } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/config";
-import { STREAM_RECONNECT_DELAY_MS } from "@/lib/constants/monitor";
+import { publishCollectionsChanged } from "@/features/stream/lib/collections-changed-listeners";
+import { createStreamReconnectPolicy } from "@/features/stream/lib/stream-reconnect";
 import { SCAN_LOCK_TTL_MS, STREAM_BACKGROUND_RECONNECT_MS } from "@/lib/constants/stream";
 import type { ScanLockInfo } from "@/lib/interfaces/stream";
 
@@ -110,10 +113,17 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
     let hasOpenedBefore = false;
+    const reconnectPolicy = createStreamReconnectPolicy();
     let connectAttempt = 0;
     let backgroundedAt: number | null = null;
 
+    const refreshSorters = () => {
+      void queryClient.invalidateQueries({ queryKey: [SORTER_LINKS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: BUSINESS_FLEET_QUERY_KEY });
+    };
+
     const refreshAfterReconnect = () => {
+      refreshSorters();
       void queryClient.invalidateQueries({ queryKey: ["collections"] });
       void queryClient.invalidateQueries({ queryKey: ["org-overview"] });
       void queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY });
@@ -139,6 +149,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         es.addEventListener(name, (event) => handler((event as { data: string | null }).data));
 
       es.addEventListener("open", () => {
+        reconnectPolicy.opened();
         if (hasOpenedBefore) refreshAfterReconnect();
         hasOpenedBefore = true;
       });
@@ -165,6 +176,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
           refreshCollections();
         }
         refreshIntakeQueriesAfterCollectionsChange(queryClient, changed);
+        publishCollectionsChanged(changed);
       });
       on(PRICES_CHANGED_EVENT, () => {
         void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
@@ -234,6 +246,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         MY_CARD_RESERVATIONS_CHANGED_EVENT,
         () => void queryClient.invalidateQueries({ queryKey: [MY_CARD_RESERVATIONS_QUERY_KEY] }),
       );
+      on(SORTERS_CHANGED_EVENT, refreshSorters);
       on(DEPLOY_STATUS_EVENT, (data) => setDeployNotice(parse<DeployNotice | null>(data)));
       on(PI_HOST_STATUS_EVENT, (data) => {
         const event = parse<PiHostStatusEvent>(data);
@@ -259,12 +272,12 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         const removed = parse<{ machineId: string }>(data);
         if (removed) setMachines((prev) => removeMachineStatusFromList(prev, removed.machineId));
       });
-      es.addEventListener("error", () => {
+      es.addEventListener("error", (event) => {
         if (source !== es) return;
         es.close();
         if (cancelled) return;
         if (reconnectTimer) clearTimeout(reconnectTimer);
-        reconnectTimer = setTimeout(() => void connect(), STREAM_RECONNECT_DELAY_MS);
+        reconnectTimer = setTimeout(() => void connect(), reconnectPolicy.delayAfterError(event));
       });
     };
 

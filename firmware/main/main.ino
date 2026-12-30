@@ -30,7 +30,7 @@
 // (WROOM/WROVER) and the Uno R4 Minima have no native USB either way and
 // are unaffected - Serial there is always the UART bridge chip.
 
-#define FIRMWARE_VERSION "2.17.0"
+#define FIRMWARE_VERSION "2.18.0"
 
 // Reported in getStatus/boot so the app knows how (or whether) it can
 // update the device - only the ESP32 build can be reflashed from the
@@ -310,17 +310,26 @@ const int IR_PINS[MAX_MODULES] = {2, 3, 4, 6, 7, 8, 9, 10, 11, 12};
 #define SERVO_STAGGER_MS 25
 #define MODULE_ONE_CLEAR_CLOSE_GRACE_MS 120
 
+// Abnormal resets (brownout, watchdog, crash) in a row. After
+// ABNORMAL_SAFE_BOOTS of them setup() leaves the servos unpowered instead of
+// driving them to neutral, and Wi-Fi stays paused until the app sends new
+// settings, so a stalled servo, a weak supply or a hang while joining Wi-Fi
+// can't hold the board in a reset loop. 60 s of uptime clears the count.
+// ESP32 keeps it in RTC memory (survives a reset, not a power cycle). The
+// Uno R4's SRAM has parity checks that reading never-written memory after
+// power-on can trip, so it keeps the count in EEPROM, written only on an
+// abnormal reset and when the count clears.
+#define ABNORMAL_SAFE_BOOTS 2
+#define ABNORMAL_STABLE_UPTIME_MS 60000
 #if defined(ARDUINO_ARCH_ESP32)
-// Brownout resets in a row, kept in RTC memory (survives a reset, not a power
-// cycle). After BROWNOUT_SAFE_BOOTS of them setup() leaves the servos
-// unpowered instead of driving them to neutral, and Wi-Fi stays paused, so a
-// stalled servo or weak supply can't hold the board in a reset loop. 60 s of
-// uptime clears the count.
-#define BROWNOUT_SAFE_BOOTS 2
-#define BROWNOUT_STABLE_UPTIME_MS 60000
-#define BROWNOUT_COUNTER_MAGIC 0x4D564254
-RTC_NOINIT_ATTR uint32_t brownoutCounterMagic;
-RTC_NOINIT_ATTR uint32_t consecutiveBrownoutBoots;
+#define ABNORMAL_COUNTER_MAGIC 0x4D564254
+RTC_NOINIT_ATTR uint32_t abnormalCounterMagic;
+RTC_NOINIT_ATTR uint32_t consecutiveAbnormalBoots;
+#else
+// Past the sorter name (1024 plus its 31 bytes).
+#define ABNORMAL_BOOTS_EEPROM_ADDR 1088
+#define ABNORMAL_BOOTS_EEPROM_MAGIC 0xE3
+uint32_t consecutiveAbnormalBoots = 0;
 #endif
 #define SELF_TEST_MODULE_SETTLE_MS 250
 
@@ -382,7 +391,13 @@ bool cardPresent(int module) {
   return digitalRead(pin) == LOW;
 }
 
+// Read like cardPresent(): the feeder's own inrush sits right next to it.
 bool hopperHasCards() {
+  bool first = digitalRead(IR_PIN_HOPPER) == LOW;
+  delayMicroseconds(IR_CONFIRM_GAP_US);
+  bool second = digitalRead(IR_PIN_HOPPER) == LOW;
+  if (first == second) return first;
+  delayMicroseconds(IR_CONFIRM_GAP_US);
   return digitalRead(IR_PIN_HOPPER) == LOW;
 }
 
@@ -422,32 +437,54 @@ void feedWatchdog() {
 
 const char* resetReason = "unknown";
 
-#if defined(ARDUINO_ARCH_ESP32)
-void trackBrownoutBoots() {
-  if (brownoutCounterMagic != BROWNOUT_COUNTER_MAGIC) {
-    brownoutCounterMagic = BROWNOUT_COUNTER_MAGIC;
-    consecutiveBrownoutBoots = 0;
-  }
-  if (esp_reset_reason() == ESP_RST_BROWNOUT) {
-    consecutiveBrownoutBoots++;
-  } else {
-    consecutiveBrownoutBoots = 0;
-  }
+bool resetWasAbnormal() {
+  return strcmp(resetReason, "brownout") == 0 || strcmp(resetReason, "watchdog") == 0 ||
+         strcmp(resetReason, "panic") == 0;
 }
 
-void clearBrownoutBootsWhenStable() {
-  if (consecutiveBrownoutBoots != 0 && millis() > BROWNOUT_STABLE_UPTIME_MS) {
-    consecutiveBrownoutBoots = 0;
-  }
+void writeEepromByte(int addr, uint8_t value);
+
+#if !defined(ARDUINO_ARCH_ESP32)
+void storeAbnormalBoots() {
+  writeEepromByte(ABNORMAL_BOOTS_EEPROM_ADDR, ABNORMAL_BOOTS_EEPROM_MAGIC);
+  writeEepromByte(ABNORMAL_BOOTS_EEPROM_ADDR + 1,
+                  (uint8_t)min(consecutiveAbnormalBoots, (uint32_t)255));
 }
 #endif
 
-bool bootingAfterRepeatedBrownouts() {
+// Reported in getStatus, so the app can tell a sorter stuck resetting from
+// a single dip.
+uint32_t abnormalBootsAtStart = 0;
+
+// Runs after captureResetReason().
+void trackAbnormalBoots() {
 #if defined(ARDUINO_ARCH_ESP32)
-  return consecutiveBrownoutBoots >= BROWNOUT_SAFE_BOOTS;
+  if (abnormalCounterMagic != ABNORMAL_COUNTER_MAGIC) {
+    abnormalCounterMagic = ABNORMAL_COUNTER_MAGIC;
+    consecutiveAbnormalBoots = 0;
+  }
+  consecutiveAbnormalBoots = resetWasAbnormal() ? consecutiveAbnormalBoots + 1 : 0;
 #else
-  return false;
+  uint32_t stored = EEPROM.read(ABNORMAL_BOOTS_EEPROM_ADDR) == ABNORMAL_BOOTS_EEPROM_MAGIC
+                        ? EEPROM.read(ABNORMAL_BOOTS_EEPROM_ADDR + 1)
+                        : 0;
+  consecutiveAbnormalBoots = resetWasAbnormal() ? stored + 1 : 0;
+  if (consecutiveAbnormalBoots != stored) storeAbnormalBoots();
 #endif
+  abnormalBootsAtStart = consecutiveAbnormalBoots;
+}
+
+void clearAbnormalBootsWhenStable() {
+  if (consecutiveAbnormalBoots != 0 && millis() > ABNORMAL_STABLE_UPTIME_MS) {
+    consecutiveAbnormalBoots = 0;
+#if !defined(ARDUINO_ARCH_ESP32)
+    storeAbnormalBoots();
+#endif
+  }
+}
+
+bool bootingAfterRepeatedAbnormalResets() {
+  return abnormalBootsAtStart >= ABNORMAL_SAFE_BOOTS;
 }
 
 void captureResetReason() {
@@ -525,6 +562,7 @@ struct OverlappedRoute {
   bool feedNext = false;
   bool isFeeding = false;
   bool seenBelowModuleOne = false;
+  bool pushRetried = false;
   bool hasSeq = false;
   uint32_t seq = 0;
   Print* reply = nullptr;
@@ -533,6 +571,7 @@ struct OverlappedRoute {
   unsigned long pathClosedAt = 0;
   unsigned long pusherFiredAt = 0;
   unsigned long clearSince = 0;
+  unsigned long droppedAtStart = 0;
 };
 
 // Indexed by target module, which only ever holds one card.
@@ -597,6 +636,7 @@ int findBlockedModule() {
 }
 
 #define DELAY_PADDLE 300  // default paddleOpenDelay: time for paddle to engage
+#define DELAY_CARD_ENTER 300  // default cardSettleDelay: time for a card to settle once it lands
 // A pusher move this close to neutral is a nudge: it shifts the card a little
 // for the app's foil check and can't reach the side paddle, so it doesn't
 // lower the paddle first. It must stay within both limits: a few pulse units
@@ -616,6 +656,9 @@ struct ModuleConfig {
                           // DELAY_PUSHER_HOLD, which governs when the pusher
                           // itself returns to neutral (see routeCard())
   int paddleOpenDelay;  // ms the paddle gets to lower before the pusher fires
+  int cardSettleDelay;  // ms a card that landed here gets to settle before
+                        // it's pushed or dropped (2.18.0+, DELAY_CARD_ENTER
+                        // before that)
 };
 
 ModuleConfig moduleConfig[MAX_MODULES];
@@ -637,7 +680,7 @@ const char* const MODULE_FIELDS[] = {
     "bottomClosed",     "bottomOpen",     "paddleClosed",
     "paddleOpen",       "pusherLeft",     "pusherNeutral",
     "pusherRight",      "pusherHoldDuration", "paddleCloseDelay",
-    "paddleOpenDelay"};
+    "paddleOpenDelay",  "cardSettleDelay"};
 const char* const FEEDER_FIELDS[] = {
     "speed",          "duration",     "pulseDuration",  "pauseDuration",
     "settleDuration", "reverseSpeed", "reverseDuration"};
@@ -669,6 +712,7 @@ void sanitizeModuleConfig(ModuleConfig& c) {
   c.pusherHoldDuration = constrain(c.pusherHoldDuration, 0, MAX_CONFIG_DELAY_MS);
   c.paddleCloseDelay = constrain(c.paddleCloseDelay, 0, MAX_CONFIG_DELAY_MS);
   c.paddleOpenDelay = constrain(c.paddleOpenDelay, 0, MAX_CONFIG_DELAY_MS);
+  c.cardSettleDelay = constrain(c.cardSettleDelay, 0, MAX_CONFIG_DELAY_MS);
 }
 
 void sanitizeFeederConfig(FeederConfig& c) {
@@ -697,7 +741,8 @@ void readIntFields(JsonObjectConst cfg, const char* const* names, int* values,
 
 #define CONFIG_EEPROM_ADDR 16
 #define CONFIG_EEPROM_MAGIC 0xC7
-#define CONFIG_EEPROM_LAYOUT 3
+#define CONFIG_EEPROM_LAYOUT 4
+#define CONFIG_EEPROM_LAYOUT_V3 3
 #define CONFIG_EEPROM_LAYOUT_V2 2
 #define CONFIG_EEPROM_LAYOUT_V1 1
 #define LEGACY_STORED_MODULES 5
@@ -722,15 +767,38 @@ struct StoredConfigV1 {
   FeederConfig feeder;
 };
 
+// Layouts 2 and 3: ModuleConfig before cardSettleDelay.
+struct ModuleConfigV3 {
+  int bottomClosed, bottomOpen;
+  int paddleClosed, paddleOpen;
+  int pusherLeft, pusherNeutral, pusherRight;
+  int pusherHoldDuration;
+  int paddleCloseDelay;
+  int paddleOpenDelay;
+};
+
 struct StoredConfigV2 {
   int channelOffset;
-  ModuleConfig modules[LEGACY_STORED_MODULES];
+  ModuleConfigV3 modules[LEGACY_STORED_MODULES];
   FeederConfig feeder;
 };
+
+struct StoredConfigV3 {
+  int channelOffset;
+  ModuleConfigV3 modules[MAX_MODULES];
+  FeederConfig feeder;
+};
+
+// Manual prototype: takes sketch-defined structs.
+ModuleConfig upgradeModuleConfigV3(const ModuleConfigV3& old);
 
 void captureConfig(StoredConfig& out);
 
 #define EEPROM_SIZE (CONFIG_EEPROM_ADDR + 2 + sizeof(StoredConfig))
+#if !defined(ARDUINO_ARCH_ESP32)
+// The Uno R4 WiFi's cloud settings start at 512 (cloud_wifis3.ino).
+static_assert(EEPROM_SIZE <= 512, "StoredConfig would overlap the Wi-Fi settings");
+#endif
 
 StoredConfig storedConfig;
 bool hasStoredConfig = false;
@@ -754,6 +822,23 @@ bool configMatchesStored() {
   return memcmp(&current, &storedConfig, sizeof(StoredConfig)) == 0;
 }
 
+ModuleConfig upgradeModuleConfigV3(const ModuleConfigV3& old) {
+  return {old.bottomClosed, old.bottomOpen, old.paddleClosed, old.paddleOpen,
+          old.pusherLeft, old.pusherNeutral, old.pusherRight,
+          old.pusherHoldDuration, old.paddleCloseDelay, old.paddleOpenDelay,
+          DELAY_CARD_ENTER};
+}
+
+void loadStoredConfigV3() {
+  StoredConfigV3 legacy;
+  EEPROM.get(CONFIG_EEPROM_ADDR + 2, legacy);
+  storedConfig.channelOffset = legacy.channelOffset;
+  for (int m = 0; m < MAX_MODULES; m++) {
+    storedConfig.modules[m] = upgradeModuleConfigV3(legacy.modules[m]);
+  }
+  storedConfig.feeder = legacy.feeder;
+}
+
 // Layouts before 3 stored 5 modules; the rest keep the boot defaults that
 // setup() puts in moduleConfig before loading.
 void loadStoredConfigV2() {
@@ -761,7 +846,9 @@ void loadStoredConfigV2() {
   EEPROM.get(CONFIG_EEPROM_ADDR + 2, legacy);
   storedConfig.channelOffset = legacy.channelOffset;
   memcpy(storedConfig.modules, moduleConfig, sizeof(moduleConfig));
-  memcpy(storedConfig.modules, legacy.modules, sizeof(legacy.modules));
+  for (int m = 0; m < LEGACY_STORED_MODULES; m++) {
+    storedConfig.modules[m] = upgradeModuleConfigV3(legacy.modules[m]);
+  }
   storedConfig.feeder = legacy.feeder;
 }
 
@@ -776,7 +863,7 @@ void loadStoredConfigV1() {
                                old.paddleClosed, old.paddleOpen,
                                old.pusherLeft, old.pusherNeutral, old.pusherRight,
                                old.pusherHoldDuration, old.paddleCloseDelay,
-                               DELAY_PADDLE};
+                               DELAY_PADDLE, DELAY_CARD_ENTER};
   }
   storedConfig.feeder = legacy.feeder;
 }
@@ -786,6 +873,8 @@ void loadStoredConfig() {
   uint8_t layout = EEPROM.read(CONFIG_EEPROM_ADDR + 1);
   if (layout == CONFIG_EEPROM_LAYOUT) {
     EEPROM.get(CONFIG_EEPROM_ADDR + 2, storedConfig);
+  } else if (layout == CONFIG_EEPROM_LAYOUT_V3) {
+    loadStoredConfigV3();
   } else if (layout == CONFIG_EEPROM_LAYOUT_V2) {
     loadStoredConfigV2();
   } else if (layout == CONFIG_EEPROM_LAYOUT_V1) {
@@ -898,7 +987,6 @@ void printStoredFeeder(Print& reply) {
 }
 
 // Routing delays (ms) — tune to match your hardware timing
-#define DELAY_CARD_ENTER   300  // time for card to settle after target bottom opens
 #define DELAY_PUSH         600  // time for pusher to complete its stroke
 // A servo is positional, not velocity-controlled - commanding it to (or past)
 // a hard mechanical stop makes it stall at full torque against that stop for
@@ -912,7 +1000,9 @@ void printStoredFeeder(Print& reply) {
 #define DELAY_PUSHER_HOLD  150
 
 #define MAX_CMD_LEN 255
-#define MAX_REPLY_LEN 384
+// Bluetooth and Wi-Fi buffer whole reply lines, so a longer line is cut
+// short. getStatus stays well under this; health fields go in getHealth.
+#define MAX_REPLY_LEN 512
 
 // One InputState per transport - a command's response must go back out the
 // same transport it arrived on (the protocol has no request IDs; a client
@@ -1078,20 +1168,51 @@ unsigned long paddleOpenedAt[MAX_MODULES] = {0};
 // spinning, pushing a second card in, and a second failure left it running.
 // So retry once straight away (arduino-esp32 recovers its own bus), and only
 // then restart the driver, up to SERVO_WRITE_ATTEMPTS writes in all.
-// getStatus reports the failure count so a flaky bus shows up.
+// getStatus reports the failure count so a flaky bus shows up, and
+// servoWritesDropped counts the writes that failed every attempt: a route or
+// manual move that lost one answers servo_write_failed instead of claiming
+// it moved.
 #define SERVO_WRITE_ATTEMPTS 4
 unsigned long servoWriteFailures = 0;
+unsigned long servoWritesDropped = 0;
 
-void writeServoChannel(int channel, uint16_t off) {
+bool writeServoChannel(int channel, uint16_t off) {
   for (int attempt = 0; attempt < SERVO_WRITE_ATTEMPTS; attempt++) {
     if (attempt >= 2) recoverServoDriver();
     bool onSecondDriver = channel >= CHANNELS_PER_SERVO_DRIVER;
     Adafruit_PWMServoDriver& driver = onSecondDriver ? pwm2 : pwm;
     int driverChannel = onSecondDriver ? channel - CHANNELS_PER_SERVO_DRIVER : channel;
-    if (driver.setPWM(driverChannel, 0, off) == 0) return;
+    if (driver.setPWM(driverChannel, 0, off) == 0) return true;
     servoWriteFailures++;
   }
+  servoWritesDropped++;
+  return false;
 }
+
+void printServoWriteFailed(Print& reply) {
+  reply.println(F("{\"error\":\"servo_write_failed\",\"reason\":\"the servo driver didn't take a move - check the PCA9685 wiring and power\"}"));
+}
+
+// Raw previews ({"feederValue": N}, {"channel": N, "value": V}) keep a servo
+// driven until told otherwise, which spins a feeder or continuous servo
+// forever once the app that started one goes away. So each one is cut
+// after PREVIEW_MAX_MS (sending it again restarts the clock), or as soon as
+// the transport that started it disconnects. Any other move or cut of the
+// channel ends its preview. One bit per PCA9685 channel.
+#define PREVIEW_MAX_MS 15000
+uint32_t previewChannels = 0;
+unsigned long previewStartedAt = 0;
+Print* previewTransport = nullptr;
+
+uint32_t channelBit(int channel) {
+  return channel >= 0 && channel < 32 ? (1UL << channel) : 0;
+}
+
+// A cut that failed every attempt (see cutServoSignal()) is retried from
+// loop(), so a dropped feeder stop can't leave the motor running.
+#define PENDING_CUT_RETRY_MS 100
+uint32_t pendingServoCuts = 0;
+unsigned long pendingCutsTriedAt = 0;
 
 int servoPulse(int pulse) {
   return constrain(pulse, 120, 490);
@@ -1129,8 +1250,10 @@ bool isPusherNudge(int module, int value) {
          offset * 100 <= travel * PUSHER_NUDGE_MAX_TRAVEL_PERCENT;
 }
 
-void setServoPosition(int channel, int pulse) {
-  if (emergencyStopped) return;
+bool setServoPosition(int channel, int pulse) {
+  if (emergencyStopped) return true;
+  previewChannels &= ~channelBit(channel);
+  pendingServoCuts &= ~channelBit(channel);
   int value = servoPulse(pulse);
   int module = moduleForChannel(channel);
   int slot = module ? servoSlotForChannel(channel) : -1;
@@ -1138,7 +1261,7 @@ void setServoPosition(int channel, int pulse) {
       !isPusherNudge(module, value)) {
     lowerPaddleForPush(module);
   }
-  writeServoChannel(channel, value);
+  bool written = writeServoChannel(channel, value);
   lastServoMoveAt = millis();
   servosReleased = false;
 
@@ -1146,6 +1269,7 @@ void setServoPosition(int channel, int pulse) {
     bool open = value == servoPulse(moduleConfig[module - 1].paddleOpen);
     paddleOpenedAt[module - 1] = open ? (millis() | 1) : 0;
   }
+  return written;
 }
 
 void lowerPaddleForPush(int module) {
@@ -1166,7 +1290,26 @@ void lowerPaddleForPush(int module) {
 // speed with nothing noticing. Write full-off directly and retry after a
 // driver recovery, like setServoPosition() does for moves.
 void cutServoSignal(int channel) {
-  writeServoChannel(channel, 4096);
+  previewChannels &= ~channelBit(channel);
+  if (writeServoChannel(channel, 4096)) {
+    pendingServoCuts &= ~channelBit(channel);
+  } else {
+    pendingServoCuts |= channelBit(channel);
+  }
+}
+
+void retryPendingServoCuts() {
+  if (pendingServoCuts == 0 || millis() - pendingCutsTriedAt < PENDING_CUT_RETRY_MS) return;
+  pendingCutsTriedAt = millis();
+  for (int channel = 0; channel < 32; channel++) {
+    if (pendingServoCuts & channelBit(channel)) cutServoSignal(channel);
+  }
+}
+
+void startPreview(int channel) {
+  previewChannels |= channelBit(channel);
+  previewStartedAt = millis();
+  previewTransport = commandTransport;
 }
 
 // Every PCA9685 channel: the feeder, every module servo and any raw channel
@@ -1565,6 +1708,32 @@ void printRoutedResponse(int module, const char* direction, bool feedNext, Print
   reply.println(F("}"));
 }
 
+// A side push leaves the module through its side, so the module's sensor
+// reads clear soon after. A card still there after PUSH_CLEAR_WAIT_MS gets
+// one more push; one still there after that is reported instead of being
+// counted as sorted.
+#define PUSH_CLEAR_WAIT_MS 300
+
+void printPushFailed(int module, Print& reply) {
+  reply.print(F("{\"error\":\"push_failed\",\"module\":"));
+  reply.print(module);
+  reply.print(F(",\"reason\":\"module "));
+  reply.print(module);
+  reply.println(F(" still holds the card after two pushes - remove it before continuing\"}"));
+}
+
+// Closes a bottom drop as soon as the card has cleared the module's sensor
+// (plus the grace that keeps the flap off its trailing edge), instead of
+// always waiting DELAY_PUSH.
+void waitForDropToLeave(int module) {
+  unsigned long start = millis();
+  unsigned long clearSince = 0;
+  while (millis() - start < DELAY_PUSH && !emergencyStopped) {
+    if (overlapCardHasLeft(module, clearSince)) return;
+    waitMs(2);
+  }
+}
+
 // "bottom" targets targetModule's own trapdoor, not a shared catch-all - a
 // bin can attach "bottom" to any module. Every module before the target
 // opens its bottom at once (SERVO_STAGGER_MS apart, so the servos don't all
@@ -1576,7 +1745,7 @@ void printRoutedResponse(int module, const char* direction, bool feedNext, Print
 // With feedNext the next card is fed only once this one has reached the
 // target: closing module 1's bottom while the card was still falling caught
 // its trailing edge between modules 1 and 2, out of every sensor's view.
-// DELAY_CARD_ENTER counts from the card's arrival, so the close and the feed
+// cardSettleDelay counts from the card's arrival, so the close and the feed
 // already cover it and the push doesn't wait it out again.
 //
 // announceClear (2.16.0+) is for cards that come from outside the sorter (a
@@ -1591,6 +1760,7 @@ void printRoutedResponse(int module, const char* direction, bool feedNext, Print
 void routeCard(int targetModule, const char* direction, bool feedNext,
                bool announceClear, Print& reply) {
   ensureServoDriver();
+  unsigned long droppedAtStart = servoWritesDropped;
   if (!feedNextCard(reply)) return;
 
   bool dropBottom = strcmp(direction, "bottom") == 0;
@@ -1627,20 +1797,34 @@ void routeCard(int targetModule, const char* direction, bool feedNext,
         waitMs(SERVO_STAGGER_MS);
       }
     }
+    unsigned long settleMs = (unsigned long)max(moduleConfig[targetModule - 1].cardSettleDelay, 0);
     unsigned long sinceArrival = millis() - arrivedAt;
-    if (sinceArrival < DELAY_CARD_ENTER) waitMs(DELAY_CARD_ENTER - sinceArrival);
+    if (sinceArrival < settleMs) waitMs(settleMs - sinceArrival);
   }
 
   if (dropBottom) {
     setServoPosition(getChannel(targetModule, 0), moduleConfig[targetModule - 1].bottomOpen);
-    waitMs(DELAY_PUSH);
+    waitForDropToLeave(targetModule);
     closeBottomsThrough(targetModule);
   } else {
     ModuleConfig& c = moduleConfig[targetModule - 1];
     pushCard(targetModule, pushLeft, c.paddleOpenDelay, c.pusherHoldDuration,
              c.paddleCloseDelay, true);
+    if (!waitForClear(targetModule, PUSH_CLEAR_WAIT_MS) && !emergencyStopped) {
+      pushCard(targetModule, pushLeft, c.paddleOpenDelay, c.pusherHoldDuration,
+               c.paddleCloseDelay, false);
+      if (!waitForClear(targetModule, PUSH_CLEAR_WAIT_MS) && !emergencyStopped) {
+        printPushFailed(targetModule, reply);
+        return;
+      }
+    }
   }
 
+  if (servoWritesDropped != droppedAtStart) {
+    printServoWriteFailed(reply);
+    setAllNeutral();
+    return;
+  }
   if (feedNext && !nextFed) feedAndReportEvent(reply);
   printRoutedResponse(targetModule, direction, feedNext, reply);
 }
@@ -1935,6 +2119,15 @@ bool isMotionCommand(JsonDocument& doc) {
          !doc["route"].isNull() || !doc["pushTest"].isNull();
 }
 
+#define INVALID_JSON_ECHO_MAX 60
+
+// When the last command over USB finished, so the Uno R4 WiFi can hold back
+// its blocking Wi-Fi attempts while an app is using it (cloud_wifis3.ino).
+unsigned long lastSerialCommandAt = 0;
+// When the last command on any transport finished, so a downloaded update
+// only restarts the board once it's idle (ota_esp32.ino).
+unsigned long lastCommandAt = 0;
+
 void handleCommand(const char* json, Print& reply) {
   JsonDocument doc;
   DeserializationError err = deserializeJson(doc, json);
@@ -1951,13 +2144,19 @@ void handleCommand(const char* json, Print& reply) {
     tagged.println(F("{\"error\":\"busy\",\"reason\":\"another command is in progress\"}"));
     return;
   }
+  // Only the start of the line comes back: the whole of it, escaped, could
+  // pass MAX_REPLY_LEN and arrive cut off, and it would echo a mistyped
+  // setWifi password.
   if (err) {
+    char received[INVALID_JSON_ECHO_MAX + 1];
+    strncpy(received, json, INVALID_JSON_ECHO_MAX);
+    received[INVALID_JSON_ECHO_MAX] = '\0';
     reply.print(F("{\"error\":\"invalid JSON\",\"reason\":\""));
     reply.print(err.c_str());
     reply.print(F("\",\"length\":"));
     reply.print(strlen(json));
     reply.print(F(",\"received\":\""));
-    printJsonEscaped(json, reply);
+    printJsonEscaped(received, reply);
     reply.println(F("\"}"));
     return;
   }
@@ -1973,9 +2172,36 @@ void handleCommand(const char* json, Print& reply) {
   commandSeq = hasSeq ? doc["seq"].as<uint32_t>() : 0;
   runCommand(doc, guarded);
   commandInProgress = false;
+  lastCommandAt = millis();
+  if (&reply == (Print*)&Serial) lastSerialCommandAt = millis() | 1;
   if (!stoppedBefore && emergencyStopped) {
     tagged.println(F("{\"error\":\"stopped\"}"));
   }
+}
+
+// Serial reads as connected while a host holds the port open: DTR on the
+// Uno R4 Minima's USB, a host on the ESP32's USB-Serial/JTAG. The Uno R4
+// WiFi's Serial runs through its USB bridge and always reads connected, so
+// only PREVIEW_MAX_MS ends a preview started over its USB.
+bool transportConnected(Print* transport) {
+#if BLE_SUPPORTED
+  if (transport == &bleReply) return bleIsConnected();
+#endif
+#if WIFI_SUPPORTED
+  if (transport == &cloudReply) return cloudIsConnected();
+#endif
+  return (bool)Serial;
+}
+
+void stopAbandonedPreviews() {
+  if (previewChannels == 0) return;
+  if (millis() - previewStartedAt < PREVIEW_MAX_MS && transportConnected(previewTransport)) {
+    return;
+  }
+  for (int channel = 0; channel < 32; channel++) {
+    if (previewChannels & channelBit(channel)) cutServoSignal(channel);
+  }
+  previewChannels = 0;
 }
 
 void printStatus(Print& reply, bool live) {
@@ -2028,6 +2254,35 @@ void printStatus(Print& reply, bool live) {
   reply.println(F("}"));
 }
 
+// 2.18.0+ {"getHealth": true}: kept out of getStatus so that reply stays
+// short enough for the Bluetooth and Wi-Fi line buffers. Writes that failed
+// every attempt, abnormal resets in a row before this boot (counting it),
+// free memory where the core reports it, dropped Wi-Fi replies and the
+// Wi-Fi update state.
+void printHealth(Print& reply) {
+  reply.print(F("{\"status\":\"ok\",\"servoWriteFailures\":"));
+  reply.print(servoWriteFailures);
+  reply.print(F(",\"servoWritesDropped\":"));
+  reply.print(servoWritesDropped);
+  reply.print(F(",\"abnormalResets\":"));
+  reply.print(abnormalBootsAtStart);
+  if (bootingAfterRepeatedAbnormalResets()) reply.print(F(",\"safeBoot\":true"));
+#if defined(ARDUINO_ARCH_ESP32)
+  reply.print(F(",\"freeHeap\":"));
+  reply.print(ESP.getFreeHeap());
+  reply.print(F(",\"minFreeHeap\":"));
+  reply.print(ESP.getMinFreeHeap());
+#endif
+#if WIFI_SUPPORTED
+  reply.print(F(",\"cloudRepliesDropped\":"));
+  reply.print(cloudRepliesDroppedCount());
+#endif
+#if WIFI_BACKEND_ESP32
+  printOtaStatus(reply);
+#endif
+  reply.println(F("}"));
+}
+
 void printBool(bool value, Print& reply) {
   reply.print(value ? F("true") : F("false"));
 }
@@ -2052,8 +2307,16 @@ void runCommand(JsonDocument& doc, Print& reply) {
     return;
   }
 
+  if (isTrue(doc["getHealth"])) {
+    printHealth(reply);
+    return;
+  }
+
 #if WIFI_SUPPORTED
   if (handleCloudCommand(doc, reply)) return;
+#endif
+#if WIFI_BACKEND_ESP32
+  if (handleOtaCommand(doc, reply)) return;
 #endif
 
   if (handleLedCommand(doc, reply)) return;
@@ -2090,8 +2353,13 @@ void runCommand(JsonDocument& doc, Print& reply) {
       reply.println(F("{\"error\":\"channel offset must be 0 to 12\"}"));
       return;
     }
-    moduleChannelOffset = offset;
-    setAllNeutral();
+    // Every app connection sends this, so an unchanged offset moves nothing:
+    // a second client connecting mid-session must not reset the servos.
+    // setup() already put them at neutral for the stored offset.
+    if (offset != moduleChannelOffset) {
+      moduleChannelOffset = offset;
+      setAllNeutral();
+    }
     reply.println(F("{\"status\":\"ok\"}"));
     return;
   }
@@ -2114,6 +2382,7 @@ void runCommand(JsonDocument& doc, Print& reply) {
       return;
     }
 
+    unsigned long droppedAtStart = servoWritesDropped;
     setAllNeutral();
     for (int m = 1; m <= maxModuleForOffset(); m++) {
       testModule(m);
@@ -2124,6 +2393,10 @@ void runCommand(JsonDocument& doc, Print& reply) {
     stopFeeder();
     waitMs(200);
 
+    if (servoWritesDropped != droppedAtStart) {
+      printServoWriteFailed(reply);
+      return;
+    }
     reply.println(F("{\"status\":\"test_complete\"}"));
     return;
   }
@@ -2184,7 +2457,10 @@ void runCommand(JsonDocument& doc, Print& reply) {
         return;
       }
     }
-    setServoPosition(getChannel(module, offset), pulse);
+    if (!setServoPosition(getChannel(module, offset), pulse)) {
+      printServoWriteFailed(reply);
+      return;
+    }
     waitMs(200);
 
     reply.print(F("{\"status\":\"ok\",\"servo\":\""));
@@ -2205,7 +2481,11 @@ void runCommand(JsonDocument& doc, Print& reply) {
     int channel = doc["channel"].as<int>();
     if (!channelInRange(channel, reply)) return;
     int value = doc["value"].as<int>();
-    setServoPosition(channel, value);
+    if (!setServoPosition(channel, value)) {
+      printServoWriteFailed(reply);
+      return;
+    }
+    startPreview(channel);
     reply.print(F("{\"status\":\"ok\",\"channel\":"));
     reply.print(channel);
     reply.println(F("}"));
@@ -2258,9 +2538,14 @@ void runCommand(JsonDocument& doc, Print& reply) {
     return;
   }
 
-  // {"feederValue": N} — set raw PWM (for calibration preview, does not auto-stop)
+  // {"feederValue": N}: set raw PWM (calibration preview, stops by itself
+  // after PREVIEW_MAX_MS or when its transport disconnects, 2.18.0+)
   if (doc["feederValue"].is<int>()) {
-    setServoPosition(getFeederChannel(), doc["feederValue"].as<int>());
+    if (!setServoPosition(getFeederChannel(), doc["feederValue"].as<int>())) {
+      printServoWriteFailed(reply);
+      return;
+    }
+    startPreview(getFeederChannel());
     reply.println(F("{\"status\":\"ok\"}"));
     return;
   }
@@ -2425,8 +2710,9 @@ void runCommand(JsonDocument& doc, Print& reply) {
 
 void setup() {
   captureResetReason();
-#if defined(ARDUINO_ARCH_ESP32)
-  trackBrownoutBoots();
+  trackAbnormalBoots();
+#if WIFI_BACKEND_ESP32
+  otaCheckPendingBoot();
 #endif
 #if defined(RGB_BUILTIN)
   rgbLedWrite(RGB_BUILTIN, 0, 0, RGB_BRIGHTNESS);  // blue - powered, not yet connected
@@ -2440,19 +2726,32 @@ void setup() {
   initServoDriver();
   if (servoDriverPresent()) cutAllServoSignals();
 
+  // The watchdog covers the rest of setup() too, so a hang while starting up
+  // reboots instead of leaving a board that never answers. Every wait below
+  // feeds it. The Uno R4 WiFi's radio start-up runs AT exchanges with 10 s
+  // timeouts, longer than its hardware watchdog allows, so that board starts
+  // it once the radio is up instead.
+#if !defined(ARDUINO_UNOWIFIR4)
+  startWatchdog();
+#endif
+
 #if defined(ARDUINO_ARCH_ESP32) && ARDUINO_USB_MODE && ARDUINO_USB_CDC_ON_BOOT
   Serial.setRxBufferSize(SERIAL_BUFFER_SIZE);
   Serial.setTxBufferSize(SERIAL_BUFFER_SIZE);
 #endif
   Serial.begin(9600);
   unsigned long serialWaitStart = millis();
-  while (!Serial && millis() - serialWaitStart < SERIAL_CONNECT_WAIT_MS) delay(10);
+  while (!Serial && millis() - serialWaitStart < SERIAL_CONNECT_WAIT_MS) {
+    feedWatchdog();
+    delay(10);
+  }
 #if defined(ARDUINO_ARCH_ESP32) && ARDUINO_USB_MODE && ARDUINO_USB_CDC_ON_BOOT
   Serial.setTxTimeoutMs(0);
 #endif
 
   for (int m = 0; m < MAX_MODULES; m++) {
-    moduleConfig[m] = {300, 310, 300, 310, 295, 300, 305, DELAY_PUSHER_HOLD, 150, DELAY_PADDLE};
+    moduleConfig[m] = {300, 310, 300, 310, 295, 300, 305, DELAY_PUSHER_HOLD, 150, DELAY_PADDLE,
+                       DELAY_CARD_ENTER};
   }
   beginEeprom();
   loadStoredConfig();
@@ -2467,7 +2766,7 @@ void setup() {
   // The PCA9685 can keep driving a stalled servo through an MCU reset, so a
   // brownout loop cuts every signal rather than just skipping the move. The
   // next command that moves a servo powers it again.
-  if (bootingAfterRepeatedBrownouts()) {
+  if (bootingAfterRepeatedAbnormalResets()) {
     stopFeeder();
     releaseAllServos();
   } else {
@@ -2503,20 +2802,25 @@ void setup() {
     loadOrCreateDeviceId();
   }
 
+#if defined(ARDUINO_UNOWIFIR4)
+  startWatchdog();
+#endif
+
   LinePrint banner(broadcastLine);
   printStatus(banner, false);
-
-  startWatchdog();
 }
 
 void loop() {
   feedWatchdog();
-#if defined(ARDUINO_ARCH_ESP32)
-  clearBrownoutBootsWhenStable();
-#endif
+  clearAbnormalBootsWhenStable();
   pumpInput();
   tickOverlappedRoutes();
   checkModuleJams();
+  stopAbandonedPreviews();
+  retryPendingServoCuts();
+#if WIFI_BACKEND_ESP32
+  otaPoll();
+#endif
   releaseIdleServos();
   ledsTick();
 #if defined(RGB_BUILTIN)

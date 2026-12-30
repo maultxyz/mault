@@ -1,8 +1,10 @@
 import { EMPTY_CARD_FILTERS, type MonitorLinkInfo } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
-import { db } from "../../db";
+import { publicReadQuery } from "../../db";
 import { verifyMonitorLink } from "../../lib/monitor-links";
+import { acceptsCardmarketConditions, cardsSummaryForConditionScaleAudience } from "../../lib/condition-scale";
 import { loadProfileLinkInfo } from "../../lib/org-profiles";
+import { findLiveShareLinkShortUrl } from "../../lib/share-links";
 import { loadOrgPricing } from "../../lib/price-source";
 import { shareLinkRateLimit } from "../../lib/share-link-rate-limit";
 import type { MonitorLinkClaims } from "../../lib/interfaces/monitor-links";
@@ -62,7 +64,10 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
     if (!claims) {
       return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
     }
-    const pricing = await loadOrgPricing(db, claims.orgId);
+    const [pricing, shortUrl] = await Promise.all([
+      publicReadQuery((tx) => loadOrgPricing(tx, claims.orgId)),
+      claims.linkGuid ? findLiveShareLinkShortUrl(claims.orgId, claims.linkGuid) : null,
+    ]);
     return c.json({
       success: true,
       message: "Valid monitor link.",
@@ -78,6 +83,7 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
         requiresGuestContact: claims.requiresGuestContact,
         requiresGuestAccount: claims.requiresGuestAccount,
         purpose: claims.purpose,
+        ...(shortUrl ? { shortUrl } : {}),
       } satisfies MonitorLinkInfo,
     });
   })
@@ -98,7 +104,7 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
       }),
     };
     const data = await readCardsSummary(
-      (fn) => db.transaction(fn),
+      publicReadQuery,
       claims.collectionGuid,
       claims.orgId,
       publicQueryParams,
@@ -109,7 +115,16 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
     return c.json({
       success: true,
       data: scansForShareLink(
-        pricesForShareLink(statsForShareLink(data, claims.showsStats), claims.showsPrices),
+        pricesForShareLink(
+          statsForShareLink(
+            cardsSummaryForConditionScaleAudience(
+              data,
+              acceptsCardmarketConditions({ orgId: claims.orgId, isStaff: false }),
+            ),
+            claims.showsStats,
+          ),
+          claims.showsPrices,
+        ),
         claims.showsScans,
       ),
     });

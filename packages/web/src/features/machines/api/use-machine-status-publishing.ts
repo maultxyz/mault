@@ -6,21 +6,30 @@ import {
 import {
   MACHINE_STATUS_HEARTBEAT_MS,
   MACHINE_STATUS_PUBLISH_DEBOUNCE_MS,
+  machineProgressWaitMs,
   type MachineStatusInput,
 } from "@magic-vault/shared";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export function useMachineStatusPublishing(machineId: string, input: MachineStatusInput) {
   const signature = useMemo(() => JSON.stringify(input), [input]);
   const [heartbeat, setHeartbeat] = useState(0);
+  const published = useRef<{ machineId: string; status: MachineStatusInput; publishedAt: number } | null>(null);
   const needsHeartbeat = input.runState === "running" || input.runState === "attention";
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      void publishMachineStatus(machineId, JSON.parse(signature) as MachineStatusInput).catch(
-        () => undefined,
-      );
-    }, MACHINE_STATUS_PUBLISH_DEBOUNCE_MS);
+    const status = JSON.parse(signature) as MachineStatusInput;
+    const lastPublished = published.current?.machineId === machineId ? published.current : null;
+    const timer = setTimeout(
+      () => {
+        published.current = { machineId, status, publishedAt: Date.now() };
+        void publishMachineStatus(machineId, status).catch(() => undefined);
+      },
+      Math.max(
+        MACHINE_STATUS_PUBLISH_DEBOUNCE_MS,
+        machineProgressWaitMs(lastPublished, status, Date.now()),
+      ),
+    );
     return () => clearTimeout(timer);
   }, [machineId, signature, heartbeat]);
 

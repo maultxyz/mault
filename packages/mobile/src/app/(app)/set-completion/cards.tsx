@@ -1,3 +1,4 @@
+import { RefreshingList } from "@/components/ui/refreshing-list";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
@@ -20,6 +21,8 @@ import {
   type SetCardSort,
   type SetCompletionGoal,
 } from "@magic-vault/shared";
+import { useAdaptiveColumns } from "@/hooks/use-adaptive-columns";
+import { CARD_TILE_TARGET_WIDTH } from "@/lib/constants/layout";
 import { CardTile } from "@/components/cards/card-tile";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -127,7 +130,8 @@ export default function SetCompletionCardsScreen() {
       .map(({ name, copies }) => (places.length > 1 ? `${name} ×${copies}` : name));
     return [...new Set(shown), ...(hiddenCount > 0 ? [t("setCompletion.morePlaces", { count: hiddenCount })] : [])];
   };
-  const tileWidth = (width - CARD_GRID_GUTTER * 2 - CARD_GRID_GAP_X * (CARD_GRID_COLUMNS - 1)) / CARD_GRID_COLUMNS;
+  const gridColumns = useAdaptiveColumns(CARD_GRID_COLUMNS, CARD_TILE_TARGET_WIDTH.medium);
+  const tileWidth = (width - CARD_GRID_GUTTER * 2 - CARD_GRID_GAP_X * (gridColumns - 1)) / gridColumns;
 
   return (
     <Screen
@@ -160,93 +164,95 @@ export default function SetCompletionCardsScreen() {
           onGoalChange={setGoal}
         />
       ) : null}
-      <FlatList
-        data={shownCards}
-        keyExtractor={(card) => card.cardId}
-        style={{ opacity: isPlaceholderData ? 0.6 : 1 }}
-        onEndReachedThreshold={LIST_END_THRESHOLD}
-        onEndReached={() => {
-          if (hasNextPage && !isFetchingNextPage && !isPlaceholderData) void fetchNextPage();
-        }}
-        ListFooterComponent={isFetchingNextPage ? <ListLoadingFooter /> : undefined}
-        numColumns={CARD_GRID_COLUMNS}
-        windowSize={CARD_GRID_LIST_WINDOW_SIZE}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        columnWrapperStyle={{ gap: CARD_GRID_GAP_X }}
-        contentContainerStyle={{ paddingHorizontal: CARD_GRID_GUTTER, paddingBottom: SPACING.xxl, gap: CARD_GRID_GAP_Y }}
-        refreshControl={<PullToRefreshControl onRefresh={() => refetch()} />}
-        renderItem={({ item }) => (
-          <View style={{ width: tileWidth }}>
-            <CardTile
-              name={item.name}
-              captionHighlight={
-                item.copies === 0
-                  ? { text: t("setCompletion.ownership.missing"), tone: "warning" }
-                  : item.copies < copiesPerCard
-                    ? {
-                        text: t("setCompletion.progress", { owned: item.copies, total: copiesPerCard }),
-                        tone: "warning",
-                      }
-                    : null
-              }
-              caption={item.marketPrice != null ? pricing.format(item.marketPrice) : MISSING_PRICE_TEXT}
-              quantity={item.copies}
-              extraCaptions={[
-                ...(item.collectorNumber ? [`#${item.collectorNumber}`] : []),
-                ...placeCaptions(item.places),
-              ]}
-              imageUrl={absoluteUrl(item.imageSmall)}
-              isArtDimmed={item.copies === 0}
-              onPress={() => openCard(item.cardId)}
-            />
-          </View>
-        )}
-        ListHeaderComponent={
-          set ? (
-            <View style={{ gap: SPACING.md, paddingTop: SPACING.md }}>
-              <SetCardStatsPanel
-                stats={set.stats}
-                gameKey={gameKey}
-                onShowMissing={showMissing}
-                onOpenCard={openCard}
+      <RefreshingList isRefreshing={isPlaceholderData}>
+        <FlatList
+          data={shownCards}
+          keyExtractor={(card) => card.cardId}
+          onEndReachedThreshold={LIST_END_THRESHOLD}
+          onEndReached={() => {
+            if (hasNextPage && !isFetchingNextPage && !isPlaceholderData) void fetchNextPage();
+          }}
+          ListFooterComponent={isFetchingNextPage ? <ListLoadingFooter /> : undefined}
+          key={gridColumns}
+          numColumns={gridColumns}
+          windowSize={CARD_GRID_LIST_WINDOW_SIZE}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          columnWrapperStyle={{ gap: CARD_GRID_GAP_X }}
+          contentContainerStyle={{ paddingHorizontal: CARD_GRID_GUTTER, paddingBottom: SPACING.xxl, gap: CARD_GRID_GAP_Y }}
+          refreshControl={<PullToRefreshControl onRefresh={() => refetch()} />}
+          renderItem={({ item }) => (
+            <View style={{ width: tileWidth }}>
+              <CardTile
+                name={item.name}
+                captionHighlight={
+                  item.copies === 0
+                    ? { text: t("setCompletion.ownership.missing"), tone: "warning" }
+                    : item.copies < copiesPerCard
+                      ? {
+                          text: t("setCompletion.progress", { owned: item.copies, total: copiesPerCard }),
+                          tone: "warning",
+                        }
+                      : null
+                }
+                caption={item.marketPrice != null ? pricing.format(item.marketPrice) : MISSING_PRICE_TEXT}
+                quantity={item.copies}
+                extraCaptions={[
+                  ...(item.collectorNumber ? [`#${item.collectorNumber}`] : []),
+                  ...placeCaptions(item.places),
+                ]}
+                imageUrl={absoluteUrl(item.imageSmall)}
+                isArtDimmed={item.copies === 0}
+                onPress={() => openCard(item.cardId)}
               />
-              <AppText size="xs" tone="secondary" accessibilityLiveRegion="polite">
-                {t("setCompletion.shownCards", { count: set.total })}
-              </AppText>
             </View>
-          ) : undefined
-        }
-        ListEmptyComponent={
-          set ? (
-            <EmptyState
-              icon="search"
-              title={t("setCompletion.noMatches")}
-              action={
-                <Button
-                  variant="secondary"
-                  label={t("setCompletion.clearFilters")}
-                  onPress={() => {
-                    setSearch("");
-                    clearFilters();
-                  }}
+          )}
+          ListHeaderComponent={
+            set ? (
+              <View style={{ gap: SPACING.md, paddingTop: SPACING.md }}>
+                <SetCardStatsPanel
+                  stats={set.stats}
+                  gameKey={gameKey}
+                  onShowMissing={showMissing}
+                  onOpenCard={openCard}
                 />
-              }
-            />
-          ) : isError ? (
-            <QueryErrorState
-              title={t("setCompletion.loadFailed")}
-              error={error}
-              onRetry={() => void refetch()}
-              isRetrying={isFetching}
-            />
-          ) : (
-            <View style={{ paddingTop: SPACING.lg }}>
-              <CollectionGridSkeleton tileWidth={tileWidth} />
-            </View>
-          )
-        }
-      />
+                <AppText size="xs" tone="secondary" accessibilityLiveRegion="polite">
+                  {t("setCompletion.shownCards", { count: set.total })}
+                </AppText>
+              </View>
+            ) : undefined
+          }
+          ListEmptyComponent={
+            set ? (
+              <EmptyState
+                icon="search"
+                title={t("setCompletion.noMatches")}
+                action={
+                  <Button
+                    variant="secondary"
+                    label={t("setCompletion.clearFilters")}
+                    onPress={() => {
+                      setSearch("");
+                      clearFilters();
+                    }}
+                  />
+                }
+              />
+            ) : isError ? (
+              <QueryErrorState
+                title={t("setCompletion.loadFailed")}
+                error={error}
+                onRetry={() => void refetch()}
+                isRetrying={isFetching}
+              />
+            ) : (
+              <View style={{ paddingTop: SPACING.lg }}>
+                <CollectionGridSkeleton tileWidth={tileWidth} />
+              </View>
+            )
+          }
+        />
+      </RefreshingList>
       <CardViewOptionsSheet
         visible={isFiltering}
         title={t("setCompletion.filters")}

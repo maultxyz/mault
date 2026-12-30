@@ -6,6 +6,8 @@ import {
   binFillPercent,
   binLevelStatus,
   buildWrappedSlides,
+  hasWrappedStory,
+  wrappedSlideCountTarget,
   createUnmatchedRateTracker,
   fixCollectionCsvRow,
   LABEL_SHEET_TEMPLATES,
@@ -138,4 +140,15 @@ test("storage labels keep the code and text inside every label size", () => {
     assert.ok(layout.textLeft + layout.textWidth <= template.labelWidth);
     assert.ok(layout.nameFontSize > 0);
   }
+});
+
+test("a session summary has a story only while session recaps are on", () => {
+  assert.equal(hasWrappedStory(buildWrappedSlides(null, 0, 0, false)), false);
+  assert.equal(hasWrappedStory(buildWrappedSlides(null, 0, 0, true)), true);
+});
+
+test("recap slides count up to their own figure", () => {
+  assert.equal(wrappedSlideCountTarget({ key: "total", type: "total", count: 42 }), 42);
+  assert.equal(wrappedSlideCountTarget({ key: "speed", type: "speed", cardsPerHour: null, elapsedMs: 0 }), 0);
+  assert.equal(wrappedSlideCountTarget({ key: "intro", type: "intro" }), 0);
 });

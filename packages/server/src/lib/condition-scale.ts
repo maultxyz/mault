@@ -2,6 +2,8 @@ import {
   CARDMARKET_CONDITION_OF_US_CONDITION,
   DEFAULT_CONDITION_SCALE,
   toConditionScale,
+  type CardStatsAggregate,
+  type CollectionCardsSummary,
   type ConditionScale,
   type FeatureFlagAudience,
 } from "@magic-vault/shared";
@@ -12,6 +14,27 @@ import { isFeatureEnabled } from "./feature-flags";
 
 export function acceptsCardmarketConditions(audience: FeatureFlagAudience): boolean {
   return isFeatureEnabled("cardmarketConditions", audience);
+}
+
+export function cardStatsForConditionScaleAudience(
+  stats: CardStatsAggregate,
+  showsCardmarketConditions: boolean,
+): CardStatsAggregate {
+  if (showsCardmarketConditions) return stats;
+  const statsWithoutCardmarketConditions = { ...stats };
+  delete statsWithoutCardmarketConditions.cardmarketConditions;
+  return statsWithoutCardmarketConditions;
+}
+
+export function cardsSummaryForConditionScaleAudience(
+  summary: CollectionCardsSummary,
+  showsCardmarketConditions: boolean,
+): CollectionCardsSummary {
+  return {
+    ...summary,
+    all: cardStatsForConditionScaleAudience(summary.all, showsCardmarketConditions),
+    filtered: cardStatsForConditionScaleAudience(summary.filtered, showsCardmarketConditions),
+  };
 }
 
 export function effectiveConditionScale(storedScale: unknown, audience: FeatureFlagAudience): ConditionScale {
@@ -28,6 +51,14 @@ export function cardmarketConditionSql(alias: string): SQL {
 
 export function conditionGradeSql(alias: string, scale: ConditionScale): SQL {
   return scale === "cardmarket" ? cardmarketConditionSql(alias) : sql`${sql.raw(alias)}.condition`;
+}
+
+export async function cardQueryParamsForConditionScaleAudience(c: Context<AppEnv>): Promise<Record<string, string>> {
+  const params = c.req.query();
+  if (params.conditionScale === undefined || (await requestAcceptsCardmarketConditions(c))) return params;
+  const paramsWithoutConditionScale = { ...params };
+  delete paramsWithoutConditionScale.conditionScale;
+  return paramsWithoutConditionScale;
 }
 
 export async function requestAcceptsCardmarketConditions(c: Context<AppEnv>): Promise<boolean> {

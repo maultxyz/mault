@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Alert, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Sheet } from "@/components/ui/sheet";
@@ -12,6 +12,7 @@ import { businessAccessQueryOptions } from "@/features/business/api/business-acc
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { useIntakeCardEdits } from "@/features/business/api/use-intake-card-edits";
 import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
+import { confirmCancelIntake } from "@/features/business/lib/confirm-cancel-intake";
 import { BulkJobSection } from "@/features/bulk-jobs/components/bulk-job-section";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -54,18 +55,7 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
 
   const confirmCancel = () => {
     if (!lot) return;
-    Alert.alert(t("business.intake.cancelTitle"), t("business.intake.cancelDescription", { name: lot.customerName }), [
-      { text: t("business.back"), style: "cancel" },
-      {
-        text: t("business.intake.cancelKeepCards"),
-        onPress: () => cancel.mutate({ guid: lot.guid, removeCards: false }),
-      },
-      {
-        text: t("business.intake.cancelRemoveCards", { count: lot.cardCount }),
-        style: "destructive",
-        onPress: () => cancel.mutate({ guid: lot.guid, removeCards: true }),
-      },
-    ]);
+    confirmCancelIntake(t, lot, ({ removeCards }) => cancel.mutate({ guid: lot.guid, removeCards }));
   };
 
   const closeSheet = () => {

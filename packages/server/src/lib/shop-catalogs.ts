@@ -1,6 +1,6 @@
 import type { ShopCatalogSource } from "@magic-vault/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { db, type Transaction } from "../db";
+import { publicReadQuery, type db, type Transaction } from "../db";
 import { collections, shopCatalogs, storageLocations } from "../db/schema";
 import { SHOP_CATALOG_ISSUER } from "./constants/auth";
 import { PUBLIC_SHOP_CATALOG_CACHE_PREFIX } from "./constants/shop-catalogs";
@@ -112,7 +112,7 @@ async function loadShopCatalogClaims(
   lookup: { guid: string; orgId?: string },
   accepts: (catalog: typeof shopCatalogs.$inferSelect) => boolean,
 ): Promise<ShopCatalogClaims | null> {
-  return db.transaction(async (tx) => {
+  return publicReadQuery(async (tx) => {
     const catalog = await tx.query.shopCatalogs.findFirst({
       where: (t, { eq, and }) =>
         and(

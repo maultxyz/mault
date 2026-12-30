@@ -29,7 +29,8 @@
     "cancel": "Cancel",
     "decreaseBy": "Decrease by {{step}}",
     "increaseBy": "Increase by {{step}}",
-    "changesSaved": "Changes saved"
+    "changesSaved": "Changes saved",
+    "loadingResults": "Loading results"
   },
   "tabs": {
     "search": "Search",
@@ -49,7 +50,8 @@
   "topBar": {
     "openMenu": "Open menu",
     "switchOrganization": "Switch organization",
-    "switchOrganizationFrom": "{{name}}, switch organization"
+    "switchOrganizationFrom": "{{name}}, switch organization",
+    "intake": "Intake"
   },
   "auth": {
     "tagline": "Scan, sort and track your cards from your phone.",
@@ -913,7 +915,8 @@
     },
     "pausedForPower": "The sorter kept restarting from power dips when Wi-Fi started, so Wi-Fi is paused and USB and Bluetooth still work. Use a stronger power supply or power the servos separately, then unplug and replug the sorter or save Wi-Fi again to retry.",
     "needsFirmwareShort": "Wi-Fi needs newer sorter firmware. Update it from the web app over USB.",
-    "forgetDescription": "The sorter forgets this network and stops connecting to the server."
+    "forgetDescription": "The sorter forgets this network and stops connecting to the server.",
+    "setupLocked": "Over Bluetooth, Wi-Fi can only change in the first 10 minutes after the sorter starts. Restart it, or connect over USB."
   },
   "sorter": {
     "rename": {
@@ -1083,6 +1086,33 @@
       "confirm": "I've rewired it, switch",
       "done": "Switched to the standard layout",
       "failed": "Couldn't switch the layout"
+    },
+    "wifiUpdate": {
+      "title": "Firmware {{latest}} is ready",
+      "description": "The sorter downloads it over Wi-Fi and restarts once it's idle.",
+      "action": "Update over Wi-Fi",
+      "errors": {
+        "ota_busy": "An update is already downloading.",
+        "ota_url": "The sorter only downloads updates from its own server. Set up Wi-Fi again.",
+        "ota_unavailable": "The sorter isn't on Wi-Fi or is low on memory. Try again shortly.",
+        "unknown": "The sorter didn't accept the update. Try again, or update over USB."
+      },
+      "downloading": "Downloading the update: {{progress}}%. Keep the sorter powered.",
+      "ready": "Update downloaded. The sorter restarts into it once it's idle.",
+      "rolledBack": "The new firmware didn't start cleanly, so the sorter went back to its previous version.",
+      "failed": "The update didn't finish ({{error}}). The sorter keeps its current firmware."
+    },
+    "health": {
+      "title": "Sorter health",
+      "servoRetries": "Retried servo moves",
+      "servoDropped": "Failed servo moves",
+      "abnormalResets": "Crash restarts in a row",
+      "cloudDropped": "Dropped Wi-Fi replies",
+      "freeMemory": "Free memory",
+      "kilobytes": "{{value}} KB",
+      "safeBootWarning": "The sorter restarted several times in a row, so it started with servos and Wi-Fi off. Check its power supply.",
+      "servoWarning": "Some servo moves failed. Check the servo driver's wiring and power.",
+      "cloudWarning": "Some Wi-Fi replies were dropped. Move the sorter closer to the router."
     }
   },
   "retractCard": {
@@ -1551,8 +1581,8 @@
       "start": "Start an intake",
       "openBuy": "Open intake",
       "cancelFailed": "Couldn't cancel the intake",
-      "chipTitle_one": "{{name}} · {{count}} card",
-      "chipTitle_other": "{{name}} · {{count}} cards",
+      "chipTitle_one": "Intake: {{name}} · {{count}} card",
+      "chipTitle_other": "Intake: {{name}} · {{count}} cards",
       "chipCash": "Cash {{amount}}",
       "chipCredit": "Credit {{amount}}",
       "chipMarket": "Market {{amount}}",
@@ -1667,7 +1697,8 @@
         "medium": "Solid pace",
         "slow": "Slow and steady",
         "unknown": "Not enough scans yet"
-      }
+      },
+      "close": "Close recap"
     },
     "cameraTuning": {
       "title": "Zoom and focus",
@@ -2153,6 +2184,14 @@
     "scanRuleFields": {
       "cardKingdomBuylist": "On Card Kingdom buylist",
       "cardKingdomBuylistPrice": "Card Kingdom buylist price (USD)",
+      "marketValueCardKingdom": "Card Kingdom price (USD)",
+      "marketValueUsd": "TCGplayer market (USD)",
+      "marketValueEur": "Cardmarket trend (EUR)",
+      "tcgplayerLowUsd": "TCGplayer low (USD)",
+      "cardmarketLowEur": "Cardmarket low (EUR)",
+      "cardmarketAvg7Eur": "Cardmarket 7-day average (EUR)",
+      "cardmarketAvg30Eur": "Cardmarket 30-day average (EUR)",
+      "cardKingdomStock": "Card Kingdom stock",
       "collectionPrintingCopies": "Copies in collection (same printing)",
       "missingFromSet": "Missing from its set",
       "missingFromPlayset": "Missing from its playset",
@@ -2882,6 +2921,10 @@
       "paddleCloseDelay": {
         "label": "Paddle Close Delay (ms)",
         "description": "Wait after the pusher fires before the paddle closes. Raise it if cards aren't clear."
+      },
+      "cardSettleDelay": {
+        "label": "Card Settle Delay (ms)",
+        "description": "How long a landed card rests before it's sorted. Lower it to sort faster."
       }
     },
     "pushTestLabel": "Test Push Timing",
@@ -3041,7 +3084,12 @@
       "overlappingRoutesConfirmDescription": "Cards can collide, jam, get damaged or land in the wrong bin. Test with cards you don't mind damaging and stay near the sorter.",
       "overlappingRoutesConfirm": "Turn on",
       "overlappingRoutesDescription": "Sorts cards in parallel. Needs “Scan the next card while sorting”. Turn off if cards jam.",
-      "firmwareNote": "Firmware updates need the desktop app, since they're flashed over USB."
+      "firmwareNote": "Firmware updates need the desktop app, since they're flashed over USB.",
+      "commLogTitle": "Communication log",
+      "commLogDescription": "The latest messages between this app and the sorter, newest first.",
+      "commLogCopy": "Copy communication log",
+      "commLogCopied": "Communication log copied",
+      "commLogCopyFailed": "Couldn't copy the communication log"
     },
     "ir": {
       "label": "IR sensors",
@@ -3202,7 +3250,8 @@
         "pauseDuration": "Pause (ms)",
         "settleDuration": "Final detection delay (ms)",
         "reverseSpeed": "Roll back speed",
-        "reverseDuration": "Roll back time (ms)"
+        "reverseDuration": "Roll back time (ms)",
+        "cardSettleDelay": "Card settle delay (ms)"
       },
       "toasts": {
         "adopted": "Saved the sorter's calibration to the app",
@@ -3406,7 +3455,8 @@
       "revertTitle": "Restore these values?",
       "revertDescription": "{{part}} goes back to {{date}}. A connected sorter updates right away.",
       "reverted": "Calibration restored",
-      "revertFailed": "Couldn't restore those values"
+      "revertFailed": "Couldn't restore those values",
+      "cardSettleDelay": "Card settle delay"
     },
     "linkedPi": {
       "heading": "Raspberry Pi camera",
@@ -3503,11 +3553,13 @@
         "picked": "Picked {{name}} from {{location}}, position {{position}}",
         "failed": "Scanning failed. Try again.",
         "title": "Scan to pick",
-        "hint": "Hold one card in the frame and tap the shutter.",
+        "hint": "Hold a card in view. It scans by itself.",
         "done": "Done",
         "remaining": "{{count}} left to pick",
         "loadingModels": "Preparing the scanner",
-        "alreadyPicked": "Every copy of {{name}} on your pick list is already picked."
+        "alreadyPicked": "Every copy of {{name}} on your pick list is already picked.",
+        "undo": "Undo",
+        "scanAgain": "Scan again"
       },
       "finishFailed": "The picked cards couldn't be removed. Try again.",
       "finishCount_one": "Remove {{count}} picked card from its location",
@@ -3536,7 +3588,7 @@
         "verified": "Verified {{name}}, position {{position}}",
         "alreadyVerified": "Every copy of {{name}} in this location is already verified.",
         "notInLocation": "{{name}} isn't stored in this location.",
-        "hint": "Hold one card from this location in the frame and tap the shutter.",
+        "hint": "Hold a card from this location in view. It scans by itself.",
         "title": "Verify cards",
         "remaining": "{{count}} left to verify"
       },
@@ -6590,6 +6642,11 @@
           "thicknessPositive": "Enter a number greater than 0"
         }
       },
+      "defaultFields": {
+        "heading": "Default fields",
+        "description": "Built-in rule fields for every game; deprecate one to hide it from new rules.",
+        "switchDescription": "Deprecated: hide from new rules"
+      },
       "fields": {
         "heading": "Fields",
         "description": "Define which fields bin rules, sorting and notifications can use for this game.",
@@ -7173,7 +7230,7 @@
       "getEmptyScan": "Scan or search to add the cards you're getting.",
       "scanAddedGiven": "Added {{name}} to the cards you give",
       "scanNotOwned": "You have no more copies of {{name}} to give",
-      "scanGiveHint": "Hold a card you're giving in the frame and scan it.",
+      "scanGiveHint": "Hold a card you're giving in view. It scans by itself.",
       "scanUnsure": "Not sure about this match. Check the printing.",
       "scanUndo": "Undo",
       "chooseCopyTitle": "Which copy are you giving?",
@@ -7230,7 +7287,7 @@
       "scanAdded": "Added {{name}} to the cards you get",
       "scannedCount_one": "{{count}} scanned",
       "scannedCount_other": "{{count}} scanned",
-      "scanHint": "Hold a card you're getting in the frame and tap the shutter.",
+      "scanHint": "Hold a card you're getting in view. It scans by itself.",
       "reviewTitle": "In-person trade with {{name}}",
       "recordedOn": "Recorded in person on {{date}}",
       "youGave_one": "You gave {{count}} card",
@@ -7448,8 +7505,7 @@
     "noCollectionCards": "No cards match",
     "collectionCardsLoadFailed": "Couldn't load the cards in this collection",
     "scanCollectionLabel": "Match cards from",
-    "scanHint": "Hold one of your cards in the frame and tap the shutter.",
-    "scanButton": "Scan card",
+    "scanHint": "Hold one of your cards in view. It scans by itself.",
     "scanNoMatch": "Couldn't recognise that card. Try again.",
     "scanFailed": "Scanning failed. Try again.",
     "sendTitle": "Send your offer",
@@ -7459,7 +7515,8 @@
       "description_other": "You're asking {{source}} for {{count}} cards. Offers with cards or cash get accepted more often.",
       "confirm": "Send anyway",
       "cancel": "Add something"
-    }
+    },
+    "scanAgain": "Scan again"
   },
   "widgets": {
     "collectionValueTitle": "Collection value",
@@ -7712,6 +7769,11 @@
       "weeks_one": "{{count}} week ago",
       "weeks_other": "{{count}} weeks ago",
       "date": "on {{date}}"
+    },
+    "splitView": {
+      "nothingSelectedTitle": "Nothing selected",
+      "chooseCollection": "Choose a collection to see its cards.",
+      "chooseStorageLocation": "Choose a storage location to see its cards."
     }
   },
   "business": {
@@ -8112,7 +8174,6 @@
       },
       "overrideLabel": "Use a different total",
       "overrideAmount": "Cash total",
-      "costBasisNote": "Cost recorded: {{amount}}",
       "transfer": "Move cards into stock",
       "contact": "Contact",
       "notesTitle": "Notes",
@@ -8182,7 +8243,11 @@
       },
       "reference": "Reference",
       "noCardsLeft": "None of these cards are left in stock.",
-      "addCollection": "New collection"
+      "addCollection": "New collection",
+      "inProgress": {
+        "title": "Intake in progress: {{name}}",
+        "description": "Every card you scan into {{collection}} is added to this intake."
+      }
     },
     "transfer": {
       "title": "Move the intake's cards",
@@ -8268,7 +8333,7 @@
       },
       "scan": {
         "title": "Scan to pick",
-        "hint": "Hold a card from the pick in the frame and tap the shutter.",
+        "hint": "Hold a card from the pick in view. It scans by itself.",
         "remaining_one": "{{count}} left to pick",
         "remaining_other": "{{count}} left to pick",
         "picked": "Picked {{name}} from {{spot}}",
@@ -8686,7 +8751,15 @@
         "move": "Move into stock",
         "moveHint": "Opens the move for this intake"
       },
-      "contactAndNotes": "Contact and notes"
+      "contactAndNotes": "Contact and notes",
+      "scanPileTitle": "Cards already in your pile",
+      "scanPileMessage_one": "Your pile has {{count}} card. Use it for this intake, or save it to a collection first?",
+      "scanPileMessage_other": "Your pile has {{count}} cards. Use them for this intake, or save them to a collection first?",
+      "scanPileUse": "Use for this intake",
+      "scanPileSave": "Save to a collection",
+      "scanPileLeft_one": "{{count}} card stayed in the pile because this collection can't hold it.",
+      "scanPileLeft_other": "{{count}} cards stayed in the pile because this collection can't hold them.",
+      "totalPaidCreditHint": "Cash amount before the bonus. The store credit total becomes the cards' cost."
     },
     "sales": {
       "fromBuy": "From {{name}}",
@@ -9537,11 +9610,6 @@
         "heading": "By collection"
       },
       "partialLoadFailed": "Couldn't load prices to send and marketplace activity.",
-      "nextStep": {
-        "title": "Choose what goes on sale",
-        "description": "Add the Ready to list tag to cards in a collection to offer them.",
-        "action": "Open {{collection}}"
-      },
       "empty": {
         "title": "Nothing in stock to list",
         "description": "Buy cards in or scan them into a collection to put them on sale.",
@@ -9672,6 +9740,43 @@
         "clearFilters": "Clear filters"
       },
       "open": "See all listed cards"
+    },
+    "splitView": {
+      "intake": {
+        "emptyTitle": "No intake selected"
+      },
+      "pick": {
+        "emptyTitle": "No pick selected"
+      },
+      "emptyDescription": "Choose one from the list to see it here."
+    },
+    "pricingReadyToList": {
+      "title_one": "{{formattedCount}} card isn't marked ready to list",
+      "title_other": "{{formattedCount}} cards aren't marked ready to list",
+      "description": "Only marked cards go on sale. Select cards, then Actions, Ready to list.",
+      "action": "Choose cards"
+    },
+    "readyToList": {
+      "markAll": "Mark all ready",
+      "markAllIn": "Mark all ready: {{name}}",
+      "description": "Only marked cards go on sale. Mark them all, or choose which ones.",
+      "intakeDescription": "Marks this intake's cards Ready to list.",
+      "marked_one": "{{formattedCount}} card marked ready to list.",
+      "marked_other": "{{formattedCount}} cards marked ready to list.",
+      "skippedForReview_one": "{{formattedCount}} card needs review first.",
+      "skippedForReview_other": "{{formattedCount}} cards need review first.",
+      "nothingMarked": "No new cards to mark.",
+      "undo": "Undo",
+      "undone_one": "{{formattedCount}} card is no longer marked.",
+      "undone_other": "{{formattedCount}} cards are no longer marked.",
+      "markFailed": "Couldn't mark every card ready.",
+      "undoFailed": "Couldn't undo marking every card.",
+      "howAutomatic": "Mault lists your Ready to list cards for you.",
+      "manapool": {
+        "action": "List ready cards",
+        "title": "List every ready card on Mana Pool?",
+        "description": "All Magic cards marked Ready to list go on sale at your sell prices."
+      }
     }
   },
   "machines": {
@@ -10623,7 +10728,6 @@
     "cancel": "Cancel"
   },
   "quickAdd": {
-    "button": "Quick add",
     "title": "Quick add cards",
     "description": "Type a card and tap Return to add it.",
     "searchLabel": "Card to add",

@@ -114,6 +114,7 @@ export interface MonitorLinkInfo {
   requiresGuestContact?: boolean;
   requiresGuestAccount?: boolean;
   purpose: ShareLinkPurpose;
+  shortUrl?: string | null;
 }
 
 export type BrowsableShareLinkKind = Exclude<ShareLinkKind, "card">;

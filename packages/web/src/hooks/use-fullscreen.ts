@@ -1,12 +1,21 @@
+import { FULLSCREEN_DISPLAY_MODE_MEDIA_QUERY } from "@/lib/constants/ui";
 import { useCallback, useSyncExternalStore } from "react";
 
 function subscribeToFullscreenChanges(onChange: () => void) {
+  const displayMode = window.matchMedia(FULLSCREEN_DISPLAY_MODE_MEDIA_QUERY);
   document.addEventListener("fullscreenchange", onChange);
-  return () => document.removeEventListener("fullscreenchange", onChange);
+  displayMode.addEventListener("change", onChange);
+  return () => {
+    document.removeEventListener("fullscreenchange", onChange);
+    displayMode.removeEventListener("change", onChange);
+  };
 }
 
 function readIsFullscreen() {
-  return !!document.fullscreenElement;
+  return (
+    !!document.fullscreenElement ||
+    window.matchMedia(FULLSCREEN_DISPLAY_MODE_MEDIA_QUERY).matches
+  );
 }
 
 export function useFullscreen() {
@@ -17,11 +26,8 @@ export function useFullscreen() {
   );
   const canUseFullscreen =
     typeof document !== "undefined" && document.fullscreenEnabled;
-  const toggleFullscreen = useCallback(() => {
-    const request = document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.documentElement.requestFullscreen();
-    void request.catch(() => {});
+  const enterFullscreen = useCallback(() => {
+    void document.documentElement.requestFullscreen().catch(() => {});
   }, []);
-  return { isFullscreen, canUseFullscreen, toggleFullscreen };
+  return { isFullscreen, canUseFullscreen, enterFullscreen };
 }

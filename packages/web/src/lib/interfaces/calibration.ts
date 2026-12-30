@@ -1,3 +1,4 @@
+import type { CameraTorchControl } from "@/lib/interfaces/scanner";
 import type { ServoName } from "@magic-vault/shared";
 import type { ReactNode, RefObject } from "react";
 import type {
@@ -126,7 +127,8 @@ export type ActivePositions = Record<string, string | null>;
 export type ModuleDelayField =
   | "paddleOpenDelay"
   | "pusherHoldDuration"
-  | "paddleCloseDelay";
+  | "paddleCloseDelay"
+  | "cardSettleDelay";
 
 export type { ServoName };
 
@@ -519,6 +521,7 @@ export interface CameraPrintingScoreProps {
   checkBothOrientations: boolean;
   canCapture: boolean;
   showCameraControls: boolean;
+  torch: CameraTorchControl;
 }
 
 export interface ScorePrintingFrameInput {

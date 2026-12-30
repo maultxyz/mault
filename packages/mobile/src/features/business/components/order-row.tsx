@@ -23,6 +23,7 @@ export function OrderRow({
   onCancel,
   onStartSelecting,
   isSelected,
+  isActive,
 }: OrderRowProps) {
   const { t, i18n } = useTranslation();
   const colors = useTheme();
@@ -54,7 +55,7 @@ export function OrderRow({
     >
       <Pressable
         accessibilityRole={isSelecting ? "checkbox" : "button"}
-        accessibilityState={isSelecting ? { checked: isSelected } : undefined}
+        accessibilityState={isSelecting ? { checked: isSelected } : isActive !== undefined ? { selected: isActive } : undefined}
         accessibilityLabel={[order.name, status, value, details].filter(Boolean).join(", ")}
         accessibilityHint={isSelecting ? undefined : t("business.picks.openHint")}
         onPress={onPress}
@@ -67,7 +68,7 @@ export function OrderRow({
           paddingHorizontal: SCREEN_GUTTER,
           paddingVertical: SPACING.sm + SPACING.xs,
           gap: SPACING.xs,
-          backgroundColor: pressed ? colors.tonal : "transparent",
+          backgroundColor: isActive ? colors.primarySelected : pressed ? colors.tonal : "transparent",
         })}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>

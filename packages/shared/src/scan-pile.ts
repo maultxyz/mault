@@ -160,6 +160,17 @@ export function scanPileCollectionsFor(
   );
 }
 
+export function scanPileGroupsForCollection(
+  cards: readonly ScanPileCard[],
+  collection: Collection,
+): ScanPileFilingTarget[] {
+  return scanPileLanguageGroups(cards).map((group) => ({
+    ...group,
+    collectionGuid:
+      scanPileCollectionsFor([collection], group.gameKey, group.lang).length > 0 ? collection.guid : null,
+  }));
+}
+
 export function defaultScanPileCollectionGuid(
   collections: readonly Collection[],
   gameKey: string,

@@ -436,6 +436,18 @@
       "cardmarketConditions": {
         "title": "Cardmarket-Zustände",
         "description": "Erfasse Kopien als MT, NM, EX, GD, LP, PL oder PO statt nach US-Skala."
+      },
+      "sorterWifiUpdates": {
+        "title": "Firmware-Updates über WLAN",
+        "description": "ESP32-Sortierer aktualisieren ihre Firmware über WLAN, ohne USB-Kabel."
+      },
+      "sorterHealthDetails": {
+        "title": "Zustand des Sortierers",
+        "description": "Fehlgeschlagene Servobewegungen, Absturz-Neustarts und Speicher je Sortierer."
+      },
+      "quickListing": {
+        "title": "Alle als bereit markieren",
+        "description": "Markiere eine Sammlung, einen Ankauf oder den ganzen Bestand auf einmal als bereit."
       }
     }
   },

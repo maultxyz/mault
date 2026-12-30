@@ -2,8 +2,11 @@ import { availableParallelism } from "node:os";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
 import { nearestCardFaceRows } from "./card-match-nearest";
+import { CardMatchSearchBusyError } from "./card-match-unavailable";
 import { isPiHost } from "./pi-host";
+import { createWaitRecorder } from "./wait-recorder";
 import {
+  CARD_MATCH_SEARCH_MAX_WAITING,
   CARD_MATCH_SEARCH_MAX_WORKERS,
   CARD_MATCH_SEARCH_WORKER_COUNT_ENV,
   PI_CARD_MATCH_SEARCH_MAX_WORKERS,
@@ -11,6 +14,7 @@ import {
 import type {
   CardMatchEmbeddingArrays,
   CardMatchSearchJob,
+  CardMatchSearchQueueOptions,
   CardMatchSearchWorker,
   CardMatchWorkerReply,
   CardMatchWorkerRequest,
@@ -19,7 +23,12 @@ import type {
 
 const workers: CardMatchSearchWorker[] = [];
 const waitingJobs: CardMatchSearchJob[] = [];
+export const cardMatchSearchWaits = createWaitRecorder();
 let nextRequestId = 0;
+
+export function waitingCardMatchSearchCount(): number {
+  return waitingJobs.length;
+}
 
 export function cardMatchSearchWorkerCount(): number {
   const configured = parseInt(
@@ -108,6 +117,7 @@ function startWaitingJobs() {
       (workers.length < cardMatchSearchWorkerCount() ? startWorker() : null);
     if (!idleWorker) return;
     const job = waitingJobs.shift()!;
+    cardMatchSearchWaits.recordWait(performance.now() - job.queuedAt);
     idleWorker.job = job;
     idleWorker.worker.ref();
     idleWorker.worker.postMessage(job.request);
@@ -118,7 +128,12 @@ export function nearestCardFaceRowsOffMainThread(
   segments: CardMatchEmbeddingArrays[],
   query: Float32Array,
   limit: number,
+  { refusesWhenBusy = false }: CardMatchSearchQueueOptions = {},
 ): Promise<NearestCardFaceRow[]> {
+  if (refusesWhenBusy && waitingJobs.length >= CARD_MATCH_SEARCH_MAX_WAITING) {
+    cardMatchSearchWaits.recordFailure();
+    return Promise.reject(new CardMatchSearchBusyError(waitingJobs.length));
+  }
   if (
     cardMatchSearchWorkerCount() === 0 ||
     !segments.every(isSharedWithWorkers)
@@ -132,7 +147,7 @@ export function nearestCardFaceRowsOffMainThread(
     limit,
   };
   return new Promise((resolve, reject) => {
-    waitingJobs.push({ request, resolve, reject });
+    waitingJobs.push({ request, queuedAt: performance.now(), resolve, reject });
     startWaitingJobs();
   });
 }

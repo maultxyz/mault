@@ -77,6 +77,7 @@ export function OrgProfileLinksSection({ control, disabled }: OrgProfileSectionP
               name={`links.${index}.url`}
               render={({ field, fieldState }) => (
                 <TextField
+                  inputRef={field.ref}
                   label={t("settings.orgProfile.links.urlLabel")}
                   placeholder={t("settings.orgProfile.links.urlPlaceholder")}
                   value={field.value}
@@ -97,6 +98,7 @@ export function OrgProfileLinksSection({ control, disabled }: OrgProfileSectionP
               name={`links.${index}.label`}
               render={({ field, fieldState }) => (
                 <TextField
+                  inputRef={field.ref}
                   label={t("settings.orgProfile.links.labelLabel")}
                   placeholder={t("settings.orgProfile.links.labelPlaceholder")}
                   value={field.value}

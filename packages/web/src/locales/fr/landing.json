@@ -54,6 +54,11 @@
       "Les fils et bornes Wago des capteurs IR"
     ]
   },
+  "mobileAppAnnouncement": {
+    "title": "L'application Mault est sur l'App Store",
+    "description": "Scannez vos cartes avec l'appareil photo de votre iPhone. Android arrive bientôt.",
+    "link": "Obtenir l'application"
+  },
   "customPcbGoalMet": {
     "title": "Le circuit imprimé dédié au trieur va voir le jour",
     "description": "Merci pour vos précommandes. L'objectif de {{goal}} est atteint et nous allons commander les cartes très bientôt."

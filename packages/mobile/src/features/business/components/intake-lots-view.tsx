@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { INTAKE_LOT_STATUSES, bulkJobLabel, bulkJobPercent, type IntakeLotStatus } from "@magic-vault/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
@@ -34,9 +34,9 @@ import {
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
 import { formatListDay } from "@/lib/dates";
-import type { BusinessListViewProps, IntakeLotRowProps } from "@/lib/interfaces/business";
+import type { IntakeLotRowProps, IntakeLotsViewProps } from "@/lib/interfaces/business";
 
-function IntakeLotRow({ lot, onPress, onPressIn }: IntakeLotRowProps) {
+function IntakeLotRow({ lot, onPress, onPressIn, isActive }: IntakeLotRowProps) {
   const { t, i18n } = useTranslation();
   const { format } = usePricing();
   const amount = lot.status === "accepted" ? lot.paidTotal : lot.sourceType === "opened" ? null : lot.cashOffer;
@@ -77,11 +77,12 @@ function IntakeLotRow({ lot, onPress, onPressIn }: IntakeLotRowProps) {
       accessibilityHint={t("business.intake.openHint")}
       onPress={onPress}
       onPressIn={onPressIn}
+      selected={isActive}
     />
   );
 }
 
-export function IntakeLotsView({ canAct }: BusinessListViewProps) {
+export function IntakeLotsView({ canAct, splitSelection }: IntakeLotsViewProps) {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const queryClient = useQueryClient();
@@ -109,6 +110,9 @@ export function IntakeLotsView({ canAct }: BusinessListViewProps) {
     void queryClient.prefetchInfiniteQuery(intakeLotCardsQueryOptions(guid));
   };
   const items = lots.data?.pages.flatMap((page) => page.items) ?? [];
+  const firstLotGuid = lots.isPending ? undefined : (items[0]?.guid ?? null);
+  const onFirstRecordChange = splitSelection?.onFirstRecordChange;
+  useEffect(() => onFirstRecordChange?.(firstLotGuid), [onFirstRecordChange, firstLotGuid]);
 
   if (lots.isPending) {
     return (
@@ -177,8 +181,13 @@ export function IntakeLotsView({ canAct }: BusinessListViewProps) {
           <IntakeLotRow
             key={lot.guid}
             lot={lot}
-            onPress={() => router.push({ pathname: "/business/intake/[guid]", params: { guid: lot.guid } })}
+            onPress={() =>
+              splitSelection
+                ? splitSelection.onSelect(lot.guid)
+                : router.push({ pathname: "/business/intake/[guid]", params: { guid: lot.guid } })
+            }
             onPressIn={() => prefetchIntakeLot(lot.guid)}
+            isActive={splitSelection ? splitSelection.selectedGuid === lot.guid : undefined}
           />
         ))}
       </ListGroup>

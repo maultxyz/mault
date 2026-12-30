@@ -9,7 +9,7 @@ import {
   isSoundPlaying,
   playSoundExclusively,
 } from "@/features/sounds/lib/sound-playback";
-import { useSecondaryRequestsEnabled } from "@/lib/initial-load-context";
+import { useScannerStateEnabled } from "@/lib/initial-load-context";
 import {
   selectEventRuleSound,
   selectScanSound,
@@ -25,15 +25,15 @@ export function useSoundRulePlayer(
   fieldDefinitions: FieldMeta[],
 ) {
   const { activeOrg } = useOrg();
-  const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
+  const isScannerStateEnabled = useScannerStateEnabled();
   const hasEventSounds = useSoundAndLightRulesEnabled();
   const { data: rules = [] } = useQuery({
     ...soundRulesQueryOptions(activeOrg?.id, gameGuid),
-    enabled: !!activeOrg?.id && !!gameGuid && areSecondaryRequestsEnabled,
+    enabled: !!activeOrg?.id && !!gameGuid && isScannerStateEnabled,
   });
   const { data: eventRules = [] } = useQuery({
     ...ledRulesQueryOptions(activeOrg?.id, gameGuid, true),
-    enabled: !!activeOrg?.id && hasEventSounds && areSecondaryRequestsEnabled,
+    enabled: !!activeOrg?.id && hasEventSounds && isScannerStateEnabled,
   });
   const clipGuidsUsedByEnabledRules = useMemo(
     () =>

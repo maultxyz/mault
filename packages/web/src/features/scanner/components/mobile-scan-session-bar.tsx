@@ -28,9 +28,10 @@ export function MobileScanSessionBar({
       onClick={onOpen}
       className={cn(MOBILE_SCAN_RESULT_CHIP_CLASS, "max-w-full flex-col items-start gap-0 text-left")}
     >
-      <span className="max-w-full truncate text-sm font-semibold tabular-nums">
-        {[countText, valueText].filter(Boolean).join(" · ")}
-      </span>
+      <span className="max-w-full truncate text-sm font-semibold tabular-nums">{countText}</span>
+      {valueText && (
+        <span className="whitespace-nowrap text-xs font-medium tabular-nums">{valueText}</span>
+      )}
       {waitingText && (
         <span className="flex max-w-full items-center gap-1 text-2xs font-medium">
           <IconCloudOff aria-hidden className="size-3 shrink-0 text-warning" />

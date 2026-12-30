@@ -1,4 +1,4 @@
-import { db } from "../db";
+import { backgroundWorkDb } from "../db";
 import { automaticAuditRecorder } from "./audit/audit-log";
 import { loadSellPriceConfig } from "./card-pricing";
 import {
@@ -28,7 +28,7 @@ const newCardPricingFeatureCache = createOrgReadCache<boolean>(
 
 function orgPricesNewCards(orgId: string): Promise<boolean> {
   return newCardPricingFeatureCache.get(orgId, NEW_CARD_PRICING_FEATURE_CACHE_VARIANT_KEY, () =>
-    db.transaction((tx) => orgHasFeature(tx, orgId, "businessTools")),
+    backgroundWorkDb.transaction((tx) => orgHasFeature(tx, orgId, "businessTools")),
   );
 }
 
@@ -37,13 +37,13 @@ async function priceUnpricedCards(orgId: string): Promise<void> {
   runningOrgs.add(orgId);
   try {
     if (!(await orgPricesNewCards(orgId))) return;
-    const config = await loadSellPriceConfig(db, orgId);
-    const pricing = await loadOrgPricing(db, orgId);
-    const summary = await runReprice(db, orgId, pricing, config, {}, {
+    const config = await loadSellPriceConfig(backgroundWorkDb, orgId);
+    const pricing = await loadOrgPricing(backgroundWorkDb, orgId);
+    const summary = await runReprice(backgroundWorkDb, orgId, pricing, config, {}, {
       apply: true,
       onlyUnpriced: true,
       changeSource: "newCard",
-      audit: automaticAuditRecorder(db, orgId),
+      audit: automaticAuditRecorder(backgroundWorkDb, orgId),
     });
     if (summary.cardCount > 0) invalidateOrgCardReadCaches(orgId);
   } catch (err) {

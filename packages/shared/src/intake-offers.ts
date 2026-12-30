@@ -1,5 +1,5 @@
-import { buylistOfferFor, creditOfferFor, isBelowBuylistMinimum, roundCurrency } from "./business";
-import type { BuylistConfig, IntakeLot, IntakeLotCard, IntakeLotReceipt, IntakeReceiptLine } from "./interfaces/business.interface";
+import { buylistOfferFor, creditOfferFor, isBelowBuylistMinimum, roundCurrency, spreadTotal } from "./business";
+import type { BuylistConfig, IntakeLot, IntakeLotCard, IntakeLotReceipt, IntakePayoutMethod, IntakeReceiptLine } from "./interfaces/business.interface";
 
 const INTAKE_REFERENCE_LENGTH = 8;
 
@@ -39,6 +39,33 @@ export function intakeReceiptLines(receipt: Pick<IntakeLotReceipt, "cards" | "go
       acquisitionCost: card.acquisitionCost,
     })),
   ];
+}
+
+export function intakeCreditBonus(
+  receipt: Pick<IntakeLotReceipt, "cards" | "goneCards" | "payoutMethod" | "cashOffer" | "paidTotal">,
+): number | null {
+  const { cashOffer, paidTotal } = receipt;
+  if (receipt.payoutMethod !== "credit" || cashOffer == null || paidTotal == null) return null;
+  const linesTotal = intakeReceiptLines(receipt).reduce((sum, line) => sum + (line.acquisitionCost ?? 0), 0);
+  const isBonusInCosts = Math.abs(linesTotal - paidTotal) <= Math.abs(linesTotal - cashOffer);
+  return isBonusInCosts ? null : roundCurrency(paidTotal - cashOffer);
+}
+
+export function acceptedIntakeCardCosts(input: {
+  cards: Pick<IntakeLotCard, "offer" | "marketPrice">[];
+  usesOffers: boolean;
+  totalOverride: number | null;
+  payoutMethod: IntakePayoutMethod;
+  paidTotal: number;
+}): number[] {
+  const offers = input.cards.map((card) => card.offer ?? 0);
+  if (input.totalOverride === null) {
+    return input.payoutMethod === "credit" ? spreadTotal(offers, input.paidTotal) : offers;
+  }
+  return spreadTotal(
+    input.cards.map((card) => (input.usesOffers ? card.offer || card.marketPrice || 0 : card.marketPrice || 0)),
+    input.paidTotal,
+  );
 }
 
 export function intakeCardWithOffer(

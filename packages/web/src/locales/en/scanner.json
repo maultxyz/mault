@@ -128,7 +128,8 @@
       "success": "Firmware flashed. Unplug the ESP32's USB cable, then plug it back in to start the new firmware.",
       "errorTitle": "Update failed",
       "close": "Close",
-      "tryAgain": "Try again"
+      "tryAgain": "Try again",
+      "successReconnected": "Firmware {{version}} is installed and the sorter is connected again."
     },
     "deviceResolveFailed": "Couldn't identify this sorter. Using the last saved calibration.",
     "deviceInUse": {
@@ -363,7 +364,9 @@
     "summaryRate": "{{rate}}/hr",
     "summaryUnmatched_one": "{{count}} unmatched",
     "summaryUnmatched_other": "{{count}} unmatched",
-    "unmatched": "Unmatched"
+    "unmatched": "Unmatched",
+    "rateSinceStart": "Since start",
+    "rateSinceStartDescription": "Count pauses too, from the first time you pressed start."
   },
   "scannerControls": {
     "scanAgain": "Scan Again",
@@ -946,13 +949,13 @@
     },
     "autoConnect": {
       "label": "Reconnect {{name}} automatically",
+      "connecting": "Reconnecting your sorter",
       "saveFailed": "Couldn't save the reconnect setting"
     },
     "connectLast": "Connect {{name}}",
     "otherConnections": "Other ways to connect"
   },
   "watchPage": {
-    "liveBadge": "Live",
     "invalidTitle": "This link doesn't work",
     "invalidDescription": "It may have expired or been revoked. Ask whoever shared it for a new one."
   },
@@ -1310,7 +1313,8 @@
       "connected": "Connected",
       "rejected": "Rejected, set up Wi-Fi again"
     },
-    "pausedForPower": "The sorter kept restarting from power dips when Wi-Fi started, so Wi-Fi is paused and USB and Bluetooth still work. Use a stronger power supply or power the servos separately, then unplug and replug the sorter or save Wi-Fi again to retry."
+    "pausedForPower": "The sorter kept restarting from power dips when Wi-Fi started, so Wi-Fi is paused and USB and Bluetooth still work. Use a stronger power supply or power the servos separately, then unplug and replug the sorter or save Wi-Fi again to retry.",
+    "setupLocked": "Over Bluetooth, Wi-Fi can only change in the first 10 minutes after the sorter starts. Restart it, or connect over USB."
   },
   "recentSorters": {
     "title": "Recent sorters",
@@ -1601,14 +1605,12 @@
   "watchDisplay": {
     "latest": "Just scanned",
     "recent": "Recently scanned",
-    "cardCount_one": "{{formattedCount}} card",
-    "cardCount_other": "{{formattedCount}} cards",
     "waitingTitle": "Waiting for the first card",
     "waitingDescription": "Cards show up here the moment they're scanned.",
+    "browse": "Browse every card",
     "scanToBrowse": "Scan to browse every card",
     "browseQrAlt": "QR code that opens this collection on your phone",
     "enterFullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen",
     "reconnecting": "Reconnecting...",
     "newestAnnouncement": "Just scanned: {{name}}"
   },

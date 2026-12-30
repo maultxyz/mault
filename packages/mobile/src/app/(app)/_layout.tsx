@@ -66,6 +66,10 @@ export default function AppLayout() {
         >
           <Stack.Screen name="(tabs)" options={{ contentStyle: { backgroundColor: "transparent" } }} />
           <Stack.Screen name="menu" />
+          <Stack.Screen
+            name="session-recap"
+            options={{ presentation: "fullScreenModal", animation: "fade", contentStyle: { backgroundColor: "black" } }}
+          />
           <Stack.Screen name="collection/[guid]" />
           <Stack.Screen name="card/[scanId]" options={sheetOptions} />
           <Stack.Screen name="review-grid" />
@@ -161,7 +165,6 @@ export default function AppLayout() {
             options={{ contentStyle: { backgroundColor: colors.background } }}
           />
           <Stack.Screen name="shared-link" />
-          <Stack.Screen name="add-card" />
           <Stack.Screen name="quick-add" />
           <Stack.Screen name="storage-labels" />
           <Stack.Screen name="control-cards" />

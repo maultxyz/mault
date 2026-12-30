@@ -3,7 +3,7 @@ import type {
   PlayingCardCardKingdomPrice,
 } from "@magic-vault/shared";
 import { inArray } from "drizzle-orm";
-import { db } from "../../db";
+import { singleStatementDb } from "../../db";
 import { cardKingdomPrices } from "../../db/schema";
 import { onlyPriceRecord } from "./only-price-record";
 import type { CardSearchAdapter } from "../interfaces/card-search";
@@ -54,7 +54,7 @@ export async function applyCardKingdomPrices<T extends PlayingCard>(
   const ids = [...new Set(scryfallIds.filter((id): id is string => !!id))];
   if (ids.length === 0) return cards;
 
-  const rows = await db
+  const rows = await singleStatementDb
     .select()
     .from(cardKingdomPrices)
     .where(inArray(cardKingdomPrices.scryfallId, ids));

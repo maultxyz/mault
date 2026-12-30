@@ -28,6 +28,7 @@ export function OrgProfileContactSection({ control, disabled }: OrgProfileSectio
         name="contact.email"
         render={({ field, fieldState }) => (
           <TextField
+            inputRef={field.ref}
             label={t("settings.orgProfile.contact.emailLabel")}
             value={field.value ?? ""}
             onBlur={field.onBlur}
@@ -47,6 +48,7 @@ export function OrgProfileContactSection({ control, disabled }: OrgProfileSectio
         name="contact.phone"
         render={({ field, fieldState }) => (
           <TextField
+            inputRef={field.ref}
             label={t("settings.orgProfile.contact.phoneLabel")}
             value={field.value ?? ""}
             onBlur={() => {
@@ -66,6 +68,7 @@ export function OrgProfileContactSection({ control, disabled }: OrgProfileSectio
         name="contact.address"
         render={({ field, fieldState }) => (
           <TextField
+            inputRef={field.ref}
             label={t("settings.orgProfile.contact.addressLabel")}
             value={field.value ?? ""}
             onBlur={field.onBlur}

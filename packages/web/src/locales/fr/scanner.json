@@ -128,7 +128,8 @@
       "success": "Firmware installé. Débranchez le câble USB de l'ESP32, puis rebranchez-le pour démarrer le nouveau firmware.",
       "errorTitle": "Échec de la mise à jour",
       "close": "Fermer",
-      "tryAgain": "Réessayer"
+      "tryAgain": "Réessayer",
+      "successReconnected": "Le firmware {{version}} est installé et le trieur est de nouveau connecté."
     },
     "deviceResolveFailed": "Impossible d'identifier cette trieuse. La dernière calibration enregistrée est utilisée.",
     "deviceInUse": {
@@ -363,7 +364,9 @@
     "summaryRate": "{{rate}}/h",
     "summaryUnmatched_one": "{{count}} non reconnue",
     "summaryUnmatched_other": "{{count}} non reconnues",
-    "unmatched": "Non reconnues"
+    "unmatched": "Non reconnues",
+    "rateSinceStart": "Depuis le début",
+    "rateSinceStartDescription": "Compter aussi les pauses, depuis le premier appui sur démarrer."
   },
   "scannerControls": {
     "scanAgain": "Scanner à nouveau",
@@ -946,13 +949,13 @@
     },
     "autoConnect": {
       "label": "Reconnecter {{name}} automatiquement",
+      "connecting": "Reconnexion de la trieuse",
       "saveFailed": "Impossible d'enregistrer le réglage de reconnexion"
     },
     "connectLast": "Connecter {{name}}",
     "otherConnections": "Autres façons de se connecter"
   },
   "watchPage": {
-    "liveBadge": "En direct",
     "invalidTitle": "Ce lien ne fonctionne pas",
     "invalidDescription": "Il a peut-être expiré ou été révoqué. Demandes-en un nouveau à la personne qui l'a partagé."
   },
@@ -1310,7 +1313,8 @@
       "connected": "Connecté",
       "rejected": "Refusé, reconfigure le Wi-Fi"
     },
-    "pausedForPower": "La trieuse redémarrait sans cesse à cause de chutes de tension au démarrage du Wi-Fi, donc le Wi-Fi est en pause et l'USB et le Bluetooth fonctionnent toujours. Utilise une alimentation plus puissante ou alimente les servos séparément, puis débranche et rebranche la trieuse ou enregistre à nouveau le Wi-Fi pour réessayer."
+    "pausedForPower": "La trieuse redémarrait sans cesse à cause de chutes de tension au démarrage du Wi-Fi, donc le Wi-Fi est en pause et l'USB et le Bluetooth fonctionnent toujours. Utilise une alimentation plus puissante ou alimente les servos séparément, puis débranche et rebranche la trieuse ou enregistre à nouveau le Wi-Fi pour réessayer.",
+    "setupLocked": "En Bluetooth, le Wi-Fi ne se modifie que dans les 10 minutes suivant le démarrage du trieur. Redémarrez-le ou connectez-le en USB."
   },
   "recentSorters": {
     "title": "Trieurs récents",
@@ -1601,14 +1605,12 @@
   "watchDisplay": {
     "latest": "Tout juste scannée",
     "recent": "Scannées récemment",
-    "cardCount_one": "{{formattedCount}} carte",
-    "cardCount_other": "{{formattedCount}} cartes",
     "waitingTitle": "En attente de la première carte",
     "waitingDescription": "Les cartes apparaissent ici dès qu'elles sont scannées.",
+    "browse": "Parcourir toutes les cartes",
     "scanToBrowse": "Scanne pour parcourir toutes les cartes",
     "browseQrAlt": "Code QR qui ouvre cette collection sur ton téléphone",
     "enterFullscreen": "Plein écran",
-    "exitFullscreen": "Quitter le plein écran",
     "reconnecting": "Reconnexion...",
     "newestAnnouncement": "Tout juste scannée : {{name}}"
   },

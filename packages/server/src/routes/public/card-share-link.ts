@@ -1,6 +1,6 @@
 import type { CardShareLinkInfo } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
-import { db } from "../../db";
+import { publicReadQuery } from "../../db";
 import { verifyCardShareLink } from "../../lib/card-share-links";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
 import type { CardShareLinkClaims } from "../../lib/interfaces/share-tokens";
@@ -33,7 +33,7 @@ export const publicCardShareLinkRoute = new Hono<AppEnv>()
     if (!claims) {
       return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
     }
-    const pricing = await db.transaction((tx) => loadOrgPricing(tx, claims.orgId));
+    const pricing = await publicReadQuery((tx) => loadOrgPricing(tx, claims.orgId));
     const data: CardShareLinkInfo = {
       scanId: claims.scanId,
       cardName: claims.cardName,

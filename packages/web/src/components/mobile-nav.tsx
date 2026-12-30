@@ -24,7 +24,7 @@ import type {
 import { cn } from "@/lib/utils";
 import {
   IconAlbum,
-  IconBuildingStore,
+  IconCards,
   IconHome,
   IconScan,
   IconSearch,
@@ -142,7 +142,7 @@ export function MobileNav() {
       {hasBusinessTools && (
         <MobileNavTab
           to={ORDERS_PATH}
-          icon={<IconBuildingStore size={MOBILE_NAV_TAB_ICON_SIZE} />}
+          icon={<IconCards size={MOBILE_NAV_TAB_ICON_SIZE} />}
           label={t("mobileTabs.business")}
           active={isBusinessPath}
         />

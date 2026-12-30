@@ -24,8 +24,17 @@ import {
   SCAN_RULE_STAMP_FIELD,
   SCAN_RULE_STAMP_OPTIONS_BY_GAME_KEY,
   SCAN_RULE_GAME_OPERATORS,
-  SCAN_RULE_MARKET_VALUE_EUR_FIELD,
-  SCAN_RULE_MARKET_VALUE_USD_FIELD,
+  SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE,
+  SCAN_RULE_MARKET_VALUE_GAME_KEYS_BY_PRICE_SOURCE,
+  SCAN_RULE_CARDMARKET_AVG30_FIELD,
+  SCAN_RULE_CARDMARKET_AVG7_FIELD,
+  SCAN_RULE_CARDMARKET_LOW_FIELD,
+  SCAN_RULE_CARD_KINGDOM_STOCK_FIELD,
+  SCAN_RULE_PRICE_FIELDS,
+  SCAN_RULE_PRICE_FIGURE_FIELDS,
+  SCAN_RULE_PRICE_FIGURE_SOURCE_BY_FIELD,
+  SCAN_RULE_RELEASED_PRICE_FIELDS,
+  SCAN_RULE_TCGPLAYER_LOW_FIELD,
   SCAN_RULE_MATCH_PERCENT_FIELD,
   SCAN_RULE_MISSING_FROM_PLAYSET_FIELD,
   SCAN_RULE_MISSING_FROM_SET_FIELD,
@@ -34,6 +43,8 @@ import {
   SCAN_RULE_FIELDS,
   SCAN_RULE_ROOT,
 } from "./constants/scan-rule-fields.constant";
+import { PRICE_SOURCES } from "./constants/price-source.constant";
+import type { PriceSource } from "./interfaces/price-source.interface";
 import type {
   CardLanguageRuleFieldOptions,
   CollectionCopyCounts,
@@ -50,7 +61,12 @@ import type {
 import { isRuleGroup } from "./interfaces/sort-bins.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
 import { buildFieldDefinition } from "./game-field-definitions";
-import { cardKingdomPriceRecordFor, cardPriceFor } from "./price-source";
+import {
+  cardKingdomPriceRecordFor,
+  cardPriceFor,
+  mainPriceAppliesToFinish,
+  toCardFinish,
+} from "./price-source";
 import { isBinCopyRuleField } from "./bin-copy-rules";
 import {
   CARD_LANGUAGES,
@@ -85,6 +101,11 @@ export function isScanRuleField(
   );
 }
 
+function priceSourceCoversGame(source: PriceSource, gameKey: string | null | undefined): boolean {
+  const gameKeys = SCAN_RULE_MARKET_VALUE_GAME_KEYS_BY_PRICE_SOURCE[source];
+  return !gameKeys || (!!gameKey && gameKeys.includes(gameKey));
+}
+
 export function scanRuleFieldDefinitions(
   foilTypes: string[],
   gameKey?: string | null,
@@ -110,20 +131,22 @@ export function scanRuleFieldDefinitions(
       path: `${SCAN_RULE_ROOT}.matchPercent`,
       operators: SCAN_RULE_NUMERIC_OPERATORS,
     },
-    {
-      field: SCAN_RULE_MARKET_VALUE_USD_FIELD,
-      label: labels.marketValueUsd,
-      type: "numeric",
-      path: `${SCAN_RULE_ROOT}.marketValueUsd`,
-      operators: SCAN_RULE_NUMERIC_OPERATORS,
-    },
-    {
-      field: SCAN_RULE_MARKET_VALUE_EUR_FIELD,
-      label: labels.marketValueEur,
-      type: "numeric",
-      path: `${SCAN_RULE_ROOT}.marketValueEur`,
-      operators: SCAN_RULE_NUMERIC_OPERATORS,
-    },
+    ...PRICE_SOURCES.filter((source) => priceSourceCoversGame(source, gameKey)).flatMap((source) =>
+      [
+        SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE[source],
+        ...SCAN_RULE_PRICE_FIGURE_FIELDS.filter(
+          (field) => SCAN_RULE_PRICE_FIGURE_SOURCE_BY_FIELD[field] === source,
+        ),
+      ].map(
+        (field): FieldMeta => ({
+          field,
+          label: labels[field],
+          type: "numeric",
+          path: `${SCAN_RULE_ROOT}.${field}`,
+          operators: SCAN_RULE_NUMERIC_OPERATORS,
+        }),
+      ),
+    ),
   ];
   if (gameKey && SCAN_RULE_CARD_KINGDOM_GAME_KEYS.includes(gameKey)) {
     fields.push(
@@ -211,6 +234,28 @@ export function withScanRuleFields(
   ];
 }
 
+export function isDefaultRuleField(field: ConditionField): boolean {
+  return SCAN_RULE_FIELDS.includes(field);
+}
+
+export function storableDeprecatedDefaultFields(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((field): field is string => typeof field === "string" && isDefaultRuleField(field)))];
+}
+
+export function withDeprecatedDefaultRuleFields(
+  fieldDefinitions: FieldMeta[],
+  deprecatedDefaultFields: readonly string[] | undefined,
+): FieldMeta[] {
+  if (!deprecatedDefaultFields?.length) return fieldDefinitions;
+  return fieldDefinitions.map((definition) =>
+    deprecatedDefaultFields.includes(definition.field) &&
+    definition.path.startsWith(`${SCAN_RULE_ROOT}.`)
+      ? { ...definition, isDeprecated: true }
+      : definition,
+  );
+}
+
 export function withCollectorNumberRuleFieldWhenReleased(
   fieldDefinitions: FieldMeta[],
   gameKey: string | null | undefined,
@@ -233,6 +278,19 @@ export function withCardKingdomBuylistRuleFieldsWhenReleased(
   return isReleased
     ? fieldDefinitions
     : fieldDefinitions.filter((field) => !SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELDS.includes(field.field));
+}
+
+export function withPriceSourceRuleFieldsWhenReleased(
+  fieldDefinitions: FieldMeta[],
+  isReleased: boolean,
+): FieldMeta[] {
+  return isReleased
+    ? fieldDefinitions
+    : fieldDefinitions.filter(
+        (field) =>
+          !SCAN_RULE_PRICE_FIELDS.includes(field.field) ||
+          SCAN_RULE_RELEASED_PRICE_FIELDS.includes(field.field),
+      );
 }
 
 export function collectionCopyRuleFieldDefinitions(
@@ -398,6 +456,41 @@ function cardKingdomBuylistValues(
   };
 }
 
+function marketValues(card: PlayingCard, scan: ScanRuleState): Record<string, number | null> {
+  const finish = { isFoil: scan.isFoil, foilType: scan.foilType, stamp: scan.stamp };
+  return {
+    ...Object.fromEntries(
+      PRICE_SOURCES.map((source) => [
+        SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE[source],
+        cardPriceFor(card, finish, source),
+      ]),
+    ),
+    ...priceFigureValues(card, finish),
+  };
+}
+
+function priceFigureValues(
+  card: PlayingCard,
+  finish: Parameters<typeof toCardFinish>[0],
+): Record<string, number | null> {
+  const { isFoil } = toCardFinish(finish);
+  const isMainFinish = mainPriceAppliesToFinish(card, finish);
+  const tcgplayerRange = isMainFinish ? (isFoil ? card.priceRangeFoil : card.priceRange) : undefined;
+  const cardmarket =
+    isMainFinish && !(isFoil && card.hasSeveralFoilTypes)
+      ? isFoil
+        ? card.cardmarketPriceFoil
+        : card.cardmarketPrice
+      : undefined;
+  return {
+    [SCAN_RULE_TCGPLAYER_LOW_FIELD]: tcgplayerRange?.low ?? null,
+    [SCAN_RULE_CARDMARKET_LOW_FIELD]: cardmarket?.low ?? null,
+    [SCAN_RULE_CARDMARKET_AVG7_FIELD]: cardmarket?.avg7 ?? null,
+    [SCAN_RULE_CARDMARKET_AVG30_FIELD]: cardmarket?.avg30 ?? null,
+    [SCAN_RULE_CARD_KINGDOM_STOCK_FIELD]: cardKingdomPriceRecordFor(card, finish)?.inStock ?? null,
+  };
+}
+
 export function toRuleCard<T extends object>(card: T, scan: ScanRuleState): T {
   return {
     ...card,
@@ -406,16 +499,7 @@ export function toRuleCard<T extends object>(card: T, scan: ScanRuleState): T {
       foilType: scan.isFoil ? (scan.foilType ?? "") : "",
       stamp: scan.stamp ?? "",
       matchPercent: cardMatchPercent(card),
-      marketValueUsd: cardPriceFor(
-        card as PlayingCard,
-        { isFoil: scan.isFoil, foilType: scan.foilType, stamp: scan.stamp },
-        "tcgplayer",
-      ),
-      marketValueEur: cardPriceFor(
-        card as PlayingCard,
-        { isFoil: scan.isFoil, foilType: scan.foilType, stamp: scan.stamp },
-        "cardmarket",
-      ),
+      ...marketValues(card as PlayingCard, scan),
       ...cardKingdomBuylistValues(card as PlayingCard, scan),
       collectorNumber: cardCollectorNumber(card),
       game: (card as { gameKey?: unknown }).gameKey ?? "",

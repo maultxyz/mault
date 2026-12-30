@@ -18,12 +18,13 @@ import {
   type PublicCardGame,
   type PublicCardSort,
   type ScanImageSide,
+  DEFAULT_CONDITION_SCALE,
   toConditionScale,
   type ConditionScale,
 } from "@magic-vault/shared";
 import { conditionGradeSql } from "./condition-scale";
 import { sql, type SQL } from "drizzle-orm";
-import { db, type Transaction } from "../db";
+import { publicReadQuery, type Transaction } from "../db";
 import { cardFilterSql, loadCardStatsForSource } from "../routes/collections/cards-query";
 import {
   loadStoredCardsByRowIds,
@@ -114,6 +115,7 @@ function parseFilters(value: string | undefined, showsPrices: boolean): PublicCa
 export function parsePublicCardsRequest(
   query: Record<string, string>,
   showsPrices: boolean,
+  showsCardmarketConditions: boolean,
 ): PublicCardsRequest {
   return {
     search: (query.search ?? "")
@@ -123,7 +125,7 @@ export function parsePublicCardsRequest(
     sort: parseSort(query.sort, showsPrices),
     gameKey: query.game || null,
     filters: parseFilters(query.filters, showsPrices),
-    conditionScale: toConditionScale(query.conditionScale),
+    conditionScale: showsCardmarketConditions ? toConditionScale(query.conditionScale) : DEFAULT_CONDITION_SCALE,
     pageSize: Math.min(
       Math.max(
         Number.parseInt(query.limit ?? "", 10) ||
@@ -335,14 +337,14 @@ export async function loadPublicCardScanImage(
   side: ScanImageSide,
 ): Promise<Buffer | null> {
   if (!scope.showsScans) return null;
-  const result = await db.execute(sql`
+  const result = await publicReadQuery((tx) => tx.execute(sql`
     SELECT cc.captured_image_key, cc.captured_image_data_url,
       cc.captured_back_image_key, cc.captured_back_image_data_url
     FROM collection_cards cc
     ${PUBLIC_CARD_JOINS}
     WHERE cc.guid = ${scanId}::uuid AND ${publicCardsWhere(scope)}
     LIMIT 1
-  `);
+  `));
   const row = result.rows[0] as unknown as PublicCardImageRow | undefined;
   if (!row) return null;
   return loadScanImageSide(

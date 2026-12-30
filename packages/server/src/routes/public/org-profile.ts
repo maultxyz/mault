@@ -30,6 +30,7 @@ const orgProfileRateLimit = createMiddleware<AppEnv>(async (c, next) => {
 
 const orgProfileBrowseRoute = createPublicCardBrowseRoute({
   readsCache: orgProfileReadsCache,
+  isEdgeCacheable: () => true,
   resolveScope: async (c) => {
     const profile = await profileFor(c);
     return profile ? orgProfileScope(profile) : null;

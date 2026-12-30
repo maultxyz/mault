@@ -18,10 +18,10 @@ export function useBuildToc(): GuideTocEntry[] {
   const phases = useBuildPhases();
   const { checked: stepsChecked } = useBuildChecklist();
   const { checked: partsChecked } = usePartsChecklist();
-  const { boardType, mountType } = useBuildSetup();
+  const { boardType, mountType, usesAllInOneBoard } = useBuildSetup();
 
   return useMemo(() => {
-    const partRows = visibleBomGroups(boardType, mountType).flatMap(
+    const partRows = visibleBomGroups(boardType, mountType, usesAllInOneBoard).flatMap(
       (group) => group.rows,
     );
     const phaseEntries: GuideTocEntry[] = phases.map((phase) => ({
@@ -55,5 +55,5 @@ export function useBuildToc(): GuideTocEntry[] {
     return entries.map((entry) =>
       entry.depth === 0 ? { ...entry, number: ++number } : entry,
     );
-  }, [t, phases, stepsChecked, partsChecked, boardType, mountType]);
+  }, [t, phases, stepsChecked, partsChecked, boardType, mountType, usesAllInOneBoard]);
 }

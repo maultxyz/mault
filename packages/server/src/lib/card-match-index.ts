@@ -51,6 +51,7 @@ import type {
   LoadedCardMatchSegment,
 } from "./interfaces/card-match-index";
 import type { CollectionMatchScope } from "./interfaces/card-search";
+import { CardMatchIndexLoadingError } from "./card-match-unavailable";
 import { createKeyedCache } from "./keyed-cache";
 import { isPiHost } from "./pi-host";
 import { getState as getSyncState } from "./sync-job/state";
@@ -389,13 +390,6 @@ async function cardMatchSegment(
   if (isWarmup) await loading;
   else await waitForSegmentLoadUntilDeadline(entry, loading);
   return entry.segment!;
-}
-
-export class CardMatchIndexLoadingError extends Error {
-  constructor(gameKey: string, lang: string) {
-    super(`Card matching for ${gameKey}/${lang} is still loading.`);
-    this.name = "CardMatchIndexLoadingError";
-  }
 }
 
 async function waitForSegmentLoadUntilDeadline(

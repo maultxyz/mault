@@ -84,9 +84,29 @@ uint8_t ledEffectTargetLevel(int step, int channel, uint8_t level) {
   return (uint8_t)(((uint16_t)ledEffectStepChannels[step][channel] * scale) / 255);
 }
 
-void ledsWritePixel(int pixel) {
-  ledPixels.setPixelColor(pixel, ledFrame[pixel][0], ledFrame[pixel][1],
-                          ledFrame[pixel][2], ledFrame[pixel][3]);
+// An SK6812 RGBW LED draws roughly 15 mA per channel at full level, so 8 LEDs
+// with every channel at 255 pull about half an amp from 5 V, enough to brown
+// out a board sharing its supply with the servos. A frame whose channel
+// levels add up past LED_POWER_BUDGET (two channels at full on every LED) is
+// dimmed evenly to fit, keeping each color's ratios. ledFrame keeps the
+// undimmed levels, so fades still start from what was asked for.
+#define LED_POWER_BUDGET (2UL * 255 * LED_COUNT)
+
+void ledsPushFrame() {
+  unsigned long total = 0;
+  for (int pixel = 0; pixel < LED_COUNT; pixel++) {
+    for (int channel = 0; channel < LED_CHANNEL_COUNT; channel++) total += ledFrame[pixel][channel];
+  }
+  for (int pixel = 0; pixel < LED_COUNT; pixel++) {
+    uint8_t out[LED_CHANNEL_COUNT];
+    for (int channel = 0; channel < LED_CHANNEL_COUNT; channel++) {
+      unsigned long level = ledFrame[pixel][channel];
+      out[channel] = total > LED_POWER_BUDGET ? (uint8_t)(level * LED_POWER_BUDGET / total)
+                                              : (uint8_t)level;
+    }
+    ledPixels.setPixelColor(pixel, out[0], out[1], out[2], out[3]);
+  }
+  ledPixels.show();
 }
 
 void ledsShowEffectFrame(unsigned long elapsed) {
@@ -108,9 +128,8 @@ void ledsShowEffectFrame(unsigned long elapsed) {
         ledFrame[pixel][channel] = ledEffectTargetLevel(step, channel, level);
       }
     }
-    ledsWritePixel(pixel);
   }
-  ledPixels.show();
+  ledsPushFrame();
 }
 
 void ledsBeginEffectStep(unsigned long startedAt) {
@@ -127,9 +146,8 @@ void ledsShow() {
     for (int channel = 0; channel < LED_CHANNEL_COUNT; channel++) {
       ledFrame[pixel][channel] = ledBaseLevel(pixel, channel);
     }
-    ledsWritePixel(pixel);
   }
-  ledPixels.show();
+  ledsPushFrame();
 }
 
 void ledsTick() {

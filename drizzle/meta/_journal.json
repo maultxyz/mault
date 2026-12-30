@@ -2315,8 +2315,36 @@
     {
       "idx": 330,
       "version": "7",
-      "when": 1798585374899,
-      "tag": "0330_cardmarket_conditions",
+      "when": 1798586646005,
+      "tag": "0330_stats_review_reviewed",
+      "breakpoints": true
+    },
+    {
+      "idx": 331,
+      "version": "7",
+      "when": 1798594648210,
+      "tag": "0331_webhook_events_card_settle_delay",
+      "breakpoints": true
+    },
+    {
+      "idx": 332,
+      "version": "7",
+      "when": 1798640849226,
+      "tag": "0332_storage_slot_gaps",
+      "breakpoints": true
+    },
+    {
+      "idx": 333,
+      "version": "7",
+      "when": 1798656144011,
+      "tag": "0333_plain_jackal",
+      "breakpoints": true
+    },
+    {
+      "idx": 334,
+      "version": "7",
+      "when": 1798663537298,
+      "tag": "0334_cardmarket_conditions",
       "breakpoints": true
     }
   ]
