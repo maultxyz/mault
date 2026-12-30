@@ -2,6 +2,7 @@ import { Callout } from "@/components/callout";
 import { CardThumbnail } from "@/components/card-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
+import { useSortTestCollectionCopies } from "@/features/bins/api/use-sort-test-collection-copies";
 import { SortTestGroupCheckList } from "@/features/bins/components/sort-test-group-check-list";
 import type { SortTestResultProps } from "@/lib/interfaces/bins";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ export function SortTestResult({
   isFoil,
   foilType,
   scannedBinNumber,
+  isCardInCollection = false,
   unsavedRules,
 }: SortTestResultProps) {
   const { t } = useTranslation("bins");
@@ -28,6 +30,7 @@ export function SortTestResult({
   const { ruleFieldDefinitions } = saved;
   const selectedSet = unsavedRules ? unsavedRules.binSet : saved.selectedSet;
   const configs = unsavedRules?.configs ?? saved.configs;
+  const collectionCopyCounter = useSortTestCollectionCopies(configs);
   const [openBinNumbers, setOpenBinNumbers] = useState<number[] | null>(null);
 
   const explanation = useMemo(
@@ -37,8 +40,10 @@ export function SortTestResult({
         binSet: selectedSet,
         configs,
         fieldDefinitions: ruleFieldDefinitions,
+        collectionCopyCounter,
+        isCardInCollection,
       }),
-    [card, isFoil, foilType, selectedSet, configs, ruleFieldDefinitions],
+    [card, isFoil, foilType, selectedSet, configs, ruleFieldDefinitions, collectionCopyCounter, isCardInCollection],
   );
 
   const binLabel = (binNumber: number) =>

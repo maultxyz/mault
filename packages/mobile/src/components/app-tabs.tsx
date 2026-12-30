@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTopBar } from "@/components/app-top-bar";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useLayoutClass } from "@/hooks/use-layout-class";
 import { useTheme } from "@/hooks/use-theme";
 import { IOS_SYMBOLS } from "@/lib/constants/ios-symbols";
 import { ANDROID_TAB_SYMBOLS, SCAN_TAB_PATHNAME, TAB_ICONS } from "@/lib/constants/nav";
@@ -18,6 +19,7 @@ export function AppTabs() {
   const colorScheme = useColorScheme();
   const pathname = usePathname();
   const hasBusinessTools = useHasBusinessTools();
+  const { isRegularWidth } = useLayoutClass();
   const contentStyle = { backgroundColor: colors.background };
 
   return (
@@ -26,6 +28,7 @@ export function AppTabs() {
       {pathname === SCAN_TAB_PATHNAME ? null : <OfflineBanner />}
       <OfflineBannerHostContext.Provider value>
       <NativeTabs
+        sidebarAdaptable={Platform.OS === "ios" && isRegularWidth}
         backgroundColor={Platform.OS === "android" ? colors.background : undefined}
         unstable_nativeProps={{ colorScheme: colorScheme === "dark" ? "dark" : "light" }}
         tintColor={colors.primaryText}

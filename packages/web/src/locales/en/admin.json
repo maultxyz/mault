@@ -1293,6 +1293,10 @@
         "name": "Card Kingdom buylist sorting rules",
         "description": "Sort Magic cards by Card Kingdom buylist status and price. Turn on after a price sync."
       },
+      "priceSourceRuleFields": {
+        "name": "Price rule fields for every price source",
+        "description": "Sort cards by more prices from each source, like lows and averages."
+      },
       "collectorNumberRules": {
         "name": "Collector number rules for every game",
         "description": "Sort by collector number in every game that has them, not only Magic."
@@ -1732,6 +1736,18 @@
       "sorterHealthDetails": {
         "name": "Sorter health details",
         "description": "Shows failed servo moves, crash restarts and memory. Needs firmware 2.18.0."
+      },
+      "intakeScanPileChoice": {
+        "name": "Pile on intake start",
+        "description": "Asks phones what to do with pile cards when an intake starts."
+      },
+      "sessionRecapStory": {
+        "name": "Full-screen session recap",
+        "description": "Plays the session recap full screen on phones, with animated slides."
+      },
+      "tabletLayouts": {
+        "name": "Tablet layouts",
+        "description": "Uses wider layouts, split views and a sidebar on iPads and tablets."
       },
       "quickListing": {
         "name": "Quick listing",

@@ -26,6 +26,7 @@ const exportedGameSchema = z.object({
     .refine(
       (fields) => new Set(fields.map((f) => f.field)).size === fields.length,
     ),
+  deprecatedDefaultFields: z.array(z.string()).optional(),
 });
 
 export const gamesExportSchema = z.object({

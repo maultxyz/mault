@@ -7,11 +7,14 @@ import {
   scanPileCollectionsFor,
   scanPileFilingOutcomeOf,
   scanPileGroupKey,
+  scanPileGroupsForCollection,
   scanPileLanguageGroups,
   scanPileSaveRecord,
+  type Collection,
   type ScanPileCard,
   type ScanPileFilingOutcome,
   type ScanPileFilingResult,
+  type ScanPileFilingTarget,
 } from "@magic-vault/shared";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { useOrg } from "@/features/companies/api/use-organization";
@@ -86,14 +89,18 @@ export function useScanPileFiling(pile: ScanPileState): ScanPileFilingState {
     [choices, orgId],
   );
 
-  const fileCardInto = useCallback(
-    (card: ScanPileCard, collectionGuid: string): Promise<ScanPileFilingOutcome> =>
+  const fileCardWithStorage = useCallback(
+    (
+      card: ScanPileCard,
+      collectionGuid: string,
+      cardStorageLocationGuid: string | null,
+    ): Promise<ScanPileFilingOutcome> =>
       new Promise((resolve) => {
         saveCard(
           {
             orgId,
             collectionGuid,
-            storageLocationGuid: storageLocationGuid ?? undefined,
+            storageLocationGuid: cardStorageLocationGuid ?? undefined,
             record: scanPileSaveRecord(card),
             scannedWithSorter: false,
           },
@@ -102,27 +109,44 @@ export function useScanPileFiling(pile: ScanPileState): ScanPileFilingState {
           .then((result) => resolve(scanPileFilingOutcomeOf(result)))
           .catch(() => resolve({ kind: "stopped", reason: "failed" }));
       }),
-    [orgId, saveCard, storageLocationGuid],
+    [orgId, saveCard],
   );
 
-  const file = useCallback(async (): Promise<ScanPileFilingResult> => {
-    const total = readyCardCount;
-    let filed = 0;
-    setProgress({ filed, total });
-    try {
-      return await fileScanPileGroups({
-        groups,
-        fileCard: fileCardInto,
-        onCardFiled: (card) => {
-          pile.remove([card.scanId]);
-          filed += 1;
-          setProgress({ filed, total });
-        },
-      });
-    } finally {
-      setProgress(null);
-    }
-  }, [fileCardInto, groups, pile, readyCardCount]);
+  const fileGroups = useCallback(
+    async (
+      targets: readonly ScanPileFilingTarget[],
+      fileCard: (card: ScanPileCard, collectionGuid: string) => Promise<ScanPileFilingOutcome>,
+    ): Promise<ScanPileFilingResult> => {
+      const total = readyScanPileCardCount(targets);
+      let filed = 0;
+      setProgress({ filed, total });
+      try {
+        return await fileScanPileGroups({
+          groups: targets,
+          fileCard,
+          onCardFiled: (card) => {
+            pile.remove([card.scanId]);
+            filed += 1;
+            setProgress({ filed, total });
+          },
+        });
+      } finally {
+        setProgress(null);
+      }
+    },
+    [pile],
+  );
+  const file = useCallback(
+    () => fileGroups(groups, (card, collectionGuid) => fileCardWithStorage(card, collectionGuid, storageLocationGuid)),
+    [fileCardWithStorage, fileGroups, groups, storageLocationGuid],
+  );
+  const fileIntoCollection = useCallback(
+    (collection: Collection) =>
+      fileGroups(scanPileGroupsForCollection(pile.cards, collection), (card, collectionGuid) =>
+        fileCardWithStorage(card, collectionGuid, null),
+      ),
+    [fileCardWithStorage, fileGroups, pile.cards],
+  );
 
   return {
     groups,
@@ -135,5 +159,6 @@ export function useScanPileFiling(pile: ScanPileState): ScanPileFilingState {
     canFile: readyCardCount > 0 && progress == null,
     progress,
     file,
+    fileIntoCollection,
   };
 }

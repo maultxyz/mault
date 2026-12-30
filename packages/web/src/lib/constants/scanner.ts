@@ -203,7 +203,11 @@ export const ONNX_RUNTIME_FAILURE_TOAST_ID = "onnx-runtime-failure";
 export const SCAN_IMAGE_URL_STALE_MS = 50 * 60 * 1000;
 
 export const AUTO_CONNECT_PLUG_DELAY_MS = 1000;
+export const AUTO_CONNECT_PAGE_LOAD_DELAY_MS = 2500;
 export const AUTO_CONNECT_SETTLE_MS = 750;
+export const AUTO_CONNECT_MAX_ATTEMPTS_PER_PORT = 3;
+export const AUTO_CONNECT_ATTEMPT_WINDOW_MS = 60_000;
+export const AUTO_CONNECT_TOAST_ID = "sorter-auto-connect";
 
 export const SCAN_RATE_BUCKET_MS = 60_000;
 export const SCAN_RATE_BUCKET_COUNT = 12;
@@ -360,6 +364,7 @@ export const SCAN_PAGE_CARD_EDGES: ReadonlyArray<readonly [ContourCornerName, Co
 ];
 export const SCANNER_HELPER_DPI = 300;
 export const SCAN_PAGE_CARD_CROP_MARGIN_MM = 2;
+export const SCAN_PAGE_CARD_MAX_LONG_SIDE_MM = 110;
 export const SCAN_PAGE_BACKGROUND_SAMPLE_PX = 256;
 export const MM_PER_INCH = 25.4;
 export const SCAN_IMAGE_IMPORT_MATCHES_NEEDED = 1;

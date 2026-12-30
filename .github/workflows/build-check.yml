@@ -5,8 +5,34 @@ name: Build Check
 # and desktop imports server code. Changes to the workspace setup (lockfile,
 # root package.json, turbo, tsconfig, patches or this workflow) run everything,
 # and so does a manual run. Skipped jobs and steps count as passing.
+#
+# A pull request that touches none of the paths below (mobile, firmware, docs,
+# rules files) starts no run at all. Keep this list in step with the case
+# statement in the changes job: a path that job reacts to but this list leaves
+# out is never checked.
 on:
-  pull_request: {}
+  pull_request:
+    paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - "tsconfig*.json"
+      - ".npmrc"
+      - "patches/**"
+      - ".github/workflows/build-check.yml"
+      - "packages/shared/**"
+      - "scripts/pi/**"
+      - "packages/server/**"
+      - "drizzle/**"
+      - "packages/web/**"
+      - "packages/shortener/**"
+      - "packages/cli/**"
+      - "packages/chrome-extension/**"
+      - "packages/tutorials/**"
+      - "packages/desktop/**"
+      - "packages/api-docs/**"
+      - "packages/bot/**"
   workflow_dispatch: {}
 
 permissions:
@@ -16,14 +42,16 @@ concurrency:
   group: build-check-${{ github.ref }}
   cancel-in-progress: true
 
+# Server, web and the smaller packages check in parallel jobs, so a pull
+# request touching shared waits for the slowest of them, not their sum.
 jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
       pi: ${{ steps.filter.outputs.pi }}
-      node: ${{ steps.filter.outputs.node }}
       server: ${{ steps.filter.outputs.server }}
       web: ${{ steps.filter.outputs.web }}
+      others: ${{ steps.filter.outputs.others }}
       shortener: ${{ steps.filter.outputs.shortener }}
       cli: ${{ steps.filter.outputs.cli }}
       chrome_extension: ${{ steps.filter.outputs.chrome_extension }}
@@ -36,6 +64,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - name: Find what changed
         id: filter
@@ -44,6 +73,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           AREAS="pi server web shortener cli chrome_extension tutorials desktop api_docs bot"
+          OTHER_AREAS="shortener cli chrome_extension tutorials desktop api_docs bot"
           declare -A RUN
           for area in $AREAS; do RUN[$area]=false; done
 
@@ -57,12 +87,14 @@ jobs:
             while IFS= read -r file; do
               [ -z "$file" ] && continue
               case "$file" in
-                package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig*.json|.npmrc|.nvmrc|patches/*|.github/workflows/build-check.yml)
+                package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig*.json|.npmrc|patches/*|.github/workflows/build-check.yml)
                   for area in $AREAS; do RUN[$area]=true; done ;;
                 packages/shared/*)
                   for area in server web shortener cli chrome_extension tutorials desktop api_docs; do RUN[$area]=true; done ;;
                 scripts/pi/*) RUN[pi]=true ;;
                 packages/server/*|drizzle/*) RUN[server]=true; RUN[desktop]=true ;;
+                packages/web/src/features/admin/lib/sync-image-url*|packages/web/src/features/scanner/lib/model-fetch*)
+                  RUN[web]=true; RUN[server]=true ;;
                 packages/web/src/locales/en/admin.json) RUN[web]=true; RUN[cli]=true ;;
                 packages/web/*) RUN[web]=true ;;
                 packages/shortener/*) RUN[shortener]=true ;;
@@ -76,13 +108,13 @@ jobs:
             done <<< "$CHANGED"
           fi
 
-          NODE=false
+          OTHERS=false
+          for area in $OTHER_AREAS; do
+            if [ "${RUN[$area]}" = true ]; then OTHERS=true; fi
+          done
           {
-            for area in $AREAS; do
-              echo "$area=${RUN[$area]}"
-              if [ "$area" != pi ] && [ "${RUN[$area]}" = true ]; then NODE=true; fi
-            done
-            echo "node=$NODE"
+            for area in $AREAS; do echo "$area=${RUN[$area]}"; done
+            echo "others=$OTHERS"
           } >> "$GITHUB_OUTPUT"
 
           {
@@ -94,6 +126,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.pi == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -114,10 +147,11 @@ jobs:
       - name: Test Pi installation, updater and camera without hardware
         run: python3 -m unittest discover -s scripts/pi/tests -p 'test_*.py'
 
-  build:
+  server:
     needs: changes
-    if: needs.changes.outputs.node == 'true'
+    if: needs.changes.outputs.server == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -135,24 +169,61 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build (server)
-        if: needs.changes.outputs.server == 'true'
         run: pnpm --filter @magic-vault/server build
 
       - name: Test (server)
-        if: needs.changes.outputs.server == 'true'
         run: pnpm --filter @magic-vault/server test
 
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Build (web)
-        if: needs.changes.outputs.web == 'true'
         run: pnpm --filter @magic-vault/web build
 
       - name: Lint (web, includes accessibility)
-        if: needs.changes.outputs.web == 'true'
         run: pnpm --filter @magic-vault/web lint
 
       - name: Test (web)
-        if: needs.changes.outputs.web == 'true'
         run: pnpm --filter @magic-vault/web test
+
+  packages:
+    needs: changes
+    if: needs.changes.outputs.others == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Build (shortener)
         if: needs.changes.outputs.shortener == 'true'

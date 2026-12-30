@@ -240,6 +240,7 @@ export const games = pgTable(
     foilTypes: jsonb("foil_types").notNull().default([]),
     apiDocsUrl: text("api_docs_url"),
     cardThickness: doublePrecision("card_thickness"),
+    deprecatedDefaultFields: jsonb("deprecated_default_fields").notNull().default([]),
     cardBackEmbedding: vector("card_back_embedding"),
     cardBackRotatedEmbedding: vector("card_back_rotated_embedding"),
     cardBackEmbeddingVersion: smallint("card_back_embedding_version"),

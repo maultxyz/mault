@@ -873,6 +873,54 @@ export interface SessionStorySlideProps {
   collectionName: string;
 }
 
+export interface SessionRecapPayload {
+  slides: WrappedSlide[];
+  recap: ScanSessionRecap;
+  collectionName: string;
+}
+
+export interface SessionRecapStoryProps extends SessionRecapPayload {
+  onClose: () => void;
+}
+
+export interface SessionRecapSlideProps {
+  slide: WrappedStorySlide;
+  collectionName: string;
+}
+
+export interface SessionRecapMeshProps {
+  slideType: WrappedStorySlide["type"];
+}
+
+export interface SessionRecapProgressProps {
+  slideKeys: string[];
+  index: number;
+  progress: SharedValue<number>;
+}
+
+export interface SessionRecapProgressSegmentProps extends Pick<SessionRecapProgressProps, "index" | "progress"> {
+  position: number;
+}
+
+export interface SessionRecapHero {
+  text: string;
+  finalText?: string;
+  isNumber: boolean;
+  caption?: string;
+  detail?: string;
+  price?: string;
+}
+
+export interface SessionRecapBarProps {
+  fraction: number;
+  color: string;
+}
+
+export interface SessionRecapOutroProps {
+  recap: ScanSessionRecap;
+  onDone: () => void;
+}
+
 export interface SessionStorySlideText {
   eyebrow?: string;
   title?: string;
@@ -987,6 +1035,7 @@ export interface ScanPileFilingState {
   canFile: boolean;
   progress: ScanPileFilingProgress | null;
   file: () => Promise<ScanPileFilingResult>;
+  fileIntoCollection: (collection: Collection) => Promise<ScanPileFilingResult>;
 }
 
 export interface ScanDestinationState {

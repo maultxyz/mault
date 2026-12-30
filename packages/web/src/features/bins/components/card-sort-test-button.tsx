@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { SortTestResult } from "@/features/bins/components/sort-test-result";
+import { useCollections } from "@/features/collections/api/use-collections";
 import type { CardSortTestButtonProps } from "@/lib/interfaces/bins";
 import { IconTestPipe } from "@tabler/icons-react";
 import { useState } from "react";
@@ -12,9 +13,11 @@ export function CardSortTestButton({
   isFoil,
   foilType,
   scannedBinNumber,
+  collectionGuid,
 }: CardSortTestButtonProps) {
   const { t } = useTranslation("bins");
   const { selectedSet } = useBinConfigs();
+  const { activeCollection } = useCollections();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -43,6 +46,7 @@ export function CardSortTestButton({
             isFoil={isFoil}
             foilType={foilType}
             scannedBinNumber={scannedBinNumber}
+            isCardInCollection={!!collectionGuid && collectionGuid === activeCollection?.guid}
           />
         </div>
       </DynamicDialog>

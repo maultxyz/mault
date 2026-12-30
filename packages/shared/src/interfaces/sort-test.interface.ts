@@ -1,3 +1,4 @@
+import type { CollectionCopyCounter } from "../collection-copy-counts";
 import type { ScanRoutingCard } from "./scan-routing.interface";
 import type {
   BinCondition,
@@ -12,6 +13,8 @@ export interface SortTestInput {
   binSet: BinSet | null | undefined;
   configs: BinConfig[];
   fieldDefinitions: FieldMeta[];
+  collectionCopyCounter?: CollectionCopyCounter | null;
+  isCardInCollection?: boolean;
 }
 
 export type SortTestReason =

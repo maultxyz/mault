@@ -49,6 +49,7 @@ import {
   listCustomShortLinks,
   shortLinksEnabled,
 } from "./shortener-client";
+import { deleteShortLinksAfterCommit, registerShortLinksAfterCommit } from "./short-link-changes";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
 import { createTtlCache } from "./ttl-cache";
 

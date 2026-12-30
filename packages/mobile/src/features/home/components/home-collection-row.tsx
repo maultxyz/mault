@@ -28,6 +28,7 @@ export function HomeCollectionRow({
   isScanTarget,
   isLive = false,
   checked,
+  isSelected,
   onPress,
   onPressIn,
   onLongPress,
@@ -44,7 +45,7 @@ export function HomeCollectionRow({
     >
         <Pressable
           accessibilityRole={checked === undefined ? "button" : "checkbox"}
-          accessibilityState={checked === undefined ? undefined : { checked }}
+          accessibilityState={checked === undefined ? (isSelected === undefined ? undefined : { selected: isSelected }) : { checked }}
           accessibilityLabel={[
             name,
             isPrivate ? t("collections.private") : null,

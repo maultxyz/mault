@@ -212,6 +212,7 @@ vi.mock("@/features/led-rules/api/use-led-rule-player", () => ({
 }));
 vi.mock("@/lib/app-stream", () => ({
   useCollectionLocks: () => ({ locks: {}, currentUserId: "user" }),
+  useAppStreamSource: () => null,
 }));
 
 beforeEach(() => {

@@ -28,6 +28,7 @@ export class SerialTransport implements ByteTransport {
   readonly kind: SerialTransportType = "serial";
   readonly port: SerialPort;
   private reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+  private readLoopFinished: Promise<void> = Promise.resolve();
   private dataCb: ((chunk: Uint8Array) => void) | null = null;
   private disconnectCb: (() => void) | null = null;
   private errorCb: ((error: unknown) => void) | null = null;
@@ -70,7 +71,7 @@ export class SerialTransport implements ByteTransport {
   start() {
     const reader = this.port.readable!.getReader();
     this.reader = reader;
-    (async () => {
+    this.readLoopFinished = (async () => {
       try {
         while (true) {
           const { value, done } = await reader.read();
@@ -83,6 +84,7 @@ export class SerialTransport implements ByteTransport {
           this.errorCb?.(e);
         }
       } finally {
+        reader.releaseLock();
         this.disconnectCb?.();
       }
     })();
@@ -114,9 +116,12 @@ export class SerialTransport implements ByteTransport {
     try {
       await this.reader?.cancel();
     } catch {}
+    await this.readLoopFinished;
     try {
       await this.port.close();
-    } catch {}
+    } catch (error) {
+      console.warn("[Serial] Port did not close:", error);
+    }
   }
 }
 

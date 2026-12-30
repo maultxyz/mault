@@ -54,6 +54,11 @@
       "The IR sensor wires and Wago connectors"
     ]
   },
+  "mobileAppAnnouncement": {
+    "title": "The Mault app is on the App Store",
+    "description": "Scan cards with your iPhone camera. Android is coming soon.",
+    "link": "Get the app"
+  },
   "customPcbGoalMet": {
     "title": "The custom sorter PCB is happening",
     "description": "Thanks to everyone who pre-ordered. We met the {{goal}} goal and will order the boards soon."

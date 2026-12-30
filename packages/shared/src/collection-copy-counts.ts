@@ -5,6 +5,7 @@ import {
   REPACK_UNIQUE_BY_PRINTING,
 } from "./constants/sort-bins.constant";
 import type { SourceCard } from "./interfaces/card.interface";
+import type { CollectionsChangedEvent } from "./interfaces/collections.interface";
 import type {
   CollectionCopyCounts,
   CollectionCopyCountsResponse,
@@ -23,6 +24,19 @@ function addTo(counts: Map<string, number>, key: string | null, delta: number) {
   const next = (counts.get(key) ?? 0) + delta;
   if (next > 0) counts.set(key, next);
   else counts.delete(key);
+}
+
+export function changesCollectionCopyCounts(
+  event: CollectionsChangedEvent | null | undefined,
+  collectionGuid: string,
+): boolean {
+  if (!event || event.onlyScanSaves) return false;
+  const changedGuids = [...(event.guids ?? []), ...(event.guid ? [event.guid] : [])];
+  return (
+    changedGuids.length === 0 ||
+    changedGuids.includes(collectionGuid) ||
+    changedGuids.includes("*")
+  );
 }
 
 export class CollectionCopyCounter {
@@ -62,6 +76,19 @@ export class CollectionCopyCounter {
     this.untrack([scanId]);
     this.trackedCards.set(scanId, card);
     this.change(card, 1);
+  }
+
+  withFreshCounts(
+    saved: CollectionCopyCountsResponse,
+    isStillSaving: (scanId: string) => boolean,
+  ): CollectionCopyCounter {
+    const fresh = new CollectionCopyCounter(saved);
+    for (const [scanId, card] of this.trackedCards) {
+      if (!isStillSaving(scanId)) continue;
+      fresh.trackedCards.set(scanId, card);
+      fresh.change(card, 1);
+    }
+    return fresh;
   }
 
   untrack(scanIds: Iterable<string>): [string, SourceCard][] {

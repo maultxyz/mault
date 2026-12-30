@@ -73,6 +73,7 @@ export interface GameEditorFormValues {
   cardThicknessText: string;
   isActive: boolean;
   fieldDefinitions: GameFieldDefinitionDraft[];
+  deprecatedDefaultFields: string[];
 }
 
 export interface GamesEditorProps {
@@ -133,4 +134,8 @@ export interface GameCardBackUpload {
   uri: string;
   fileName: string;
   mimeType: string;
+}
+
+export interface GamesDefaultFieldsSectionProps {
+  foilTypes: string[];
 }

@@ -27,11 +27,12 @@ export const gameEditorFormSchema = z.object({
     .refine((text) => text === "" || (Number.isFinite(Number(text)) && Number(text) > 0), GAME_EDITOR_VALIDATION_KEYS.thicknessPositive),
   isActive: z.boolean(),
   fieldDefinitions: z.array(gameFieldDefinitionSchema).min(1, GAME_EDITOR_VALIDATION_KEYS.minFields),
+  deprecatedDefaultFields: z.array(z.string()),
 }) satisfies z.ZodType<GameEditorFormValues>;
 
 export function toGameEditorFormValues(game: Game | null): GameEditorFormValues {
   if (!game) {
-    return { key: "", name: "", apiDocsUrl: "", cardThicknessText: "", isActive: true, fieldDefinitions: [] };
+    return { key: "", name: "", apiDocsUrl: "", cardThicknessText: "", isActive: true, fieldDefinitions: [], deprecatedDefaultFields: [] };
   }
   return {
     key: game.key,
@@ -49,6 +50,7 @@ export function toGameEditorFormValues(game: Game | null): GameEditorFormValues 
       isDeprecated: definition.isDeprecated ?? false,
       originalField: definition.field,
     })),
+    deprecatedDefaultFields: game.deprecatedDefaultFields ?? [],
   };
 }
 
@@ -93,5 +95,6 @@ export function toGameInput(values: GameEditorFormValues): GameInput {
     cardThickness: cardThickness ? Number(cardThickness) : null,
     isActive: values.isActive,
     fieldDefinitions: toFieldDefinitions(values.fieldDefinitions),
+    deprecatedDefaultFields: values.deprecatedDefaultFields,
   };
 }

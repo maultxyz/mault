@@ -192,8 +192,23 @@ export interface ProgressBarProps {
   accessibilityValue?: AccessibilityValue;
 }
 
+export interface LayoutClass {
+  width: number;
+  height: number;
+  isRegularWidth: boolean;
+  showsSplitView: boolean;
+  isLandscape: boolean;
+}
+
+export interface SplitViewProps {
+  list: ReactNode;
+  detail: ReactNode;
+  listWidth?: number;
+}
+
 export interface ScreenProps {
   children: ReactNode;
+  fullWidth?: boolean;
   scroll?: boolean;
   padded?: boolean;
   onRefresh?: () => unknown;
@@ -341,6 +356,7 @@ export interface TabStripProps<T extends string> {
 
 export interface HomeCollectionRowProps {
   name: string;
+  isSelected?: boolean;
   isPrivate?: boolean;
   subtitle: string;
   value?: string | null;

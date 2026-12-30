@@ -1,5 +1,6 @@
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { DOWNLOAD_PATH } from "@/lib/constants/download";
+import { MOBILE_APP_PATH } from "@/lib/constants/mobile-app";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { SELF_HOST_PATH } from "@/lib/constants/self-host";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
@@ -142,6 +143,7 @@ export const PUBLIC_NAV_ENTRIES: PublicNavEntry[] = [
     kind: "group",
     key: "software",
     links: [
+      { key: "mobileApp", to: MOBILE_APP_PATH, isHostedOnly: true },
       { key: "download", to: DOWNLOAD_PATH, isHostedOnly: true },
       { key: "selfHost", to: SELF_HOST_PATH },
       { key: "discordBot", to: "/discord-bot" },

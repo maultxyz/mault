@@ -1,3 +1,4 @@
+import type { Icon } from "@tabler/icons-react";
 import type { ComponentType, ReactNode } from "react";
 
 export interface DemoCard {
@@ -80,4 +81,10 @@ export interface LandingStatRowItem {
 
 export interface LandingStatRowProps {
   stats: readonly LandingStatRowItem[];
+}
+
+export interface LandingAnnouncementProps {
+  icon: Icon;
+  title: string;
+  children: ReactNode;
 }

@@ -1,5 +1,6 @@
 import {
   PLATFORM_STAFF_ROLES,
+  storableDeprecatedDefaultFields,
   withStoredMissingCountsAsZero,
   withStoredRuleFieldDeprecation,
 } from "@magic-vault/shared";
@@ -29,6 +30,7 @@ export const editGameRoute = new Hono<AppEnv>().put(
       apiDocsUrl,
       cardThickness,
       isActive,
+      deprecatedDefaultFields,
     } = await c.req.json<Partial<GameInput>>();
 
     try {
@@ -83,6 +85,11 @@ export const editGameRoute = new Hono<AppEnv>().put(
         updates.apiDocsUrl = apiDocsUrl?.trim() || null;
       if (cardThickness !== undefined) updates.cardThickness = cardThickness;
       if (isActive !== undefined) updates.isActive = isActive;
+      if (
+        deprecatedDefaultFields !== undefined &&
+        isFeatureEnabled("deprecatedRuleFields", { orgId: null, isStaff: true })
+      )
+        updates.deprecatedDefaultFields = storableDeprecatedDefaultFields(deprecatedDefaultFields);
 
       const row = await db.transaction(async (tx) => {
         const [updated] = await tx

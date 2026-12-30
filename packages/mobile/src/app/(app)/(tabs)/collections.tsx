@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { TabStrip } from "@/components/ui/tab-strip";
 import { CollectionsLibraryView } from "@/features/collections/components/collections-library-view";
+import { LibrarySplitView } from "@/features/collections/components/library-split-view";
 import { useLookingForPageEnabled } from "@/features/looking-for/api/use-looking-for-page-enabled";
 import { LookingForLibraryView } from "@/features/looking-for/components/looking-for-library-view";
 import { useSetCompletionEnabled } from "@/features/set-completion/api/set-completion";
@@ -10,6 +11,7 @@ import { SetCompletionLibraryView } from "@/features/set-completion/components/s
 import { StorageLibraryView } from "@/features/storage/components/storage-library-view";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { TradesLibraryView } from "@/features/trade-offers/components/trades-library-view";
+import { useLayoutClass } from "@/hooks/use-layout-class";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { LIBRARY_VIEWS } from "@/lib/constants/library";
 import type { LibraryView } from "@/lib/interfaces/library";
@@ -17,6 +19,7 @@ import type { LibraryView } from "@/lib/interfaces/library";
 export default function LibraryScreen() {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
+  const { showsSplitView } = useLayoutClass();
   const { data: pendingTradeOffers = [] } = useQuery(pendingTradeOffersQueryOptions(orgId));
   const { view: viewParam } = useLocalSearchParams<{ view?: string }>();
   const isLookingForPageEnabled = useLookingForPageEnabled();
@@ -40,6 +43,9 @@ export default function LibraryScreen() {
     />
   );
   const title = t("tabs.library");
+  if (showsSplitView && (view === "collections" || view === "storage")) {
+    return <LibrarySplitView view={view} title={title} viewSwitcher={viewSwitcher} />;
+  }
   if (view === "sets") return <SetCompletionLibraryView title={title} viewSwitcher={viewSwitcher} />;
   if (view === "storage") return <StorageLibraryView title={title} viewSwitcher={viewSwitcher} />;
   if (view === "trades") return <TradesLibraryView title={title} viewSwitcher={viewSwitcher} />;

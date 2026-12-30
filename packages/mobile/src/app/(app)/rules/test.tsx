@@ -95,6 +95,7 @@ export default function SortTestScreen() {
               bins={bins}
               binSet={activeSet}
               fieldDefinitions={binFieldDefinitions}
+              collectionGuid={collection.guid}
             />
           ) : (
             <>

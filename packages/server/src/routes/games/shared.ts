@@ -2,6 +2,7 @@ import type { FieldMeta, FieldRenames, Game } from "@magic-vault/shared";
 import { db } from "../../db";
 import { games } from "../../db/schema";
 import type { GameApiRow } from "../../lib/interfaces/card-backs";
+import { deprecatedDefaultFieldsOf } from "../../lib/game-default-fields";
 
 export function toGame(row: GameApiRow): Game {
   return {
@@ -13,6 +14,7 @@ export function toGame(row: GameApiRow): Game {
     foilTypes: (row.foilTypes as string[] | null) ?? [],
     apiDocsUrl: row.apiDocsUrl,
     cardThickness: row.cardThickness,
+    ...deprecatedDefaultFieldsOf(row.deprecatedDefaultFields),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };

@@ -176,11 +176,22 @@ test("a pick completed again brings back only the cards of its last completion",
   assert.equal(await cardByGuid(opt.guid!), undefined);
 });
 
-test("a taken slot or deleted location gives the card back without a location", async () => {
+test("a taken slot gives the card back after the last slot of its location", async () => {
   const card = await addCard("Bolt", { locationId: 1, locationPosition: 3, binNumber: 2 });
   const order = await addOrder({ status: "fulfilled", lines: [lineOf("Bolt", [card.guid!])] });
   await sell(order.id, [card.guid!]);
   await addCard("Newcomer", { locationId: 1, locationPosition: 3 });
+  await reopenOrder(tx, audit(), order);
+  const back = await cardByGuid(card.guid!);
+  assert.equal(back.locationId, 1);
+  assert.equal(back.locationPosition, 4);
+});
+
+test("a deleted location gives the card back without a location", async () => {
+  const card = await addCard("Bolt", { locationId: 1, locationPosition: 3, binNumber: 2 });
+  const order = await addOrder({ status: "fulfilled", lines: [lineOf("Bolt", [card.guid!])] });
+  await sell(order.id, [card.guid!]);
+  await tx.update(schema.storageLocations).set({ isDeleted: true }).where(eq(schema.storageLocations.id, 1));
   await reopenOrder(tx, audit(), order);
   const back = await cardByGuid(card.guid!);
   assert.equal(back.locationId, null);

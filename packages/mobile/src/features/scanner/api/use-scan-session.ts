@@ -50,6 +50,7 @@ import {
   isOrderSortMode,
   tracksScanBinContents,
   CollectionCopyCounter,
+  changesCollectionCopyCounts,
   usesCollectionCopyRules,
   classifyFeedReply,
   classifyRouteReply,
@@ -138,6 +139,7 @@ import { detectCornersWithPixels, warmScanModels } from "@/features/scanner/lib/
 import { reportSerialEvent } from "@/features/sorter/api/serial-events";
 import { useSorter, useSorterMessage } from "@/features/sorter/api/use-sorter";
 import { useDeployNotice } from "@/features/stream/api/use-app-stream";
+import { onCollectionsChanged } from "@/features/stream/lib/collections-changed-listeners";
 import { useSoundRulePlayer } from "@/features/sounds/api/use-sound-rule-player";
 import { playScanDoneDing } from "@/features/sounds/lib/sound-playback";
 import { useLedRulePlayer } from "@/features/led-rules/api/use-led-rule-player";
@@ -357,6 +359,7 @@ export function useScanSession({
   const [orderSortBinContents, setOrderSortBinContents] = useState<BinContentCard[]>([]);
   const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
   const collectionCopiesLoadedRef = useRef(false);
+  const savedCopyScanIdsRef = useRef(new Set<string>());
   const locallyUpdatedConfigsRef = useRef<BinConfig[] | null>(null);
 
   const latest = {
@@ -646,9 +649,21 @@ export function useScanSession({
   useEffect(() => {
     collectionCopiesRef.current = null;
     collectionCopiesLoadedRef.current = !needsCollectionCopies;
+    savedCopyScanIdsRef.current = new Set();
     if (!collectionGuid || !needsCollectionCopies) return;
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    const isStillSaving = (scanId: string) => !savedCopyScanIdsRef.current.has(scanId);
+    const reloadAfterCollectionChange = onCollectionsChanged((changed) => {
+      if (!changesCollectionCopyCounts(changed, collectionGuid)) return;
+      void fetchCollectionCopyCounts(collectionGuid)
+        .then((counts) => {
+          if (cancelled || !collectionCopiesRef.current) return;
+          collectionCopiesRef.current = collectionCopiesRef.current.withFreshCounts(counts, isStillSaving);
+          savedCopyScanIdsRef.current = new Set();
+        })
+        .catch((error: unknown) => console.warn("Reloading collection copy counts failed", error));
+    });
     void fetchCollectionCopyCounts(collectionGuid)
       .then((counts) => {
         if (cancelled) return;
@@ -665,6 +680,7 @@ export function useScanSession({
       });
     return () => {
       cancelled = true;
+      reloadAfterCollectionChange();
       if (retryTimer) clearTimeout(retryTimer);
     };
   }, [collectionGuid, needsCollectionCopies, binDataReloadAttempt]);
@@ -1119,6 +1135,7 @@ export function useScanSession({
         void saving
           .then((result) => {
             isSaved = result.success;
+            if (result.success && keepsCard) savedCopyScanIdsRef.current.add(record.scanId);
             if (keepsCard)
               updateFeedEntry(record.scanId, {
                 saveState: result.success ? "saved" : "failed",
@@ -1436,6 +1453,7 @@ export function useScanSession({
                 },
               )
               .then((result) => {
+                if (result.success) savedCopyScanIdsRef.current.add(scanId);
                 updateFeedEntry(scanId, {
                   saveState: result.success ? "saved" : "failed",
                 });

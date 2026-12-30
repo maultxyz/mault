@@ -120,7 +120,7 @@ export async function scanPageCardImageDataUrl(
   dpi: number = SCANNER_HELPER_DPI,
 ): Promise<ScanPageOtherSideImage> {
   try {
-    const region = await drawScanPageCardRegion(page, otherSideCard);
+    const region = await drawScanPageCardRegion(page, otherSideCard, false, dpi);
     releaseCanvases([region.canvas]);
     return {
       imageUrl: region.cardContourOnPage

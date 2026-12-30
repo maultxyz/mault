@@ -949,6 +949,7 @@
     },
     "autoConnect": {
       "label": "Reconnecter {{name}} automatiquement",
+      "connecting": "Reconnexion de la trieuse",
       "saveFailed": "Impossible d'enregistrer le réglage de reconnexion"
     },
     "connectLast": "Connecter {{name}}",

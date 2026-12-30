@@ -3,7 +3,7 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { WRAPPED_BLOB_POSITIONS } from "@/lib/constants/cards";
 import { formatElapsed } from "@/lib/format";
 import type { WrappedSlideContentProps } from "@/lib/interfaces/cards";
-import { wrappedPace, type WrappedStorySlide } from "@magic-vault/shared";
+import { wrappedPace, wrappedSlideCountTarget } from "@magic-vault/shared";
 import {
   IconClock,
   IconCoin,
@@ -124,21 +124,6 @@ function SlideBody({ children }: { children: ReactNode }) {
   );
 }
 
-function countUpTarget(slide: WrappedStorySlide): number {
-  switch (slide.type) {
-    case "total":
-      return slide.count;
-    case "unique":
-      return slide.uniqueCount;
-    case "value":
-      return slide.totalValue;
-    case "speed":
-      return slide.cardsPerHour ?? 0;
-    default:
-      return 0;
-  }
-}
-
 export function WrappedSlideContent({
   slide,
   active,
@@ -147,7 +132,7 @@ export function WrappedSlideContent({
   const { t } = useTranslation("cards");
   const { format } = usePriceSource();
   const iconClass = "size-7 text-white";
-  const countUpValue = useCountUp(countUpTarget(slide), active);
+  const countUpValue = useCountUp(wrappedSlideCountTarget(slide), active);
 
   switch (slide.type) {
     case "intro":

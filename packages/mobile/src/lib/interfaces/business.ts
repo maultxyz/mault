@@ -153,6 +153,32 @@ export interface BusinessHubProps {
   onBack?: () => void;
 }
 
+export type BusinessSplitRecordKind = "intake" | "pick";
+
+export interface BusinessSplitState {
+  view: BusinessView;
+  selectedGuid: string | null;
+  firstRecordGuid: string | null | undefined;
+}
+
+export interface BusinessSplitSelection {
+  selectedGuid: string | null;
+  onSelect: (guid: string) => void;
+  onFirstRecordChange: (guid: string | null | undefined) => void;
+}
+
+export interface BusinessRecordDetailProps {
+  guid: string;
+  onBack?: () => void;
+  onClosed: () => void;
+}
+
+export interface BusinessSplitDetailProps {
+  kind: BusinessSplitRecordKind;
+  guid: string | null | undefined;
+  onClosed: () => void;
+}
+
 export interface PickWalk {
   openOrders: FulfilmentOrderDetail[];
   closedOrderCount: number;
@@ -254,6 +280,10 @@ export interface MarketplaceListingTilesProps {
 
 export interface BusinessListViewProps {
   canAct: boolean;
+}
+
+export interface IntakeLotsViewProps extends BusinessListViewProps {
+  splitSelection?: BusinessSplitSelection;
 }
 
 export interface ReservationsViewProps extends BusinessListViewProps {
@@ -389,6 +419,7 @@ export interface PickSelectionBarProps {
 
 export interface OrdersViewProps extends BusinessListViewProps {
   selection?: PickSelection;
+  splitSelection?: BusinessSplitSelection;
   initialFilter?: FulfilmentOrderListFilter | null;
 }
 
@@ -451,6 +482,7 @@ export interface IntakeLotRowProps {
   lot: IntakeLot;
   onPress: () => void;
   onPressIn: () => void;
+  isActive?: boolean;
 }
 
 export type IntakeLotCardAmountMode = "editOffer" | "showOffer" | "showCost" | "none";
@@ -518,6 +550,7 @@ export interface OrderRowProps {
   onCancel?: () => void;
   onStartSelecting?: () => void;
   isSelected?: boolean;
+  isActive?: boolean;
 }
 
 export interface OrderLineRowProps {

@@ -5,6 +5,7 @@ import {
   CARD_LANGUAGE_RULES_FLAG,
   COLLECTOR_NUMBER_RULES_FLAG,
   DEPRECATED_RULE_FIELDS_FLAG,
+  PRICE_SOURCE_RULE_FIELDS_FLAG,
 } from "@/lib/constants/bins";
 import { EMPTY_LANGUAGES } from "@/lib/constants/languages";
 import type { GameRuleFieldOptions } from "@/lib/interfaces/bins";
@@ -12,6 +13,8 @@ import {
   withCardKingdomBuylistRuleFieldsWhenReleased,
   withCardLanguageRuleField,
   withCollectorNumberRuleFieldWhenReleased,
+  withDeprecatedDefaultRuleFields,
+  withPriceSourceRuleFieldsWhenReleased,
   withScanRuleFields,
   withoutRuleFieldDeprecation,
   type FieldMeta,
@@ -19,6 +22,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useScanRuleFieldLabels } from "./use-scan-rule-field-labels";
 
 export function useGameRuleFieldDefinitions({
   game,
@@ -26,14 +30,17 @@ export function useGameRuleFieldDefinitions({
   languageUnavailableReason,
 }: GameRuleFieldOptions): FieldMeta[] {
   const { t } = useTranslation("bins");
+  const scanRuleFieldLabels = useScanRuleFieldLabels();
   const usesCollectorNumberRules = useFeatureFlag(COLLECTOR_NUMBER_RULES_FLAG);
   const usesCardKingdomBuylistRules = useFeatureFlag(CARD_KINGDOM_BUYLIST_RULES_FLAG);
   const usesCardLanguageRules = useFeatureFlag(CARD_LANGUAGE_RULES_FLAG);
+  const usesPriceSourceRuleFields = useFeatureFlag(PRICE_SOURCE_RULE_FIELDS_FLAG);
   const usesDeprecatedRuleFields = useFeatureFlag(DEPRECATED_RULE_FIELDS_FLAG);
   const gameGuid = game?.guid;
   const gameKey = game?.key ?? null;
   const fieldDefinitions = game?.fieldDefinitions;
   const foilTypes = game?.foilTypes;
+  const deprecatedDefaultFields = game?.deprecatedDefaultFields;
   const { data: gameLanguages = EMPTY_LANGUAGES } = useQuery({
     ...gameLanguagesQueryOptions(gameGuid),
     enabled: !!gameGuid && usesCardLanguageRules,
@@ -48,29 +55,22 @@ export function useGameRuleFieldDefinitions({
           : withoutRuleFieldDeprecation(savedFields),
         foilTypes ?? [],
         gameKey,
-        {
-          foil: t("scanRuleFields.foil"),
-          foilType: t("scanRuleFields.foilType"),
-          matchPercent: t("scanRuleFields.matchPercent"),
-          marketValueUsd: t("scanRuleFields.marketValueUsd"),
-          marketValueEur: t("scanRuleFields.marketValueEur"),
-          cardKingdomBuylist: t("scanRuleFields.cardKingdomBuylist"),
-          cardKingdomBuylistPrice: t("scanRuleFields.cardKingdomBuylistPrice"),
-          collectorNumber: t("scanRuleFields.collectorNumber"),
-          foilOption: t("scanRuleFields.foilOption"),
-          nonFoilOption: t("scanRuleFields.nonFoilOption"),
-          game: t("scanRuleFields.game"),
-          stamp: t("scanRuleFields.stamp"),
-        },
+        scanRuleFieldLabels,
         matchedGameOptions,
       ),
       gameKey,
       usesCollectorNumberRules,
     );
-    const scanRuleFields = withCardKingdomBuylistRuleFieldsWhenReleased(
-      releasedFields,
-      usesCardKingdomBuylistRules,
+    const releasedScanRuleFields = withPriceSourceRuleFieldsWhenReleased(
+      withCardKingdomBuylistRuleFieldsWhenReleased(
+        releasedFields,
+        usesCardKingdomBuylistRules,
+      ),
+      usesPriceSourceRuleFields,
     );
+    const scanRuleFields = usesDeprecatedRuleFields
+      ? withDeprecatedDefaultRuleFields(releasedScanRuleFields, deprecatedDefaultFields)
+      : releasedScanRuleFields;
     return usesCardLanguageRules && gameKey
       ? withCardLanguageRuleField(scanRuleFields, {
           gameLanguages,
@@ -79,16 +79,19 @@ export function useGameRuleFieldDefinitions({
         })
       : scanRuleFields;
   }, [
+    deprecatedDefaultFields,
     fieldDefinitions,
     foilTypes,
     gameKey,
     gameLanguages,
     languageUnavailableReason,
     matchedGameOptions,
+    scanRuleFieldLabels,
     usesCardKingdomBuylistRules,
     usesCardLanguageRules,
     usesCollectorNumberRules,
     usesDeprecatedRuleFields,
+    usesPriceSourceRuleFields,
     t,
   ]);
 }

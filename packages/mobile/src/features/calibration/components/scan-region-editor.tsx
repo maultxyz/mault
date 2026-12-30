@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { Camera, type CameraRef, usePhotoOutput } from "react-native-vision-camera";
 import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
+import { useCameraFrameAspectRatio } from "@/features/scanner/api/use-camera-frame-aspect-ratio";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { useCameraTuning } from "@/features/scanner/api/use-camera-tuning";
 import { useLiveCorners } from "@/features/scanner/api/use-live-corners";
@@ -13,7 +14,7 @@ import { DetectedOutline } from "@/features/scanner/components/detected-outline"
 import { ScanRegionDragSurface } from "@/features/calibration/components/scan-region-drag-surface";
 import { useAppState } from "@/hooks/use-app-state";
 import { useTheme } from "@/hooks/use-theme";
-import { CAMERA_ASPECT_RATIO, CAPTURE_TARGET_RESOLUTION } from "@/lib/constants/scanner";
+import { CAPTURE_TARGET_RESOLUTION } from "@/lib/constants/scanner";
 import { SPACING } from "@/lib/constants/theme";
 import type { ScanRegionEditorProps } from "@/lib/interfaces/calibration";
 
@@ -25,6 +26,7 @@ export function ScanRegionEditor({ region, onChange, isDetectionPaused = false }
   const device = camera.device;
   const photoOutput = usePhotoOutput({ targetResolution: CAPTURE_TARGET_RESOLUTION, qualityPrioritization: "speed" });
   const cameraRef = useRef<CameraRef>(null);
+  const frameAspectRatio = useCameraFrameAspectRatio();
   const torch = useCameraTorch(device, cameraRef);
   const cameraTuning = useCameraTuning(device, cameraRef);
   const active = focused && appState === "active" && !!device;
@@ -32,7 +34,7 @@ export function ScanRegionEditor({ region, onChange, isDetectionPaused = false }
   const corners = useLiveCorners(grabLiveFrame, active && !isDetectionPaused, false);
   return (
     <View style={{ gap: SPACING.md }}>
-      <ScanRegionDragSurface region={region} onChange={onChange} aspectRatio={CAMERA_ASPECT_RATIO}>
+      <ScanRegionDragSurface region={region} onChange={onChange} aspectRatio={frameAspectRatio}>
         {device && focused ? (
           <Camera
             ref={cameraRef}

@@ -1697,7 +1697,8 @@
         "medium": "Solides Tempo",
         "slow": "Langsam und gründlich",
         "unknown": "Noch nicht genug Scans"
-      }
+      },
+      "close": "Rückblick schließen"
     },
     "cameraTuning": {
       "title": "Zoom und Fokus",
@@ -2174,6 +2175,14 @@
     "scanRuleFields": {
       "cardKingdomBuylist": "Auf der Card-Kingdom-Ankaufsliste",
       "cardKingdomBuylistPrice": "Card-Kingdom-Ankaufspreis (USD)",
+      "marketValueCardKingdom": "Card-Kingdom-Preis (USD)",
+      "marketValueUsd": "TCGplayer-Marktpreis (USD)",
+      "marketValueEur": "Cardmarket-Trend (EUR)",
+      "tcgplayerLowUsd": "TCGplayer-Tiefstpreis (USD)",
+      "cardmarketLowEur": "Cardmarket-Tiefstpreis (EUR)",
+      "cardmarketAvg7Eur": "Cardmarket-7-Tage-Durchschnitt (EUR)",
+      "cardmarketAvg30Eur": "Cardmarket-30-Tage-Durchschnitt (EUR)",
+      "cardKingdomStock": "Card-Kingdom-Bestand",
       "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
       "missingFromSet": "Fehlt im eigenen Set",
       "missingFromPlayset": "Fehlt im eigenen Playset",
@@ -6609,6 +6618,11 @@
           "thicknessPositive": "Gib eine Zahl größer als 0 ein"
         }
       },
+      "defaultFields": {
+        "heading": "Standardfelder",
+        "description": "Eingebaute Regelfelder jedes Spiels; veraltete fehlen in neuen Regeln.",
+        "switchDescription": "Veraltet: in neuen Regeln ausblenden"
+      },
       "fields": {
         "heading": "Felder",
         "description": "Lege fest, welche Felder Fach-Regeln, Sortierung und Benachrichtigungen für dieses Spiel nutzen können.",
@@ -7731,6 +7745,11 @@
       "weeks_one": "vor {{count}} Woche",
       "weeks_other": "vor {{count}} Wochen",
       "date": "am {{date}}"
+    },
+    "splitView": {
+      "nothingSelectedTitle": "Nichts ausgewählt",
+      "chooseCollection": "Wähle eine Sammlung, um ihre Karten zu sehen.",
+      "chooseStorageLocation": "Wähle einen Lagerort, um seine Karten zu sehen."
     }
   },
   "business": {
@@ -8709,6 +8728,13 @@
         "moveHint": "Öffnet das Verschieben für diesen Wareneingang"
       },
       "contactAndNotes": "Kontakt und Notizen",
+      "scanPileTitle": "Karten bereits im Stapel",
+      "scanPileMessage_one": "Dein Stapel enthält {{count}} Karte. Für diesen Wareneingang verwenden oder zuerst in einer Sammlung speichern?",
+      "scanPileMessage_other": "Dein Stapel enthält {{count}} Karten. Für diesen Wareneingang verwenden oder zuerst in einer Sammlung speichern?",
+      "scanPileUse": "Für diesen Wareneingang verwenden",
+      "scanPileSave": "In einer Sammlung speichern",
+      "scanPileLeft_one": "{{count}} Karte bleibt im Stapel, weil diese Sammlung sie nicht aufnehmen kann.",
+      "scanPileLeft_other": "{{count}} Karten bleiben im Stapel, weil diese Sammlung sie nicht aufnehmen kann.",
       "totalPaidCreditHint": "Barbetrag vor dem Bonus. Das gesamte Guthaben wird zum Einkaufspreis der Karten."
     },
     "sales": {
@@ -9690,6 +9716,15 @@
         "clearFilters": "Filter zurücksetzen"
       },
       "open": "Alle angebotenen Karten ansehen"
+    },
+    "splitView": {
+      "intake": {
+        "emptyTitle": "Kein Wareneingang ausgewählt"
+      },
+      "pick": {
+        "emptyTitle": "Kein Pick ausgewählt"
+      },
+      "emptyDescription": "Wähle einen Eintrag aus der Liste, um ihn hier zu sehen."
     },
     "pricingReadyToList": {
       "title_one": "{{formattedCount}} Karte ist nicht zum Einstellen markiert",

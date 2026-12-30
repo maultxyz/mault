@@ -60,16 +60,23 @@ const buildConfig = ({ config, projectRoot }: ConfigContext): ExpoConfig => ({
   slug: "mault",
   scheme: "mault",
   version: JSON.parse(readFileSync(resolve(projectRoot, "package.json"), "utf-8")).version,
-  orientation: "portrait",
+  orientation: "default",
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
   ios: {
     bundleIdentifier: optionalEnv("MOBILE_IOS_BUNDLE_ID"),
-    supportsTablet: false,
+    supportsTablet: true,
     entitlements: {
       "com.apple.developer.applesignin": ["Default"],
     },
     infoPlist: {
+      UISupportedInterfaceOrientations: ["UIInterfaceOrientationPortrait"],
+      "UISupportedInterfaceOrientations~ipad": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationPortraitUpsideDown",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight",
+      ],
       NSCameraUsageDescription:
         "Mault uses the camera to identify the cards you scan and to read Mault QR codes.",
       NSPhotoLibraryAddUsageDescription:

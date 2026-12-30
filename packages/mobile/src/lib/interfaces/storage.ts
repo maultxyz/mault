@@ -130,6 +130,7 @@ export interface ScanModelsReadyState {
 
 export interface StorageLocationRowProps {
   location: StorageLocation;
+  isSelected?: boolean;
   showsLastUsed: boolean;
   value: string;
   exactValue: string;
@@ -137,4 +138,11 @@ export interface StorageLocationRowProps {
   onPressIn: () => void;
   onLongPress?: () => void;
   longPressLabel?: string;
+}
+
+export interface StorageLocationDetailProps {
+  guid: string;
+  availableWidth?: number;
+  onBack?: () => void;
+  onDeleted: () => void;
 }

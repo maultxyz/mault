@@ -35,6 +35,7 @@ import { useCollectionActions } from "@/features/collections/api/use-collection-
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { orgOverviewQueryOptions } from "@/features/home/api/overview";
 import { HomeCollectionRow } from "@/features/home/components/home-collection-row";
+import { LibrarySelectableRow } from "@/features/collections/components/library-selectable-row";
 import { useScanLocks } from "@/features/stream/api/use-app-stream";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePrefetchCollectionFirstPage } from "@/hooks/use-prefetch-collection-first-page";
@@ -47,7 +48,7 @@ import type { CollectionActionTarget } from "@/lib/interfaces/collections";
 import type { LibraryViewProps } from "@/lib/interfaces/library";
 import { errorMessageWithReason } from "@/lib/error-reason";
 
-export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps) {
+export function CollectionsLibraryView({ title, viewSwitcher, selectedGuid, onSelectGuid }: LibraryViewProps) {
   const { t, i18n } = useTranslation();
   const pricing = usePricing();
   const orgId = useActiveOrgId();
@@ -328,38 +329,42 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   ? t("collections.scanTarget")
                   : null;
               return (
-                <HomeCollectionRow
-                  key={collection.guid}
-                  onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
-                  name={collection.name}
-                  isPrivate={collection.isPrivate}
-                  shareLinksLabel={
-                    shareLinkCount > 0
-                      ? t("shareLinks.collectionMenuLabel", { count: shareLinkCount, name: collection.name })
-                      : null
-                  }
-                  previewImageUrls={collection.previewImages.flatMap((image) => absoluteUrl(image) ?? [])}
-                  isScanTarget={isScanTarget}
-                  isLive={!!lock}
-                  value={rowValue(value)}
-                  exactValue={rowExactValue(value)}
-                  change={change?.shown}
-                  changeAccessibilityLabel={change?.label}
-                  status={statusLabel}
-                  subtitle={[t("collection.cardsCount", { count: collection.cardCount }), collection.game?.name]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  checked={isSelecting ? selectedGuids.includes(collection.guid) : undefined}
-                  onPress={() =>
-                    isSelecting
-                      ? toggleSelected(collection.guid)
-                      : router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })
-                  }
-                  onLongPress={
-                    isSelecting ? undefined : () => setActionsCollection({ guid: collection.guid, name: collection.name })
-                  }
-                  longPressLabel={t("collections.actions")}
-                />
+                <LibrarySelectableRow key={collection.guid} isSelected={!isSelecting && collection.guid === selectedGuid}>
+                  <HomeCollectionRow
+                    onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
+                    name={collection.name}
+                    isPrivate={collection.isPrivate}
+                    shareLinksLabel={
+                      shareLinkCount > 0
+                        ? t("shareLinks.collectionMenuLabel", { count: shareLinkCount, name: collection.name })
+                        : null
+                    }
+                    previewImageUrls={collection.previewImages.flatMap((image) => absoluteUrl(image) ?? [])}
+                    isScanTarget={isScanTarget}
+                    isLive={!!lock}
+                    value={rowValue(value)}
+                    exactValue={rowExactValue(value)}
+                    change={change?.shown}
+                    changeAccessibilityLabel={change?.label}
+                    status={statusLabel}
+                    subtitle={[t("collection.cardsCount", { count: collection.cardCount }), collection.game?.name]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    checked={isSelecting ? selectedGuids.includes(collection.guid) : undefined}
+                    isSelected={onSelectGuid ? !isSelecting && collection.guid === selectedGuid : undefined}
+                    onPress={() =>
+                      isSelecting
+                        ? toggleSelected(collection.guid)
+                        : onSelectGuid
+                          ? onSelectGuid(collection.guid)
+                          : router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })
+                    }
+                    onLongPress={
+                      isSelecting ? undefined : () => setActionsCollection({ guid: collection.guid, name: collection.name })
+                    }
+                    longPressLabel={t("collections.actions")}
+                  />
+                </LibrarySelectableRow>
               );
             })}
           </ListGroup>

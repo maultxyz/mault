@@ -9,6 +9,7 @@ export interface Game {
   foilTypes: string[];
   apiDocsUrl: string | null;
   cardThickness: number | null;
+  deprecatedDefaultFields?: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -43,4 +44,5 @@ export interface GameInput {
   apiDocsUrl?: string | null;
   cardThickness?: number | null;
   isActive?: boolean;
+  deprecatedDefaultFields?: string[];
 }

@@ -1697,7 +1697,8 @@
         "medium": "Bon rythme",
         "slow": "Lent et minutieux",
         "unknown": "Pas encore assez de scans"
-      }
+      },
+      "close": "Fermer le récap"
     },
     "cameraTuning": {
       "title": "Zoom et mise au point",
@@ -2174,6 +2175,14 @@
     "scanRuleFields": {
       "cardKingdomBuylist": "Sur la liste de rachat Card Kingdom",
       "cardKingdomBuylistPrice": "Prix de rachat Card Kingdom (USD)",
+      "marketValueCardKingdom": "Prix Card Kingdom (USD)",
+      "marketValueUsd": "Prix du marché TCGplayer (USD)",
+      "marketValueEur": "Tendance Cardmarket (EUR)",
+      "tcgplayerLowUsd": "Prix le plus bas TCGplayer (USD)",
+      "cardmarketLowEur": "Prix le plus bas Cardmarket (EUR)",
+      "cardmarketAvg7Eur": "Moyenne 7 jours Cardmarket (EUR)",
+      "cardmarketAvg30Eur": "Moyenne 30 jours Cardmarket (EUR)",
+      "cardKingdomStock": "Stock Card Kingdom",
       "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
       "missingFromSet": "Manquante dans son extension",
       "missingFromPlayset": "Manquante dans son playset",
@@ -6609,6 +6618,11 @@
           "thicknessPositive": "Saisis un nombre supérieur à 0"
         }
       },
+      "defaultFields": {
+        "heading": "Champs par défaut",
+        "description": "Champs de règle intégrés à chaque jeu ; les obsolètes sont masqués des nouvelles règles.",
+        "switchDescription": "Obsolète : masquer des nouvelles règles"
+      },
       "fields": {
         "heading": "Champs",
         "description": "Définis quels champs les règles des bacs, le tri et les notifications peuvent utiliser pour ce jeu.",
@@ -7731,6 +7745,11 @@
       "weeks_one": "il y a {{count}} semaine",
       "weeks_other": "il y a {{count}} semaines",
       "date": "le {{date}}"
+    },
+    "splitView": {
+      "nothingSelectedTitle": "Aucune sélection",
+      "chooseCollection": "Choisissez une collection pour voir ses cartes.",
+      "chooseStorageLocation": "Choisissez un emplacement de rangement pour voir ses cartes."
     }
   },
   "business": {
@@ -8709,6 +8728,13 @@
         "moveHint": "Ouvre le déplacement pour cette entrée de stock"
       },
       "contactAndNotes": "Contact et notes",
+      "scanPileTitle": "Des cartes sont déjà dans ta pile",
+      "scanPileMessage_one": "Ta pile contient {{count}} carte. L'utiliser pour cette entrée de stock ou d'abord l'enregistrer dans une collection ?",
+      "scanPileMessage_other": "Ta pile contient {{count}} cartes. Les utiliser pour cette entrée de stock ou d'abord les enregistrer dans une collection ?",
+      "scanPileUse": "Utiliser pour cette entrée de stock",
+      "scanPileSave": "Enregistrer dans une collection",
+      "scanPileLeft_one": "{{count}} carte reste dans la pile, car cette collection ne peut pas la contenir.",
+      "scanPileLeft_other": "{{count}} cartes restent dans la pile, car cette collection ne peut pas les contenir.",
       "totalPaidCreditHint": "Montant en espèces avant le bonus. Le total de l'avoir devient le coût des cartes."
     },
     "sales": {
@@ -9690,6 +9716,15 @@
         "clearFilters": "Effacer les filtres"
       },
       "open": "Voir toutes les cartes en vente"
+    },
+    "splitView": {
+      "intake": {
+        "emptyTitle": "Aucune entrée de stock sélectionnée"
+      },
+      "pick": {
+        "emptyTitle": "Aucune préparation sélectionnée"
+      },
+      "emptyDescription": "Choisissez un élément de la liste pour l'afficher ici."
     },
     "pricingReadyToList": {
       "title_one": "{{formattedCount}} carte n'est pas marquée prête à mettre en vente",

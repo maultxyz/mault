@@ -11,12 +11,15 @@ import {
   SCAN_IMAGE_IMPORT_MAX_DIMENSION_PX,
   SCAN_IMAGE_IMPORT_PADDING_COLOR,
   SCAN_IMAGE_IMPORT_PADDING_RATIO,
+  MM_PER_INCH,
+  SCAN_PAGE_CARD_MAX_LONG_SIDE_MM,
   SCAN_PAGE_CARD_REGION_MARGIN_RATIO,
   SCAN_PAGE_OTHER_SIDE_MIN_SUPPORTED_EDGES,
   SCAN_PAGE_OTHER_SIDE_SEARCH_MARGIN_RATIO,
 } from "@/lib/constants/scanner";
 import type {
   ScanImageCanvas,
+  ScanImagePadding,
   ScanImageRegion,
   ScanPageMirrorAxis,
   ScanPageOtherSideCard,
@@ -26,20 +29,24 @@ import type {
 import type { CardContour, Point } from "@magic-vault/shared";
 import { scanLog } from "@/lib/scan-log";
 
-function drawScanImageRegion(bitmap: ImageBitmap, region: ScanImageRegion): ScanImageCanvas {
+function drawScanImageRegion(
+  bitmap: ImageBitmap,
+  region: ScanImageRegion,
+  padding: ScanImagePadding = "solidColor",
+): ScanImageCanvas {
   const scale = Math.min(
     1,
     SCAN_IMAGE_IMPORT_MAX_DIMENSION_PX / Math.max(region.width, region.height),
   );
   const imageWidth = Math.round(region.width * scale);
   const imageHeight = Math.round(region.height * scale);
-  const padding = Math.round(
+  const paddingPx = Math.round(
     Math.max(imageWidth, imageHeight) * SCAN_IMAGE_IMPORT_PADDING_RATIO,
   );
 
   const canvas = document.createElement("canvas");
-  canvas.width = imageWidth + padding * 2;
-  canvas.height = imageHeight + padding * 2;
+  canvas.width = imageWidth + paddingPx * 2;
+  canvas.height = imageHeight + paddingPx * 2;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not get canvas context");
   ctx.fillStyle = SCAN_IMAGE_IMPORT_PADDING_COLOR;
@@ -50,23 +57,95 @@ function drawScanImageRegion(bitmap: ImageBitmap, region: ScanImageRegion): Scan
     region.y,
     region.width,
     region.height,
-    padding,
-    padding,
+    paddingPx,
+    paddingPx,
     imageWidth,
     imageHeight,
   );
 
-  const right = padding + imageWidth;
-  const bottom = padding + imageHeight;
+  const right = paddingPx + imageWidth;
+  const bottom = paddingPx + imageHeight;
+  if (padding === "repeatedEdgePixels") {
+    const stretchFromDrawnImage = (
+      sourceX: number,
+      sourceY: number,
+      sourceWidth: number,
+      sourceHeight: number,
+      targetX: number,
+      targetY: number,
+      targetWidth: number,
+      targetHeight: number,
+    ) =>
+      ctx.drawImage(
+        canvas,
+        sourceX,
+        sourceY,
+        sourceWidth,
+        sourceHeight,
+        targetX,
+        targetY,
+        targetWidth,
+        targetHeight,
+      );
+    stretchFromDrawnImage(paddingPx, paddingPx, imageWidth, 1, paddingPx, 0, imageWidth, paddingPx);
+    stretchFromDrawnImage(paddingPx, bottom - 1, imageWidth, 1, paddingPx, bottom, imageWidth, paddingPx);
+    stretchFromDrawnImage(paddingPx, 0, 1, canvas.height, 0, 0, paddingPx, canvas.height);
+    stretchFromDrawnImage(right - 1, 0, 1, canvas.height, right, 0, paddingPx, canvas.height);
+  }
   return {
     canvas,
     imageContour: {
-      topLeft: { x: padding, y: padding },
-      topRight: { x: right, y: padding },
+      topLeft: { x: paddingPx, y: paddingPx },
+      topRight: { x: right, y: paddingPx },
       bottomRight: { x: right, y: bottom },
-      bottomLeft: { x: padding, y: bottom },
+      bottomLeft: { x: paddingPx, y: bottom },
     },
   };
+}
+
+function isCardSized(cardOnPage: CardContour, dpi: number): boolean {
+  const { topLeft, topRight, bottomRight, bottomLeft } = cardOnPage;
+  const longSidePx = Math.max(
+    ...[
+      [topLeft, topRight],
+      [topRight, bottomRight],
+      [bottomRight, bottomLeft],
+      [bottomLeft, topLeft],
+    ].map(([from, to]) => Math.hypot(to.x - from.x, to.y - from.y)),
+  );
+  return (longSidePx / dpi) * MM_PER_INCH <= SCAN_PAGE_CARD_MAX_LONG_SIDE_MM;
+}
+
+async function detectCardOnDrawnRegion(
+  drawnRegion: ScanImageCanvas,
+  region: ScanImageRegion,
+): Promise<CardContour | null> {
+  const detection = await detectCardCorners(drawnRegion.canvas).catch(() => null);
+  return detection?.cardPresent && detection.contour
+    ? contourOnPage(detection.contour, region, drawnRegion)
+    : null;
+}
+
+async function detectCardInRegion(
+  bitmap: ImageBitmap,
+  region: ScanImageRegion,
+  drawnRegion: ScanImageCanvas,
+  dpi: number | undefined,
+): Promise<CardContour | null> {
+  const cardOnPage = await detectCardOnDrawnRegion(drawnRegion, region);
+  if (dpi === undefined || (cardOnPage && isCardSized(cardOnPage, dpi))) return cardOnPage;
+  const regionWithRepeatedEdges = drawScanImageRegion(bitmap, region, "repeatedEdgePixels");
+  try {
+    const retriedCardOnPage = await detectCardOnDrawnRegion(regionWithRepeatedEdges, region);
+    const foundCard = retriedCardOnPage !== null && isCardSized(retriedCardOnPage, dpi);
+    scanLog(
+      `[document-scan] ${cardOnPage ? "detected outline was larger than a card" : "no card detected"}, ` +
+        `retried with repeated edge padding: ${foundCard ? "found a card" : "found nothing"}`,
+    );
+    return foundCard ? retriedCardOnPage : null;
+  } finally {
+    releaseCanvases([regionWithRepeatedEdges.canvas]);
+  }
 }
 
 function wholeImageRegion(bitmap: ImageBitmap): ScanImageRegion {
@@ -246,6 +325,7 @@ async function detectCardNear(
   bitmap: ImageBitmap,
   cardOnPage: CardContour,
   page: ScanImageRegion,
+  dpi: number | undefined,
 ): Promise<CardContour | null> {
   const searchRegion = scanPageRegionAroundCard(
     cardOnPage,
@@ -255,10 +335,7 @@ async function detectCardNear(
   );
   const drawnRegion = drawScanImageRegion(bitmap, searchRegion);
   try {
-    const detection = await detectCardCorners(drawnRegion.canvas).catch(() => null);
-    return detection?.cardPresent && detection.contour
-      ? contourOnPage(detection.contour, searchRegion, drawnRegion)
-      : null;
+    return await detectCardInRegion(bitmap, searchRegion, drawnRegion, dpi);
   } finally {
     releaseCanvases([drawnRegion.canvas]);
   }
@@ -270,6 +347,7 @@ async function bestOtherSideCardOnPage(
   detectedOnPage: CardContour | null,
   drawnPage: ScanImageCanvas,
   page: ScanImageRegion,
+  dpi: number | undefined,
 ): Promise<{ cardOnPage: CardContour; mirrorAxis: ScanPageMirrorAxis } | null> {
   const context = drawnPage.canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return null;
@@ -279,7 +357,7 @@ async function bestOtherSideCardOnPage(
   const layouts = otherSideCandidates(otherSideCard, page);
   const detectedNearLayouts = await Promise.all(
     layouts.map(async (layout) => {
-      const cardOnPage = await detectCardNear(bitmap, layout.cardOnPage, page);
+      const cardOnPage = await detectCardNear(bitmap, layout.cardOnPage, page, dpi);
       return cardOnPage
         ? { layout: "detected near " + layout.layout, mirrorAxis: layout.mirrorAxis, cardOnPage }
         : null;
@@ -342,17 +420,14 @@ export function drawScanPageCardRegion(
   pageSource: ScanPageSource,
   otherSideCard?: ScanPageOtherSideCard,
   detectsCardOnce = false,
+  dpi?: number,
 ): Promise<ScanImageCanvas> {
   return withScanPageBitmap(pageSource, async (bitmap) => {
     const page = wholeImageRegion(bitmap);
     const drawnPage = drawScanImageRegion(bitmap, page);
-    const detection = await detectCardCorners(drawnPage.canvas).catch(() => null);
-    const detectedOnPage =
-      detection?.cardPresent && detection.contour
-        ? contourOnPage(detection.contour, page, drawnPage)
-        : null;
+    const detectedOnPage = await detectCardInRegion(bitmap, page, drawnPage, dpi);
     const otherSide = otherSideCard
-      ? await bestOtherSideCardOnPage(bitmap, otherSideCard, detectedOnPage, drawnPage, page)
+      ? await bestOtherSideCardOnPage(bitmap, otherSideCard, detectedOnPage, drawnPage, page, dpi)
       : null;
     const roughCardOnPage = otherSideCard ? otherSide?.cardOnPage : detectedOnPage;
     scanLog(
@@ -365,10 +440,11 @@ export function drawScanPageCardRegion(
     const regionOnPage = scanPageRegionAroundCard(roughCardOnPage, regionCorners(page), page);
     const cardRegion = drawScanImageRegion(bitmap, regionOnPage);
     const roughCardOnRegion = contourOnDrawnRegion(roughCardOnPage, regionOnPage, cardRegion);
-    const cardContour =
+    const cardOnRegion =
       otherSideCard || detectsCardOnce
-        ? snapContourInRegion(cardRegion, roughCardOnRegion)
-        : await findCardContourInRegion(cardRegion);
+        ? roughCardOnRegion
+        : await cardContourDetectedInRegion(bitmap, regionOnPage, cardRegion, dpi, roughCardOnRegion);
+    const cardContour = snapContourInRegion(cardRegion, cardOnRegion);
     return {
       ...cardRegion,
       cardContour,
@@ -395,10 +471,17 @@ function snapContourInRegion(region: ScanImageCanvas, roughContour: CardContour)
   return snappedContour;
 }
 
-async function findCardContourInRegion(region: ScanImageCanvas): Promise<CardContour | undefined> {
-  const detection = await detectCardCorners(region.canvas).catch(() => null);
-  if (!detection?.cardPresent || !detection.contour) return undefined;
-  return snapContourInRegion(region, detection.contour);
+async function cardContourDetectedInRegion(
+  bitmap: ImageBitmap,
+  regionOnPage: ScanImageRegion,
+  cardRegion: ScanImageCanvas,
+  dpi: number | undefined,
+  roughCardOnRegion: CardContour,
+): Promise<CardContour> {
+  const cardOnPage = await detectCardInRegion(bitmap, regionOnPage, cardRegion, dpi);
+  if (cardOnPage) return contourOnDrawnRegion(cardOnPage, regionOnPage, cardRegion);
+  scanLog("[document-scan] no card found in the region around the card, using the whole-page detection");
+  return roughCardOnRegion;
 }
 
 export function sortFilesByName(files: File[]): File[] {

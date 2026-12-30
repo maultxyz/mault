@@ -580,7 +580,16 @@
         "collectionDeleted": "Sammlung gelöscht"
       }
     },
-    "addCollection": "Neue Sammlung"
+    "addCollection": "Neue Sammlung",
+    "scanPile": {
+      "title": "Karten bereits im Stapel",
+      "message_one": "Dein Stapel enthält {{count}} Karte. Für diesen Wareneingang verwenden oder zuerst in einer Sammlung speichern?",
+      "message_other": "Dein Stapel enthält {{count}} Karten. Für diesen Wareneingang verwenden oder zuerst in einer Sammlung speichern?",
+      "use": "Für diesen Wareneingang verwenden",
+      "save": "In einer Sammlung speichern",
+      "left_one": "{{count}} Karte bleibt im Stapel, weil diese Sammlung sie nicht aufnehmen kann.",
+      "left_other": "{{count}} Karten bleiben im Stapel, weil diese Sammlung sie nicht aufnehmen kann."
+    }
   },
   "receipt": {
     "title": "Ankaufsbeleg",

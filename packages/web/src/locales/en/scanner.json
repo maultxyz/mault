@@ -949,6 +949,7 @@
     },
     "autoConnect": {
       "label": "Reconnect {{name}} automatically",
+      "connecting": "Reconnecting your sorter",
       "saveFailed": "Couldn't save the reconnect setting"
     },
     "connectLast": "Connect {{name}}",

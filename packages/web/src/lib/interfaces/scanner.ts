@@ -376,6 +376,7 @@ export interface ScanPileFilingState {
   canFile: boolean;
   progress: ScanPileFilingProgress | null;
   file: () => Promise<ScanPileFilingResult>;
+  fileIntoCollection: (collection: Collection) => Promise<ScanPileFilingResult>;
 }
 
 export interface SessionScanEntry {
@@ -2422,6 +2423,8 @@ export interface ScanImageRegion {
   width: number;
   height: number;
 }
+
+export type ScanImagePadding = "solidColor" | "repeatedEdgePixels";
 
 export interface ScanImageCanvas {
   canvas: HTMLCanvasElement;

@@ -41,3 +41,10 @@ export const binCountsQueryOptions = (collectionGuid: string | undefined, bins: 
     enabled: !!collectionGuid && windows.length > 0,
   });
 };
+
+export const collectionCopyCountsQueryOptions = (collectionGuid: string | undefined) =>
+  queryOptions({
+    queryKey: ["collection-copy-counts", collectionGuid] as const,
+    queryFn: () => fetchCollectionCopyCounts(collectionGuid ?? ""),
+    staleTime: 0,
+  });

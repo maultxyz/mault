@@ -261,3 +261,11 @@ export interface CardPriceRangeFieldsProps {
   maxPrice: number | null;
   onChange: (range: { minPrice: number | null; maxPrice: number | null }) => void;
 }
+
+export interface CollectionDetailProps {
+  guid: string;
+  listingReadiness?: string;
+  availableWidth?: number;
+  onBack?: () => void;
+  onDeleted: () => void;
+}

@@ -1,3 +1,5 @@
+import type { ScanImageSide } from "@magic-vault/shared";
+
 export type ScanImageKind = "cards" | "unmatched";
 
 export type { ScanImageSide } from "@magic-vault/shared";

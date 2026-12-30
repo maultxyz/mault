@@ -1,14 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  CollectionCopyCounter,
+  SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD,
   addPassSchema,
   binsWithChangedPriority,
   binsWithCheckedFirstMove,
   explainSortTest,
   sortTestCardValueText,
   sortTestReasonMessage,
+  toRuleCard,
+  withCollectionCopyRuleFields,
   type BinConfig,
   type BinSet,
+  type PlayingCard,
 } from "@magic-vault/shared";
 
 const bin = (binNumber: number, overrides: Partial<BinConfig> = {}): BinConfig => ({
@@ -105,4 +110,53 @@ test("moving a checked-first bin changes only the priorities that differ, and un
 test("sorting again with an existing preset needs that preset", () => {
   assert.equal(addPassSchema.safeParse({ source: "existing", existingPresetGuid: null }).success, false);
   assert.equal(addPassSchema.safeParse({ source: "existing", existingPresetGuid: "preset" }).success, true);
+});
+
+const atMostThreeOfPrinting = {
+  id: "keep",
+  combinator: "and" as const,
+  conditions: [
+    { id: "copies", field: SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD, operator: "lte" as const, value: 3 },
+  ],
+};
+const copyConfigs = [bin(1, { rules: atMostThreeOfPrinting }), bin(2, { isCatchAll: true })];
+const copyFieldDefinitions = withCollectionCopyRuleFields(fieldDefinitions);
+const bossNass = toRuleCard({ id: "hmw-077", name: "Boss Nass" } as PlayingCard, { isFoil: false });
+
+test("a tested card counts as one more copy of the collection's printing, like a scan", () => {
+  const explanation = explainSortTest({
+    card: bossNass,
+    binSet,
+    configs: copyConfigs,
+    fieldDefinitions: copyFieldDefinitions,
+    collectionCopyCounter: new CollectionCopyCounter({ printings: [["hmw-077", 2]], names: [] }),
+  });
+  assert.equal(explanation.binNumber, 1);
+  const condition = explanation.binChecks[0].check.items[0];
+  assert.equal("cardValue" in condition && condition.cardValue, 3);
+});
+
+test("a card already in the collection counts only the copies there", () => {
+  const explanation = explainSortTest({
+    card: bossNass,
+    binSet,
+    configs: copyConfigs,
+    fieldDefinitions: copyFieldDefinitions,
+    collectionCopyCounter: new CollectionCopyCounter({ printings: [["hmw-077", 4]], names: [] }),
+    isCardInCollection: true,
+  });
+  assert.equal(explanation.binNumber, 2);
+  const condition = explanation.binChecks[0].check.items[0];
+  assert.equal("cardValue" in condition && condition.cardValue, 4);
+});
+
+test("without collection copy counts the copies condition has no value and fails", () => {
+  const explanation = explainSortTest({
+    card: bossNass,
+    binSet,
+    configs: copyConfigs,
+    fieldDefinitions: copyFieldDefinitions,
+  });
+  assert.equal(explanation.binNumber, 2);
+  assert.equal(explanation.binChecks[0].matched, false);
 });

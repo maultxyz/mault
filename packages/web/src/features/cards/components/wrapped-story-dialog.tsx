@@ -4,7 +4,9 @@ import {
   WrappedMeshBackground,
   WrappedSlideContent,
 } from "@/features/cards/components/wrapped-slide-content";
-import { WRAPPED_GRAIN_OVERLAY } from "@/lib/constants/cards";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { WRAPPED_GRAIN_OVERLAY, WRAPPED_PREVIOUS_ZONE_RATIO } from "@/lib/constants/cards";
 import type { WrappedStoryDialogProps } from "@/lib/interfaces/cards";
 import { cn } from "@/lib/utils";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
@@ -41,6 +43,9 @@ export function WrappedStoryDialog({
   const [pausedByViewer, setPausedByViewer] = useState(false);
   const [pausedByKeyboardFocus, setPausedByKeyboardFocus] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isMobile = useIsMobile();
+  const isFullScreenRecapEnabled = useFeatureFlag("sessionRecapStory");
+  const isFullScreen = isMobile && isFullScreenRecapEnabled;
 
   useEffect(() => {
     if (open) setIndex(0);
@@ -112,7 +117,9 @@ export function WrappedStoryDialog({
         <DialogOverlay />
         <DialogPrimitive.Popup
           className={cn(
-            "fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl shadow-popover ring-1 ring-border outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            isFullScreen
+              ? "fixed inset-0 z-50 flex h-dvh w-full flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] outline-none duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none"
+              : "fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl shadow-popover ring-1 ring-border outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             isOutro
               ? "bg-popover text-popover-foreground"
               : "text-white",
@@ -229,6 +236,13 @@ export function WrappedStoryDialog({
           </div>
 
           <div
+            role="presentation"
+            onClick={(event) => {
+              if (!isFullScreen || isOutro) return;
+              const bounds = event.currentTarget.getBoundingClientRect();
+              if (event.clientX - bounds.left < bounds.width * WRAPPED_PREVIOUS_ZONE_RATIO) goPrev();
+              else goNext();
+            }}
             className={cn(
               "relative flex-1 min-h-0 overflow-y-auto",
               isOutro ? "px-4 py-3" : "flex items-center justify-center px-6 py-8",

@@ -45,11 +45,14 @@ import { STORAGE_LABELS_ROUTE, STORAGE_ADD_ROUTES, STORAGE_BULK_SIZE_ROUTE } fro
 import { storageLocationFillLabel } from "@/features/storage/lib/storage-location-fill";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { LibraryViewProps } from "@/lib/interfaces/library";
+import { LibrarySelectableRow } from "@/features/collections/components/library-selectable-row";
 import type { StorageLocationActionTarget, StoragePlanBulkMode } from "@/lib/interfaces/storage";
 import { absoluteUrl } from "@/lib/url";
 import { privateTitleIcon } from "@/lib/private-title-icon";
 
-export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
+export function StorageLibraryView({ title, viewSwitcher, selectedGuid, onSelectGuid }: LibraryViewProps) {
+  const openLocation = (guid: string) =>
+    onSelectGuid ? onSelectGuid(guid) : router.push({ pathname: "/storage/[guid]", params: { guid } });
   const { t } = useTranslation();
   const pricing = usePricing();
   const orgId = useActiveOrgId();
@@ -269,7 +272,7 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                         title={location.name}
                         titleIcon={privateTitleIcon(location, t)}
                         subtitle={storageLocationFillLabel(location, t)}
-                        onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
+                        onPress={() => openLocation(location.guid)}
                         onPressIn={() => prefetchStorageLocation(location.guid)}
                       />
                     ))}
@@ -348,16 +351,19 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                 onPress={() => toggleSelected(location.guid)}
               />
             ) : (
-              <StorageLocationRow
-                location={location}
-                showsLastUsed={locationSort === "recent"}
-                value={pricing.formatCompact(location.totalValue)}
-                exactValue={pricing.format(location.totalValue)}
-                onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
-                onPressIn={() => prefetchStorageLocation(location.guid)}
-                onLongPress={locked ? undefined : () => setActionsLocation({ guid: location.guid, name: location.name })}
-                longPressLabel={t("storage.actions")}
-              />
+              <LibrarySelectableRow isSelected={location.guid === selectedGuid}>
+                <StorageLocationRow
+                  location={location}
+                  isSelected={onSelectGuid ? location.guid === selectedGuid : undefined}
+                  showsLastUsed={locationSort === "recent"}
+                  value={pricing.formatCompact(location.totalValue)}
+                  exactValue={pricing.format(location.totalValue)}
+                  onPress={() => openLocation(location.guid)}
+                  onPressIn={() => prefetchStorageLocation(location.guid)}
+                  onLongPress={locked ? undefined : () => setActionsLocation({ guid: location.guid, name: location.name })}
+                  longPressLabel={t("storage.actions")}
+                />
+              </LibrarySelectableRow>
             )}
           </ListGroupItem>
         )}

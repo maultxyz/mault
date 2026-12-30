@@ -1697,7 +1697,8 @@
         "medium": "Solid pace",
         "slow": "Slow and steady",
         "unknown": "Not enough scans yet"
-      }
+      },
+      "close": "Close recap"
     },
     "cameraTuning": {
       "title": "Zoom and focus",
@@ -2174,6 +2175,14 @@
     "scanRuleFields": {
       "cardKingdomBuylist": "On Card Kingdom buylist",
       "cardKingdomBuylistPrice": "Card Kingdom buylist price (USD)",
+      "marketValueCardKingdom": "Card Kingdom price (USD)",
+      "marketValueUsd": "TCGplayer market (USD)",
+      "marketValueEur": "Cardmarket trend (EUR)",
+      "tcgplayerLowUsd": "TCGplayer low (USD)",
+      "cardmarketLowEur": "Cardmarket low (EUR)",
+      "cardmarketAvg7Eur": "Cardmarket 7-day average (EUR)",
+      "cardmarketAvg30Eur": "Cardmarket 30-day average (EUR)",
+      "cardKingdomStock": "Card Kingdom stock",
       "collectionPrintingCopies": "Copies in collection (same printing)",
       "missingFromSet": "Missing from its set",
       "missingFromPlayset": "Missing from its playset",
@@ -6609,6 +6618,11 @@
           "thicknessPositive": "Enter a number greater than 0"
         }
       },
+      "defaultFields": {
+        "heading": "Default fields",
+        "description": "Built-in rule fields for every game; deprecate one to hide it from new rules.",
+        "switchDescription": "Deprecated: hide from new rules"
+      },
       "fields": {
         "heading": "Fields",
         "description": "Define which fields bin rules, sorting and notifications can use for this game.",
@@ -7731,6 +7745,11 @@
       "weeks_one": "{{count}} week ago",
       "weeks_other": "{{count}} weeks ago",
       "date": "on {{date}}"
+    },
+    "splitView": {
+      "nothingSelectedTitle": "Nothing selected",
+      "chooseCollection": "Choose a collection to see its cards.",
+      "chooseStorageLocation": "Choose a storage location to see its cards."
     }
   },
   "business": {
@@ -8709,6 +8728,13 @@
         "moveHint": "Opens the move for this intake"
       },
       "contactAndNotes": "Contact and notes",
+      "scanPileTitle": "Cards already in your pile",
+      "scanPileMessage_one": "Your pile has {{count}} card. Use it for this intake, or save it to a collection first?",
+      "scanPileMessage_other": "Your pile has {{count}} cards. Use them for this intake, or save them to a collection first?",
+      "scanPileUse": "Use for this intake",
+      "scanPileSave": "Save to a collection",
+      "scanPileLeft_one": "{{count}} card stayed in the pile because this collection can't hold it.",
+      "scanPileLeft_other": "{{count}} cards stayed in the pile because this collection can't hold them.",
       "totalPaidCreditHint": "Cash amount before the bonus. The store credit total becomes the cards' cost."
     },
     "sales": {
@@ -9690,6 +9716,15 @@
         "clearFilters": "Clear filters"
       },
       "open": "See all listed cards"
+    },
+    "splitView": {
+      "intake": {
+        "emptyTitle": "No intake selected"
+      },
+      "pick": {
+        "emptyTitle": "No pick selected"
+      },
+      "emptyDescription": "Choose one from the list to see it here."
     },
     "pricingReadyToList": {
       "title_one": "{{formattedCount}} card isn't marked ready to list",

@@ -580,7 +580,16 @@
         "collectionDeleted": "Collection supprimée"
       }
     },
-    "addCollection": "Nouvelle collection"
+    "addCollection": "Nouvelle collection",
+    "scanPile": {
+      "title": "Des cartes sont déjà dans ta pile",
+      "message_one": "Ta pile contient {{count}} carte. L'utiliser pour cette entrée de stock ou d'abord l'enregistrer dans une collection ?",
+      "message_other": "Ta pile contient {{count}} cartes. Les utiliser pour cette entrée de stock ou d'abord les enregistrer dans une collection ?",
+      "use": "Utiliser pour cette entrée de stock",
+      "save": "Enregistrer dans une collection",
+      "left_one": "{{count}} carte reste dans la pile, car cette collection ne peut pas la contenir.",
+      "left_other": "{{count}} cartes restent dans la pile, car cette collection ne peut pas les contenir."
+    }
   },
   "receipt": {
     "title": "Reçu d'achat",

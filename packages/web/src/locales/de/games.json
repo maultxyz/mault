@@ -102,6 +102,14 @@
     "loadError": "Für diese Suche konnte keine Beispielkarte gefunden werden.",
     "sampleName": "Beispiel: {{name}}"
   },
+  "defaultFieldsEditor": {
+    "heading": "Standardfelder",
+    "description": "Eingebaute Regelfelder jedes Spiels; veraltete fehlen in neuen Regeln.",
+    "columns": {
+      "deprecated": "Veraltet"
+    },
+    "deprecateField": "{{name}} in neuen Regeln ausblenden"
+  },
   "fieldDefinitionsEditor": {
     "heading": "Felder",
     "description": "Lege fest, welche Felder Fach-Regeln, Sortierung und Benachrichtigungen für dieses Spiel nutzen können.",

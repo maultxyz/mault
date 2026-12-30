@@ -130,6 +130,7 @@ export interface SortTestSubject {
   foilType?: string | null;
   stamp?: string | null;
   scannedBinNumber?: number;
+  isCardInCollection?: boolean;
 }
 
 export interface SortTestResultProps {
@@ -137,6 +138,7 @@ export interface SortTestResultProps {
   bins: BinConfig[];
   binSet: BinSet | undefined;
   fieldDefinitions: FieldMeta[];
+  collectionGuid: string | undefined;
 }
 
 export interface SortTestSheetProps extends Omit<SortTestResultProps, "subject"> {
