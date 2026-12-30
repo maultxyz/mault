@@ -18,6 +18,7 @@ export function useScanRuleFieldLabels(): ScanRuleFieldLabels {
       ...DEFAULT_SCAN_RULE_FIELD_LABELS,
       cardKingdomBuylist: t("rules.scanRuleFields.cardKingdomBuylist"),
       cardKingdomBuylistPrice: t("rules.scanRuleFields.cardKingdomBuylistPrice"),
+      marketValueCardKingdom: t("rules.scanRuleFields.marketValueCardKingdom"),
     }),
     [t],
   );

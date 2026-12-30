@@ -2175,6 +2175,7 @@
     "scanRuleFields": {
       "cardKingdomBuylist": "Sur la liste de rachat Card Kingdom",
       "cardKingdomBuylistPrice": "Prix de rachat Card Kingdom (USD)",
+      "marketValueCardKingdom": "Prix Card Kingdom (USD)",
       "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
       "missingFromSet": "Manquante dans son extension",
       "missingFromPlayset": "Manquante dans son playset",
@@ -6609,6 +6610,11 @@
           "minFields": "Ajoute au moins un champ",
           "thicknessPositive": "Saisis un nombre supérieur à 0"
         }
+      },
+      "defaultFields": {
+        "heading": "Champs par défaut",
+        "description": "Champs de règle intégrés à chaque jeu ; les obsolètes sont masqués des nouvelles règles.",
+        "switchDescription": "Obsolète : masquer des nouvelles règles"
       },
       "fields": {
         "heading": "Champs",

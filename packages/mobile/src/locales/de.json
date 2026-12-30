@@ -2175,6 +2175,7 @@
     "scanRuleFields": {
       "cardKingdomBuylist": "Auf der Card-Kingdom-Ankaufsliste",
       "cardKingdomBuylistPrice": "Card-Kingdom-Ankaufspreis (USD)",
+      "marketValueCardKingdom": "Card-Kingdom-Preis (USD)",
       "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
       "missingFromSet": "Fehlt im eigenen Set",
       "missingFromPlayset": "Fehlt im eigenen Playset",
@@ -6609,6 +6610,11 @@
           "minFields": "Mindestens ein Feld hinzufügen",
           "thicknessPositive": "Gib eine Zahl größer als 0 ein"
         }
+      },
+      "defaultFields": {
+        "heading": "Standardfelder",
+        "description": "Eingebaute Regelfelder jedes Spiels; veraltete fehlen in neuen Regeln.",
+        "switchDescription": "Veraltet: in neuen Regeln ausblenden"
       },
       "fields": {
         "heading": "Felder",

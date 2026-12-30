@@ -31,6 +31,7 @@ export function createGameFormSchema(t: TFunction<"games">) {
     fieldDefinitions: z
       .array(fieldMetaFormSchema)
       .min(1, t("gameForm.validation.minFields")),
+    deprecatedDefaultFields: z.array(z.string()),
   });
 }
 

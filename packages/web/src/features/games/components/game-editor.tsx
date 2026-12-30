@@ -43,6 +43,7 @@ import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { GameCardBackSection } from "./game-card-back-section";
+import { GameDefaultFieldsEditor } from "./game-default-fields-editor";
 import { GameFieldDefinitionsEditor } from "./game-field-definitions-editor";
 
 export function GameEditor({ game }: GameEditorProps) {
@@ -50,6 +51,7 @@ export function GameEditor({ game }: GameEditorProps) {
   const navigate = useNavigate();
   const saveGame = useSaveGame(game);
   const isCardBackDetectionEnabled = useFeatureFlag("cardBackDetection");
+  const isRuleFieldDeprecationEnabled = useFeatureFlag("deprecatedRuleFields");
   const savedValues = useMemo(() => toGameFormValues(game), [game]);
   const form = useForm<GameFormValues>({
     resolver: zodResolver(createGameFormSchema(t)),
@@ -251,6 +253,10 @@ export function GameEditor({ game }: GameEditorProps) {
             </SettingsSection>
 
             <GameFieldDefinitionsEditor />
+
+            {isRuleFieldDeprecationEnabled && (
+              <GameDefaultFieldsEditor foilTypes={game?.foilTypes ?? []} />
+            )}
           </SettingsGroupCard>
         </form>
       </FormProvider>

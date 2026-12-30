@@ -29,6 +29,7 @@ import {
 } from "@/features/admin/api/games-form";
 import { CardsTypedConfirmPanel } from "@/features/admin/components/cards-typed-confirm-panel";
 import { GamesCardBackSection } from "@/features/admin/components/games-card-back-section";
+import { GamesDefaultFieldsSection } from "@/features/admin/components/games-default-fields-section";
 import { GamesFieldDefinitionCard } from "@/features/admin/components/games-field-definition-card";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -64,6 +65,7 @@ export function GamesEditor({ game }: GamesEditorProps) {
   const sources = useQuery(syncSourcesQueryOptions);
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   const isCardBackDetectionEnabled = billing.data?.featureFlags?.cardBackDetection === true;
+  const isRuleFieldDeprecationEnabled = billing.data?.featureFlags?.deprecatedRuleFields === true;
   const [keySheetOpen, setKeySheetOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [exit, setExit] = useState<GamesEditorExit | null>(null);
@@ -271,6 +273,12 @@ export function GamesEditor({ game }: GamesEditorProps) {
             />
           </View>
         </SettingsSection>
+
+        {isRuleFieldDeprecationEnabled ? (
+          <FormProvider {...form}>
+            <GamesDefaultFieldsSection foilTypes={game?.foilTypes ?? []} />
+          </FormProvider>
+        ) : null}
 
         {game ? (
           confirmingDelete ? (

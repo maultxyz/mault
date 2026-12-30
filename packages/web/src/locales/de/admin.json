@@ -1293,6 +1293,10 @@
         "name": "Sortierregeln nach Card-Kingdom-Ankaufsliste",
         "description": "Magic-Karten nach Card-Kingdom-Ankaufsliste und Ankaufspreis sortieren. Erst nach einer Preissynchronisierung aktivieren."
       },
+      "priceSourceRuleFields": {
+        "name": "Preisfelder für jede Preisquelle in Regeln",
+        "description": "Karten nach dem Preis jeder Preisquelle sortieren, zuerst Card Kingdom."
+      },
       "collectorNumberRules": {
         "name": "Sammlernummer-Regeln für alle Spiele",
         "description": "In jedem Spiel mit Sammlernummern danach sortieren, nicht nur in Magic."

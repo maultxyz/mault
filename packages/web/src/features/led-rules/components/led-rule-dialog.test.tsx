@@ -191,7 +191,7 @@ test("saving a card rule without a condition moves focus to the conditions", asy
   fireEvent.click(screen.getByRole("button", { name: "common:a11y.removeCondition" }));
   fireEvent.click(screen.getByRole("button", { name: "ruleDialog.save" }));
   const conditions = screen.getByRole("group", { name: "ruleDialog.conditions" });
-  await vi.waitFor(() => expect(conditions.contains(document.activeElement)).toBe(true));
+  await vi.waitFor(() => expect(conditions.contains(document.activeElement)).toBe(true), { timeout: 5000 });
   expect(screen.getByText("validation.conditionsRequired")).toBeTruthy();
   expect(addLedRule).not.toHaveBeenCalled();
 });

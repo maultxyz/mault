@@ -1293,6 +1293,10 @@
         "name": "Card Kingdom buylist sorting rules",
         "description": "Sort Magic cards by Card Kingdom buylist status and price. Turn on after a price sync."
       },
+      "priceSourceRuleFields": {
+        "name": "Price rule fields for every price source",
+        "description": "Sort cards by each price source's price, starting with Card Kingdom."
+      },
       "collectorNumberRules": {
         "name": "Collector number rules for every game",
         "description": "Sort by collector number in every game that has them, not only Magic."

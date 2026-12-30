@@ -102,6 +102,14 @@
     "loadError": "Couldn't find a sample card for that search.",
     "sampleName": "Sample: {{name}}"
   },
+  "defaultFieldsEditor": {
+    "heading": "Default fields",
+    "description": "Built-in rule fields for every game; deprecate one to hide it from new rules.",
+    "columns": {
+      "deprecated": "Deprecated"
+    },
+    "deprecateField": "Hide {{name}} from new rules"
+  },
   "fieldDefinitionsEditor": {
     "heading": "Fields",
     "description": "Define which fields bin rules, sorting and notifications can use for this game.",

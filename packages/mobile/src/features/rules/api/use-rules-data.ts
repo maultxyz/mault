@@ -6,6 +6,8 @@ import {
   presetMatchedGameOptions,
   withCardKingdomBuylistRuleFieldsWhenReleased,
   withCollectorNumberRuleFieldWhenReleased,
+  withDeprecatedDefaultRuleFields,
+  withPriceSourceRuleFieldsWhenReleased,
   withScanRuleFields,
   type Collection,
 } from "@magic-vault/shared";
@@ -24,6 +26,7 @@ import {
   useScanRuleFieldLabels,
 } from "@/features/rules/api/use-card-kingdom-buylist-rules";
 import { useCollectorNumberRulesEnabled } from "@/features/rules/api/use-collector-number-rules-enabled";
+import { usePriceSourceRuleFieldsEnabled } from "@/features/rules/api/use-price-source-rule-fields-enabled";
 
 export function useRulesData(chosenCollection?: Collection): RulesData {
   const orgId = useActiveOrgId();
@@ -45,28 +48,36 @@ export function useRulesData(chosenCollection?: Collection): RulesData {
   const withCardLanguageRuleField = useWithCardLanguageRuleField(collection);
   const collectorNumberRulesEnabled = useCollectorNumberRulesEnabled();
   const cardKingdomBuylistRulesEnabled = useCardKingdomBuylistRulesEnabled();
+  const priceSourceRuleFieldsEnabled = usePriceSourceRuleFieldsEnabled();
   const scanRuleFieldLabels = useScanRuleFieldLabels();
   const fieldDefinitions = useMemo(
     () =>
-      withCollectionCopyRuleFields(
-        withCardLanguageRuleField(
-          withCardKingdomBuylistRuleFieldsWhenReleased(
-            withCollectorNumberRuleFieldWhenReleased(
-              withScanRuleFields(
-                collection?.game?.fieldDefinitions ?? [],
-                collection?.game?.foilTypes ?? [],
-                collection?.game?.key,
-                scanRuleFieldLabels,
-                presetMatchedGameOptions(activeSet, games),
+      withDeprecatedDefaultRuleFields(
+        withCollectionCopyRuleFields(
+          withCardLanguageRuleField(
+            withPriceSourceRuleFieldsWhenReleased(
+              withCardKingdomBuylistRuleFieldsWhenReleased(
+                withCollectorNumberRuleFieldWhenReleased(
+                  withScanRuleFields(
+                    collection?.game?.fieldDefinitions ?? [],
+                    collection?.game?.foilTypes ?? [],
+                    collection?.game?.key,
+                    scanRuleFieldLabels,
+                    presetMatchedGameOptions(activeSet, games),
+                  ),
+                  collection?.game?.key,
+                  collectorNumberRulesEnabled,
+                ),
+                cardKingdomBuylistRulesEnabled,
               ),
-              collection?.game?.key,
-              collectorNumberRulesEnabled,
+              priceSourceRuleFieldsEnabled,
             ),
-            cardKingdomBuylistRulesEnabled,
           ),
         ),
+        collection?.game?.deprecatedDefaultFields,
       ),
     [
+      collection?.game?.deprecatedDefaultFields,
       collection?.game?.fieldDefinitions,
       collection?.game?.foilTypes,
       collection?.game?.key,
@@ -74,6 +85,7 @@ export function useRulesData(chosenCollection?: Collection): RulesData {
       cardKingdomBuylistRulesEnabled,
       collectorNumberRulesEnabled,
       games,
+      priceSourceRuleFieldsEnabled,
       scanRuleFieldLabels,
       withCardLanguageRuleField,
       withCollectionCopyRuleFields,

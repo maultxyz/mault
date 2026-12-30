@@ -19,6 +19,7 @@ import { integerArraySql } from "../../lib/sql-arrays";
 import { CC_ALIAS_SQL_COLUMNS } from "../../lib/constants/card-prices";
 import { COLLECTION_PREVIEW_SCAN_WINDOW } from "../../lib/constants/collections";
 import { CATALOG_CC_ALIAS_COLUMNS } from "../../lib/constants/saved-cards";
+import { deprecatedDefaultFieldsOf } from "../../lib/game-default-fields";
 
 export function toCollection(row: {
   guid: string | null;
@@ -40,6 +41,7 @@ export function toCollection(row: {
   gameFoilTypes: unknown;
   gameApiDocsUrl: string | null;
   gameCardThickness: number | null;
+  gameDeprecatedDefaultFields?: unknown;
   gameCreatedAt: Date | null;
   gameUpdatedAt: Date | null;
   previewImages?: string[];
@@ -65,6 +67,7 @@ export function toCollection(row: {
           foilTypes: (row.gameFoilTypes as string[] | null) ?? [],
           apiDocsUrl: row.gameApiDocsUrl,
           cardThickness: row.gameCardThickness,
+          ...deprecatedDefaultFieldsOf(row.gameDeprecatedDefaultFields),
           createdAt: row.gameCreatedAt!,
           updatedAt: row.gameUpdatedAt!,
         }
@@ -209,6 +212,7 @@ export async function loadCollections(
       gameFoilTypes: games.foilTypes,
       gameApiDocsUrl: games.apiDocsUrl,
       gameCardThickness: games.cardThickness,
+      gameDeprecatedDefaultFields: games.deprecatedDefaultFields,
       gameCreatedAt: games.createdAt,
       gameUpdatedAt: games.updatedAt,
     })

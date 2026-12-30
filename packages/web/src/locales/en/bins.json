@@ -450,6 +450,7 @@
     "nonFoilOption": "Non-foil",
     "marketValueUsd": "Market value (USD)",
     "marketValueEur": "Market value (EUR)",
+    "marketValueCardKingdom": "Card Kingdom price (USD)",
     "cardKingdomBuylist": "On Card Kingdom buylist",
     "cardKingdomBuylistPrice": "Card Kingdom buylist price (USD)",
     "collectorNumber": "Collector number (numeric)",

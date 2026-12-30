@@ -2175,6 +2175,7 @@
     "scanRuleFields": {
       "cardKingdomBuylist": "On Card Kingdom buylist",
       "cardKingdomBuylistPrice": "Card Kingdom buylist price (USD)",
+      "marketValueCardKingdom": "Card Kingdom price (USD)",
       "collectionPrintingCopies": "Copies in collection (same printing)",
       "missingFromSet": "Missing from its set",
       "missingFromPlayset": "Missing from its playset",
@@ -6609,6 +6610,11 @@
           "minFields": "Add at least one field",
           "thicknessPositive": "Enter a number greater than 0"
         }
+      },
+      "defaultFields": {
+        "heading": "Default fields",
+        "description": "Built-in rule fields for every game; deprecate one to hide it from new rules.",
+        "switchDescription": "Deprecated: hide from new rules"
       },
       "fields": {
         "heading": "Fields",

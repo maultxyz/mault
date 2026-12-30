@@ -26,6 +26,7 @@ paths:
 - Per-game quirks (names, set codes, linking keys, `rarePrintingSql` choices) live in each adapter: read it before changing a game, and put new game-specific behaviour there.
 - Never hardcode source fields: read through the game's `fieldDefinitions` and `getByPath`/`getCardValue`.
 - Field definitions come from shared `buildFieldDefinition`; `boolean` always gets `BOOLEAN_FIELD_OPTIONS`. `getCardValue` normalizes booleans to `"true"`/`"false"`/null and dates to `YYYY-MM-DD`.
+- Built-in rule fields (`scanRuleFieldDefinitions`, price fields included) are never stored in a game's `fieldDefinitions`: the admin Games Default fields section (flag `deprecatedRuleFields`) stores only their deprecation in `games.deprecated_default_fields` (`storableDeprecatedDefaultFields`), sent as `Game.deprecatedDefaultFields` when non-empty and applied by rule editors through `withDeprecatedDefaultRuleFields`.
 - Rules store field keys only; anything new that stores a field key goes in `lib/field-renames.ts`.
 - Rules evaluate `toRuleCard(...)` with `withScanRuleFields`; never save a `$scan` card. Text comparisons are trimmed and lowercased.
 - TCGTracking (`lib/tcgtracking/`, English only) wraps sources in `TCGTRACKING_GAMES`: linked cards get `tcgtrackingProductId`, missing cards become `tcgp-<productId>` fallbacks, covered fallbacks get `supersededByCardId`. Products a primary card already prices as a finish or stamp never become fallbacks.

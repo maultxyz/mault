@@ -1,4 +1,6 @@
 import { FIRST_EDITION_STAMP } from "./yugioh-editions.constant";
+import { PRICE_SOURCE_FIELDS, PRICE_SOURCES } from "./price-source.constant";
+import type { PriceSource } from "../interfaces/price-source.interface";
 import type {
   ConditionField,
   ConditionOperator,
@@ -11,7 +13,16 @@ export const SCAN_RULE_FOIL_TYPE_FIELD = "foilType";
 export const SCAN_RULE_MATCH_PERCENT_FIELD = "matchPercent";
 export const SCAN_RULE_MARKET_VALUE_USD_FIELD = "marketValueUsd";
 export const SCAN_RULE_MARKET_VALUE_EUR_FIELD = "marketValueEur";
-export const SCAN_RULE_MARKET_VALUE_FIELDS: ConditionField[] = [
+export const SCAN_RULE_MARKET_VALUE_CARD_KINGDOM_FIELD = "marketValueCardKingdom";
+export const SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE = {
+  tcgplayer: SCAN_RULE_MARKET_VALUE_USD_FIELD,
+  cardmarket: SCAN_RULE_MARKET_VALUE_EUR_FIELD,
+  cardkingdom: SCAN_RULE_MARKET_VALUE_CARD_KINGDOM_FIELD,
+} as const satisfies Record<PriceSource, ConditionField>;
+export const SCAN_RULE_MARKET_VALUE_FIELDS: ConditionField[] = PRICE_SOURCES.map(
+  (source) => SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE[source],
+);
+export const SCAN_RULE_RELEASED_MARKET_VALUE_FIELDS: ConditionField[] = [
   SCAN_RULE_MARKET_VALUE_USD_FIELD,
   SCAN_RULE_MARKET_VALUE_EUR_FIELD,
 ];
@@ -22,9 +33,16 @@ export const SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELDS: ConditionField[] = [
   SCAN_RULE_CARD_KINGDOM_BUYLIST_PRICE_FIELD,
 ];
 export const SCAN_RULE_CARD_KINGDOM_GAME_KEYS: string[] = ["mtg"];
+export const SCAN_RULE_MARKET_VALUE_GAME_KEYS_BY_PRICE_SOURCE: Partial<Record<PriceSource, string[]>> = {
+  cardkingdom: SCAN_RULE_CARD_KINGDOM_GAME_KEYS,
+};
 export const SCAN_RULE_PRICE_CURRENCY_BY_FIELD: Readonly<Record<string, string>> = {
-  [SCAN_RULE_MARKET_VALUE_USD_FIELD]: "USD",
-  [SCAN_RULE_MARKET_VALUE_EUR_FIELD]: "EUR",
+  ...Object.fromEntries(
+    PRICE_SOURCES.map((source) => [
+      SCAN_RULE_MARKET_VALUE_FIELD_BY_PRICE_SOURCE[source],
+      PRICE_SOURCE_FIELDS[source].currency,
+    ]),
+  ),
   [SCAN_RULE_CARD_KINGDOM_BUYLIST_PRICE_FIELD]: "USD",
 };
 export const SCAN_RULE_COLLECTOR_NUMBER_FIELD = "collectorNumberValue";
@@ -101,6 +119,7 @@ export const DEFAULT_SCAN_RULE_FIELD_LABELS = {
   matchPercent: "Match %",
   marketValueUsd: "Market value (USD)",
   marketValueEur: "Market value (EUR)",
+  marketValueCardKingdom: "Card Kingdom price (USD)",
   cardKingdomBuylist: "On Card Kingdom buylist",
   cardKingdomBuylistPrice: "Card Kingdom buylist price (USD)",
   collectorNumber: "Collector number (numeric)",

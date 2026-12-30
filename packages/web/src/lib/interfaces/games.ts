@@ -41,3 +41,7 @@ export interface SampleCardBrowserProps {
   gameKey: string;
   onPick: (field: PickedField) => void;
 }
+
+export interface GameDefaultFieldsEditorProps {
+  foilTypes: string[];
+}

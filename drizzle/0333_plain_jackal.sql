@@ -1,0 +1,1 @@
+ALTER TABLE "games" ADD COLUMN "deprecated_default_fields" jsonb DEFAULT '[]'::jsonb NOT NULL;
