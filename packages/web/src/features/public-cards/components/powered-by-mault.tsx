@@ -26,7 +26,7 @@ export function PoweredByMault({ className }: PoweredByMaultProps) {
         <BrandIcon
           viewBox={BRAND_ICON_TIGHT_VIEW_BOX}
           className="h-2.5 shrink-0"
-          style={{ width: `calc(0.625rem * ${BRAND_ICON_TIGHT_ASPECT_RATIO})` }}
+          style={{ width: `calc(var(--spacing) * 2.5 * ${BRAND_ICON_TIGHT_ASPECT_RATIO})` }}
         />
         {SITE_DOMAIN}
       </span>

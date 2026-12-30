@@ -181,7 +181,9 @@
     "paddleCloseDelayLabel": "Paddel-Schließverzögerung (ms)",
     "paddleCloseDelayDescription": "Wartezeit nach dem Schieber, bis sich das Paddel schließt. Erhöhen, wenn Karten nicht frei sind.",
     "pushTestLabel": "Schiebe-Timing testen",
-    "pushTestTooltip": "Führt den Schiebevorgang mit den Zeiten oben aus. Lege vorher zum Testen eine Karte ein."
+    "pushTestTooltip": "Führt den Schiebevorgang mit den Zeiten oben aus. Lege vorher zum Testen eine Karte ein.",
+    "cardSettleDelayLabel": "Karten-Ruhezeit (ms)",
+    "cardSettleDelayDescription": "Wie lange eine gelandete Karte ruht, bevor sie sortiert wird. Niedriger sortiert schneller."
   },
   "scanRegionCalibrationPanel": {
     "instructions": "Ziehe das Rechteck, um es zu verschieben, oder ziehe den Griff, um die Größe zu ändern. Richte es an einer Karte in Modul 1 aus.",
@@ -582,7 +584,8 @@
       "pauseDuration": "Pause (ms)",
       "settleDuration": "Verzögerung letzte Erkennung (ms)",
       "reverseSpeed": "Rücklaufgeschwindigkeit",
-      "reverseDuration": "Rücklaufzeit (ms)"
+      "reverseDuration": "Rücklaufzeit (ms)",
+      "cardSettleDelay": "Karten-Ruhezeit (ms)"
     },
     "toasts": {
       "adopted": "Kalibrierung des Sortierers in der App gespeichert",
@@ -630,7 +633,8 @@
       "bottom": "Unten",
       "paddle": "Paddel",
       "pusherHoldDuration": "Schieber-Haltezeit",
-      "paddleCloseDelay": "Paddel-Schließverzögerung"
+      "paddleCloseDelay": "Paddel-Schließverzögerung",
+      "cardSettleDelay": "Karten-Ruhezeit"
     },
     "feederHistory": {
       "speed": "Geschwindigkeit",
@@ -860,7 +864,33 @@
     "unsupported": "Dieser Browser kann keine Boards flashen. Verwende Chrome oder Edge auf einem Computer.",
     "cloudNote": "Flashen funktioniert nicht über WLAN. Verbinde den Sortierer per USB-Kabel.",
     "bundled": "In Mault enthalten",
-    "piDescription": "Der integrierte GPIO-Controller wird zusammen mit Mault auf diesem Pi aktualisiert."
+    "piDescription": "Der integrierte GPIO-Controller wird zusammen mit Mault auf diesem Pi aktualisiert.",
+    "wifiUpdate": {
+      "action": "Über WLAN aktualisieren",
+      "startFailed": "Update konnte nicht starten",
+      "errors": {
+        "ota_busy": "Ein Update wird bereits heruntergeladen.",
+        "ota_url": "Der Sortierer lädt Updates nur von seinem eigenen Server. Richte das WLAN neu ein.",
+        "ota_unavailable": "Der Sortierer ist nicht im WLAN oder hat zu wenig Speicher. Versuche es gleich noch einmal.",
+        "unknown": "Der Sortierer hat das Update nicht angenommen. Versuche es erneut oder aktualisiere per USB."
+      },
+      "downloading": "Update wird heruntergeladen: {{progress}} %. Lass den Sortierer eingeschaltet.",
+      "ready": "Update heruntergeladen. Der Sortierer startet damit neu, sobald er frei ist.",
+      "rolledBack": "Die neue Firmware startete nicht sauber, daher nutzt der Sortierer wieder die vorherige Version.",
+      "failed": "Das Update wurde nicht abgeschlossen ({{error}}). Der Sortierer behält seine aktuelle Firmware."
+    },
+    "health": {
+      "title": "Zustand des Sortierers",
+      "servoRetries": "Wiederholte Servobewegungen",
+      "servoDropped": "Fehlgeschlagene Servobewegungen",
+      "abnormalResets": "Absturz-Neustarts in Folge",
+      "cloudDropped": "Verlorene WLAN-Antworten",
+      "freeMemory": "Freier Speicher",
+      "kilobytes": "{{value}} KB",
+      "safeBootWarning": "Der Sortierer ist mehrmals hintereinander neu gestartet und läuft daher ohne Servos und WLAN. Prüfe das Netzteil.",
+      "servoWarning": "Einige Servobewegungen sind fehlgeschlagen. Prüfe Verkabelung und Stromversorgung des Servotreibers.",
+      "cloudWarning": "Einige WLAN-Antworten gingen verloren. Stelle den Sortierer näher an den Router."
+    }
   },
   "sectionIntros": {
     "connection": "Verbinde den Sortierer, aktualisiere seine Firmware und lege fest, was beim Verbinden passiert.",
@@ -1050,5 +1080,9 @@
     "offlineHint": "Verbinde den Sortierer, um die Beleuchtung zu testen. Die Helligkeit kannst du trotzdem speichern.",
     "previewFailed": "Der Sortierer hat die Beleuchtung nicht bestätigt. Prüfe, ob der LED-Streifen an GPIO 14 angeschlossen ist, und aktualisiere die Firmware des Sortierers.",
     "unsupported": "Dieser Sortierer kann keinen LED-Streifen steuern. Die Beleuchtung braucht Firmware {{version}} oder neuer auf einem Arduino- oder ESP32-Board."
+  },
+  "commLog": {
+    "title": "Kommunikationsprotokoll",
+    "description": "Alle Nachrichten zwischen dieser App und dem Sortierer, die neueste unten."
   }
 }

@@ -10,6 +10,7 @@ import {
   recenterSpeedPulse,
   SERVO_PULSE_CENTER,
   type ServoCalibration,
+  moduleSetConfigCommands,
 } from "@magic-vault/shared";
 import {
   feederConfigQueryOptions,
@@ -98,6 +99,7 @@ export function useCalibration(): CalibrationState {
         paddleOpenDelay: valueOf("paddleOpenDelay"),
         pusherHoldDuration: valueOf("pusherHoldDuration"),
         paddleCloseDelay: valueOf("paddleCloseDelay"),
+        cardSettleDelay: valueOf("cardSettleDelay"),
       };
     }
     return values;
@@ -119,7 +121,9 @@ export function useCalibration(): CalibrationState {
     for (const [key, changes] of Object.entries(pending)) {
       if (Object.keys(changes).length === 0) continue;
       const module = Number(key);
-      await s.sendRequest({ setConfig: { module, ...savedFor(module), ...changes } });
+      for (const command of moduleSetConfigCommands(module, { ...savedFor(module), ...changes }, s.firmwareVersion)) {
+        await s.sendRequest(command);
+      }
       draftsOnDeviceRef.current.modules.add(module);
     }
     const feederChanged = (Object.keys(draft) as (keyof FeederCalibration)[]).some((f) => draft[f] !== feeder[f]);
@@ -138,7 +142,9 @@ export function useCalibration(): CalibrationState {
     const s = latest.current.sorter;
     if (!s.isConnected) return;
     for (const module of toRestore) {
-      await s.sendRequest({ setConfig: { module, ...savedFor(module) } });
+      for (const command of moduleSetConfigCommands(module, savedFor(module), s.firmwareVersion)) {
+        await s.sendRequest(command);
+      }
     }
     if (restoreFeeder) await s.sendRequest({ setFeederConfig: latest.current.feederConfig });
   }, []);

@@ -5,7 +5,7 @@ import {
   DEFAULT_CONDITION_MULTIPLIERS,
   type PlayingCard,
 } from "@magic-vault/shared";
-import { db } from "../src/db";
+import { singleStatementDb } from "../src/db";
 import { cardmarketPriceRow } from "../src/lib/cardmarket-price-sync";
 import { allLanguagesPricesOf } from "../src/lib/card-search/all-languages-prices";
 import { applyCardmarketPrices } from "../src/lib/card-search/cardmarket-prices";
@@ -44,7 +44,7 @@ async function pricedFrenchCard(context: TestContext, variantTypes: string[]): P
     "fr",
   );
   assert.ok(adapter && card);
-  context.mock.method(db, "select", () => ({
+  context.mock.method(singleStatementDb, "select", () => ({
     from: () => ({ where: async () => [cardmarketPriceRow(6, guideEntry)] }),
   }));
   return (await applyCardmarketPrices(adapter, [card]))[0];

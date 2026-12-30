@@ -6,7 +6,6 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Tooltip,
   TooltipContent,
@@ -26,10 +25,9 @@ import { piScanHoldsPort } from "@/features/scanner/api/pi-scan-session";
 import { useStation } from "@/features/scanner/api/use-stations";
 import { piScanStatusText } from "@/features/scanner/lib/pi-scan-status";
 import { useHostStationSession } from "@/features/scanner/api/use-host-station-session";
-import { CommLogEntries } from "@/features/scanner/components/comm-log-entries";
-import { formatCommLog } from "@/features/scanner/lib/comm-log";
+import { CommLogView } from "@/features/scanner/components/comm-log-view";
+import { useCopyCommLog } from "@/features/scanner/api/use-copy-comm-log";
 import { useRole } from "@/hooks/use-role";
-import { useStickToBottom } from "@/hooks/use-stick-to-bottom";
 import { useSyncState } from "@/lib/app-stream";
 import { useLatestFirmwareVersion } from "@/hooks/use-latest-firmware-version";
 import {
@@ -206,7 +204,7 @@ function SorterStatusItem() {
   const hostOwnsStation = hostState !== null && piScanHoldsPort(hostState);
   const latestFirmwareVersion = useLatestFirmwareVersion();
   const entries = useCommLog();
-  const commLogRef = useStickToBottom(entries);
+  const handleCopy = useCopyCommLog(entries);
 
   const dot = hostOwnsStation
     ? hostState.phase === "paused" || hostState.stopping
@@ -260,19 +258,6 @@ function SorterStatusItem() {
     toast.error(message, { id: toastId });
   };
 
-  const handleCopy = async () => {
-    if (entries.length === 0) {
-      toast.error(tScanner("serial.commLogEmpty"));
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(formatCommLog(entries));
-      toast.success(tScanner("serial.commLogCopied"));
-    } catch {
-      toast.error(tScanner("serial.commLogCopyFailed"));
-    }
-  };
-
   return (
     <Popover>
       <PopoverTrigger className="flex items-center gap-1.5 cursor-pointer hover:text-foreground transition-colors">
@@ -300,18 +285,7 @@ function SorterStatusItem() {
             </Button>
           </div>
         </div>
-        <ScrollArea
-          viewportRef={commLogRef}
-          className="h-56 rounded-lg bg-foreground/6"
-        >
-          {entries.length === 0 ? (
-            <p className="p-2 text-xs text-foreground/70">
-              {tScanner("serial.commLogEmpty")}
-            </p>
-          ) : (
-            <CommLogEntries entries={entries} />
-          )}
-        </ScrollArea>
+        <CommLogView entries={entries} className="h-56" />
       </PopoverContent>
     </Popover>
   );

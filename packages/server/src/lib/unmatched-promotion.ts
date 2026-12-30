@@ -25,7 +25,7 @@ import {
   dailyScanLimitMessage,
 } from "./scan-usage";
 import { emitCollectionCardsChanged, emitToSession } from "./session-stream";
-import { emitCardScannedWebhook } from "./webhooks/events";
+import { recordWebhookEvent } from "./webhooks/event-outbox";
 
 export async function promoteUnmatchedScan(
   tx: Transaction,
@@ -126,6 +126,7 @@ export async function promoteUnmatchedScan(
     .update(collections)
     .set({ updatedAt: new Date() })
     .where(eq(collections.id, collection.id));
+  await recordWebhookEvent(tx, orgId, { type: "card.scanned", scanId });
 
   return {
     status: 200,
@@ -163,7 +164,6 @@ export async function announcePromotedUnmatchedScan(
   emitToSession(orgId, collectionGuid, "unmatched_removed", { scanId });
   emitToSession(orgId, collectionGuid, "card_added", withoutRawCardData([card])[0]);
   emitCollectionCardsChanged(orgId, collectionGuid);
-  emitCardScannedWebhook(orgId, scanId);
   if (promoted.origin !== "identifiedByHand") return;
   void markScanCorrected(scanId);
   notifyCardScanned({

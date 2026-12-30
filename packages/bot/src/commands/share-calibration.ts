@@ -86,6 +86,9 @@ function buildCalibrationEmbed(
           "Paddle close/open delay",
           `${servo.paddleCloseDelay} / ${servo.paddleOpenDelay} ms`,
         ],
+        ...(servo.cardSettleDelay === undefined
+          ? []
+          : [["Card settle", `${servo.cardSettleDelay} ms`] as [string, string]]),
       ]),
     });
   }

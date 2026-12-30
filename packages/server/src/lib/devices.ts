@@ -2,6 +2,8 @@ import { DEFAULT_CHANNEL_LAYOUT } from "@magic-vault/shared";
 import { eq, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import { devices } from "../db/schema";
+import type { DeviceIdentity } from "./interfaces/devices";
+import { readOrgSettingsResource } from "./org-resource-read-cache";
 
 async function lockOrgDevices(tx: Transaction, orgId: string) {
   await tx.execute(
@@ -80,6 +82,17 @@ export async function resolveDeviceByHardwareId(
     })
     .returning();
   return inserted;
+}
+
+export function readDeviceIdentity(
+  tx: Transaction,
+  orgId: string,
+  guid: string,
+): Promise<DeviceIdentity | null> {
+  return readOrgSettingsResource(orgId, `devices:identity:${guid}`, async () => {
+    const device = await getDeviceByGuid(tx, orgId, guid);
+    return device && { id: device.id, moduleCount: device.moduleCount };
+  });
 }
 
 export async function getDeviceByGuid(

@@ -24,7 +24,7 @@ describe("buildWiringDiagramModel for the kit", () => {
     const strokeOf = (model: WiringDiagramModel, id: string) => model.connections.find((connection) => connection.id === id)?.strokeColors;
     const diy = buildWiringDiagramModel({ boardType: "esp32", moduleCount: 3, usingKit: false, t });
     const kit = buildWiringDiagramModel({ boardType: "esp32", moduleCount: 3, usingKit: true, t });
-    expect(strokeOf(kit, "logic-vcc")).toEqual(strokeOf(diy, "logic-vcc"));
+    expect(strokeOf(kit, "sensor-power-feed")).toEqual(strokeOf(diy, "sensor-power-feed"));
     expect(strokeOf(kit, "sensor-gnd-feed")).toEqual(strokeOf(diy, "sensor-gnd-feed"));
     expect(strokeOf(kit, "sensor-0-vcc")).toEqual(strokeOf(diy, "sensor-0-gnd"));
     expect(strokeOf(kit, "sensor-0-gnd")).toEqual(strokeOf(diy, "sensor-0-vcc"));
@@ -72,8 +72,13 @@ describe("buildWiringDiagramModel", () => {
             const fans = model.connections.filter((connection) => connection.from.componentId === wagoId && connection.to[0].componentId.startsWith("sensor-") && connection.to[0].pinId === sensorPinId);
             expect(fans, wagoId).toHaveLength(moduleCount + 1);
           }
+        });
+
+        it("powers the sensors from the 6V V+ rail and never from the controller", () => {
+          const intoPowerWago = model.connections.filter((connection) => connection.to[0].componentId === "wago-power");
+          expect(intoPowerWago.map((connection) => connection.from)).toEqual([{ componentId: "servo-driver", pinId: "v-plus" }]);
           const driverVcc = model.connections.find((connection) => connection.to[0].componentId === "servo-driver" && connection.to[0].pinId === "vcc");
-          expect(driverVcc?.from.componentId).toBe("wago-power");
+          expect(driverVcc?.from.componentId).toBe("controller");
         });
 
         it("draws every header pin once and marks only wired pins as used", () => {
@@ -112,9 +117,9 @@ describe("buildWiringDiagramModel", () => {
           expect(countWireCrossings(cables.map((cable) => cable.paths))).toBe(0);
         });
 
-        it("routes logic wires with at most one crossing", () => {
-          const logic = model.connections.filter((connection) => connection.layer === "logic" || connection.id === "sensor-gnd-feed");
-          expect(countWireCrossings(logic.map((connection) => connection.paths))).toBeLessThanOrEqual(boardType === "uno_r4" ? 1 : 0);
+        it("routes logic wires with as few crossings as the board allows", () => {
+          const logic = model.connections.filter((connection) => connection.layer === "logic" || connection.id === "sensor-gnd-feed" || connection.id === "sensor-power-feed");
+          expect(countWireCrossings(logic.map((connection) => connection.paths))).toBeLessThanOrEqual(boardType === "uno_r4" ? 2 : 0);
         });
 
         it("never runs a wire through a part it doesn't connect to", () => {

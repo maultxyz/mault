@@ -15,7 +15,11 @@ import {
   useScannedCards,
 } from "@/features/scanner/api/use-scanned-cards";
 import { bucketScanTimes } from "@/features/scanner/lib/scan-rate";
-import { piScanElapsedMs } from "@/features/scanner/lib/pi-scan-status";
+import {
+  piScanElapsedMs,
+  piScanSinceStartMs,
+} from "@/features/scanner/lib/pi-scan-status";
+import { usePersistedState } from "@/hooks/use-persisted-state";
 import {
   applyPiScanState,
   getPiScanState,
@@ -29,11 +33,15 @@ import {
   SCAN_STATS_SKELETON_TILE_KEYS,
   SCAN_STATS_SUMMARY_SEPARATOR,
 } from "@/lib/constants/scanner";
-import { SCAN_STATS_PANEL_EXPANDED_STORAGE_KEYS } from "@/lib/constants/storage-keys";
+import {
+  SCAN_RATE_MODE_STORAGE_KEY,
+  SCAN_STATS_PANEL_EXPANDED_STORAGE_KEYS,
+} from "@/lib/constants/storage-keys";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { formatElapsed } from "@/lib/format";
-import type { ScanStatsProps } from "@/lib/interfaces/scanner";
+import type { ScanRateMode, ScanStatsProps } from "@/lib/interfaces/scanner";
+import { parseScanRateMode } from "@/features/scanner/lib/scan-rate-mode";
 import { cn } from "@/lib/utils";
 import { CollapsibleStatPanel } from "@/features/scanner/components/collapsible-stat-panel";
 import { ScanStatsUnmatchedRow } from "@/features/scanner/components/scan-stats-unmatched-row";
@@ -51,7 +59,12 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
     sessionScanCount,
     resetSessionStats,
     unmatchedCount,
+    scanTimer,
   } = useScannedCards();
+  const [rateMode, setRateMode] = usePersistedState<ScanRateMode>(
+    SCAN_RATE_MODE_STORAGE_KEY,
+    parseScanRateMode,
+  );
   const elapsedMs = useScanElapsedMs();
   const piScan = useSyncExternalStore(subscribePiScan, getPiScanState);
   const piLive =
@@ -75,6 +88,9 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
     piSeen.current = piScan.cardsScanned;
   }
   const shownElapsed = piLive ? piScanElapsedMs(piScan, clock) : elapsedMs;
+  const shownSinceStart = piLive
+    ? piScanSinceStartMs(piScan, clock)
+    : scanTimer.getSinceStartMs(clock);
   const shownCount = piLive ? piScan.cardsScanned : sessionScanCount;
   const shownRunning = piLive ? piScan.phase === "running" : isTimerActive;
   const shownTimes = piLive ? piTimes.current : recentScanTimes;
@@ -150,10 +166,9 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
   }
 
   const visibleSets = expandedSets ? stats.sets : stats.sets.slice(0, 5);
+  const rateElapsed = rateMode === "sinceStart" ? shownSinceStart : shownElapsed;
   const cardsPerHour =
-    shownElapsed > 0
-      ? Math.round((shownCount / shownElapsed) * 3_600_000)
-      : null;
+    rateElapsed > 0 ? Math.round((shownCount / rateElapsed) * 3_600_000) : null;
   const overviewSummary = [
     t("scanStats.summaryCards", { count: stats.totalCount }),
     stats.hasPricing ? formatCompact(stats.totalValue) : null,
@@ -218,6 +233,20 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
     {
       label: t("scanStats.cardsPerHour"),
       value: cardsPerHour !== null ? String(cardsPerHour) : "-",
+      action: (
+        <Button
+          size="sm"
+          variant={rateMode === "sinceStart" ? "secondary" : "ghost"}
+          className="-my-1.5 ml-auto"
+          aria-pressed={rateMode === "sinceStart"}
+          title={t("scanStats.rateSinceStartDescription")}
+          onClick={() =>
+            setRateMode(rateMode === "sinceStart" ? "active" : "sinceStart")
+          }
+        >
+          {t("scanStats.rateSinceStart")}
+        </Button>
+      ),
       trend:
         shownTimes.length > 0
           ? bucketScanTimes(

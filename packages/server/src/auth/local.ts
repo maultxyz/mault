@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
 import { eq, sql } from "drizzle-orm";
 import { isAuthError } from "own-auth";
-import { db } from "../db";
+import { db, singleStatementDb } from "../db";
 import { platformUserRoles } from "../db/schema";
 import { verifyLocalTokenThroughCache } from "./local-token-cache";
 import { getOwnAuth } from "./own-auth-instance";
@@ -80,7 +80,7 @@ export const localAuthProvider: AuthProvider = {
 
   async getUserContact(userId) {
     try {
-      const result = await db.execute<{
+      const result = await singleStatementDb.execute<{
         name: string | null;
         email: string | null;
       }>(sql`SELECT name, email FROM own_auth_users WHERE id = ${userId} LIMIT 1`);
@@ -92,7 +92,7 @@ export const localAuthProvider: AuthProvider = {
 
   async getUserDisplayName(userId) {
     try {
-      const result = await db.execute<{
+      const result = await singleStatementDb.execute<{
         name: string | null;
         email: string | null;
       }>(sql`SELECT name, email FROM own_auth_users WHERE id = ${userId} LIMIT 1`);
@@ -267,7 +267,7 @@ export const localAuthProvider: AuthProvider = {
   },
 
   async getOrganisationName(orgId) {
-    const rows = await db.execute<{ name: string }>(
+    const rows = await singleStatementDb.execute<{ name: string }>(
       sql`SELECT name FROM own_auth_organisations WHERE id = ${orgId} LIMIT 1`,
     );
     return rows.rows[0]?.name ?? "your organization";
@@ -275,7 +275,7 @@ export const localAuthProvider: AuthProvider = {
 
   async getOrganisationNames(orgIds) {
     if (orgIds.length === 0) return new Map();
-    const rows = await db.execute<{ id: string; name: string }>(
+    const rows = await singleStatementDb.execute<{ id: string; name: string }>(
       sql`SELECT id::text AS id, name FROM own_auth_organisations WHERE id::text IN (${sql.join(
         orgIds.map((id) => sql`${id}`),
         sql`, `,

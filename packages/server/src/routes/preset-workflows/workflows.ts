@@ -3,8 +3,9 @@ import {
 } from "@magic-vault/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { authQuery, authReadQuery } from "../../db";
 import { presetWorkflowSteps, presetWorkflows } from "../../db/schema";
+import { readOrgResource } from "../../lib/org-resource-read-cache";
 import {
   findLivePreset,
   presetWorkflowNameTaken as workflowNameTaken,
@@ -22,8 +23,8 @@ export const presetWorkflowsCrudRoute = new Hono<AppEnv>()
   .get("/", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     return c.json(
-      await authQuery(c.get("jwtClaims"), (tx) =>
-        presetWorkflowsResult(tx, orgId),
+      await readOrgResource(orgId, "preset-workflows:list", () =>
+        authReadQuery(c.get("jwtClaims"), (tx) => presetWorkflowsResult(tx, orgId)),
       ),
     );
   })

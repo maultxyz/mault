@@ -11,7 +11,7 @@ import type {
 import { emitCollectionCardsChanged, emitToOrg } from "./session-stream";
 import { integerArraySql } from "./sql-arrays";
 import { moveCardsToLocation } from "./storage-locations";
-import { emitCardsStoredWebhook } from "./webhooks/events";
+import { recordCardsStoredWebhookEvents } from "./webhooks/event-outbox";
 
 export const collectionToLocationJobHandler: BulkJobHandler<CollectionToLocationJobPlan> = {
   chunkSize: BULK_JOB_CHUNK_SIZE,
@@ -38,7 +38,8 @@ export const collectionToLocationJobHandler: BulkJobHandler<CollectionToLocation
             collectionCardIds,
           })
         : [];
-    return () => emitCardsStoredWebhook(job.orgId, plan.locationGuid, movedScanIds);
+    await recordCardsStoredWebhookEvents(tx, job.orgId, plan.locationGuid, movedScanIds);
+    return () => {};
   },
   async finish(tx, _audit, job) {
     await tx
@@ -59,8 +60,8 @@ export const cardsToLocationJobHandler: BulkJobHandler<CardsToLocationJobPlan> =
       locationId: plan.locationId,
       collectionCardIds: items,
     });
+    await recordCardsStoredWebhookEvents(tx, job.orgId, plan.locationGuid, movedScanIds);
     return () => {
-      emitCardsStoredWebhook(job.orgId, plan.locationGuid, movedScanIds);
       if (job.targetGuid) emitCollectionCardsChanged(job.orgId, job.targetGuid);
     };
   },

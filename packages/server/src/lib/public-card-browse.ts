@@ -20,7 +20,7 @@ import {
   type ScanImageSide,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
-import { db, type Transaction } from "../db";
+import { publicReadQuery, type Transaction } from "../db";
 import { cardFilterSql, loadCardStatsForSource } from "../routes/collections/cards-query";
 import {
   loadStoredCardsByRowIds,
@@ -329,14 +329,14 @@ export async function loadPublicCardScanImage(
   side: ScanImageSide,
 ): Promise<Buffer | null> {
   if (!scope.showsScans) return null;
-  const result = await db.execute(sql`
+  const result = await publicReadQuery((tx) => tx.execute(sql`
     SELECT cc.captured_image_key, cc.captured_image_data_url,
       cc.captured_back_image_key, cc.captured_back_image_data_url
     FROM collection_cards cc
     ${PUBLIC_CARD_JOINS}
     WHERE cc.guid = ${scanId}::uuid AND ${publicCardsWhere(scope)}
     LIMIT 1
-  `);
+  `));
   const row = result.rows[0] as unknown as PublicCardImageRow | undefined;
   if (!row) return null;
   return loadScanImageSide(

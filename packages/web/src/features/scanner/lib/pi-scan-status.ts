@@ -17,6 +17,15 @@ export function piScanElapsedMs(state: PiScanSessionState, now: number): number 
   return Math.max(0, now - start - paused);
 }
 
+export function piScanSinceStartMs(state: PiScanSessionState, now: number): number {
+  if (!state.startedAt) return 0;
+  const start = Date.parse(state.startedAt);
+  if (!Number.isFinite(start)) return 0;
+  const stoppedAt =
+    state.phase === "stopped" && state.pausedAt ? Date.parse(state.pausedAt) : now;
+  return Math.max(0, (Number.isFinite(stoppedAt) ? stoppedAt : now) - start);
+}
+
 function cardText(t: PiScanTranslate, sight: PiScanSessionState["lastCard"]) {
   if (!sight || sight.binNumber == null) return null;
   if (sight.matched && sight.name) {

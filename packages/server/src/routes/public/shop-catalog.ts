@@ -45,6 +45,7 @@ const shopCatalogRateLimit = createMiddleware<AppEnv>(async (c, next) => {
 
 const shopCatalogBrowseRoute = createPublicCardBrowseRoute({
   readsCache: shopCatalogReadsCache,
+  isEdgeCacheable: (c) => !c.req.query("token"),
   resolveScope: async (c) => {
     const claims = await claimsFor(c);
     return claims ? shopCatalogScope(claims) : null;

@@ -7,6 +7,8 @@ import {
   PI_LINK_DEVICE_ACTIONS,
   PI_LINK_DEVICE_PATH,
   PI_LINK_SCAN_ACTIONS,
+  machineProgressWaitMs,
+  type MachineStatusInput,
   type PiLinkCameraMessage,
   type PiLinkCommandAction,
   type PiLinkCommandMessage,
@@ -245,6 +247,7 @@ function connectCommandSocket(credential: PiLinkDeviceCredential): Promise<"revo
       let finished = false;
       let lastSentMachine = "";
       let lastMachineSentAt = 0;
+      let lastMachineStatus: MachineStatusInput | null = null;
       const sendMachine = (force: boolean) => {
         const source = getPiScanMachineSource(credential.orgId);
         const status = source ? piScanMachineStatusInput(source, credential.hostName, null) : null;
@@ -252,7 +255,10 @@ function connectCommandSocket(credential: PiLinkDeviceCredential): Promise<"revo
         const now = Date.now();
         const isHeartbeatDue = !!status && now - lastMachineSentAt >= MACHINE_STATUS_HEARTBEAT_MS;
         if (!force && serialized === lastSentMachine && !isHeartbeatDue) return;
+        const published = lastMachineStatus && { status: lastMachineStatus, publishedAt: lastMachineSentAt };
+        if (!force && status && machineProgressWaitMs(published, status, now) > 0) return;
         lastSentMachine = serialized;
+        lastMachineStatus = status;
         lastMachineSentAt = now;
         sendToServer(socket, { type: "machine", status });
       };

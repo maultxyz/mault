@@ -3,7 +3,7 @@ import {
   saveBinHeight,
 } from "@/features/calibration/api/bin-heights";
 import { useDevice } from "@/features/calibration/api/use-device";
-import { useSecondaryRequestsEnabled } from "@/lib/initial-load-context";
+import { useScannerStateEnabled } from "@/lib/initial-load-context";
 import type { BinHeightsContextValue } from "@/lib/interfaces/calibration";
 import type { BinHeight } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,14 +24,14 @@ export function BinHeightsProvider({
 }) {
   const queryClient = useQueryClient();
   const device = useDevice();
-  const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
+  const isScannerStateEnabled = useScannerStateEnabled();
   const [isSaving, setIsSaving] = useState(false);
   const [pending, setPending] = useState<Record<number, number>>({});
 
   const queryOpts = binHeightsQueryOptions(device?.guid);
   const { data: savedHeights = [] } = useQuery({
     ...queryOpts,
-    enabled: !!device?.guid && areSecondaryRequestsEnabled,
+    enabled: !!device?.guid && isScannerStateEnabled,
   });
 
   const heights = useMemo((): BinHeight[] => {

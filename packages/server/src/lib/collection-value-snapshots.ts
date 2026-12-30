@@ -6,7 +6,7 @@ import {
   type WidgetValuePoint,
 } from "@magic-vault/shared";
 import { and, count, eq, inArray, lt, sql, type SQL } from "drizzle-orm";
-import { db, type Transaction } from "../db";
+import { backgroundWorkDb, type db, type Transaction } from "../db";
 import {
   cardPrices,
   collectionCards,
@@ -77,7 +77,7 @@ export async function writeCollectionValueSnapshots(
   lastSnapshotAtByOrgId.set(orgId, Date.now());
   const day = utcDay();
   if (rows.length > 0) {
-    await db
+    await backgroundWorkDb
       .insert(collectionValueSnapshots)
       .values(
         rows.map((row) => ({
@@ -99,7 +99,7 @@ export async function writeCollectionValueSnapshots(
         },
       });
   }
-  await db
+  await backgroundWorkDb
     .delete(collectionValueSnapshots)
     .where(
       and(
@@ -225,8 +225,8 @@ export function orgsWithTrackedValuesSql(): SQL {
 }
 
 export async function snapshotTrackedCollectionValues(orgId: string): Promise<void> {
-  const tracked = await db.execute(sql`${orgsWithTrackedValuesSql()} AND org_id = ${orgId} LIMIT 1`);
+  const tracked = await backgroundWorkDb.execute(sql`${orgsWithTrackedValuesSql()} AND org_id = ${orgId} LIMIT 1`);
   if (tracked.rows.length === 0) return;
-  const { currency, rows } = await loadCollectionValues(db, orgId);
+  const { currency, rows } = await loadCollectionValues(backgroundWorkDb, orgId);
   await writeCollectionValueSnapshots(orgId, currency, rows);
 }

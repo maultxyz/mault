@@ -23,11 +23,16 @@ class FakeHardware:
         self.writes = []
         self.releases = 0
         self.on_write = None
+        self.stuck_modules = set()
 
     def pwm(self, channel, pulse):
         self.writes.append((channel, pulse))
         if self.on_write:
             self.on_write(channel, pulse)
+        module = channel // 3 + 1
+        is_side_push = channel < 30 and channel % 3 == 2 and pulse not in (0, MODULE_DEFAULTS["pusherNeutral"])
+        if is_side_push and module not in self.stuck_modules:
+            self.sensors[module - 1] = False
 
     def release(self):
         self.releases += 1
@@ -434,6 +439,63 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         response = await self.command(dict(route=dict(module=3, direction="left")))
         self.assertEqual(response["status"], "routed")
         self.assertAlmostEqual(written_at[(7, 310)] - written_at[(3, 310)], 0.3)
+
+    async def test_card_settle_delay_comes_from_the_target_module(self):
+        await self.command(dict(setConfig=dict(module=3, cardSettleDelay=100)))
+        self.hardware.sensors[0] = True
+        written_at = {}
+
+        def advance(channel, pulse):
+            written_at.setdefault((channel, pulse), self.now)
+            if channel in (0, 3) and pulse == 310:
+                self.hardware.sensors[channel // 3] = False
+                self.hardware.sensors[channel // 3 + 1] = True
+
+        self.hardware.on_write = advance
+        response = await self.command(dict(route=dict(module=3, direction="left")))
+        self.assertEqual(response["status"], "routed")
+        self.assertAlmostEqual(written_at[(7, 310)] - written_at[(3, 310)], 0.1)
+
+    async def test_a_card_still_in_the_module_is_pushed_again_then_reported(self):
+        self.hardware.sensors[0] = True
+        self.hardware.stuck_modules.add(1)
+        response = await self.command(dict(route=dict(module=1, direction="left")))
+        self.assertEqual((response["error"], response["module"]), ("push_failed", 1))
+        self.assertEqual(self.hardware.writes.count((2, 295)), 2)
+
+    async def test_a_card_that_leaves_on_the_second_push_is_routed(self):
+        self.hardware.sensors[0] = True
+        self.hardware.stuck_modules.add(1)
+
+        def free_on_second_push(channel, pulse):
+            if (channel, pulse) == (2, 295) and self.hardware.writes.count((2, 295)) == 2:
+                self.hardware.stuck_modules.discard(1)
+
+        self.hardware.on_write = free_on_second_push
+        response = await self.command(dict(route=dict(module=1, direction="left")))
+        self.assertEqual(response, dict(status="routed", module=1, direction="left"))
+
+    async def test_bottom_drop_closes_once_the_card_has_left(self):
+        self.hardware.sensors[0] = True
+        opened_at = []
+        closed_at = []
+
+        def drop(channel, pulse):
+            if (channel, pulse) == (0, 310):
+                opened_at.append(self.now)
+                self.hardware.sensors[0] = False
+            if (channel, pulse) == (0, 300) and opened_at:
+                closed_at.append(self.now)
+
+        self.hardware.on_write = drop
+        response = await self.command(dict(route=dict(module=1, direction="bottom")))
+        self.assertEqual(response["status"], "routed")
+        self.assertLess(closed_at[0] - opened_at[0], 0.3)
+
+    async def test_unchanged_channel_offset_moves_nothing(self):
+        await self.command(dict(setChannelOffset=0))
+        self.assertEqual(self.hardware.writes, [])
+        self.assertEqual(self.hardware.releases, 0)
 
     async def test_pipeline_never_feeds_over_a_card_lost_between_modules(self):
         self.hardware.sensors[0] = True

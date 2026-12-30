@@ -1724,6 +1724,14 @@
       "catalogReservationPolicy": {
         "name": "Reservation policy",
         "description": "Lets shops write a policy that customers see when reserving from a catalog."
+      },
+      "sorterWifiUpdates": {
+        "name": "Sorter Wi-Fi updates",
+        "description": "ESP32 sorters download firmware updates over Wi-Fi. Needs firmware 2.18.0."
+      },
+      "sorterHealthDetails": {
+        "name": "Sorter health details",
+        "description": "Shows failed servo moves, crash restarts and memory. Needs firmware 2.18.0."
       }
     }
   },

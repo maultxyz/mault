@@ -307,11 +307,17 @@ export interface QrDecodeWorkerScope {
 export interface ScanTimerStore {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => number;
+  getSinceStartMs: (now: number) => number;
 }
 
 export interface WritableScanTimerStore extends ScanTimerStore {
   set: (elapsedMs: number) => void;
+  markStarted: (startedAt: number) => void;
+  markStopped: (stoppedAt: number) => void;
+  clearSinceStart: (restartAt: number | null) => void;
 }
+
+export type ScanRateMode = "active" | "sinceStart";
 
 export type AddScanToPile = (
   matches: PlayingCardWithDistance[],
@@ -666,11 +672,17 @@ export type FlashFailureReason =
   | "flash-failed"
   | "verify-failed";
 
+export interface FirmwareManifest {
+  size: number;
+  sha256: string;
+}
+
 export interface FlashEsp32Result {
   success: boolean;
   error?: string;
   reason?: FlashFailureReason;
   chip?: string;
+  reconnectedVersion?: string;
 }
 
 export type FirmwareFlashState = "idle" | "flashing" | "success" | "error";
@@ -989,6 +1001,11 @@ export interface RawCommandResult {
 
 export interface CommLogEntriesProps {
   entries: CommLogEntry[];
+}
+
+export interface CommLogViewProps {
+  entries: CommLogEntry[];
+  className?: string;
 }
 
 export type ConnectionStatus = "connecting" | "connected" | "error" | "closed";
@@ -1792,6 +1809,7 @@ export type ScannerConnectionState =
 
 export interface ConnectionStatusPillProps extends ComponentProps<"button"> {
   label: string;
+  accessibleLabel?: string;
   stateLabel: string;
   state: ScannerConnectionState;
   icon: ReactNode;

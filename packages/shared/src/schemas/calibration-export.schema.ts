@@ -12,6 +12,7 @@ const servoCalibrationSchema = z.object({
   pusherHoldDuration: z.number().default(150),
   paddleCloseDelay: z.number().default(150),
   paddleOpenDelay: z.number().default(DEFAULT_CALIBRATION.paddleOpenDelay),
+  cardSettleDelay: z.number().default(DEFAULT_CALIBRATION.cardSettleDelay),
 });
 
 const moduleConfigSchema = z.object({

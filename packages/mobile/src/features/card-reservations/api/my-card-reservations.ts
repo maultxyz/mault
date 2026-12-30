@@ -8,7 +8,7 @@ import {
   type Result,
 } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
-import { tradeGuestKey } from "@/features/trade-offers/lib/guest-key";
+import { rememberGuestClaim, unclaimedGuestKey } from "@/features/trade-offers/lib/guest-key";
 import { ApiStatusError } from "@/lib/api/api-status-error";
 import { apiRequest, unwrap, unwrapOr } from "@/lib/api/client";
 import { getAccessToken } from "@/lib/auth/session";
@@ -19,23 +19,26 @@ import type { MyCardReservationCancelTarget } from "@/lib/interfaces/card-reserv
 
 const claimsByUserId = new Map<string, Promise<void>>();
 
-async function claimMyCardReservations(): Promise<void> {
+async function claimMyCardReservations(userId: string): Promise<void> {
+  const guestKey = unclaimedGuestKey("cardReservations", userId);
+  if (!guestKey) return;
   const accessToken = await getAccessToken();
   if (!accessToken) return;
   const response = await fetch(`${API_BASE}${CLAIM_MY_CARD_RESERVATIONS_API_PATH}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
-      [SHARE_LINK_GUEST_KEY_HEADER]: tradeGuestKey(),
+      [SHARE_LINK_GUEST_KEY_HEADER]: guestKey,
     },
   });
   if (!response.ok) throw new ApiStatusError(response.status);
+  rememberGuestClaim("cardReservations", userId);
 }
 
 function claimMyCardReservationsOnce(userId: string): Promise<void> {
   const existing = claimsByUserId.get(userId);
   if (existing) return existing;
-  const claim = claimMyCardReservations().catch(() => {
+  const claim = claimMyCardReservations(userId).catch(() => {
     claimsByUserId.delete(userId);
   });
   claimsByUserId.set(userId, claim);

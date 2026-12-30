@@ -21,6 +21,7 @@ import { piUpdateRouter } from "./routes/pi-update";
 import { createPiSerialRouter, createPiSorterRouter } from "./routes/pi-serial";
 import { PI_SERIAL_PATH, PI_SORTER_PATH } from "./lib/constants/pi-serial";
 import {
+  API_KEEP_ALIVE_TIMEOUT_MS,
   API_PORT,
   getApiHost,
   PUBLIC_REQUEST_BODY_MAX_BYTES,
@@ -111,11 +112,14 @@ import {
   PUBLIC_API_PATH_PREFIX,
 } from "./lib/constants/api-keys";
 import { loadPlanConfig } from "./lib/plan-config";
-import { startWebhookDeliveryWorker } from "./lib/webhooks/queue";
+import { startServerLoadLog } from "./lib/server-load-log";
+import { stopServerOnTerminationSignal } from "./lib/server-shutdown";
+import { startWebhookWorkers } from "./lib/webhooks/event-outbox";
 import { startDeviceOfflineAlerts } from "./lib/device-alerts";
 import { startInventorySnapshots } from "./lib/inventory";
-import { startApiUsageFlushing } from "./lib/api-usage";
-import { CardMatchIndexLoadingError, startCardMatchIndexWarmup } from "./lib/card-match-index";
+import { flushApiUsage, startApiUsageFlushing } from "./lib/api-usage";
+import { startCardMatchIndexWarmup } from "./lib/card-match-index";
+import { CardMatchUnavailableError } from "./lib/card-match-unavailable";
 import { PrivateCardsNeedPrivateLocationError } from "./lib/private-inventory";
 import { startPriceSyncFollowUps } from "./lib/price-sync-follow-up";
 import { startUnfinishedBulkJobs } from "./lib/bulk-jobs/runner";
@@ -243,9 +247,9 @@ app.route("/v1", publicApiRouter);
 app.route(SYNC_API_PATH, syncApiRouter);
 
 app.onError((err, c) => {
-  if (err instanceof CardMatchIndexLoadingError) {
-    console.warn(`[card-match-index] ${c.req.method} ${c.req.path} answered 503: ${err.message}`);
-    return c.json({ success: false, message: "Card matching is still loading. Try again in a moment." }, 503);
+  if (err instanceof CardMatchUnavailableError) {
+    console.warn(`[card-match] ${c.req.method} ${c.req.path} answered 503: ${err.message}`);
+    return c.json({ success: false, message: err.clientMessage }, 503);
   }
   if (err instanceof PrivateCardsNeedPrivateLocationError) {
     return c.json({ success: false, message: err.message, errorCode: err.errorCode });
@@ -259,8 +263,9 @@ app.onError((err, c) => {
   return c.json({ success: false, message: "Internal server error." }, 500);
 });
 
+startServerLoadLog();
 loadPlanConfig();
-startWebhookDeliveryWorker();
+startWebhookWorkers();
 startDeviceOfflineAlerts();
 startInventorySnapshots();
 startApiUsageFlushing();
@@ -282,4 +287,6 @@ const server = serve(
     console.log(`[server] Running on ${getApiHost()}:${API_PORT}`);
   },
 );
+if ("keepAliveTimeout" in server) server.keepAliveTimeout = API_KEEP_ALIVE_TIMEOUT_MS;
 injectWebSocket(server);
+stopServerOnTerminationSignal(server, flushApiUsage);

@@ -9,7 +9,9 @@ export type WiringComponentKind =
   | "barrelAdapter"
   | "sensor"
   | "servo"
-  | "wago";
+  | "wago"
+  | "allInOneBoard"
+  | "sensorCard";
 
 export type WiringPinSide = "left" | "right" | "top" | "bottom";
 
@@ -90,6 +92,8 @@ export interface WiringComponent {
   id: string;
   kind: WiringComponentKind;
   title: string;
+  shortTitle?: string;
+  titlePoint?: WiringPoint;
   subtitle: string;
   x: number;
   y: number;
@@ -100,9 +104,34 @@ export interface WiringComponent {
   leverCount: number;
 }
 
+export interface AllInOneModuleHeader {
+  part: "bottom" | "paddle" | "pusher";
+  silkscreen: string;
+}
+
+export interface AllInOneSpareHeader {
+  name: string;
+  pinCount: number;
+}
+
+export interface AllInOneHeader {
+  id: string;
+  label: string;
+  silkscreen: string;
+  x: number;
+  y: number;
+  isUsed: boolean;
+}
+
+export interface AllInOneDiagramModelInput {
+  moduleCount: number;
+  t: BuildTFunction;
+}
+
 export interface WiringModuleGroup {
   id: string;
   label: string;
+  isLabelOnTop?: boolean;
   x: number;
   y: number;
   width: number;
@@ -218,7 +247,6 @@ export interface WiringRouteChoice {
   pinOf: Record<WiringControllerRole, string>;
   order: WiringControllerRole[];
   underRoles: WiringControllerRole[];
-  groundWagoIsUpper: boolean;
 }
 
 export interface WiringRouteSearchInput {

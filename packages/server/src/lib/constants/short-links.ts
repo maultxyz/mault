@@ -8,3 +8,4 @@ export const CUSTOM_SHORT_LINK_FAILURE_MESSAGES = {
   codeTaken: "That short link code is already in use.",
   notFound: "That short link no longer exists.",
 } as const;
+export const SHORT_LINK_CHANGE_RETRY_DELAYS_MS = [1_000, 5_000, 30_000];

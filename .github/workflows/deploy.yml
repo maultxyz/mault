@@ -8,7 +8,7 @@ on:
   # than :latest. Production releases are manual: dispatch it on master, and
   # it only deploys when something changed since the last release tag (or with
   # force). A dispatch with environment "development" redeploys the dev
-  # instance by hand (a dev Firmware Release does this).
+  # instance by hand from any branch (a dev Firmware Release does this).
   push:
     branches: [master]
   workflow_dispatch:
@@ -92,12 +92,14 @@ jobs:
       bot_image: ${{ steps.images.outputs.bot }}
       shortener_image: ${{ steps.images.outputs.shortener }}
     steps:
-      # Dispatching from any other branch would deploy unmerged code, so only
-      # master is allowed, for both environments.
+      # Production only ships merged code. Development takes any branch, so
+      # work can be tried there before it is merged.
       - name: Check branch
+        env:
+          BRANCH: ${{ github.ref }}
         run: |
-          if [ "${{ github.ref_name }}" != "master" ]; then
-            echo "::error::Deploys run from master only, not ${{ github.ref_name }}."
+          if [ "$IS_DEV" != "true" ] && [ "$BRANCH" != "refs/heads/master" ]; then
+            echo "::error::Production deploys run from master only, not $BRANCH. To deploy this branch, pick the development environment."
             exit 1
           fi
 
@@ -366,6 +368,11 @@ jobs:
             gh release download firmware-dev --repo "${{ github.repository }}" -p esp32-latest.bin -p version.txt -D "$RUNNER_TEMP/firmware" --clobber
             cp "$RUNNER_TEMP/firmware/esp32-latest.bin" packages/web/public/firmware/esp32-latest.bin
             VERSION=$(tr -d '[:space:]' < "$RUNNER_TEMP/firmware/version.txt")
+            if [ -f packages/web/public/firmware/esp32-latest.json ]; then
+              SIZE=$(stat -c %s packages/web/public/firmware/esp32-latest.bin)
+              SHA256=$(sha256sum packages/web/public/firmware/esp32-latest.bin | cut -d " " -f 1)
+              printf '{"version":"%s","size":%s,"sha256":"%s"}\n' "$VERSION" "$SIZE" "$SHA256" > packages/web/public/firmware/esp32-latest.json
+            fi
             sed -i "s/#define FIRMWARE_VERSION \"[^\"]*\"/#define FIRMWARE_VERSION \"$VERSION\"/" firmware/main/main.ino
             echo "Using dev firmware v$VERSION"
           fi

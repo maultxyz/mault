@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
-import { db } from "../src/db";
+import { db, singleStatementDb } from "../src/db";
 import { cardPriceHistoryChanges, cardPriceHistoryKey } from "../src/lib/card-price-history";
 import { applyCardmarketPrices } from "../src/lib/card-search/cardmarket-prices";
 import { ADAPTERS_BY_GAME_KEY } from "../src/lib/card-search/resolve";
@@ -219,7 +219,7 @@ test("a name shared by several Cardmarket products gives no price even when only
   assert.ok(adapter && card);
   const matchName = "duo maxwell gd01 090";
   let products = [{ productId: 1, matchName }, { productId: 2, matchName }];
-  context.mock.method(db, "select", (columns?: object) => ({
+  context.mock.method(singleStatementDb, "select", (columns?: object) => ({
     from: () => ({
       where: async () =>
         columns ? products : [{ productId: 1, low: 1, trend: 2, avg: 3, avg7: 3, avg30: 3 }],

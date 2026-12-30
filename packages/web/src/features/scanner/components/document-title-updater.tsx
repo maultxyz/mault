@@ -1,5 +1,7 @@
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { useCollectionCardsSummary } from "@/features/collections/api/use-collection-cards";
+import { useScannerStateEnabled } from "@/lib/initial-load-context";
+import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { DOCUMENT_TITLE_CYCLE_MS as CYCLE_MS } from "@/lib/constants/timing";
@@ -12,7 +14,10 @@ export function DocumentTitleUpdater() {
   const { t } = useTranslation("scanner");
   const { activeCollection } = useCollections();
   const { selectedSet } = useBinConfigs();
-  const { allStats: stats } = useCollectionCardsSummary();
+  const isScannerStateEnabled = useScannerStateEnabled();
+  const { allStats: stats } = useCollectionCardsSummary(ALL_CARDS_QUERY, {
+    isEnabled: isScannerStateEnabled,
+  });
   const { format } = usePriceSource();
   const pageHeading = usePageHeading();
 
@@ -22,11 +27,12 @@ export function DocumentTitleUpdater() {
     if (activeCollection) result.push(activeCollection.name);
     if (selectedSet)
       result.push(t("documentTitle.sorting", { setName: selectedSet.name }));
-    result.push(
-      stats
-        ? t("documentTitle.cardsScanned", { count: stats.totalCount })
-        : t("documentTitle.noCardsScanned"),
-    );
+    if (stats || isScannerStateEnabled)
+      result.push(
+        stats
+          ? t("documentTitle.cardsScanned", { count: stats.totalCount })
+          : t("documentTitle.noCardsScanned"),
+      );
     if (stats?.mostValuable) {
       result.push(
         t("documentTitle.mostValuable", {
@@ -36,7 +42,7 @@ export function DocumentTitleUpdater() {
       );
     }
     return result;
-  }, [activeCollection, selectedSet, stats, format, t]);
+  }, [activeCollection, selectedSet, stats, isScannerStateEnabled, format, t]);
 
   const [index, setIndex] = useState(0);
 

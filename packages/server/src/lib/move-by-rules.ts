@@ -28,7 +28,7 @@ import { hydrateSavedCards, withCollectionLanguage } from "./saved-cards";
 import { emitCollectionCardsChanged, emitToOrg } from "./session-stream";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
 import { moveCardsToLocation } from "./storage-locations";
-import { emitCardsStoredWebhook } from "./webhooks/events";
+import { recordCardsStoredWebhookEvents } from "./webhooks/event-outbox";
 
 export async function findMoveByRulesTargets(
   tx: Transaction,
@@ -188,9 +188,9 @@ export async function moveCardsByRules(
         .update(storageLocations)
         .set({ lastUsedAt: new Date() })
         .where(eq(storageLocations.id, locationId));
+      await recordCardsStoredWebhookEvents(tx, orgId, target, movedScanIds);
       movedCount += movedScanIds.length;
       afterCommits.push(() => {
-        emitCardsStoredWebhook(orgId, target, movedScanIds);
         for (const collectionGuid of new Set(cardsToStore.map((card) => card.collectionGuid))) {
           emitCollectionCardsChanged(orgId, collectionGuid);
         }

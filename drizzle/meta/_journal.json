@@ -2318,6 +2318,13 @@
       "when": 1798586646005,
       "tag": "0330_stats_review_reviewed",
       "breakpoints": true
+    },
+    {
+      "idx": 331,
+      "version": "7",
+      "when": 1798594648210,
+      "tag": "0331_webhook_events_card_settle_delay",
+      "breakpoints": true
     }
   ]
 }

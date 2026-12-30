@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SORTER_LINK_DEVICE_PATH, WIFI_PASSWORD_MAX_LENGTH, WIFI_PASSWORD_MIN_LENGTH, WIFI_SSID_MAX_LENGTH } from "./constants/sorter-link.constant";
+import { SORTER_FIRMWARE_RELEASES_PATH, SORTER_LINK_DEVICE_PATH, SORTER_WIFI_UPDATE_URL_MAX_LENGTH, WIFI_PASSWORD_MAX_LENGTH, WIFI_PASSWORD_MIN_LENGTH, WIFI_SSID_MAX_LENGTH } from "./constants/sorter-link.constant";
 import { formValidationMessage } from "./form-validation";
 import type { CloudLinkState, SorterWifiStatus, WifiLinkState } from "./interfaces/sorter-link.interface";
 import { parseSerialReply } from "./serial-protocol";
@@ -46,6 +46,11 @@ export function parseWifiStatus(line: string): SorterWifiStatus | null {
     cloud: parsed.cloud as CloudLinkState,
     host: typeof parsed.host === "string" ? parsed.host : null,
   };
+}
+
+export function sorterWifiUpdateUrl(apiBaseUrl: string, version: string): string | null {
+  const url = `${apiBaseUrl.replace(/\/$/, "")}/api${SORTER_FIRMWARE_RELEASES_PATH}/${encodeURIComponent(version)}/esp32.bin`;
+  return url.length <= SORTER_WIFI_UPDATE_URL_MAX_LENGTH ? url : null;
 }
 
 export function sorterLinkDeviceUrl(apiBaseUrl: string): string {

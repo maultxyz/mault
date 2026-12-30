@@ -25,6 +25,8 @@ extern const uint8_t x509_crt_bundle_end[] asm("_binary_x509_crt_bundle_end");
 #define CLOUD_RX_RING_SIZE 1024
 #define CLOUD_TX_QUEUE_DEPTH 16
 #define CLOUD_SERVICE_INTERVAL_MS 5
+// How long a reply waits for room in a full send queue before it's dropped.
+#define CLOUD_TX_QUEUE_WAIT_MS 20
 
 #define CLOUD_START_DELAY_MS 2000
 #define CLOUD_WIFI_TX_POWER WIFI_POWER_15dBm
@@ -75,7 +77,9 @@ void cloudSendLine(const char* s) {
   if (!cloudIsConnected()) return;
   CloudTxLine line;
   line.len = copyLine(line.data, s);
-  xQueueSend(cloudTxQueue, &line, 0);
+  if (xQueueSend(cloudTxQueue, &line, pdMS_TO_TICKS(CLOUD_TX_QUEUE_WAIT_MS)) != pdTRUE) {
+    cloudRepliesDropped++;
+  }
 }
 
 void cloudPoll() { cloudRx.drainTo(cloudInput, cloudReply); }
@@ -96,7 +100,7 @@ void cloudInit() {
   cloudTxQueue = xQueueCreate(CLOUD_TX_QUEUE_DEPTH, sizeof(CloudTxLine));
   cloudPrefs.begin("cloud", false);
   loadCloudSettings();
-  cloudPauseAfterBrownouts();
+  cloudPauseAfterAbnormalResets();
   // Wi-Fi credentials live in this sketch's own NVS namespace, not the
   // core's, so clearWifi forgets them completely.
   WiFi.persistent(false);
@@ -178,9 +182,9 @@ void cloudApplyWifi(const CloudSettings& s) {
   WiFi.begin(s.ssid, s.password[0] ? s.password : nullptr);
 }
 
-void cloudPauseAfterBrownouts() {
+void cloudPauseAfterAbnormalResets() {
   cloudPausedForPower =
-      bootingAfterRepeatedBrownouts() && cloudSettings.ssid[0] != '\0';
+      bootingAfterRepeatedAbnormalResets() && cloudSettings.ssid[0] != '\0';
 }
 
 void cloudWaitWhilePaused() {
@@ -191,7 +195,7 @@ void cloudWaitWhilePaused() {
       currentCloudSettings().url[0] ? CLOUD_LINK_OFFLINE : CLOUD_LINK_UNCONFIGURED;
   while (cloudSettingsVersion == pausedVersion) vTaskDelay(pdMS_TO_TICKS(250));
   cloudPausedForPower = false;
-  consecutiveBrownoutBoots = 0;
+  consecutiveAbnormalBoots = 0;
 }
 
 void cloudTask(void*) {

@@ -13,6 +13,7 @@ import type {
   ReviewGridCard,
   ScanTimelineBuckets,
   ScanTimelineGrouping,
+  UnmatchedCardsPage,
 } from "@magic-vault/shared";
 import {
   COLLECTION_CARDS_INCLUDE_UNMATCHED_PARAM,
@@ -28,9 +29,11 @@ import {
   SCAN_TIMELINE_PAGE_SIZE,
   toReviewGridCard,
   UNMATCHED_PAGE_SIZE,
+  UNMATCHED_PREVIEW_COUNT,
 } from "@magic-vault/shared";
 import {
   infiniteQueryOptions,
+  isCancelledError,
   keepPreviousData,
   queryOptions,
   type QueryClient,
@@ -117,6 +120,21 @@ export const unmatchedCardsPageQueryOptions = (
     enabled: !!guid,
     placeholderData: keepPreviousData,
   });
+
+export function loadUnmatchedCardsPreview(
+  queryClient: QueryClient,
+  guid: string,
+): Promise<UnmatchedCardsPage> {
+  return queryClient
+    .fetchQuery({
+      ...unmatchedCardsPageQueryOptions(guid, 1, UNMATCHED_PREVIEW_COUNT),
+      staleTime: 0,
+    })
+    .catch((error) => {
+      if (!isCancelledError(error)) throw error;
+      return unwrap(loadUnmatchedCards(guid, UNMATCHED_PREVIEW_COUNT));
+    });
+}
 
 export function loadCollectionCardIds(
   guid: string,

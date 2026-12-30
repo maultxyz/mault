@@ -1,6 +1,6 @@
 # Firmware and hardware
 
-The sorter's sketch is `main/` (`main.ino` plus the BLE, Wi-Fi and LED tabs). The full bill of materials, wiring and assembly steps are in the [build guide](https://mault.xyz/build); the enclosure source is in `3d model/` and the printable files are on [MakerWorld](https://makerworld.com/en/models/3066180-tcg-card-sorting-machine).
+The sorter's sketch is `main/` (`main.ino` plus the BLE, Wi-Fi, LED, overlapping-route and ESP32 Wi-Fi update tabs). The full bill of materials, wiring and assembly steps are in the [build guide](https://mault.xyz/build); the enclosure source is in `3d model/` and the printable files are on [MakerWorld](https://makerworld.com/en/models/3066180-tcg-card-sorting-machine).
 
 ## Hardware in short
 

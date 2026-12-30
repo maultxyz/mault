@@ -1,4 +1,5 @@
 import { DEVICE_LEASE_TTL_MS } from "./constants/timing";
+import { announceSortersChanged } from "./sorter-changes";
 import type {
   DeviceLease,
   DeviceLeaseExpiredListener,
@@ -48,6 +49,7 @@ export function acquireDeviceLease(
     timer: scheduleExpiry(orgId, deviceKey),
     lastScanAt: null,
   });
+  announceSortersChanged(orgId);
   return true;
 }
 
@@ -63,6 +65,7 @@ export function releaseDeviceLease(orgId: string, deviceKey: string) {
   clearTimeout(lease.timer);
   map.delete(deviceKey);
   if (map.size === 0) leases.delete(orgId);
+  announceSortersChanged(orgId);
 }
 
 export function isDeviceLeased(orgId: string, deviceKey: string): boolean {

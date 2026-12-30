@@ -1900,6 +1900,7 @@ async function arm(session: PiScanLive) {
     await configurePiScanSorter(
       (command, timeout) => link.command(command, timeout),
       session.context,
+      link.firmwareVersion,
     );
     const neutral = await link.command(
       { neutral: true },

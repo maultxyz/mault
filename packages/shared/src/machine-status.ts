@@ -1,12 +1,14 @@
 import {
   CARDS_PER_MINUTE_MIN_ELAPSED_MS,
   MACHINE_BIN_NEARLY_FULL_SHARE,
+  MACHINE_STATUS_PROGRESS_INTERVAL_MS,
   MACHINE_STATUS_STALE_AFTER_MS,
 } from "./constants/machine-status.constant";
 import type {
   MachineBinFill,
   MachineRunState,
   MachineStatus,
+  MachineStatusInput,
   MachineWorkflowStep,
 } from "./interfaces/machine-status.interface";
 import type { PresetWorkflow } from "./interfaces/sort-bins.interface";
@@ -60,6 +62,19 @@ export function orderMachineBinFill(fill: MachineBinFill[]): MachineBinFill[] {
 
 export function isMachineStatusStale(status: MachineStatus, now: number): boolean {
   return now - status.updatedAt > MACHINE_STATUS_STALE_AFTER_MS;
+}
+
+function machineStatusWithoutProgress(status: MachineStatusInput): string {
+  return JSON.stringify({ ...status, sessionScanCount: null, binFill: null, lastCard: null });
+}
+
+export function machineProgressWaitMs(
+  published: { status: MachineStatusInput; publishedAt: number } | null,
+  next: MachineStatusInput,
+  now: number,
+): number {
+  if (!published || machineStatusWithoutProgress(published.status) !== machineStatusWithoutProgress(next)) return 0;
+  return Math.max(published.publishedAt + MACHINE_STATUS_PROGRESS_INTERVAL_MS - now, 0);
 }
 
 export function machineShowsLiveCamera(status: MachineStatus): boolean {

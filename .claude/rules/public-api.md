@@ -18,5 +18,5 @@ paths:
 - `/v1` follows Scryfall conventions (`object`, snake_case, list envelope), not `{ success, data }`.
 - API-key queries run through `apiKeyQuery(orgId, ...)`; a `/v1` query on a new table needs a migration grant and an `api-service-policy-*` policy.
 - Sync API keys (`mvsync_`) are platform-level; `/sync-api` checks `SYNC_API_KEY_PERMISSIONS`.
-- `/public/*` has no per-IP limit (no proxy restores the client IP): share links are limited per token.
-- `emit*Webhook` only enqueues; deliveries use `safeLookup` and no redirects. A new event needs `WEBHOOK_EVENTS`, an `emit*` in `lib/webhooks/events.ts` and translations.
+- `/public/*` limits are per visitor (`VISITOR_ADDRESS_HEADER`) with a per-link backstop: see `sharing.md`.
+- Webhook events are saved in the transaction that makes the change (`recordWebhookEvent` in `lib/webhooks/event-outbox.ts`, table `webhook_events`, only for organizations with a subscribed endpoint), then turned into deliveries by a worker, so a restart never loses one. A plain `db.transaction` calls `wakeWebhookEvents()` after its commit. Deliveries use `safeLookup` and no redirects. A new event needs `WEBHOOK_EVENTS`, a `RecordedWebhookEvent` kind, its data in `loadWebhookEventData` and translations.

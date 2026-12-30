@@ -58,6 +58,7 @@ import {
   type RecentSorter,
   type SorterLedFlash,
   type SorterLedState,
+  moduleSetConfigCommands,
 } from "@magic-vault/shared";
 import {
   acquireDeviceLease,
@@ -358,7 +359,9 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       }
       await link.sendParsed({ setChannelOffset: channelOffset });
       for (const config of calibration.modules) {
-        await link.sendParsed({ setConfig: { module: config.moduleNumber, ...config.calibration } });
+        for (const command of moduleSetConfigCommands(config.moduleNumber, config.calibration, version)) {
+          await link.sendParsed(command);
+        }
       }
       await link.sendParsed({ setFeederConfig: calibration.feeder });
       if (storesCalibration) {

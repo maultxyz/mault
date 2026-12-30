@@ -1,6 +1,29 @@
-import type { WebhookEventType } from "@magic-vault/shared";
+import type { SorterAlertWebhookData, WebhookEventType } from "@magic-vault/shared";
 
-export type WebhookJob = () => Promise<void>;
+export type RecordedWebhookEvent =
+  | { type: "card.scanned"; scanId: string }
+  | { type: "cards.stored"; locationGuid: string; scanIds: string[] }
+  | { type: "sorter.alert"; alert: SorterAlertWebhookData };
+
+export interface ClaimedWebhookEvent {
+  id: number;
+  orgId: string;
+  event: RecordedWebhookEvent;
+  attempt: number;
+  createdAt: Date;
+}
+
+export interface DueWorkPumpOptions<T> {
+  name: string;
+  concurrency: number;
+  claimDue: (limit: number) => Promise<T[]>;
+  run: (item: T) => Promise<void>;
+  msUntilNextDue: () => Promise<number | null>;
+}
+
+export interface DueWorkPump {
+  wake: () => void;
+}
 
 export interface WebhookDeliveryJob {
   endpointId: number;
@@ -10,7 +33,6 @@ export interface WebhookDeliveryJob {
   attempt: number;
 }
 
-export type NewWebhookDelivery = Omit<WebhookDeliveryJob, "attempt">;
 
 export interface ClaimedWebhookDelivery extends WebhookDeliveryJob {
   id: number;

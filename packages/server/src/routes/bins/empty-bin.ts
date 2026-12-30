@@ -17,7 +17,7 @@ import {
 } from "../../lib/constants/bin-empty-into-collection";
 import { assignBinToLocation } from "../../lib/storage-locations";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
-import { emitCardsStoredWebhook } from "../../lib/webhooks/events";
+import { recordCardsStoredWebhookEvents } from "../../lib/webhooks/event-outbox";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { resolveGameId, shownBinSetQuery, loadBinConfigs } from "./shared";
 import { orgHasFeature } from "../../lib/plan-config";
@@ -160,6 +160,7 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
           .update(storageLocations)
           .set({ lastUsedAt: new Date() })
           .where(eq(storageLocations.id, location.id));
+        if (locationGuid) await recordCardsStoredWebhookEvents(tx, orgId, locationGuid, storedScanIds);
       }
 
       await markBinsEmptied(tx, audit, orgId, [binNumber], collection?.id);
@@ -180,14 +181,6 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
         data: shownBinSet ? await loadBinConfigs(tx, orgId, shownBinSet.id) : [],
       };
     });
-    if (
-      result.success &&
-      "storedScanIds" in result &&
-      result.storedScanIds &&
-      result.storedLocationGuid
-    ) {
-      emitCardsStoredWebhook(orgId, result.storedLocationGuid, result.storedScanIds);
-    }
     return c.json(result);
   },
 );

@@ -11,7 +11,7 @@ import {
   type PlayingCardPriceRange,
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
-import { db } from "../../db";
+import { singleStatementDb } from "../../db";
 import { tcgplayerPrices, tcgplayerSkus } from "../../db/schema";
 import {
   TCGPLAYER_DEFAULT_LANGUAGE_CODE,
@@ -215,7 +215,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
       ...stampProductsByCard.flat().map((stamp) => stamp.productId),
     ]),
   ];
-  const rows = await db
+  const rows = await singleStatementDb
     .select({
       productId: tcgplayerPrices.productId,
       subType: tcgplayerPrices.subType,
@@ -244,7 +244,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
     ]);
   }
 
-  const skuRows = await db
+  const skuRows = await singleStatementDb
     .select()
     .from(tcgplayerSkus)
     .where(

@@ -71,6 +71,7 @@ export function buildCalibrationDebugText({
       `  paddle: closed=${formatPulseWithPercent(c.calibration.paddleClosed)} open=${formatPulseWithPercent(c.calibration.paddleOpen)}`,
       `  pusher: left=${formatPulseWithPercent(c.calibration.pusherLeft)} neutral=${formatPulseWithPercent(c.calibration.pusherNeutral)} right=${formatPulseWithPercent(c.calibration.pusherRight)}`,
       `  paddleOpenDelay: ${c.calibration.paddleOpenDelay}ms`,
+      `  cardSettleDelay: ${c.calibration.cardSettleDelay}ms`,
       `  pusherHoldDuration: ${c.calibration.pusherHoldDuration}ms`,
       `  paddleCloseDelay: ${c.calibration.paddleCloseDelay}ms`,
     );

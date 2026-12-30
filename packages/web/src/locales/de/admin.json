@@ -1724,6 +1724,14 @@
       "catalogReservationPolicy": {
         "name": "Reservierungsregeln",
         "description": "Läden können Regeln schreiben, die Kunden beim Reservieren aus einem Katalog sehen."
+      },
+      "sorterWifiUpdates": {
+        "name": "WLAN-Updates für Sortierer",
+        "description": "ESP32-Sortierer laden Firmware-Updates über WLAN. Benötigt Firmware 2.18.0."
+      },
+      "sorterHealthDetails": {
+        "name": "Zustandsdetails des Sortierers",
+        "description": "Zeigt fehlgeschlagene Servobewegungen, Absturz-Neustarts und Speicher. Benötigt Firmware 2.18.0."
       }
     }
   },

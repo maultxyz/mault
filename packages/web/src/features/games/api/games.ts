@@ -5,6 +5,11 @@ import {
   apiPostForm,
   apiPut,
 } from "@/lib/api/client";
+import {
+  forgetRememberedGames,
+  readRememberedGames,
+  rememberGames,
+} from "@/features/games/lib/remembered-games";
 import type { SampleCard } from "@/lib/interfaces/games";
 import type {
   Game,
@@ -22,7 +27,12 @@ export async function listGames(): Promise<Result<Game[]>> {
 
 export const gamesQueryOptions = queryOptions({
   queryKey: ["games"] as const,
-  queryFn: () => listGames().then((r) => r.data ?? []),
+  queryFn: async () => {
+    const games = (await listGames()).data ?? [];
+    rememberGames(games);
+    return games;
+  },
+  initialData: readRememberedGames,
   staleTime: Infinity,
 });
 
@@ -49,6 +59,7 @@ export const gameCoverageQueryOptions = queryOptions({
 });
 
 export async function createGame(input: GameInput): Promise<Result<Game>> {
+  forgetRememberedGames();
   return apiPost<Result<Game>>("/api/games", input);
 }
 
@@ -56,10 +67,12 @@ export async function updateGame(
   guid: string,
   input: Partial<GameInput>,
 ): Promise<Result<Game>> {
+  forgetRememberedGames();
   return apiPut<Result<Game>>(`/api/games/${guid}`, input);
 }
 
 export async function deleteGame(guid: string): Promise<Result<null>> {
+  forgetRememberedGames();
   return apiDelete<Result<null>>(`/api/games/${guid}`);
 }
 

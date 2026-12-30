@@ -8,7 +8,7 @@ import {
   type TcgplayerSkuMatch,
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
-import { db } from "../db";
+import { singleStatementDb } from "../db";
 import { tcgplayerPrices, tcgplayerProducts, tcgplayerSkus } from "../db/schema";
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
 import {
@@ -158,7 +158,7 @@ export async function resolveTcgplayerSkus(
   ];
   if (productIds.length === 0) return entries.map(() => null);
 
-  const rows = await db
+  const rows = await singleStatementDb
     .select()
     .from(tcgplayerSkus)
     .where(
@@ -175,7 +175,7 @@ export async function resolveTcgplayerSkus(
     else rowsByProductLanguage.set(key, [row]);
   }
 
-  const products = await db
+  const products = await singleStatementDb
     .select({
       productId: tcgplayerProducts.productId,
       name: tcgplayerProducts.name,
@@ -189,7 +189,7 @@ export async function resolveTcgplayerSkus(
     products.map(({ productId, ...product }) => [productId, product]),
   );
 
-  const prices = await db
+  const prices = await singleStatementDb
     .select({
       productId: tcgplayerPrices.productId,
       subType: tcgplayerPrices.subType,

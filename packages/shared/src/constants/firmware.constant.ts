@@ -36,6 +36,8 @@ export const FIRMWARE_FEATURE_MIN_VERSIONS: Record<FirmwareFeature, string> = {
   sorterName: "2.14.0",
   moduleOneClearEvent: "2.16.0",
   overlappingRoutes: "2.17.0",
+  cardSettleDelay: "2.18.0",
+  wifiFirmwareUpdate: "2.18.0",
 };
 
 export const PI_CONTROLLER_VERSIONS: readonly string[] = [
@@ -44,6 +46,7 @@ export const PI_CONTROLLER_VERSIONS: readonly string[] = [
   "pi-0.3.0",
   "pi-0.4.0",
   "pi-0.5.0",
+  "pi-0.6.0",
 ];
 
 const PI_CONTROLLER_FEATURE_MIN_VERSIONS: Partial<
@@ -52,6 +55,7 @@ const PI_CONTROLLER_FEATURE_MIN_VERSIONS: Partial<
   moduleDetection: "pi-0.2.0",
   sensorCheckedCommands: "pi-0.3.0",
   overlappingRoutes: "pi-0.5.0",
+  cardSettleDelay: "pi-0.6.0",
 };
 
 export const MODULE_DETECTION_BOARDS: readonly string[] = [
@@ -86,6 +90,7 @@ export function isFirmwareFeatureSupported(
       feature !== "ledEffects" &&
       feature !== "sorterName" &&
       feature !== "moduleOneClearEvent" &&
+      feature !== "wifiFirmwareUpdate" &&
       !isFirmwareVersionOutdated(
         version,
         PI_CONTROLLER_FEATURE_MIN_VERSIONS[feature] ??
@@ -140,6 +145,21 @@ export const SERIAL_SEQ_MAX = 2_000_000_000;
 export const SERIAL_IDENTIFY_ATTEMPTS = 5;
 export const SERIAL_READY_STATUS = "ready";
 export const SERIAL_SERVO_DRIVER_MISSING = "missing";
+export const SERIAL_PUSH_FAILED_ERROR = "push_failed";
+export const SERIAL_SERVO_WRITE_FAILED_ERROR = "servo_write_failed";
+export const SORTER_WIFI_SETUP_LOCKED_ERROR = "wifi_setup_locked";
+export const SORTER_WIFI_UPDATE_STATES = [
+  "idle",
+  "downloading",
+  "ready",
+  "failed",
+  "rolled_back",
+] as const;
+export const SORTER_WIFI_UPDATE_ERRORS = [
+  "ota_busy",
+  "ota_url",
+  "ota_unavailable",
+] as const;
 export const SERIAL_HEARTBEAT_MAX_MISSES = 2;
 export const SERIAL_RESET_REASONS = [
   "power_on",

@@ -1,11 +1,8 @@
-import type { ServoCalibration } from "@magic-vault/shared";
+import { moduleSetConfigCommands, type ServoCalibration } from "@magic-vault/shared";
 import { PI_SCAN_NEUTRAL_TIMEOUT_MS } from "../constants/pi-scan";
 import type { PiScanSorterConfiguration } from "../interfaces/pi-scan";
 
-function moduleCalibrationPayload(
-  module: number,
-  calibration: ServoCalibration,
-) {
+function moduleCalibrationValues(calibration: ServoCalibration) {
   const {
     bottomClosed,
     bottomOpen,
@@ -17,9 +14,9 @@ function moduleCalibrationPayload(
     pusherHoldDuration,
     paddleCloseDelay,
     paddleOpenDelay,
+    cardSettleDelay,
   } = calibration;
   return {
-    module,
     bottomClosed,
     bottomOpen,
     paddleClosed,
@@ -30,6 +27,7 @@ function moduleCalibrationPayload(
     pusherHoldDuration,
     paddleCloseDelay,
     paddleOpenDelay,
+    cardSettleDelay,
   };
 }
 
@@ -39,6 +37,7 @@ export async function configurePiScanSorter(
     timeoutMs: number,
   ) => Promise<Record<string, unknown>>,
   configuration: PiScanSorterConfiguration,
+  firmwareVersion: string | null | undefined,
 ): Promise<void> {
   const checked = async (payload: object) => {
     const reply = await command(payload, PI_SCAN_NEUTRAL_TIMEOUT_MS);
@@ -49,12 +48,13 @@ export async function configurePiScanSorter(
   };
   await checked({ setChannelOffset: configuration.channelOffset });
   for (const module of configuration.moduleCalibrations) {
-    await checked({
-      setConfig: moduleCalibrationPayload(
-        module.moduleNumber,
-        module.calibration,
-      ),
-    });
+    for (const command of moduleSetConfigCommands(
+      module.moduleNumber,
+      moduleCalibrationValues(module.calibration),
+      firmwareVersion,
+    )) {
+      await checked(command);
+    }
   }
   if (configuration.feederCalibration) {
     const {

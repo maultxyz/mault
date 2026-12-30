@@ -14,6 +14,8 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       },
       { key: "phoneScanning" },
       { key: "desktopApp" },
+      { key: "sorterWifiUpdates", releaseFlags: ["sorterWifiUpdates"] },
+      { key: "sorterHealthDetails", releaseFlags: ["sorterHealthDetails"] },
       { key: "discordRichPresence", releaseFlags: ["discordRichPresence"] },
       { key: "fullResolutionScanPhotos", planFeature: "fullResolutionScanPhotos" },
     ],

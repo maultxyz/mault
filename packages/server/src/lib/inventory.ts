@@ -6,7 +6,7 @@ import {
   type StatsValuePoint,
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
-import { authQuery, db, pool, type Transaction } from "../db";
+import { authQuery, backgroundWorkDb, type db, pool, type Transaction } from "../db";
 import {
   fulfilmentOrders,
   intakeLots,
@@ -114,7 +114,7 @@ export async function writeInventorySnapshot(
     currency,
     updatedAt: new Date(),
   };
-  await db
+  await backgroundWorkDb
     .insert(orgInventorySnapshots)
     .values({ orgId, day: today(), ...values })
     .onConflictDoUpdate({
@@ -141,8 +141,8 @@ export function isInventorySnapshotDue(
 }
 
 async function snapshotOrg(orgId: string): Promise<void> {
-  const pricing = await loadOrgPricing(db, orgId);
-  const rows = await loadInventoryByCollection(db, orgId, pricing);
+  const pricing = await loadOrgPricing(backgroundWorkDb, orgId);
+  const rows = await loadInventoryByCollection(backgroundWorkDb, orgId, pricing);
   await writeInventorySnapshot(
     orgId,
     sumInventory(rows),
@@ -151,7 +151,7 @@ async function snapshotOrg(orgId: string): Promise<void> {
 }
 
 async function snapshotBusinessOrgs(): Promise<boolean> {
-  const result = await db.execute(sql`
+  const result = await backgroundWorkDb.execute(sql`
     SELECT org_id FROM ${intakeLots} WHERE is_deleted = false
     UNION SELECT org_id FROM ${fulfilmentOrders} WHERE is_deleted = false
     UNION SELECT org_id FROM ${orgInventorySnapshots}

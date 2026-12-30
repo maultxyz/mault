@@ -25,7 +25,7 @@ import {
   type SellPriceConfig,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
-import { db, type Transaction } from "../db";
+import { backgroundWorkDb, type db, type Transaction } from "../db";
 import { collectionCards, orgSettings } from "../db/schema";
 import { logActivity } from "./activity-log";
 import { automaticAuditRecorder } from "./audit/audit-log";
@@ -688,7 +688,7 @@ export async function autoRepriceOrg(
   orgId: string,
   progress: AutoRepriceProgress,
 ): Promise<RepriceSummary | null> {
-  const context = await db.transaction(async (tx) =>
+  const context = await backgroundWorkDb.transaction(async (tx) =>
     (await orgHasFeature(tx, orgId, "businessTools"))
       ? { config: await loadSellPriceConfig(tx, orgId), pricing: await loadOrgPricing(tx, orgId) }
       : null,
@@ -706,7 +706,7 @@ export async function autoRepriceOrg(
   const pricedAt = new Date();
   const repriced = await repricePages(
     async (work) => {
-      const page = await db.transaction((tx) => work(tx, automaticAuditRecorder(tx, orgId)));
+      const page = await backgroundWorkDb.transaction((tx) => work(tx, automaticAuditRecorder(tx, orgId)));
       await setTimeout(PRICE_SYNC_FOLLOW_UP_PAGE_PAUSE_MS);
       return page;
     },
@@ -723,7 +723,7 @@ export async function autoRepriceOrg(
     totalBefore:
       Math.round((repriced.totalBefore - progress.earlier.valueChange) * 100) / 100,
   };
-  await db.transaction(async (tx) => {
+  await backgroundWorkDb.transaction(async (tx) => {
     await markOrgRepriced(tx, orgId, pricedAt);
     await progress.onRepriced(tx);
     if (result.changedCount > 0) {

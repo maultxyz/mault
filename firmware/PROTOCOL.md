@@ -64,7 +64,7 @@ a serial connection to the device can drive it by following this spec
   is only read (and then run normally) once that command finishes.
 - A line longer than 255 characters is discarded and answered with
   `{"error":"command too long"}`.
-- Malformed JSON gets `{"error":"invalid JSON","reason":"...","length":N,"received":"<escaped input>"}`.
+- Malformed JSON gets `{"error":"invalid JSON","reason":"...","length":N,"received":"<escaped input>"}`. Firmware 2.18.0+ echoes at most the first 60 characters in `received`.
 - An unrecognized (but validly-parsed) command gets `{"error":"unknown command"}`.
 - On power-up the device prints
   `{"status":"ready","version":"1.0.2","board":"esp32","id":"A1B2C3"}`
@@ -229,11 +229,15 @@ command arrived on.
 - **Power safety:** joining Wi-Fi draws 300 to 500 mA spikes. The radio
   waits 2 s after boot so it doesn't start alongside the boot-time servo
   moves and BLE, transmits at 15 dBm, and after 2 brownout resets in a row
+  (2 abnormal resets in a row from 2.18.0: brownout, watchdog or panic)
   stays off (`"wifi":"paused"`) so Serial and BLE remain usable. It resumes
   after a power cycle or the next `setWifi`/`setCloud`/`clearWifi`. 60 s of
-  uptime clears the brownout count. The Uno R4 WiFi also waits 2 s after boot
-  but has no brownout pause.
-- **Brownout boot guard (ESP32):** after the same 2 brownout resets in a row,
+  uptime clears the count. The Uno R4 WiFi also waits 2 s after boot, and
+  from 2.18.0 pauses Wi-Fi the same way (its count is kept in EEPROM). While
+  a USB app is active it also spaces join and connect attempts out, since
+  each can block the board for up to 10 s.
+- **Abnormal reset boot guard (ESP32, every board from 2.18.0):** after the
+  same 2 resets in a row (only brownouts before 2.18.0),
   boot cuts every servo signal and stops the feeder instead of driving the
   servos to neutral, so a stalled servo or weak supply can't hold the board in
   a reset loop. The PCA9685 can keep driving a servo through an MCU reset,
@@ -356,6 +360,24 @@ supporting Wi-Fi remote access.
 Firmware 2.14.0+ adds `"name"` to both the boot banner and the `getStatus`
 reply: the name it advertises over BLE (see `setName`).
 
+Firmware 2.18.0+ reports board health through a separate command, so the
+`getStatus` line stays short enough for the Bluetooth and Wi-Fi line buffers
+(512 characters from 2.18.0, 384 before; a longer line arrives cut short):
+
+```json
+{"getHealth": true}
+```
+→ `{"status":"ok","servoWriteFailures":0,"servoWritesDropped":0,"abnormalResets":0,...}`:
+`"servoWriteFailures"` (as in `getStatus`), `"servoWritesDropped"` (servo writes that failed every retry since
+boot, so a move never happened), `"abnormalResets"` (brownout, watchdog and
+panic resets in a row before this boot, counting it; 60 s of uptime clears
+it) and `"safeBoot":true` while the board started after 2 or more of them
+(see the abnormal reset boot guard). The ESP32 adds `"freeHeap"` and
+`"minFreeHeap"` in bytes, Wi-Fi builds add `"cloudRepliesDropped"` (replies
+that couldn't be queued for the server), and the ESP32 adds `"ota"`
+(`"idle"`, `"downloading"`, `"ready"`, `"failed"` or `"rolled_back"`),
+`"otaProgress"` (0 to 100) and `"otaError"` (see `otaUpdate`).
+
 ### `setName` (firmware 2.14.0+)
 ```json
 {"setName": "Kitchen sorter"}
@@ -378,6 +400,9 @@ reported one.
 ```
 `0` = standard layout, `4` = legacy layout. Also resets every servo to
 neutral. → `{"status":"ok"}`
+
+Firmware 2.18.0+ (Pi controller pi-0.6.0) moves nothing when the offset is
+unchanged.
 
 Firmware 2.14.1+ refuses an offset outside `0` to `12` with
 `{"error":"channel offset must be 0 to 12"}` and changes nothing.
@@ -536,7 +561,10 @@ stops it on its own. → `{"status":"ok","channel":7}`, or
 ```json
 {"setLed": {"strip": 1, "led": 3, "on": true, "red": 255, "green": 0, "blue": 0, "white": 0, "brightness": 128}}
 ```
-One 8-LED RGBW NeoPixel (SK6812) strip on GPIO 14.
+One 8-LED RGBW NeoPixel (SK6812) strip on GPIO 14. Firmware 2.18.0+ dims
+the whole strip evenly when a frame would draw more than two full channels
+per LED on average, so all-white at full brightness can't overload the 5 V
+supply the servos share. Lower settings show unchanged.
 - `strip`: 1 (required; 2.14.x firmware also accepted a second strip, 2)
 - `led`: 1 to 8; omit it to change every LED on the strip
 - `on`, `red`, `green`, `blue`, `white` and `brightness` (each 0 to 255):
@@ -595,7 +623,8 @@ so it still runs after an emergency stop.
     "pusherLeft": 150, "pusherNeutral": 230, "pusherRight": 300,
     "pusherHoldDuration": 150,
     "paddleCloseDelay": 150,
-    "paddleOpenDelay": 300
+    "paddleOpenDelay": 300,
+    "cardSettleDelay": 300
   }
 }
 ```
@@ -607,7 +636,11 @@ its two or three named positions. `pusherHoldDuration`,
 `paddleCloseDelay` and `paddleOpenDelay` (firmware 2.6.0+, clamped to
 0-5000) are different: they're durations in milliseconds, not pulses - see
 `route` below for how they're used. `pusherHoldDuration` defaults to 150,
-`paddleOpenDelay` to 300. → `{"status":"ok","module":1}`
+`paddleOpenDelay` to 300. `cardSettleDelay` (firmware 2.18.0+, Pi controller
+pi-0.6.0, clamped to 0-5000, default 300) is how long a card rests in its
+target module before it's pushed or dropped. Older firmware ignores it and
+keeps the fixed 300 ms. Stored calibration moved to EEPROM layout 4 for it;
+layouts 1 to 3 upgrade on boot with the default. → `{"status":"ok","module":1}`
 
 ### `pushTest` (tune push timings without a card)
 ```json
@@ -652,6 +685,11 @@ Drives the feeder servo at a raw pulse directly. **Does not auto-stop** —
 a client must follow up with `feederStop` (or any other command that
 resets state, like `neutral` or `test`) to stop the motor.
 → `{"status":"ok"}`
+
+Firmware 2.18.0+ stops a `feederValue` or raw `channel` preview by itself
+after 15 s, or as soon as the transport that started it disconnects, so a
+closed app can't leave a motor running. The Pi controller stops `feederValue`
+after 5 s.
 
 ### `feederStop`
 ```json
@@ -741,7 +779,13 @@ Both section forms answer `{"error":"no stored config"}` before the first
 ### Wi-Fi commands (ESP32 firmware 2.10.0+, Uno R4 WiFi from the first firmware release after 2.10.1)
 
 Older firmware and boards without Wi-Fi (the Uno R4 Minima) answer
-`{"error":"unknown command"}`. On the Uno R4 WiFi, a `setWifi` or
+`{"error":"unknown command"}`.
+
+Firmware 2.18.0+ refuses `setWifi`, `setCloud` and `clearWifi` over BLE
+once a network is saved and the board has been up for 10 minutes, with
+`{"error":"wifi_setup_locked","reason":"..."}`, so someone nearby can't
+move a running sorter to their own network. Restarting the board opens the
+window again; USB is always allowed. On the Uno R4 WiFi, a `setWifi` or
 `clearWifi` that switches the radio between BLE and Wi-Fi answers
 `{"status":"ok","restarting":true}` and restarts the board (see Uno R4
 WiFi radio sharing above).
@@ -776,6 +820,25 @@ Forgets the network and the server link and turns the radio off.
 (see Power safety above). `ssid` is present once set, `ip` and `rssi` only while joined, `host` once a
 valid `setCloud` URL is stored. `cloud` is `"rejected"` when the server
 refused the token (set it up again with a fresh token).
+
+### `otaUpdate` (ESP32 firmware 2.18.0+)
+```json
+{"otaUpdate": {"url": "https://mault.example.com/api/public/firmware-releases/2.19.0/esp32.bin"}}
+```
+The board downloads a merged firmware image over its own Wi-Fi and writes
+the app part to its spare OTA partition, while it keeps sorting. The URL must
+be `http://` or `https://` on the host of the stored `setCloud` URL, up to
+160 characters. → `{"status":"ok","ota":"downloading"}`, or
+`{"error":"ota_busy"}` (an update is already downloading or waiting),
+`{"error":"ota_url"}` or `{"error":"ota_unavailable"}` (not on Wi-Fi, or
+not enough memory), each with a `reason`. Follow progress with `getHealth`
+(`ota`, `otaProgress`, `otaError`). The image's own SHA-256 is checked before
+it's marked bootable. Once it's `"ready"` and no command has run for 2 s, the
+board cuts the servo signals and restarts into it. If the new firmware then
+hits 2 abnormal resets in a row before 60 s of uptime, the board switches
+back to the previous firmware and reports `"ota":"rolled_back"` once.
+This is the board downloading for itself: the app never streams firmware
+through the `cloud` relay.
 
 ### `readIR`
 ```json
@@ -845,6 +908,13 @@ count the user picked.
   gate closes.
 - A card destined for a module's bottom output doesn't need to be the
   last module — any module can be targeted with `direction: "bottom"`.
+- Firmware 2.18.0+ (Pi controller pi-0.6.0): the card rests `cardSettleDelay`
+  ms in the target module before it moves on. A bottom drop closes once the
+  module's sensor sees the card leave (at most 600 ms, the old fixed wait). A
+  side push is checked with the module's sensor 300 ms after the paddle
+  closes: if the card is still there it's pushed once more, then the route
+  fails with `push_failed`. A servo write that fails every retry during the
+  route returns all servos to neutral and fails it with `servo_write_failed`.
 
 → `{"status":"routed","module":2,"direction":"left"}` on success.
 
@@ -975,4 +1045,8 @@ time: it answers `busy` until the final reply. Older firmware ignores the flag.
 | `{"error":"busy","reason":"another command is in progress"}` | a line arrived while another command (from any transport) was still executing; the line was not run |
 | `{"error":"stopped"}` | firmware 2.13.2+: the command was interrupted by `stop`, or is a motion command sent while an emergency stop is latched (see `stop`) |
 | `{"error":"unknown command"}` | valid JSON, but no recognized top-level key |
+| `{"error":"push_failed","module":N,"reason":"..."}` | 2.18.0+ (Pi controller pi-0.6.0): module *N*'s sensor still saw the card after two side pushes; remove it before continuing |
+| `{"error":"servo_write_failed","reason":"..."}` | 2.18.0+: the PCA9685 didn't take a servo write after every retry, so the move never happened (`route`, `test`, `servo`, `channel`, `feederValue`) |
+| `{"error":"wifi_setup_locked","reason":"..."}` | 2.18.0+: a Wi-Fi setup command over BLE after the 10-minute window (see Wi-Fi commands) |
+| `{"error":"ota_busy"}`, `{"error":"ota_url"}`, `{"error":"ota_unavailable"}` | ESP32 2.18.0+: see `otaUpdate` |
 | `{"error":"jam","module":N}` | **unsolicited** — module *N*'s IR saw a card continuously for 20s with no servo activity (informational only - no paddle-flap is attempted since nothing is actively sorting) |

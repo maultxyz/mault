@@ -6,7 +6,10 @@ import { useSorterWifi } from "@/features/scanner/api/use-sorter-wifi";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { SorterWifiDialog } from "@/features/scanner/components/sorter-wifi-dialog";
 import { SorterWifiStatusList } from "@/features/scanner/components/sorter-wifi-status-list";
-import { FIRMWARE_FEATURE_MIN_VERSIONS } from "@magic-vault/shared";
+import {
+  FIRMWARE_FEATURE_MIN_VERSIONS,
+  SORTER_WIFI_SETUP_LOCKED_ERROR,
+} from "@magic-vault/shared";
 import { IconLoader2, IconWifi, IconWifiOff } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,7 +37,11 @@ export function SorterWifiPanel() {
             : t("sorterWifi.forgotten"),
         );
       } else {
-        toast.error(result.error ?? t("sorterWifi.forgetFailed"));
+        toast.error(
+          result.error === SORTER_WIFI_SETUP_LOCKED_ERROR
+            ? t("sorterWifi.setupLocked")
+            : (result.error ?? t("sorterWifi.forgetFailed")),
+        );
       }
     } finally {
       setIsForgetting(false);

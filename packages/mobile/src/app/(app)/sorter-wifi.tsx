@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
-import { sorterWifiFormSchema, type SorterWifiFormValues } from "@magic-vault/shared";
+import { SORTER_WIFI_SETUP_LOCKED_ERROR, sorterWifiFormSchema, type SorterWifiFormValues } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -74,8 +74,10 @@ export default function SorterWifiScreen() {
       { text: t("common.discard"), style: "destructive", onPress: () => navigation.dispatch(data.action) },
     ]);
   });
-  const saveError = save.data && !save.data.ok ? (save.data.error ?? t("sorterWifi.saveFailedDescription")) : null;
-  const forgetError = forget.data && !forget.data.ok ? (forget.data.error ?? t("sorterWifi.forgetFailed")) : null;
+  const wifiErrorText = (error: string | null, fallback: string) =>
+    error === SORTER_WIFI_SETUP_LOCKED_ERROR ? t("sorterWifi.setupLocked") : (error ?? t(fallback));
+  const saveError = save.data && !save.data.ok ? wifiErrorText(save.data.error, "sorterWifi.saveFailedDescription") : null;
+  const forgetError = forget.data && !forget.data.ok ? wifiErrorText(forget.data.error, "sorterWifi.forgetFailed") : null;
 
   const confirmForget = () =>
     Alert.alert(t("sorterWifi.forget"), wifi.sharesRadioWithBluetooth ? t("sorterWifi.sharesRadio") : t("sorterWifi.forgetDescription"), [

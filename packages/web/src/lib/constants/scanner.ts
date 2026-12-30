@@ -23,7 +23,7 @@ import {
 import type { ApiPostFormOptions } from "@/lib/interfaces/api-client";
 import { runtimeEnv } from "@/lib/runtime-env";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
-import type { CardCondition, CommLogEntry, DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
+import type { CardCondition, DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
 import type { FeatureFlagKey } from "@magic-vault/shared";
 import type {
   FeederCardSetup,
@@ -324,14 +324,6 @@ export const PI_SCAN_POLL_TIMEOUT_MS = 5000;
 export const PI_CAMERA_HEALTH_RETRY_MS = 2000;
 
 export const PI_SCAN_SESSION_API = `/api${PI_SCAN_SESSION_PATH}`;
-export const COMM_LOG_MARKER_LABELS: Partial<
-  Record<CommLogEntry["direction"], string>
-> = {
-  connected: "New connection",
-  disconnected: "Disconnected",
-  restarted: "Sorter restarted",
-};
-
 export const DESKTOP_PIP_OPEN_DELAY_MS = 400;
 export const DESKTOP_PIP_DRAG_THRESHOLD_PX = 4;
 export const DESKTOP_PIP_CONTROL_ICONS: Record<DesktopScannerIcon, Icon> = {
@@ -577,3 +569,6 @@ export const SCAN_SAVE_STATE_ICONS = {
 } as const satisfies Record<ScanSaveState, Icon>;
 
 export const FOIL_LIGHTING_LOG_PIXEL_STRIDE = 7;
+
+export const CAMERA_PILL_NAME_MAX_LENGTH = 10;
+export const CAMERA_NAME_USB_ID_SUFFIX = /\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i;

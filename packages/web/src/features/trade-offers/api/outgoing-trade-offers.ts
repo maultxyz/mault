@@ -1,4 +1,7 @@
-import { shareLinkGuestKey } from "@/features/trade-offers/lib/guest-identity";
+import {
+  rememberGuestClaim,
+  unclaimedGuestKey,
+} from "@/features/trade-offers/lib/guest-identity";
 import { apiGet, apiPost } from "@/lib/api/client";
 import { getAuthSession } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/api";
@@ -15,23 +18,26 @@ import { queryOptions } from "@tanstack/react-query";
 
 const claimedGuestKeysByUser = new Map<string, Promise<void>>();
 
-async function claimOutgoingTradeOffers(): Promise<void> {
+async function claimOutgoingTradeOffers(userId: string): Promise<void> {
+  const guestKey = unclaimedGuestKey("tradeOffers", userId);
+  if (!guestKey) return;
   const session = await getAuthSession();
   if (!session?.token) return;
   const response = await fetch(`${API_BASE}${CLAIM_OUTGOING_TRADE_OFFERS_API_PATH}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${session.token}`,
-      [SHARE_LINK_GUEST_KEY_HEADER]: shareLinkGuestKey(),
+      [SHARE_LINK_GUEST_KEY_HEADER]: guestKey,
     },
   });
   if (!response.ok) throw new Error(`API error: ${response.status}`);
+  rememberGuestClaim("tradeOffers", userId);
 }
 
 export function claimOutgoingTradeOffersOnce(userId: string): Promise<void> {
   const existing = claimedGuestKeysByUser.get(userId);
   if (existing) return existing;
-  const claim = claimOutgoingTradeOffers().catch(() => {
+  const claim = claimOutgoingTradeOffers(userId).catch(() => {
     claimedGuestKeysByUser.delete(userId);
   });
   claimedGuestKeysByUser.set(userId, claim);

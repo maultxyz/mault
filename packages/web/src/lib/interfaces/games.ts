@@ -12,6 +12,12 @@ export interface PickedField {
   path: string;
 }
 
+export interface RememberedGames {
+  appVersion: string;
+  savedAt: number;
+  games: Game[];
+}
+
 export interface GamesTransferMenuProps {
   games: Game[];
 }

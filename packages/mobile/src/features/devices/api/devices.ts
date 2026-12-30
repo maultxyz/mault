@@ -8,13 +8,13 @@ import {
   type FeederCalibration,
   type ModuleConfig,
   type Result,
-  SORTER_LINKS_REFETCH_MS,
+  SORTER_STATUS_FALLBACK_REFETCH_MS,
   type SorterLinkCredentials,
   type SorterLinkStatus,
 } from "@magic-vault/shared";
 import { ApiStatusError } from "@/lib/api/api-status-error";
 import { apiDelete, apiGet, apiPost, apiRequest, unwrap } from "@/lib/api/client";
-import { QUERY_STALE_MS } from "@/lib/constants/query";
+import { QUERY_STALE_MS, SORTER_LINKS_QUERY_KEY } from "@/lib/constants/query";
 import type { Device } from "@magic-vault/shared";
 
 export const devicesQueryOptions = (orgId: string | null) =>
@@ -27,10 +27,10 @@ export const devicesQueryOptions = (orgId: string | null) =>
 
 export const sorterLinksQueryOptions = (orgId: string | null, poll: boolean) =>
   queryOptions({
-    queryKey: ["sorter-links", orgId] as const,
+    queryKey: [SORTER_LINKS_QUERY_KEY, orgId] as const,
     queryFn: () => unwrap(apiGet<Result<SorterLinkStatus[]>>("/api/devices/sorter-links")),
     enabled: !!orgId,
-    refetchInterval: poll ? SORTER_LINKS_REFETCH_MS : false,
+    refetchInterval: poll ? SORTER_STATUS_FALLBACK_REFETCH_MS : false,
   });
 
 export const binRoutesQueryOptions = (deviceGuid: string | null) =>

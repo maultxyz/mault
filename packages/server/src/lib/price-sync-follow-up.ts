@@ -1,5 +1,5 @@
 import { PRICES_CHANGED_EVENT } from "@magic-vault/shared";
-import { db } from "../db";
+import { backgroundWorkDb } from "../db";
 import { loadSellPriceConfig } from "./card-pricing";
 import { snapshotTrackedCollectionValues } from "./collection-value-snapshots";
 import { PRICE_SYNC_FOLLOW_UP_RETRY_AFTER_MS } from "./constants/price-sync-follow-up";
@@ -27,7 +27,7 @@ async function repriceAndCheckWarnings(followUp: PriceSyncFollowUp): Promise<voi
   const { orgId } = followUp;
   let hasChanges = false;
   try {
-    const config = await loadSellPriceConfig(db, orgId);
+    const config = await loadSellPriceConfig(backgroundWorkDb, orgId);
     if (config.autoRepriceAfterPriceSync && !followUp.repricedAt) {
       const summary = await autoRepriceOrg(orgId, {
         earlier: { changedCount: followUp.repricedCardCount, valueChange: followUp.repricedValueChange },
@@ -56,7 +56,7 @@ async function followUpOrg(followUp: PriceSyncFollowUp): Promise<void> {
 
 export function createPriceSyncFollowUps(ranBy: string): PriceSyncFollowUps {
   const loop = createPriceSyncFollowUpLoop({
-    database: db,
+    database: backgroundWorkDb,
     serverUrl: ranBy,
     retryAfterMs: PRICE_SYNC_FOLLOW_UP_RETRY_AFTER_MS,
     whenReady: whenPlanConfigIsLoaded,
@@ -67,11 +67,11 @@ export function createPriceSyncFollowUps(ranBy: string): PriceSyncFollowUps {
     start: loop.start,
     whenIdle: loop.whenIdle,
     queue: async (pricesSyncedAt) => {
-      const queuedOrgCount = await queuePriceSyncFollowUps(db, ranBy, pricesSyncedAt);
+      const queuedOrgCount = await queuePriceSyncFollowUps(backgroundWorkDb, ranBy, pricesSyncedAt);
       loop.start();
       return queuedOrgCount;
     },
-    status: () => loadPriceSyncFollowUpStatus(db, ranBy),
+    status: () => loadPriceSyncFollowUpStatus(backgroundWorkDb, ranBy),
   };
 }
 
@@ -81,7 +81,7 @@ export const startPriceSyncFollowUps = serverFollowUps.start;
 export const priceSyncFollowUpStatus = serverFollowUps.status;
 
 export async function followUpOnSyncedPrices(pricesSyncedAt: Date): Promise<PricesSyncedAcceptance> {
-  const retryAfterMs = await msUntilPricesSyncedIsAccepted(db, getWebUrl(), pricesSyncedAt);
+  const retryAfterMs = await msUntilPricesSyncedIsAccepted(backgroundWorkDb, getWebUrl(), pricesSyncedAt);
   if (retryAfterMs > 0) return { isAccepted: false, retryAfterMs };
   return { isAccepted: true, queuedOrgCount: await serverFollowUps.queue(pricesSyncedAt) };
 }

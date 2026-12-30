@@ -18,6 +18,7 @@ import type {
   SorterLinkSocket,
   SorterLinkTarget,
 } from "./interfaces/sorter-link";
+import { announceSortersChanged } from "./sorter-changes";
 
 const links = new Map<string, DeviceLink>();
 
@@ -67,6 +68,7 @@ export function attachDevice(
     client: null,
     stopKeepAlive: keepAlive(socket),
   });
+  announceSortersChanged(target.orgId);
 }
 
 export function detachDevice(deviceGuid: string, socket: SorterLinkSocket) {
@@ -75,6 +77,7 @@ export function detachDevice(deviceGuid: string, socket: SorterLinkSocket) {
   link.stopKeepAlive();
   links.delete(deviceGuid);
   link.client?.close(SORTER_LINK_CLOSE_OFFLINE, "Sorter offline");
+  announceSortersChanged(link.orgId);
 }
 
 export function closeDeviceLink(deviceGuid: string, code: number) {
@@ -95,6 +98,7 @@ export function attachClient(
   if (!link || link.orgId !== orgId) return "offline";
   if (link.client) return "in_use";
   link.client = socket;
+  announceSortersChanged(orgId);
   socket.send(
     JSON.stringify({
       [SORTER_LINK_READY_KEY]: SORTER_LINK_READY_VALUE,
@@ -106,7 +110,9 @@ export function attachClient(
 
 export function detachClient(deviceGuid: string, socket: SorterLinkSocket) {
   const link = links.get(deviceGuid);
-  if (link && link.client?.raw === socket.raw) link.client = null;
+  if (!link || link.client?.raw !== socket.raw) return;
+  link.client = null;
+  announceSortersChanged(link.orgId);
 }
 
 export function relayToDevice(

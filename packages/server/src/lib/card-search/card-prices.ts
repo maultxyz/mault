@@ -5,7 +5,7 @@ import {
   type ScannedCard,
 } from "@magic-vault/shared";
 import { and, eq, inArray, or } from "drizzle-orm";
-import { db, type Transaction } from "../../db";
+import { singleStatementDb, type Transaction } from "../../db";
 import { cardPrices } from "../../db/schema";
 import { SAVED_CARD_PRICE_KEYS } from "../constants/card-prices";
 import { allLanguagesPricesOf } from "./all-languages-prices";
@@ -36,7 +36,7 @@ export async function resolveLiveCardPrices<T extends PlayingCard>(
 export async function loadStoredCardPrices(
   { gameKey, lang }: CardPriceScope,
   cardIds: string[],
-  reader: Pick<Transaction, "select"> = db,
+  reader: Pick<Transaction, "select"> = singleStatementDb,
 ): Promise<Map<string, StoredCardPrices>> {
   const ids = [...new Set(cardIds)];
   if (ids.length === 0) return new Map();
@@ -284,7 +284,7 @@ export async function applyCardPricesToAlternativeMatches<
   gameKey: string | null | undefined,
   lang: string,
   scans: T[],
-  reader: Pick<Transaction, "select"> = db,
+  reader: Pick<Transaction, "select"> = singleStatementDb,
 ): Promise<T[]> {
   const alternatives = alternativeMatchScans(scans);
   if (alternatives.length === 0) return scans;
@@ -304,7 +304,7 @@ export async function applyCardPricesToScans<
   scans: T[],
 ): Promise<T[]> {
   const scope = { gameKey, lang };
-  const stored = await loadStoredScanPrices(db, gameKey, lang, [
+  const stored = await loadStoredScanPrices(singleStatementDb, gameKey, lang, [
     ...scans,
     ...alternativeMatchScans(scans),
   ]);

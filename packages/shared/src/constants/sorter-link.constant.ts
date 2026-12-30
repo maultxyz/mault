@@ -1,4 +1,6 @@
 export const SORTER_LINK_DEVICE_PATH = "/sorter-link/device";
+export const SORTER_FIRMWARE_RELEASES_PATH = "/public/firmware-releases";
+export const SORTER_WIFI_UPDATE_URL_MAX_LENGTH = 160;
 export const SORTER_LINK_CLIENT_PATH = "/sorter-link/client";
 
 export const SORTER_LINK_READY_KEY = "sorterLink";

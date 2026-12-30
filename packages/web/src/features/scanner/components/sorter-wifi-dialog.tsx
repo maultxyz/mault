@@ -4,7 +4,11 @@ import { Input } from "@/components/ui/input";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import type { SorterWifiDialogProps } from "@/lib/interfaces/sorter-wifi";
-import { sorterWifiFormSchema, type SorterWifiFormValues } from "@magic-vault/shared";
+import {
+  SORTER_WIFI_SETUP_LOCKED_ERROR,
+  sorterWifiFormSchema,
+  type SorterWifiFormValues,
+} from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
 import { useEffect } from "react";
@@ -40,7 +44,10 @@ export function SorterWifiDialog({
       return;
     }
     toast.error(t("sorterWifi.saveFailed"), {
-      description: result.error ?? t("sorterWifi.saveFailedDescription"),
+      description:
+        result.error === SORTER_WIFI_SETUP_LOCKED_ERROR
+          ? t("sorterWifi.setupLocked")
+          : (result.error ?? t("sorterWifi.saveFailedDescription")),
     });
   }
 

@@ -17,6 +17,7 @@ import {
   type ScannedCard,
   type GroupedScannedCard,
   type UnmatchedCard,
+  type UnmatchedCardsPage,
   type UnmatchedScanDetails,
   type UnmatchedScanPlan,
   type AutoAssignTarget,
@@ -78,7 +79,9 @@ import { useDevice } from "@/features/calibration/api/use-device";
 import {
   loadBinContents,
   loadCollectionCopyCounts,
+  loadUnmatchedCardsPreview,
 } from "@/features/collections/api/collection-cards";
+import { useScannerStateEnabled } from "@/lib/initial-load-context";
 import {
   confirmCollectionCard,
   identifyUnmatchedCard as identifyUnmatchedCardApi,
@@ -754,13 +757,26 @@ export function ScannedCardsProvider({
     };
   }, []);
 
-  const refreshUnmatched = useCallback(async (guid: string) => {
-    const request = ++unmatchedRequestRef.current;
-    const result = await loadUnmatchedCards(guid, UNMATCHED_PREVIEW_COUNT);
-    if (request !== unmatchedRequestRef.current || !result.data) return;
-    setUnmatchedCards(result.data.cards);
-    setUnmatchedCount(result.data.total);
-  }, []);
+  const showUnmatchedPreview = useCallback(
+    async (loadPreview: () => Promise<UnmatchedCardsPage | undefined>) => {
+      const request = ++unmatchedRequestRef.current;
+      const preview = await loadPreview();
+      if (request !== unmatchedRequestRef.current || !preview) return;
+      setUnmatchedCards(preview.cards);
+      setUnmatchedCount(preview.total);
+    },
+    [],
+  );
+
+  const refreshUnmatched = useCallback(
+    (guid: string) =>
+      showUnmatchedPreview(() =>
+        loadUnmatchedCards(guid, UNMATCHED_PREVIEW_COUNT).then(
+          (result) => result.data,
+        ),
+      ),
+    [showUnmatchedPreview],
+  );
 
   const dropUnmatched = useCallback((scanId: string) => {
     setUnmatchedCards((prev) => prev.filter((c) => c.scanId !== scanId));
@@ -778,6 +794,7 @@ export function ScannedCardsProvider({
   );
 
   const activeCollectionGuid = activeCollection?.guid;
+  const isScannerStateEnabled = useScannerStateEnabled();
   const piHost = usePiScanMode().hostMode;
   const piSession = useSessionMonitor(
     piHost ? activeCollectionGuid : undefined,
@@ -803,11 +820,14 @@ export function ScannedCardsProvider({
       setIsLoading(false);
       return;
     }
+    if (!isScannerStateEnabled) return;
 
     let cancelled = false;
     setIsLoading(true);
 
-    refreshUnmatched(activeCollectionGuid)
+    showUnmatchedPreview(() =>
+      loadUnmatchedCardsPreview(queryClient, activeCollectionGuid),
+    )
       .catch((err) => {
         if (!cancelled) console.error("Failed to load unmatched cards:", err);
       })
@@ -818,7 +838,13 @@ export function ScannedCardsProvider({
     return () => {
       cancelled = true;
     };
-  }, [activeCollectionGuid, refreshUnmatched, piHost]);
+  }, [
+    activeCollectionGuid,
+    isScannerStateEnabled,
+    showUnmatchedPreview,
+    queryClient,
+    piHost,
+  ]);
 
   const needsBinContents = tracksScanBinContents(
     selectedSet,

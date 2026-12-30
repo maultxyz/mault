@@ -69,7 +69,7 @@ import {
   moveCardsToLocation,
   moveCollectionToLocation,
 } from "../../lib/storage-locations";
-import { emitCardsStoredWebhook } from "../../lib/webhooks/events";
+import { recordCardsStoredWebhookEvents } from "../../lib/webhooks/event-outbox";
 import { hydrateSavedCards } from "../../lib/saved-cards";
 import { canViewCardCosts } from "../../lib/business-access";
 import { emitToSession } from "../../lib/session-stream";
@@ -1052,18 +1052,13 @@ const router = new Hono<AppEnv>()
         .update(storageLocations)
         .set({ lastUsedAt: new Date() })
         .where(eq(storageLocations.id, locationId));
+      await recordCardsStoredWebhookEvents(tx, orgId, guid, movedScanIds);
       return {
         success: true,
-        movedScanIds,
         data: { moved: movedScanIds.length },
       };
     });
     jobs.startAfterCommit();
-    if (result.success && "movedScanIds" in result && result.movedScanIds) {
-      const { movedScanIds, ...body } = result;
-      emitCardsStoredWebhook(orgId, guid, movedScanIds);
-      return c.json(body);
-    }
     return c.json(result);
   })
   .post("/:guid/cards", requireAuth, requireOrg, async (c) => {
@@ -1143,18 +1138,13 @@ const router = new Hono<AppEnv>()
         .update(storageLocations)
         .set({ lastUsedAt: new Date() })
         .where(eq(storageLocations.id, location.id));
+      await recordCardsStoredWebhookEvents(tx, orgId, guid, movedScanIds);
       return {
         success: true,
-        movedScanIds,
         data: { moved: movedScanIds.length },
       };
     });
     jobs.startAfterCommit();
-    if (result.success && "movedScanIds" in result && result.movedScanIds) {
-      const { movedScanIds, ...body } = result;
-      emitCardsStoredWebhook(orgId, guid, movedScanIds);
-      return c.json(body);
-    }
     return c.json(result);
   })
   .delete("/:guid/cards/:scanId", requireAuth, requireOrg, async (c) => {

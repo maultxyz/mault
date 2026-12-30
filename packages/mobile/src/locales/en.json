@@ -913,7 +913,8 @@
     },
     "pausedForPower": "The sorter kept restarting from power dips when Wi-Fi started, so Wi-Fi is paused and USB and Bluetooth still work. Use a stronger power supply or power the servos separately, then unplug and replug the sorter or save Wi-Fi again to retry.",
     "needsFirmwareShort": "Wi-Fi needs newer sorter firmware. Update it from the web app over USB.",
-    "forgetDescription": "The sorter forgets this network and stops connecting to the server."
+    "forgetDescription": "The sorter forgets this network and stops connecting to the server.",
+    "setupLocked": "Over Bluetooth, Wi-Fi can only change in the first 10 minutes after the sorter starts. Restart it, or connect over USB."
   },
   "sorter": {
     "rename": {
@@ -1083,6 +1084,33 @@
       "confirm": "I've rewired it, switch",
       "done": "Switched to the standard layout",
       "failed": "Couldn't switch the layout"
+    },
+    "wifiUpdate": {
+      "title": "Firmware {{latest}} is ready",
+      "description": "The sorter downloads it over Wi-Fi and restarts once it's idle.",
+      "action": "Update over Wi-Fi",
+      "errors": {
+        "ota_busy": "An update is already downloading.",
+        "ota_url": "The sorter only downloads updates from its own server. Set up Wi-Fi again.",
+        "ota_unavailable": "The sorter isn't on Wi-Fi or is low on memory. Try again shortly.",
+        "unknown": "The sorter didn't accept the update. Try again, or update over USB."
+      },
+      "downloading": "Downloading the update: {{progress}}%. Keep the sorter powered.",
+      "ready": "Update downloaded. The sorter restarts into it once it's idle.",
+      "rolledBack": "The new firmware didn't start cleanly, so the sorter went back to its previous version.",
+      "failed": "The update didn't finish ({{error}}). The sorter keeps its current firmware."
+    },
+    "health": {
+      "title": "Sorter health",
+      "servoRetries": "Retried servo moves",
+      "servoDropped": "Failed servo moves",
+      "abnormalResets": "Crash restarts in a row",
+      "cloudDropped": "Dropped Wi-Fi replies",
+      "freeMemory": "Free memory",
+      "kilobytes": "{{value}} KB",
+      "safeBootWarning": "The sorter restarted several times in a row, so it started with servos and Wi-Fi off. Check its power supply.",
+      "servoWarning": "Some servo moves failed. Check the servo driver's wiring and power.",
+      "cloudWarning": "Some Wi-Fi replies were dropped. Move the sorter closer to the router."
     }
   },
   "retractCard": {
@@ -2873,6 +2901,10 @@
       "paddleCloseDelay": {
         "label": "Paddle Close Delay (ms)",
         "description": "Wait after the pusher fires before the paddle closes. Raise it if cards aren't clear."
+      },
+      "cardSettleDelay": {
+        "label": "Card Settle Delay (ms)",
+        "description": "How long a landed card rests before it's sorted. Lower it to sort faster."
       }
     },
     "pushTestLabel": "Test Push Timing",
@@ -3032,7 +3064,12 @@
       "overlappingRoutesConfirmDescription": "Cards can collide, jam, get damaged or land in the wrong bin. Test with cards you don't mind damaging and stay near the sorter.",
       "overlappingRoutesConfirm": "Turn on",
       "overlappingRoutesDescription": "Sorts cards in parallel. Needs “Scan the next card while sorting”. Turn off if cards jam.",
-      "firmwareNote": "Firmware updates need the desktop app, since they're flashed over USB."
+      "firmwareNote": "Firmware updates need the desktop app, since they're flashed over USB.",
+      "commLogTitle": "Communication log",
+      "commLogDescription": "The latest messages between this app and the sorter, newest first.",
+      "commLogCopy": "Copy communication log",
+      "commLogCopied": "Communication log copied",
+      "commLogCopyFailed": "Couldn't copy the communication log"
     },
     "ir": {
       "label": "IR sensors",
@@ -3193,7 +3230,8 @@
         "pauseDuration": "Pause (ms)",
         "settleDuration": "Final detection delay (ms)",
         "reverseSpeed": "Roll back speed",
-        "reverseDuration": "Roll back time (ms)"
+        "reverseDuration": "Roll back time (ms)",
+        "cardSettleDelay": "Card settle delay (ms)"
       },
       "toasts": {
         "adopted": "Saved the sorter's calibration to the app",
@@ -3397,7 +3435,8 @@
       "revertTitle": "Restore these values?",
       "revertDescription": "{{part}} goes back to {{date}}. A connected sorter updates right away.",
       "reverted": "Calibration restored",
-      "revertFailed": "Couldn't restore those values"
+      "revertFailed": "Couldn't restore those values",
+      "cardSettleDelay": "Card settle delay"
     },
     "linkedPi": {
       "heading": "Raspberry Pi camera",

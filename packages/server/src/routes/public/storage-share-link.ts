@@ -1,6 +1,6 @@
 import type { StorageShareLinkInfo } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
-import { db } from "../../db";
+import { publicReadQuery } from "../../db";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
 import type { StorageShareLinkClaims } from "../../lib/interfaces/share-tokens";
 import { loadProfileLinkInfo } from "../../lib/org-profiles";
@@ -88,7 +88,7 @@ export const publicStorageShareLinkRoute = new Hono<AppEnv>()
         data: { ...cachedInfo, ...tokenInfo },
       });
     }
-    const data = await db.transaction(async (tx) => {
+    const data = await publicReadQuery(async (tx) => {
       const pricing = await loadOrgPricing(tx, claims.orgId);
       const stats = await loadLocationCardStats(tx, claims.locationId, pricing);
       const info: StorageShareLinkInfo = {

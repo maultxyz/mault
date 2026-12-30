@@ -128,7 +128,8 @@
       "success": "Firmware wurde installiert. Zieh das USB-Kabel des ESP32 ab und steck es wieder ein, um die neue Firmware zu starten.",
       "errorTitle": "Update fehlgeschlagen",
       "close": "Schließen",
-      "tryAgain": "Erneut versuchen"
+      "tryAgain": "Erneut versuchen",
+      "successReconnected": "Firmware {{version}} ist installiert und der Sortierer ist wieder verbunden."
     },
     "deviceResolveFailed": "Dieser Sortierer konnte nicht identifiziert werden. Die zuletzt gespeicherte Kalibrierung wird verwendet.",
     "deviceInUse": {
@@ -363,7 +364,9 @@
     "summaryRate": "{{rate}}/Std",
     "summaryUnmatched_one": "{{count}} nicht erkannt",
     "summaryUnmatched_other": "{{count}} nicht erkannt",
-    "unmatched": "Nicht erkannt"
+    "unmatched": "Nicht erkannt",
+    "rateSinceStart": "Seit Start",
+    "rateSinceStartDescription": "Pausen mitzählen, ab dem ersten Druck auf Start."
   },
   "scannerControls": {
     "scanAgain": "Erneut scannen",
@@ -952,7 +955,6 @@
     "otherConnections": "Andere Verbindungswege"
   },
   "watchPage": {
-    "liveBadge": "Live",
     "invalidTitle": "Dieser Link funktioniert nicht",
     "invalidDescription": "Er ist möglicherweise abgelaufen oder widerrufen. Bitte die Person, die ihn geteilt hat, um einen neuen."
   },
@@ -1310,7 +1312,8 @@
       "connected": "Verbunden",
       "rejected": "Abgelehnt, WLAN erneut einrichten"
     },
-    "pausedForPower": "Der Sortierer ist beim Start des WLANs wegen Spannungseinbrüchen immer wieder neu gestartet. Daher ist WLAN pausiert, USB und Bluetooth funktionieren weiter. Nutze ein stärkeres Netzteil oder versorge die Servos separat, trenne den Sortierer dann kurz vom Strom oder speichere das WLAN erneut, um es noch einmal zu versuchen."
+    "pausedForPower": "Der Sortierer ist beim Start des WLANs wegen Spannungseinbrüchen immer wieder neu gestartet. Daher ist WLAN pausiert, USB und Bluetooth funktionieren weiter. Nutze ein stärkeres Netzteil oder versorge die Servos separat, trenne den Sortierer dann kurz vom Strom oder speichere das WLAN erneut, um es noch einmal zu versuchen.",
+    "setupLocked": "Über Bluetooth lässt sich das WLAN nur in den ersten 10 Minuten nach dem Start ändern. Starte den Sortierer neu oder verbinde ihn per USB."
   },
   "recentSorters": {
     "title": "Zuletzt verbundene Sortierer",
@@ -1601,14 +1604,12 @@
   "watchDisplay": {
     "latest": "Gerade gescannt",
     "recent": "Zuletzt gescannt",
-    "cardCount_one": "{{formattedCount}} Karte",
-    "cardCount_other": "{{formattedCount}} Karten",
     "waitingTitle": "Warte auf die erste Karte",
     "waitingDescription": "Karten erscheinen hier, sobald sie gescannt werden.",
+    "browse": "Alle Karten durchstöbern",
     "scanToBrowse": "Scannen, um alle Karten zu durchstöbern",
     "browseQrAlt": "QR-Code, der diese Sammlung auf deinem Handy öffnet",
     "enterFullscreen": "Vollbild",
-    "exitFullscreen": "Vollbild beenden",
     "reconnecting": "Verbindung wird wiederhergestellt...",
     "newestAnnouncement": "Gerade gescannt: {{name}}"
   },

@@ -12,6 +12,8 @@ Structure and loading:
 - The service worker never answers page navigations from the precache (`navigateFallback: null`, `directoryIndex: null`, no HTML but `index.html` precached): pages go network-first, or iOS users stay on the old build after deploys.
 - Only `common` i18n loads at startup; a route using a namespace in `ROUTE_LOADED_NAMESPACES` wraps its loader in `withNamespaces()`.
 - First paint on `/app/home`: queries Home doesn't show wait for `useSecondaryRequestsEnabled()`.
+- Sorter, bin, sound rule and unmatched data waits for `useScannerStateEnabled()`: on once any page outside `PATHS_WITHOUT_SCANNER_STATE` opens, a sorter connects or on a Pi host, then for the whole visit. A listed page that starts using bins or `useScannedCards` data leaves the list.
+- Games are remembered between reloads for 15 minutes (`remembered-games.ts`, per app version); every write to games forgets them. Sorter calibration is never remembered: an old copy would sort cards into the wrong bins.
 - `/overview` and `/overview/widgets` never poll.
 - Public marketing pages render outside the app's `QueryClientProvider`. Runtime `VITE_MARKETING_PAGES=false` (CLI installs, off by default there; unset keeps them) hides them: `/` opens the app, the other marketing paths redirect to the same path on mault.xyz (`HostedMarketingPageRedirect`), legal pages stay, and the prerender guard script clears their static HTML before it shows.
 - `VITE_*` config is runtime: read it through `runtimeEnv()`, never `import.meta.env.VITE_*`.
@@ -32,6 +34,6 @@ Behaviour:
 - Card actions belong in `useCardActions`. Bulk-selectable items spread `modifierClickSelectHandlers` (Ctrl/Cmd-click toggles selection).
 - Every `ui/dialog` `Dialog` is a vaul drawer below `md`: a dialog containing a combobox or popover passes `drawerOnMobile={false}`.
 - `DrawerContent` and `DialogContent` fit themselves above the on-screen keyboard (`useKeyboardAwareOverlay`, from `visualViewport`, since `dvh`/`vh` ignore the keyboard). A popup portaled into a drawer adds no keyboard inset of its own, and a drawer with a fixed height sets a `data-keyboard-open:h-*` too.
-- The app stream (`lib/app-stream.tsx`) is one shared EventSource: subscribe with `addEventListener`, never `onerror`/`onopen`.
+- The app stream (`lib/app-stream.tsx`) is one shared EventSource: subscribe with `addEventListener`, never `onerror`/`onopen`. Watching another collection changes the open stream (`watchCollectionsOnAppStream`), never reconnects it, except when the server doesn't know the stream.
 - localStorage access can throw: always guard it.
 - A new tour or first-run prompt's "seen" key also goes in tutorials `TUTORIAL_PRESEEDED_LOCAL_STORAGE`.

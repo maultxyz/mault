@@ -185,6 +185,7 @@ export interface ServoCalibrationValues {
   pusherHoldDuration: number;
   paddleCloseDelay: number;
   paddleOpenDelay: number;
+  cardSettleDelay?: number;
 }
 
 export interface FeederCalibrationValues {

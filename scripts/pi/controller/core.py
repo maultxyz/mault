@@ -6,10 +6,10 @@ import time
 from pathlib import Path
 
 
-VERSION = "pi-0.5.0"
+VERSION = "pi-0.6.0"
 SENSOR_TIMEOUT_MS = 3000
-CARD_ENTER_DELAY_MS = 300
 FLAP_CLEAR_GRACE_MS = 120
+PUSH_CLEAR_WAIT_MS = 300
 FLAP_CLOSE_MS = 200
 BOTTOM_DROP_MS = 600
 SERVO_STAGGER_MS = 25
@@ -19,7 +19,8 @@ PUSHER_NUDGE_MAX_TRAVEL_PERCENT = 50
 MODULE_DEFAULTS = dict(bottomClosed=300, bottomOpen=310, paddleClosed=300,
                        paddleOpen=310, pusherLeft=295, pusherNeutral=300,
                        pusherRight=305, pusherHoldDuration=150,
-                       paddleCloseDelay=150, paddleOpenDelay=300)
+                       paddleCloseDelay=150, paddleOpenDelay=300,
+                       cardSettleDelay=300)
 FEEDER_DEFAULTS = dict(speed=315, duration=1000, pulseDuration=40,
                        pauseDuration=100, settleDuration=100,
                        reverseSpeed=295, reverseDuration=0)
@@ -266,6 +267,14 @@ class Controller:
         await self.move(self.channel(module, "paddle"), config["paddleClosed"])
         await self.wait(200)
 
+    async def pushed_out(self, module):
+        return await self.wait_sensor(module, False, PUSH_CLEAR_WAIT_MS)
+
+    @staticmethod
+    def push_failed_reply(module):
+        return dict(error="push_failed", module=module,
+                    reason=f"module {module} still holds the card after two pushes - remove it before continuing")
+
     async def servo_gap(self):
         while (self.clock() - self.last_move) * 1000 < SERVO_STAGGER_MS:
             await self.wait(2)
@@ -307,7 +316,8 @@ class Controller:
         for preceding in range(1, module):
             await self.staggered_move(preceding, "bottom", "bottomOpen")
         if module == 1:
-            await self.finish_overlapped(module, direction)
+            if not await self.finish_overlapped(module, direction):
+                return self.push_failed_reply(module)
             return self.routed_reply(module, direction, feed_next)
         seen = await self.wait_until_seen_below_module_one(module)
         stuck_module = 0 if seen else await self.recover_falling(module)
@@ -321,11 +331,10 @@ class Controller:
             stuck = await self.drop_through_to_module(module, first=2)
             if stuck:
                 return stuck
-            await self.wait(CARD_ENTER_DELAY_MS)
+            await self.wait(self.config["modules"][module - 1]["cardSettleDelay"])
             for preceding in range(2, module):
                 await self.staggered_move(preceding, "bottom", "bottomClosed")
-            await self.finish_overlapped(module, direction)
-            return 0
+            return 0 if await self.finish_overlapped(module, direction) else -1
 
         finishing = asyncio.ensure_future(land_and_finish())
         try:
@@ -337,18 +346,23 @@ class Controller:
             if not finishing.done():
                 finishing.cancel()
                 await asyncio.gather(finishing, return_exceptions=True)
+        if stuck_module == -1:
+            return self.push_failed_reply(module)
         if stuck_module:
             await self.neutral()
             return dict(error=f"timeout: no card detected at module {stuck_module + 1}")
         return self.routed_reply(module, direction, feed_next)
 
     async def finish_overlapped(self, module, direction):
+        """Returns False when a side push left the card in the module twice."""
         config = self.config["modules"][module - 1]
         if direction == "bottom":
             await self.staggered_move(module, "bottom", "bottomOpen")
             await self.wait_until_left(module, BOTTOM_DROP_MS)
             await self.staggered_move(module, "bottom", "bottomClosed")
-        else:
+            await self.wait(FLAP_CLOSE_MS)
+            return True
+        for _ in range(2):
             await self.staggered_move(module, "paddle", "paddleOpen")
             await self.wait(config["paddleOpenDelay"])
             await self.staggered_move(module, "pusher", "pusherLeft" if direction == "left" else "pusherRight")
@@ -357,7 +371,10 @@ class Controller:
             await self.staggered_move(module, "pusher", "pusherNeutral")
             await self.wait(config["paddleCloseDelay"] - (self.clock() - fired) * 1000)
             await self.staggered_move(module, "paddle", "paddleClosed")
-        await self.wait(FLAP_CLOSE_MS)
+            await self.wait(FLAP_CLOSE_MS)
+            if await self.pushed_out(module):
+                return True
+        return False
 
     @staticmethod
     def routed_reply(module, direction, feed_next):
@@ -408,14 +425,19 @@ class Controller:
                 await self.wait(200)
                 await emit(dict(event="fed", **await self.feed()))
                 fed = True
-            await self.wait(CARD_ENTER_DELAY_MS - (self.clock() - arrived_at) * 1000)
+            await self.wait(self.config["modules"][module - 1]["cardSettleDelay"] -
+                            (self.clock() - arrived_at) * 1000)
         if direction == "bottom":
             await self.move(self.channel(module, "bottom"), self.config["modules"][module - 1]["bottomOpen"])
-            await self.wait(600)
+            await self.wait_until_left(module, BOTTOM_DROP_MS)
             await self.neutral()
             await self.wait(200)
         else:
             await self.push(module, direction, {}, reset=True)
+            if not await self.pushed_out(module):
+                await self.push(module, direction, {})
+                if not await self.pushed_out(module):
+                    return self.push_failed_reply(module)
         if feed_next and not fed:
             await emit(dict(event="fed", **await self.feed()))
         return self.routed_reply(module, direction, feed_next)
@@ -526,9 +548,10 @@ class Controller:
             offset = integer(data["setChannelOffset"], 0, 4)
             if offset not in (0, 4):
                 raise ValueError("channel offset must be 0 or 4")
-            self.release()
-            self.config["channelOffset"] = offset
-            await self.neutral()
+            if offset != self.config["channelOffset"]:
+                self.release()
+                self.config["channelOffset"] = offset
+                await self.neutral()
         elif "route" in data:
             return await self.route(data["route"], emit)
         elif data.get("feeder") is True:

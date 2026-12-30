@@ -35,6 +35,7 @@ export interface BomRow {
   alert?: (t: BuildTFunction) => ReactNode;
   buyConfirmation?: (t: BuildTFunction) => ReactNode;
   optional?: true;
+  allInOneBoard?: "only" | "removed" | Partial<Pick<BomRow, "qty" | "part" | "notes" | "visible">>;
   visible?: (boardType: BoardType, mountType: Esp32MountType) => boolean;
 }
 
@@ -162,6 +163,8 @@ export interface PhaseVideoSelection {
 
 export type Esp32MountType = "breakout" | "bare";
 
+export type KitType = "original" | "allInOne";
+
 export type FeederType = "hopper" | "autoFeeder";
 
 export type ScannerPlatformDeckPanelKey =
@@ -281,11 +284,13 @@ export interface BuildSetupState {
   mountType: Esp32MountType;
   moduleCount: number;
   usingKit: boolean;
+  kitType: KitType;
   feederType: FeederType;
   guideVersion: string;
 }
 
 export interface BuildSetupValue extends BuildSetupState {
+  usesAllInOneBoard: boolean;
   updateSetup: (patch: Partial<BuildSetupState>) => void;
 }
 

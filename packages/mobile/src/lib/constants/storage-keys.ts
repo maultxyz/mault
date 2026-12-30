@@ -30,6 +30,7 @@ export const SCAN_SETTINGS_KEY_PREFIX = "mault.scan-settings.";
 export const MATCH_VALIDATION_GUIDE_SEEN_KEY = "mault.match-validation-guide-seen";
 export const TORCH_STRENGTH_PERCENT_KEY = "mault.torch-strength-percent";
 export const TRADE_GUEST_KEY = "mault.trade-guest-key";
+export const TRADE_GUEST_CLAIMS_KEY = "mault.trade-guest-claims";
 export const SETUP_GUIDE_COMPLETED_KEY = "mault.setup-guide-completed";
 export const QUICK_ADD_PREFERENCES_KEY = "mault.quick-add";
 export const RECENT_SEARCHES_KEY = "mault.recent-searches";

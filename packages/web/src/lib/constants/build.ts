@@ -21,6 +21,7 @@ import type {
   CalibrationStartingValueGroup,
   Esp32MountType,
   FeederType,
+  KitType,
   PrintPartImageSize,
   ScannerPlatformBoardKey,
   ScannerPlatformBoardPanel,
@@ -139,6 +140,7 @@ export const BUILD_STEP_VIDEO_CHAPTERS: Partial<Record<string, BuildVideoChapter
   "mount-hopper-riser": "feederModule",
   "mount-hopper-ir": "feederModule",
   "wire-i2c": "completeAssembly",
+  "seat-esp32": "completeAssembly",
   "wire-servos": "completeAssembly",
   "wire-sensors": "completeAssembly",
   "wire-power": "completeAssembly",
@@ -257,6 +259,13 @@ export const BOARD_ICONS: Record<BoardType, Icon> = {
 export const ESP32_MOUNT_ICONS: Record<Esp32MountType, Icon> = {
   breakout: IconLayoutBoard,
   bare: IconCpu,
+};
+
+export const KIT_TYPES: KitType[] = ["original", "allInOne"];
+
+export const KIT_TYPE_ICONS: Record<KitType, Icon> = {
+  original: IconLayoutBoard,
+  allInOne: IconCpu,
 };
 
 export const FEEDER_TYPES: FeederType[] = ["hopper", "autoFeeder"];
@@ -562,6 +571,7 @@ export const BUILD_SETUP_PARAMS = {
   mountType: "mount",
   moduleCount: "modules",
   usingKit: "kit",
+  kitType: "kitType",
   feederType: "feeder",
   guideVersion: "version",
 } as const;
@@ -579,6 +589,7 @@ export const DEFAULT_BUILD_SETUP: BuildSetupState = {
   mountType: RECOMMENDED_ESP32_MOUNT_TYPE,
   moduleCount: KIT_MODULE_COUNT,
   usingKit: true,
+  kitType: "original",
   feederType: DEFAULT_FEEDER_TYPE,
   guideVersion: BUILD_GUIDE_VERSIONS[0].key,
 };

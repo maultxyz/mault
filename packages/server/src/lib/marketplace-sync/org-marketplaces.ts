@@ -1,6 +1,6 @@
 import { marketplaceByKey, type MarketplaceActivityKind, type MarketplaceKey } from "@magic-vault/shared";
 import { and, eq, isNotNull, sql } from "drizzle-orm";
-import { db, type Transaction } from "../../db";
+import { singleStatementDb, type db, type Transaction } from "../../db";
 import { marketplaceStockRemovals, orgMarketplaces } from "../../db/schema";
 import {
   MARKETPLACE_STOCK_SYNC_SETTINGS_CACHE_MAX_ENTRIES,
@@ -22,7 +22,7 @@ function knownMarketplaceKeys(values: string[]): MarketplaceKey[] {
 export async function loadStockSyncMarketplaces(orgId: string): Promise<MarketplaceKey[]> {
   const cached = stockSyncMarketplacesCache.get(orgId);
   if (cached) return cached;
-  const rows = await db
+  const rows = await singleStatementDb
     .select({ marketplace: orgMarketplaces.marketplace })
     .from(orgMarketplaces)
     .where(and(eq(orgMarketplaces.orgId, orgId), isNotNull(orgMarketplaces.stockSyncEnabledAt)));

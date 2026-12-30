@@ -1,4 +1,7 @@
-import type { SERIAL_RESET_REASONS } from "../constants/firmware.constant";
+import type {
+  SERIAL_RESET_REASONS,
+  SORTER_WIFI_UPDATE_STATES,
+} from "../constants/firmware.constant";
 
 export type FirmwareFeature =
   | "pipelinedFeed"
@@ -14,7 +17,27 @@ export type FirmwareFeature =
   | "sensorCheckedCommands"
   | "sorterName"
   | "moduleOneClearEvent"
-  | "overlappingRoutes";
+  | "overlappingRoutes"
+  | "cardSettleDelay"
+  | "wifiFirmwareUpdate";
+
+export type SorterWifiUpdateState = (typeof SORTER_WIFI_UPDATE_STATES)[number];
+
+export interface SorterWifiUpdateStatus {
+  state: SorterWifiUpdateState;
+  progress: number;
+  error: string | null;
+}
+
+export interface SorterDiagnostics {
+  servoWriteFailures: number;
+  servoWritesDropped: number;
+  abnormalResets: number;
+  safeBoot: boolean;
+  cloudRepliesDropped: number | null;
+  freeHeap: number | null;
+  minFreeHeap: number | null;
+}
 
 export type RetractCardOutcome = "retracted" | "rollback_off" | "failed";
 

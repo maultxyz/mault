@@ -110,6 +110,7 @@ function WatchPageContent({ subjectParam: givenSubjectParam }: ShareLinkPageProp
             token={token ?? ""}
             collectionGuid={collectionGuid ?? ""}
             collectionName={link.info.collectionName}
+            browseShortUrl={link.info.shortUrl}
             session={session}
           />
         ) : (
