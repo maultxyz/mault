@@ -99,6 +99,8 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
   scanMarkMP: { group: "scanner", keys: [{ key: "3" }] },
   scanMarkHP: { group: "scanner", keys: [{ key: "4" }] },
   scanMarkDMG: { group: "scanner", keys: [{ key: "5" }] },
+  scanMarkGrade6: { group: "scanner", keys: [{ key: "6" }] },
+  scanMarkGrade7: { group: "scanner", keys: [{ key: "7" }] },
   scanMarkFinish: { group: "scanner", keys: [{ key: "f" }] },
   cardPrevious: { group: "cardDetail", keys: [{ key: "arrowleft" }] },
   cardNext: { group: "cardDetail", keys: [{ key: "arrowright" }] },

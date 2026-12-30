@@ -35,7 +35,7 @@ import { PI_CAMERA_HEALTH_RETRY_MS } from "@/lib/constants/scanner";
 export function usePiScanSession(getAllowDuplicates?: () => boolean) {
   const { t } = useTranslation("scanner");
   const { activeCollection } = useCollections();
-  const { autoFeed, forceFoilType, forceSetCodes, scanCondition } =
+  const { autoFeed, forceFoilType, forceSetCodes, scanCondition, scanCardmarketCondition } =
     useScannedCards();
   const { disconnect, controllerId, transport } = useSerial();
   const { station } = useStation();
@@ -84,6 +84,7 @@ export function usePiScanSession(getAllowDuplicates?: () => boolean) {
           ? station.cameraId.slice(PI_CAMERA_DEVICE_ID.length + 1) : undefined,
         collectionGuid,
         condition: scanCondition,
+        cardmarketCondition: scanCardmarketCondition,
         foilType: forceFoilType,
         preferredSetCodes: forceSetCodes,
         autoFeed,
@@ -99,6 +100,7 @@ export function usePiScanSession(getAllowDuplicates?: () => boolean) {
           ? station.cameraId.slice(PI_CAMERA_DEVICE_ID.length + 1) : undefined,
         collectionGuid,
           condition: scanCondition,
+          cardmarketCondition: scanCardmarketCondition,
           foilType: forceFoilType,
           preferredSetCodes: forceSetCodes,
           autoFeed,
@@ -129,6 +131,7 @@ export function usePiScanSession(getAllowDuplicates?: () => boolean) {
     forceFoilType,
     forceSetCodes,
     scanCondition,
+    scanCardmarketCondition,
     t,
   ]);
 

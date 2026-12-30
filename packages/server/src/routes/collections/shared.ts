@@ -2,6 +2,7 @@ import {
   parseScanRouteReason,
   COLLECTION_PREVIEW_IMAGE_COUNT,
   toCardCondition,
+  toCardmarketCondition,
   type CardStorageLocation,
   type Collection,
   type FieldMeta,
@@ -88,6 +89,7 @@ export function toScannedCard(row: {
   foilType?: string | null;
   stamp?: string | null;
   condition?: string | null;
+  cardmarketCondition?: string | null;
   language?: string | null;
   isDownloaded?: boolean | null;
   marketplaceListings?: unknown;
@@ -111,6 +113,7 @@ export function toScannedCard(row: {
     foilType: row.foilType ?? undefined,
     stamp: row.stamp ?? undefined,
     condition: toCardCondition(row.condition),
+    cardmarketCondition: toCardmarketCondition(row.cardmarketCondition) ?? undefined,
     language: row.language ?? undefined,
     isDownloaded: row.isDownloaded ?? undefined,
     marketplaceListings: toCardMarketplaceListings(row.marketplaceListings),

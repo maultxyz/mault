@@ -24,6 +24,7 @@ import { LANGUAGE_LABELS, orderReviewSwipeCards, reviewSwipeCardKey } from "@mag
 import { IconAlertTriangle, IconCheck, IconLoader2, IconPencil, IconPhotoOff } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 
 function ReviewSwipeCard({
   card,
@@ -35,6 +36,7 @@ function ReviewSwipeCard({
   onSwipe,
 }: ReviewSwipeCardProps) {
   const { t } = useTranslation("cards");
+  const conditionGrades = useConditionGrades();
   const { priceOf } = usePriceSource();
   const { data: capturedImageUrl, isLoading: isCapturedImageLoading } = useScanImage(
     card.collectionGuid,
@@ -44,7 +46,7 @@ function ReviewSwipeCard({
   const { surfaceRef, surfaceHandlers } = useReviewSwipe({ isEnabled: isTop, exitDirection, onSwipe });
   const matchedImageUrl = card.card.image?.normal || card.card.image?.small || null;
   const attributeSummary = [
-    t(`condition.names.${attributes.condition}`),
+    conditionGrades.labelOf(attributes),
     attributes.foilType ?? t("foilNone"),
     attributes.stamp,
     LANGUAGE_LABELS[attributes.language] ?? attributes.language,

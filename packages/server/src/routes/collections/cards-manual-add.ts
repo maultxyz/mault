@@ -3,7 +3,7 @@ import {
   detectedFoilFamily,
   pickedCardLanguage,
   resolveScanFoilType,
-  toCardCondition,
+  newCopyConditionFields,
   type AddManualCardRequest,
   type AddManualCardResult,
   type PlayingCardWithDistance,
@@ -26,6 +26,7 @@ import { recordCardsStoredWebhookEvents } from "../../lib/webhooks/event-outbox"
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { findLocationId } from "../storage-locations/shared";
 import { toScannedCard } from "./shared";
+import { requestAcceptsCardmarketConditions } from "../../lib/condition-scale";
 import { toSavedCardSnapshots, withoutRawCardData } from "../../lib/saved-cards";
 import { orgHasFeature } from "../../lib/plan-config";
 import { STORAGE_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
@@ -39,7 +40,7 @@ export const addManualCollectionCardRoute = new Hono<AppEnv>().post(
     const orgId = c.get("orgId");
     const userId = c.get("userId");
     const guid = c.req.param("guid");
-    const { card, locationGuid, quantity = 1, isFoil, condition } = await c.req
+    const { card, locationGuid, quantity = 1, isFoil, condition, cardmarketCondition } = await c.req
       .json<AddManualCardRequest>()
       .catch(() => ({}) as Partial<AddManualCardRequest>);
     if (!card?.id) {
@@ -55,7 +56,10 @@ export const addManualCollectionCardRoute = new Hono<AppEnv>().post(
     ) {
       return c.json({ success: false, message: "Invalid quantity." }, 400);
     }
-    const savedCondition = toCardCondition(condition);
+    const savedCondition = newCopyConditionFields(
+      { condition, cardmarketCondition },
+      await requestAcceptsCardmarketConditions(c),
+    );
     const added: PlayingCardWithDistance = {
       ...card,
       distance: 0,
@@ -128,7 +132,8 @@ export const addManualCollectionCardRoute = new Hono<AppEnv>().post(
           scannedAt: scannedAtOfCopy(copyIndex),
           isFoil: foilType != null,
           foilType,
-          condition: savedCondition,
+          condition: savedCondition.condition,
+          cardmarketCondition: savedCondition.cardmarketCondition,
           language,
           isReviewed: true,
           scannedByUserId: userId,
@@ -165,7 +170,8 @@ export const addManualCollectionCardRoute = new Hono<AppEnv>().post(
             binNumber: null,
             isFoil: foilType != null,
             foilType,
-            condition: savedCondition,
+            condition: savedCondition.condition,
+          cardmarketCondition: savedCondition.cardmarketCondition,
             language,
             isReviewed: true,
           }),

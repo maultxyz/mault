@@ -1,3 +1,4 @@
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { Command, CommandInput, CommandList } from "@/components/ui/command";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCardSearch } from "@/features/cards/api/use-card-search";
@@ -22,6 +23,7 @@ import { QUICK_ADD_NO_LOCATION } from "@/lib/constants/cards";
 import { SEARCH_RESULT_SKELETON_ROWS } from "@/lib/constants/search";
 import {
   QUICK_ADD_COLLECTION_STORAGE_KEY,
+  QUICK_ADD_CARDMARKET_CONDITION_STORAGE_KEY,
   QUICK_ADD_CONDITION_STORAGE_KEY,
   QUICK_ADD_FOIL_STORAGE_KEY,
   QUICK_ADD_LOCATION_STORAGE_KEY,
@@ -34,6 +36,9 @@ import {
   matchesQuickAddCollectorNumber,
   parseQuickAddLine,
   toCardCondition,
+  toCardmarketCondition,
+  usConditionOfCardmarketCondition,
+  type CardConditionFields,
   type PlayingCard,
 } from "@magic-vault/shared";
 import {
@@ -68,6 +73,22 @@ export function QuickAddPanel({
     QUICK_ADD_CONDITION_STORAGE_KEY,
     toCardCondition,
   );
+  const [storedCardmarketCondition, setStoredCardmarketCondition] = usePersistedState(
+    QUICK_ADD_CARDMARKET_CONDITION_STORAGE_KEY,
+    storedTextOrEmpty,
+  );
+  const conditionGrades = useConditionGrades();
+  const storedGrade = toCardmarketCondition(storedCardmarketCondition);
+  const cardmarketCondition =
+    conditionGrades.scale === "cardmarket" &&
+    storedGrade &&
+    usConditionOfCardmarketCondition(storedGrade) === condition
+      ? storedGrade
+      : null;
+  const changeConditionFields = (fields: CardConditionFields) => {
+    setCondition(fields.condition);
+    setStoredCardmarketCondition(fields.cardmarketCondition ?? "");
+  };
   const [isFoilByDefault, setFoilByDefault] = usePersistedFlag(
     QUICK_ADD_FOIL_STORAGE_KEY,
   );
@@ -134,6 +155,7 @@ export function QuickAddPanel({
       quantity: typedLine.quantity,
       isFoil: addsFoil,
       condition,
+      cardmarketCondition,
     });
     setLine("");
     setHighlightedValue("");
@@ -186,8 +208,8 @@ export function QuickAddPanel({
           }}
           showsCollections={!addsToIntakeLot}
           showsLocations={canChooseLocation}
-          condition={condition}
-          onConditionChange={setCondition}
+          conditionGrade={conditionGrades.gradeOf({ condition, cardmarketCondition })}
+          onConditionChange={changeConditionFields}
           isFoilByDefault={isFoilByDefault}
           onFoilByDefaultChange={setFoilByDefault}
           language={language}

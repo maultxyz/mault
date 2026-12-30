@@ -46,6 +46,6 @@ test("the public API prices a copy's own finish and leaves an unmatched one empt
     price_usd: 1, price_usd_foil: 5, price_eur: null, price_eur_foil: null,
     tcgplayer_product_id: null, saved_price_details: {}, stored_price_details: { mainFoilTypes: ["Traditional"], hasSeveralFoilTypes: true },
   } as unknown as PublicApiCardRow;
-  assert.equal(toApiScannedCard(row).prices.usd_foil, null);
-  assert.equal(toApiScannedCard({ ...row, foil_type: "Traditional" }).prices.usd_foil, "5.00");
+  assert.equal(toApiScannedCard(row, "org-1").prices.usd_foil, null);
+  assert.equal(toApiScannedCard({ ...row, foil_type: "Traditional" }, "org-1").prices.usd_foil, "5.00");
 });

@@ -1,3 +1,4 @@
+import { conditionRequestFields } from "@magic-vault/shared";
 import {
   addManualCollectionCard,
   removeCollectionCards,
@@ -65,7 +66,7 @@ export function useQuickAddCards({ addsToIntakeLot }: QuickAddCardsOptions) {
         locationGuid: request.locationGuid,
         quantity: request.quantity,
         isFoil: request.isFoil,
-        condition: request.condition,
+        ...conditionRequestFields(request),
       }).catch(() => null);
       if (!result?.success || !result.data) {
         updateEntry(entryId, { status: "failed" });

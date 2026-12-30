@@ -2,6 +2,7 @@ import { EMPTY_CARD_FILTERS, type MonitorLinkInfo } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import { publicReadQuery } from "../../db";
 import { verifyMonitorLink } from "../../lib/monitor-links";
+import { acceptsCardmarketConditions, cardsSummaryForConditionScaleAudience } from "../../lib/condition-scale";
 import { loadProfileLinkInfo } from "../../lib/org-profiles";
 import { findLiveShareLinkShortUrl } from "../../lib/share-links";
 import { loadOrgPricing } from "../../lib/price-source";
@@ -114,7 +115,16 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
     return c.json({
       success: true,
       data: scansForShareLink(
-        pricesForShareLink(statsForShareLink(data, claims.showsStats), claims.showsPrices),
+        pricesForShareLink(
+          statsForShareLink(
+            cardsSummaryForConditionScaleAudience(
+              data,
+              acceptsCardmarketConditions({ orgId: claims.orgId, isStaff: false }),
+            ),
+            claims.showsStats,
+          ),
+          claims.showsPrices,
+        ),
         claims.showsScans,
       ),
     });

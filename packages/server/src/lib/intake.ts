@@ -9,6 +9,7 @@ import {
   REVIEW_GRID_CARD_LIMIT,
   SET_NAME_MAX_LENGTH,
   toCardCondition,
+  toCardmarketCondition,
   type BuylistConfig,
   type IntakeLot,
   type IntakeLotCard,
@@ -541,6 +542,7 @@ function lotReviewCardFields() {
     foilType: collectionCards.foilType,
     stamp: collectionCards.stamp,
     condition: collectionCards.condition,
+    cardmarketCondition: collectionCards.cardmarketCondition,
     language: collectionCards.language,
     lowConfidenceMatch: collectionCards.lowConfidenceMatch,
     hasAlternatives: sql<boolean>`(${collectionCards.alternativeMatches} IS NOT NULL AND ${collectionCards.alternativeMatches} <> '[]'::jsonb)`,
@@ -572,6 +574,7 @@ async function toLotReviewCards(
     scanId: row.scanId!,
     collectionGuid: row.collectionGuid!,
     condition: toCardCondition(row.condition),
+    cardmarketCondition: toCardmarketCondition(row.cardmarketCondition),
   }));
 }
 

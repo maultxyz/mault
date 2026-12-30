@@ -8,6 +8,7 @@ import type {
 } from "./interfaces/review-grid.interface";
 import { scanLanguage } from "./card-language";
 import { toCardCondition } from "./card-condition";
+import { conditionRequestFields } from "./card-condition-scales";
 import { hasAlternativeMatches } from "./alternative-matches";
 import { REVIEW_ACCEPT_ALL_MAX_PAGES } from "./constants/review-grid.constant";
 
@@ -32,6 +33,7 @@ export function toReviewGridCard(
     foilType: entry.foilType ?? null,
     stamp: entry.stamp ?? null,
     condition: toCardCondition(entry.condition),
+    cardmarketCondition: entry.cardmarketCondition ?? null,
     language: entry.language ?? null,
   };
 }
@@ -44,6 +46,7 @@ export function reviewGridAttributesOf(
     foilType: card.foilType ?? (card.isFoil ? defaultFoilType : null),
     stamp: card.stamp,
     condition: card.condition,
+    cardmarketCondition: card.cardmarketCondition ?? null,
     language: scanLanguage(card),
   };
 }
@@ -55,7 +58,9 @@ export function reviewGridAttributeUpdate(
   if (!draft) return null;
   const foilChanged = draft.foilType !== saved.foilType;
   const stampChanged = draft.stamp !== saved.stamp;
-  const conditionChanged = draft.condition !== saved.condition;
+  const conditionChanged =
+    draft.condition !== saved.condition ||
+    (draft.cardmarketCondition ?? null) !== (saved.cardmarketCondition ?? null);
   const languageChanged = draft.language !== saved.language;
   if (!foilChanged && !stampChanged && !conditionChanged && !languageChanged) {
     return null;
@@ -63,7 +68,10 @@ export function reviewGridAttributeUpdate(
   return {
     isFoil: draft.foilType != null,
     foilType: draft.foilType,
-    condition: draft.condition,
+    ...conditionRequestFields({
+      condition: draft.condition,
+      cardmarketCondition: draft.cardmarketCondition ?? null,
+    }),
     ...(stampChanged ? { stamp: draft.stamp } : {}),
     ...(languageChanged ? { language: draft.language } : {}),
   };

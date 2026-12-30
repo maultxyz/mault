@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { applyCardPricesToScans } from "../../lib/card-search/card-prices";
+import { cardQueryParamsForConditionScaleAudience } from "../../lib/condition-scale";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
   findCardsCollection,
@@ -16,7 +17,7 @@ export const collectionCardPositionRoute = new Hono<AppEnv>().get(
   async (c) => {
     const scanId = c.req.param("scanId");
     if (!isUuid(scanId)) return c.json({ success: true, data: null });
-    const query = parseCardsQuery(c.req.query());
+    const query = parseCardsQuery(await cardQueryParamsForConditionScaleAudience(c));
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const collection = await findCardsCollection(
         tx,

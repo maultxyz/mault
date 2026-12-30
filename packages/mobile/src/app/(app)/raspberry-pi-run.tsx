@@ -6,12 +6,12 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import {
-  CARD_CONDITIONS,
   DEFAULT_CARD_CONDITION,
   raspberryPiRunFormSchema,
   type RaspberryPiRunFormValues,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -43,16 +43,25 @@ export default function RaspberryPiRunScreen() {
     "";
   const form = useForm<RaspberryPiRunFormValues>({
     resolver: zodResolver(raspberryPiRunFormSchema),
-    values: { collectionGuid: defaultCollectionGuid, condition: DEFAULT_CARD_CONDITION, autoFeed: true },
+    values: { collectionGuid: defaultCollectionGuid, condition: DEFAULT_CARD_CONDITION, cardmarketCondition: null, autoFeed: true },
     resetOptions: { keepDirtyValues: true },
   });
   const collectionGuid = form.watch("collectionGuid");
   const condition = form.watch("condition");
+  const cardmarketCondition = form.watch("cardmarketCondition");
+  const conditionGrades = useConditionGrades();
+  const conditionGrade = conditionGrades.gradeOf({ condition, cardmarketCondition });
   const collectionError = form.formState.errors.collectionGuid?.message;
   const selectedCollection = collections.find((collection) => collection.guid === collectionGuid) ?? null;
 
-  const start = form.handleSubmit((values) =>
-    scan.mutate({ kind: "start", body: values }, { onSuccess: () => router.back() }),
+  const start = form.handleSubmit(({ cardmarketCondition: chosenCardmarketCondition, ...values }) =>
+    scan.mutate(
+      {
+        kind: "start",
+        body: chosenCardmarketCondition ? { ...values, cardmarketCondition: chosenCardmarketCondition } : values,
+      },
+      { onSuccess: () => router.back() },
+    ),
   );
 
   return (
@@ -88,8 +97,8 @@ export default function RaspberryPiRunScreen() {
         </View>
         <SelectField
           label={t("machines.hub.run.conditionLabel")}
-          value={t(`settings.conditions.${condition}`)}
-          placeholder={t(`settings.conditions.${DEFAULT_CARD_CONDITION}`)}
+          value={conditionGrades.labelOfGrade(conditionGrade)}
+          placeholder={conditionGrades.labelOfGrade(DEFAULT_CARD_CONDITION)}
           onPress={() => setSheet("condition")}
         />
         <Controller
@@ -114,11 +123,14 @@ export default function RaspberryPiRunScreen() {
       <OptionSheet
         visible={sheet === "condition"}
         title={t("machines.hub.run.conditionLabel")}
-        options={CARD_CONDITIONS.map((value) => ({ value, label: t(`settings.conditions.${value}`) }))}
-        selected={[condition]}
+        options={conditionGrades.choices.map((choice) => ({ value: choice.value, label: choice.label }))}
+        selected={[conditionGrade]}
         onSelect={(value) => {
-          const picked = CARD_CONDITIONS.find((candidate) => candidate === value);
-          if (picked) form.setValue("condition", picked, { shouldDirty: true });
+          const fields = conditionGrades.fieldsOfGrade(value);
+          if (fields) {
+            form.setValue("condition", fields.condition, { shouldDirty: true });
+            form.setValue("cardmarketCondition", fields.cardmarketCondition, { shouldDirty: true });
+          }
           setSheet(null);
         }}
         onClose={() => setSheet(null)}

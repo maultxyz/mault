@@ -1,4 +1,4 @@
-import type { StoredCardActivityEventType } from "@magic-vault/shared";
+import { conditionActivityValue, type StoredCardActivityEventType } from "@magic-vault/shared";
 import { inArray } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { collectionCards } from "../../db/schema";
@@ -20,6 +20,7 @@ const cardAuditColumns = {
   cardSet: collectionCards.cardSet,
   cardCollectorNumber: collectionCards.cardCollectorNumber,
   condition: collectionCards.condition,
+  cardmarketCondition: collectionCards.cardmarketCondition,
   isFoil: collectionCards.isFoil,
   foilType: collectionCards.foilType,
   language: collectionCards.language,
@@ -91,7 +92,9 @@ function changesOfCard(before: CardAuditSnapshot, after: CardAuditSnapshot): Aud
     entries.push(cardEntry(after, type, previous, next));
   const cardChanged = before.cardId !== after.cardId;
   if (cardChanged) add("cardChanged", printingOf(before), printingOf(after));
-  if (before.condition !== after.condition) add("conditionChanged", before.condition, after.condition);
+  const conditionBefore = conditionActivityValue(before);
+  const conditionAfter = conditionActivityValue(after);
+  if (conditionBefore !== conditionAfter) add("conditionChanged", conditionBefore, conditionAfter);
   if (finishOf(before) !== finishOf(after)) add("finishChanged", finishOf(before), finishOf(after));
   if (before.language !== after.language) add("languageChanged", before.language, after.language);
   if (before.stamp !== after.stamp) add("stampChanged", before.stamp, after.stamp);

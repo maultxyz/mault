@@ -1,3 +1,4 @@
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { Button } from "@/components/ui/button";
@@ -16,8 +17,6 @@ import {
 } from "@/lib/constants/public-cards";
 import type { PublicCardFilterPanelProps } from "@/lib/interfaces/public-cards";
 import {
-  CARD_CONDITIONS,
-  isCardCondition,
   rarityLabel,
   sortRarities,
   type PublicCardFinish,
@@ -44,11 +43,11 @@ export function PublicCardFilterPanel({
   const { t: tCards } = useTranslation("cards");
   const minPriceId = useId();
   const maxPriceId = useId();
-  const conditions = [...(facets?.conditions ?? [])].sort(
-    (left, right) =>
-      CARD_CONDITIONS.indexOf(left.key as (typeof CARD_CONDITIONS)[number]) -
-      CARD_CONDITIONS.indexOf(right.key as (typeof CARD_CONDITIONS)[number]),
-  );
+  const conditionGrades = useConditionGrades();
+  const conditionOptions = conditionGrades.facetOptions({
+    conditions: facets?.conditions,
+    cardmarketConditions: facets?.conditions,
+  });
   const finishOptions: { key: PublicCardFinish; label: string; count?: number }[] = [
     { key: "all", label: t("publicBrowse.finishAll") },
     { key: "nonfoil", label: t("publicBrowse.finishNonFoil"), count: facets?.nonFoilCount },
@@ -143,11 +142,7 @@ export function PublicCardFilterPanel({
           )}
           <CardFilterCheckboxGroup
             legend={tCards("condition.label")}
-            options={conditions.map(({ key, count }) => ({
-              key,
-              label: isCardCondition(key) ? tCards(`condition.names.${key}`) : key,
-              count,
-            }))}
+            options={conditionOptions}
             selected={filters.conditions}
             onChange={(selectedConditions) =>
               onFiltersChange({ ...filters, conditions: selectedConditions })

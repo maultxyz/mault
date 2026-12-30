@@ -1,6 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type {
+  ConditionScale,
   BinCondition,
   CardFilters,
   CardTag,
@@ -193,6 +194,7 @@ export interface CollectionCardsQueryInput {
   filters: CardFilters;
   grouped: boolean;
   scanTimeline: CollectionScanTimeline;
+  conditionScale?: ConditionScale;
 }
 
 export type ScanTimelineListRow =

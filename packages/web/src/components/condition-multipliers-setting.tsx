@@ -6,7 +6,10 @@ import {
   CARD_CONDITIONS,
   CONDITION_MULTIPLIER_MAX,
   CONDITION_MULTIPLIER_MIN,
+  conditionMultiplierLabel,
   DEFAULT_CARD_CONDITION,
+  DEFAULT_CONDITION_SCALE,
+  type ConditionGradeLabels,
 } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
@@ -15,11 +18,16 @@ export function ConditionMultipliersSetting({
   disabled,
   errors,
   layout = "list",
+  conditionScale = DEFAULT_CONDITION_SCALE,
   onChange,
 }: ConditionMultipliersSettingProps) {
   const { t } = useTranslation("settings");
   const { t: tCards } = useTranslation("cards");
   const isRow = layout === "row";
+  const conditionLabels: ConditionGradeLabels = {
+    tcgplayer: (condition) => tCards(`condition.names.${condition}`),
+    cardmarket: (grade) => tCards(`condition.cardmarketNames.${grade}`),
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -27,6 +35,7 @@ export function ConditionMultipliersSetting({
         {CARD_CONDITIONS.map((condition) => {
           const isBase = condition === DEFAULT_CARD_CONDITION;
           const current = value[condition];
+          const label = conditionMultiplierLabel(condition, conditionScale, conditionLabels);
           return (
             <label
               key={condition}
@@ -36,7 +45,7 @@ export function ConditionMultipliersSetting({
               )}
             >
               <span className={isRow ? "text-xs text-foreground/70" : "text-sm"}>
-                {tCards(`condition.names.${condition}`)}
+                {label}
               </span>
               <span className="flex items-center gap-2">
                 <Input
@@ -46,7 +55,7 @@ export function ConditionMultipliersSetting({
                   step={1}
                   className="w-20"
                   disabled={disabled || isBase}
-                  aria-label={tCards(`condition.names.${condition}`)}
+                  aria-label={label}
                   value={Number.isNaN(current) ? "" : current}
                   onChange={(e) =>
                     onChange({

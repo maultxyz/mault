@@ -1,5 +1,6 @@
 import type {
   ConditionMultipliers,
+  ConditionScale,
   OrgSettingsDraftFormValues,
   PriceSource,
 } from "@magic-vault/shared";
@@ -23,6 +24,7 @@ export interface ConditionMultipliersSettingProps {
   disabled?: boolean;
   errors?: Array<{ message?: string } | undefined>;
   layout?: "list" | "row";
+  conditionScale?: ConditionScale;
   onChange: (value: ConditionMultipliers) => void;
 }
 
@@ -30,6 +32,12 @@ export interface PriceSourceToggleProps {
   value: PriceSource;
   disabled?: boolean;
   onChange: (priceSource: PriceSource) => void;
+}
+
+export interface ConditionScaleToggleProps {
+  value: ConditionScale;
+  disabled?: boolean;
+  onChange: (conditionScale: ConditionScale) => void;
 }
 
 export interface CorrectionAutoCloseSettingProps {

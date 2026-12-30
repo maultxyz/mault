@@ -1,4 +1,5 @@
 import type { CardCondition } from "../interfaces/card-condition.interface";
+import { CARDMARKET_CONDITION_OF_US_CONDITION } from "./card-condition.constant";
 import type { PriceSource } from "../interfaces/price-source.interface";
 
 export const CONDITION_EXPORT_LABELS: Record<CardCondition, string> = {
@@ -55,13 +56,7 @@ export const POWERTOOLS_FINISH_PATTERN_TOKENS: Record<string, string> = {
   "Professor Program Stamp": "ProfessorProgram",
 };
 
-export const POWERTOOLS_CONDITION_CODES: Record<CardCondition, string> = {
-  NM: "NM",
-  LP: "EX",
-  MP: "GD",
-  HP: "PL",
-  DMG: "PO",
-};
+export const POWERTOOLS_CONDITION_CODES: Record<CardCondition, string> = CARDMARKET_CONDITION_OF_US_CONDITION;
 
 export const POWERTOOLS_CARDMARKET_GAME_KEYS = [
   "mtg",

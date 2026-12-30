@@ -8,6 +8,7 @@ import {
   type OrgSettings,
   orgSettingsDraftFormSchema,
   type OrgSettingsDraftFormValues,
+  toConditionScale,
 } from "@magic-vault/shared";
 import { orgSettingsQueryOptions, saveOrgSettings } from "@/features/org/api/org-settings";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -36,6 +37,7 @@ function toDraft(settings: OrgSettings): OrgSettingsDraftFormValues {
     leaderboardOptIn: settings.leaderboardOptIn,
     correctionAutoCloseSeconds: settings.correctionAutoCloseSeconds,
     conditionMultipliers: settings.conditionMultipliers,
+    conditionScale: toConditionScale(settings.conditionScale),
   };
 }
 
@@ -67,7 +69,7 @@ export function useOrgSettingsDraft(): OrgSettingsDraft {
       const saved = await saveOrgSettings(patch);
       queryClient.setQueryData(options.queryKey, saved);
       form.reset(toDraft(saved));
-      if ("priceSource" in patch || "conditionMultipliers" in patch) {
+      if ("priceSource" in patch || "conditionMultipliers" in patch || "conditionScale" in patch) {
         void queryClient.invalidateQueries({ queryKey: ["collection-cards"] });
         void queryClient.invalidateQueries({ queryKey: ["org-overview"] });
         void queryClient.invalidateQueries({ queryKey: ["stats"] });

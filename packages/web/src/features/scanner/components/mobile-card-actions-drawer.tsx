@@ -19,7 +19,6 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { CARD_CONDITIONS } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 function MobileCardActionsBody({
@@ -32,6 +31,7 @@ function MobileCardActionsBody({
     currentFoil,
     foilOptions,
     currentCondition,
+    conditionChoices,
     setCondition,
     confirm,
     setFoil,
@@ -122,16 +122,17 @@ function MobileCardActionsBody({
           {t("condition.label")}
         </p>
         <div className="flex flex-wrap gap-1.5">
-          {CARD_CONDITIONS.map((option) => (
+          {conditionChoices.map((choice) => (
             <Button
-              key={option}
+              key={choice.value}
               variant={
-                currentCondition === option ? "outline-selected" : "outline"
+                currentCondition === choice.value ? "outline-selected" : "outline"
               }
-              aria-pressed={currentCondition === option}
-              onClick={run(() => setCondition(option))}
+              aria-pressed={currentCondition === choice.value}
+              aria-label={choice.label}
+              onClick={run(() => setCondition(choice.value))}
             >
-              {option}
+              {choice.value}
             </Button>
           ))}
         </div>

@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { BULK_TAG_ACTIONS } from "@/lib/constants/card-tags";
-import { CARD_CONDITIONS } from "@magic-vault/shared";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import type { CardBulkEditMenuProps } from "@/lib/interfaces/cards";
 import { IconChevronDown, IconPencil, IconRosette, IconSparkles, IconTag } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,7 @@ export function CardBulkEditMenu({
   onSetTag,
 }: CardBulkEditMenuProps) {
   const { t } = useTranslation("cards");
+  const conditionGrades = useConditionGrades();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" disabled={disabled} className={buttonClassName} />}>
@@ -54,9 +55,9 @@ export function CardBulkEditMenu({
             {t("condition.setSelected")}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
-            {CARD_CONDITIONS.map((option) => (
-              <DropdownMenuItem key={option} onClick={() => onSetCondition(option)}>
-                {t(`condition.names.${option}`)}
+            {conditionGrades.choices.map((choice) => (
+              <DropdownMenuItem key={choice.value} onClick={() => onSetCondition(choice.fields)}>
+                {choice.label}
               </DropdownMenuItem>
             ))}
           </DropdownMenuSubContent>

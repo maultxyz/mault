@@ -21,7 +21,8 @@ import {
   SHARE_LINKS_PER_SUBJECT_MAX,
   throwIfShareLinkLimitReached,
   type SetCardTagsRequest,
-  type CardCondition,
+  type CardConditionFields,
+  conditionRequestFields,
   type CardExportFile,
   type CollectionCsvExportRequest,
   type CardScanOrigin,
@@ -73,6 +74,7 @@ export function collectionCardsQueryParams(query: CollectionCardsQuery, page: nu
   if (query.grouped) params.set("grouped", "1");
   if (query.search) params.set("search", query.search);
   if (query.sort) params.set("sort", query.sort);
+  if (query.conditionScale) params.set("conditionScale", query.conditionScale);
   return params.toString();
 }
 
@@ -183,9 +185,15 @@ export function setCollectionCardsFoilType(guid: string, scanIds: string[], foil
   return unwrap(withQueuedBulkJob(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/foil`, { scanIds, foilType })));
 }
 
-export function setCollectionCardsCondition(guid: string, scanIds: string[], condition: CardCondition): Promise<unknown> {
+export function setCollectionCardsCondition(
+  guid: string,
+  scanIds: string[],
+  fields: CardConditionFields,
+): Promise<unknown> {
   return unwrap(
-    withQueuedBulkJob(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/condition`, { scanIds, condition })),
+    withQueuedBulkJob(
+      apiPost<Result<unknown>>(`/api/collections/${guid}/cards/condition`, { scanIds, ...conditionRequestFields(fields) }),
+    ),
   );
 }
 

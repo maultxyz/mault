@@ -19,6 +19,7 @@ function snapshot(overrides: Partial<CardAuditSnapshot> = {}): CardAuditSnapshot
     cardSet: "lea",
     cardCollectorNumber: "161",
     condition: "NM",
+    cardmarketCondition: null,
     isFoil: false,
     foilType: null,
     language: null,

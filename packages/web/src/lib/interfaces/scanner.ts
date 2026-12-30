@@ -26,6 +26,7 @@ import type {
   PixelSprite,
   RecentSorter,
   CardCondition,
+  CardmarketCondition,
   DesktopDocumentScanArchiveRequest,
   PersistedScanSettings,
   CardTag,
@@ -389,6 +390,7 @@ export interface SessionScanEntry {
   capturedImageUrl?: string;
   lowConfidence: boolean;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition;
   isFoil?: boolean;
   foilType?: string;
   stamp?: string;
@@ -397,11 +399,12 @@ export interface SessionScanEntry {
 }
 
 export type SessionScanEntryPatch = Partial<
-  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType" | "stamp">
+  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "cardmarketCondition" | "isFoil" | "foilType" | "stamp">
 >;
 
 export interface ScanCardMark {
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   foilType?: string | null;
 }
 
@@ -542,6 +545,7 @@ export interface ScannedCardsContextValue {
   forceFoilType: string | null;
   forceSetCodes: string[];
   scanCondition: CardCondition;
+  scanCardmarketCondition: CardmarketCondition | null;
   scanTimer: ScanTimerStore;
   isTimerActive: boolean;
   recentScanTimes: number[];
@@ -553,7 +557,7 @@ export interface ScannedCardsContextValue {
   setForceFoilType: (foilType: string | null) => void;
   setForceSetCodes: (setCodes: string[]) => void;
   setForceSetCodesAfterCollectionSwitch: (setCodes: string[]) => void;
-  setScanCondition: (condition: CardCondition) => void;
+  setScanCondition: (condition: CardCondition, cardmarketCondition?: CardmarketCondition | null) => void;
   addCard: (
     card: PlayingCardWithDistance,
     capturedImageUrl?: string,
@@ -629,8 +633,12 @@ export interface ScannedCardsContextValue {
   markCardReviewed: (scanId: string) => void;
   setCardFoilType: (scanId: string, foilType: string | null) => void;
   setCardsFoilType: (scanIds: string[], foilType: string | null) => void;
-  setCardCondition: (scanId: string, condition: CardCondition) => void;
-  setCardsCondition: (scanIds: string[], condition: CardCondition) => void;
+  setCardCondition: (scanId: string, condition: CardCondition, cardmarketCondition?: CardmarketCondition | null) => void;
+  setCardsCondition: (
+    scanIds: string[],
+    condition: CardCondition,
+    cardmarketCondition?: CardmarketCondition | null,
+  ) => void;
   markScannedCard: (scanId: string, mark: ScanCardMark) => void;
   setCardLanguage: (scanId: string, language: string) => void;
   setCardStamp: (scanId: string, stamp: string | null) => void;
@@ -930,6 +938,7 @@ export interface ScanStats {
   }[];
   foilTypes: { key: string; label: string; count: number }[];
   conditions: { key: string; count: number }[];
+  cardmarketConditions: { key: string; count: number }[];
   languages: { key: string; count: number }[];
   foilCount: number;
   nonFoilCount: number;
@@ -937,7 +946,7 @@ export interface ScanStats {
 
 export type CardFacetStats = Pick<
   ScanStats,
-  "rarities" | "colors" | "foilTypes" | "conditions" | "languages" | "foilCount" | "nonFoilCount"
+  "rarities" | "colors" | "foilTypes" | "conditions" | "cardmarketConditions" | "languages" | "foilCount" | "nonFoilCount"
 >;
 
 export type CardFacetAggregate = Pick<CardStatsAggregate, keyof CardFacetStats>;
@@ -2464,14 +2473,15 @@ export interface PersistedScanSettingsState {
   settingsRef: RefObject<PersistedScanSettings>;
   setFoilType: (foilType: string | null) => void;
   setPreferredSetCodes: (preferredSetCodes: string[]) => void;
-  setCondition: (condition: CardCondition) => void;
+  setCondition: (condition: CardCondition, cardmarketCondition?: CardmarketCondition | null) => void;
   setPreferredSetCodesAfterCollectionSwitch: (setCodes: string[]) => void;
 }
 
 export interface PiScanSettingsOptions {
   collectionGuid: string | undefined;
   condition?: CardCondition;
-  setCondition?: (value: CardCondition) => void;
+  cardmarketCondition?: CardmarketCondition | null;
+  setCondition?: (value: CardCondition, cardmarketCondition?: CardmarketCondition | null) => void;
   foilType: string | null;
   preferredSetCodes: string[];
   setFoilType: (value: string | null) => void;

@@ -1,4 +1,4 @@
-import type { CardCondition } from "./card-condition.interface";
+import type { CardCondition, CardmarketCondition } from "./card-condition.interface";
 import type { PlayingCardWithDistance } from "./card.interface";
 
 export type ReviewAcceptKind = "confirm" | "review";
@@ -14,6 +14,7 @@ export interface ReviewGridCard {
   foilType: string | null;
   stamp: string | null;
   condition: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   language: string | null;
 }
 
@@ -21,6 +22,7 @@ export interface ReviewGridAttributes {
   foilType: string | null;
   stamp: string | null;
   condition: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   language: string;
 }
 
@@ -28,6 +30,7 @@ export interface ReviewGridAttributeUpdate {
   isFoil: boolean;
   foilType: string | null;
   condition: CardCondition;
+  cardmarketCondition?: CardmarketCondition;
   stamp?: string | null;
   language?: string;
 }

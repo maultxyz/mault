@@ -82,11 +82,11 @@ export function useViewedCollectionBulkEdits(): ViewedCollectionBulkEdits {
           }),
           () => setCollectionCardsFoilType(viewedGuid, scanIds, foilType),
         ),
-      setCardsCondition: (scanIds, condition) =>
+      setCardsCondition: (scanIds, condition, cardmarketCondition) =>
         edit(
           scanIds,
-          (item) => ({ ...item, condition }),
-          () => setCollectionCardsCondition(viewedGuid, scanIds, condition),
+          (item) => ({ ...item, condition, cardmarketCondition: cardmarketCondition ?? undefined }),
+          () => setCollectionCardsCondition(viewedGuid, scanIds, condition, cardmarketCondition ?? null),
         ),
       setCardsTags: (scanIds, tags, enabled) => {
         if (tags.length === 0) return;

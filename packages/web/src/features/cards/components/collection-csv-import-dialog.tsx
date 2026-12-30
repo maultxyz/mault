@@ -1,3 +1,4 @@
+import { useCollectionCsvParseOptions } from "@/hooks/use-condition-scale";
 import { CardListFileButton } from "@/components/card-list-file-button";
 import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ export function CollectionCsvImportDialog({
   initialDeckLink,
 }: CollectionCsvImportDialogProps) {
   const { t } = useTranslation("cards");
+  const csvParseOptions = useCollectionCsvParseOptions();
   const { preview, importRows } = useCollectionCsvImport(collectionGuid);
   const [file, setFile] = useState<CollectionCsvImportFile | null>(null);
   const [fixingLineNumber, setFixingLineNumber] = useState<number | null>(null);
@@ -60,7 +62,7 @@ export function CollectionCsvImportDialog({
   };
 
   const handleFileRead = ({ text, fileName }: { text: string; fileName: string }) => {
-    const parsed = parseCollectionCsv(text);
+    const parsed = parseCollectionCsv(text, csvParseOptions);
     preview.reset();
     setFile({ fileName, parsed });
     if (parsed.hasNameColumn && parsed.rows.length > 0) preview.mutate({ rows: parsed.rows });

@@ -9,12 +9,10 @@ import { useAdaptiveColumns } from "@/hooks/use-adaptive-columns";
 import { REVIEW_GRID_TABLET_TILE_WIDTH } from "@/lib/constants/layout";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import {
-  CARD_CONDITIONS,
   CARD_LANGUAGES,
   cardFoilTypeOptions,
   checkLanguagePrintingAvailability,
   cardStampOptionsFor,
-  isCardCondition,
   cardStampLabelKeys,
   isCardLanguage,
   collectAllReviewCards,
@@ -57,6 +55,7 @@ import {
 } from "@/lib/constants/cards";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { PhoneReviewLayout, ReviewGridAttributePicker, ReviewLayout } from "@/lib/interfaces/cards";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { readPhoneReviewLayout, savePhoneReviewLayout, saveReviewLayout } from "@/lib/review-layout";
 
 export default function ReviewGridScreen() {
@@ -95,6 +94,7 @@ export default function ReviewGridScreen() {
   const [isAcceptingEverything, setIsAcceptingEverything] = useState(false);
   const [attributeDrafts, setAttributeDrafts] = useState<Record<string, ReviewGridAttributes>>({});
   const [attributePicker, setAttributePicker] = useState<ReviewGridAttributePicker | null>(null);
+  const conditionGrades = useConditionGrades();
   const [unavailableLanguages, setUnavailableLanguages] = useState<Record<string, string>>({});
   const savedAttributesOf = (card: ReviewGridCard) => reviewGridAttributesOf(card, t("cardDetail.foil"));
   const attributesOf = (card: ReviewGridCard) => attributeDrafts[card.scanId] ?? savedAttributesOf(card);
@@ -256,7 +256,7 @@ export default function ReviewGridScreen() {
               areTokenBacksEnabled,
             ).map((option) => ({ value: option, label: option })),
           ],
-          condition: CARD_CONDITIONS.map((option) => ({ value: option, label: t(`cardDetail.conditions.${option}`) })),
+          condition: conditionGrades.choices.map((choice) => ({ value: choice.value, label: choice.label })),
           language: (isCardLanguage(pickerAttributes.language)
             ? [...CARD_LANGUAGES]
             : [pickerAttributes.language, ...CARD_LANGUAGES]
@@ -301,9 +301,7 @@ export default function ReviewGridScreen() {
     }
     const next: ReviewGridAttributes =
       field === "condition"
-        ? isCardCondition(value)
-          ? { ...pickerAttributes, condition: value }
-          : pickerAttributes
+        ? { ...pickerAttributes, ...(conditionGrades.fieldsOfGrade(value) ?? {}) }
         : { ...pickerAttributes, [field]: value === "" ? null : value };
     setAttributeDrafts((previous) => ({ ...previous, [card.scanId]: next }));
     setAttributePicker(null);
@@ -494,7 +492,13 @@ export default function ReviewGridScreen() {
         title={attributePicker ? pickerTitles[attributePicker.field] : ""}
         options={pickerOptions}
         selected={
-          attributePicker && pickerAttributes ? [pickerAttributes[attributePicker.field] ?? ""] : []
+          attributePicker && pickerAttributes
+            ? [
+                attributePicker.field === "condition"
+                  ? conditionGrades.gradeOf(pickerAttributes)
+                  : (pickerAttributes[attributePicker.field] ?? ""),
+              ]
+            : []
         }
         onSelect={choosePickerOption}
         onClose={() => setAttributePicker(null)}

@@ -24,7 +24,7 @@ import type {
   DEVICE_ALERT_TYPES,
 } from "../constants/business.constant";
 import type { PlayingCard, PlayingCardWithDistance } from "./card.interface";
-import type { CardCondition } from "./card-condition.interface";
+import type { CardCondition, CardmarketCondition } from "./card-condition.interface";
 import type { PickList } from "./pick-list.interface";
 import type { PagedList } from "./result.interface";
 import type { PriceSource } from "./price-source.interface";
@@ -243,6 +243,7 @@ export interface IntakeReviewCard {
   foilType: string | null;
   stamp: string | null;
   condition: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   language: string | null;
   lowConfidenceMatch: boolean;
   hasAlternatives: boolean;

@@ -18,6 +18,7 @@ import { privateInventoryErrorMessage } from "@/lib/private-inventory-errors";
 import { toast } from "@/lib/toast";
 import type {
   CardCondition,
+  CardmarketCondition,
   CardTag,
   Result,
   StorageLocationCardReference,
@@ -88,9 +89,10 @@ export function useStoredCardBulkActions() {
     setCondition: (
       references: StorageLocationCardReference[],
       condition: CardCondition,
+      cardmarketCondition: CardmarketCondition | null = null,
     ) =>
       runPerCollection(references, (collectionGuid, scanIds) =>
-        setCollectionCardsCondition(collectionGuid, scanIds, condition),
+        setCollectionCardsCondition(collectionGuid, scanIds, condition, cardmarketCondition),
       ),
     setTags: (
       references: StorageLocationCardReference[],

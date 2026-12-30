@@ -370,8 +370,11 @@
       "pickToggle": "Pendant le prélèvement : marquer la carte comme prélevée",
       "pickMissing": "Pendant le prélèvement : marquer la carte comme introuvable",
       "tradeAccept": "Sur une offre d'échange : accepter",
-      "tradeDecline": "Sur une offre d'échange : refuser"
-    }
+      "tradeDecline": "Sur une offre d'échange : refuser",
+      "scanMarkGrade6": "Marquer le dernier scan PL",
+      "scanMarkGrade7": "Marquer le dernier scan PO"
+    },
+    "markLastScanGrade": "Marquer le dernier scan {{grade}}"
   },
   "mobileMenu": {
     "back": "Retour",

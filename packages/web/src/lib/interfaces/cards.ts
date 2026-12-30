@@ -15,6 +15,8 @@ import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { CARD_DETAIL_STATUS_TONE_CLASSES, CARD_DETAIL_VIEW_MODES } from "@/lib/constants/cards";
 import type {
   CardCondition,
+  CardConditionFields,
+  CardmarketCondition,
   CardFinish,
   CatalogGame,
   CardMarketplaceListings,
@@ -841,7 +843,11 @@ export interface CardDetailActions {
   markCardReviewed: (scanId: string) => void;
   setCardFoilType: (scanId: string, foilType: string | null) => void;
   setCardStamp: (scanId: string, stamp: string | null) => void;
-  setCardCondition: (scanId: string, condition: CardCondition) => void;
+  setCardCondition: (
+    scanId: string,
+    condition: CardCondition,
+    cardmarketCondition?: CardmarketCondition | null,
+  ) => void;
   setCardLanguage: (scanId: string, language: string) => void;
   setCardTags: (scanId: string, tags: CardTag[], enabled: boolean) => void;
 }
@@ -851,6 +857,7 @@ export interface ScanDraftOptions {
   savedFoilType: string | null;
   savedStamp: string | null;
   savedCondition: CardCondition;
+  savedCardmarketCondition: CardmarketCondition | null;
   savedLanguage: string;
   savedAcquisitionCost: number | null;
   setCardFoilType: CardDetailActions["setCardFoilType"];
@@ -922,6 +929,7 @@ export interface CardDetailPanelProps {
   foilType?: string;
   stamp?: string;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   language?: string;
   binNumber?: number;
   isBinEmptied?: boolean;
@@ -1048,6 +1056,7 @@ export interface ReviewGridCorrectionDialogProps {
 export interface CardFilterFacets {
   sets: { code: string; name: string; count: number }[];
   conditions: { key: string; count: number }[];
+  cardmarketConditions?: { key: string; count: number }[];
   languages: { key: string; count: number }[];
   foilCount: number;
   nonFoilCount: number;
@@ -1471,6 +1480,7 @@ export interface QuickAddRequest {
   quantity: number;
   isFoil: boolean;
   condition: CardCondition;
+  cardmarketCondition: CardmarketCondition | null;
 }
 
 export type QuickAddLogEntryStatus =
@@ -1493,8 +1503,8 @@ export interface QuickAddOptionsProps {
   onLocationChange: (locationGuid: string) => void;
   showsCollections: boolean;
   showsLocations: boolean;
-  condition: CardCondition;
-  onConditionChange: (condition: CardCondition) => void;
+  conditionGrade: string;
+  onConditionChange: (fields: CardConditionFields) => void;
   isFoilByDefault: boolean;
   onFoilByDefaultChange: (isFoil: boolean) => void;
   language: string;
@@ -1589,7 +1599,11 @@ export interface PendingCardCorrection {
 export interface ViewedCollectionBulkEdits {
   confirmCard: (scanId: string) => void;
   setCardsFoilType: (scanIds: string[], foilType: string | null) => void;
-  setCardsCondition: (scanIds: string[], condition: CardCondition) => void;
+  setCardsCondition: (
+    scanIds: string[],
+    condition: CardCondition,
+    cardmarketCondition?: CardmarketCondition | null,
+  ) => void;
   setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
   deleteCards: (scanIds: string[]) => void;
 }
@@ -1627,7 +1641,7 @@ export interface CardBulkEditMenuProps {
   disabled?: boolean;
   buttonClassName?: string;
   onSetFoilType: (foilType: string | null) => void;
-  onSetCondition: (condition: CardCondition) => void;
+  onSetCondition: (fields: CardConditionFields) => void;
   onSetTag: (tag: CardTag, enabled: boolean) => void;
 }
 

@@ -2,6 +2,7 @@ import { LANGUAGE_LABELS, needsTokenBackChoice, orderReviewSwipeCards, reviewSwi
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
@@ -88,6 +89,7 @@ function ReviewSwipeCard({
   onSwipe,
 }: ReviewSwipeCardProps) {
   const { t } = useTranslation();
+  const conditionGrades = useConditionGrades();
   const colors = useTheme();
   const reduceMotion = useReducedMotion();
   const { width: screenWidth } = useWindowDimensions();
@@ -159,7 +161,7 @@ function ReviewSwipeCard({
 
   const needsTokenBack = areTokenBacksEnabled && needsTokenBackChoice({ card: card.card, stamp: attributes.stamp });
   const attributeSummary = [
-    t(`cardDetail.conditions.${attributes.condition}`),
+    conditionGrades.labelOf(attributes),
     attributes.foilType ?? t("cardDetail.foilNone"),
     needsTokenBack ? t("tokenBack.badge") : attributes.stamp,
     LANGUAGE_LABELS[attributes.language] ?? attributes.language,

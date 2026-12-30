@@ -370,8 +370,11 @@
       "pickToggle": "Beim Picken: Karte als gepickt markieren",
       "pickMissing": "Beim Picken: Karte als nicht gefunden markieren",
       "tradeAccept": "Bei einem Tauschangebot: annehmen",
-      "tradeDecline": "Bei einem Tauschangebot: ablehnen"
-    }
+      "tradeDecline": "Bei einem Tauschangebot: ablehnen",
+      "scanMarkGrade6": "Letzten Scan als PL markieren",
+      "scanMarkGrade7": "Letzten Scan als PO markieren"
+    },
+    "markLastScanGrade": "Letzten Scan als {{grade}} markieren"
   },
   "mobileMenu": {
     "back": "Zurück",

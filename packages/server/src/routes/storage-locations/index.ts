@@ -77,6 +77,11 @@ import { uuidArraySql } from "../../lib/sql-arrays";
 import { containsLikePattern } from "../../lib/sql-like";
 import { buildCardExport, cardExportResponse } from "../../lib/card-export";
 import {
+  acceptsCardmarketConditions,
+  cardQueryParamsForConditionScaleAudience,
+  cardStatsForConditionScaleAudience,
+} from "../../lib/condition-scale";
+import {
   isCsvExportTemplatesEnabledFor,
   loadCsvExportTemplateForFormat,
 } from "../../lib/csv-export-templates";
@@ -642,7 +647,7 @@ const router = new Hono<AppEnv>()
       Number.parseInt(c.req.query("page") ?? "", 10) || 1,
       1,
     );
-    const query = parseStoredCardsQuery(c.req.query());
+    const query = parseStoredCardsQuery(await cardQueryParamsForConditionScaleAudience(c));
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const locationId = await findLocationId(tx, orgId, guid);
       if (locationId === null) {
@@ -672,7 +677,7 @@ const router = new Hono<AppEnv>()
   .get("/:guid/cards/ids", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const query = parseStoredCardsQuery(c.req.query());
+    const query = parseStoredCardsQuery(await cardQueryParamsForConditionScaleAudience(c));
     const queuedLoad = cardIdListQueue.tryRun(orgId, () => authQuery(c.get("jwtClaims"), async (tx) => {
       const locationId = await findLocationId(tx, orgId, guid);
       if (locationId === null) {
@@ -720,7 +725,7 @@ const router = new Hono<AppEnv>()
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
     const scanId = c.req.param("scanId");
-    const query = parseStoredCardsQuery(c.req.query());
+    const query = parseStoredCardsQuery(await cardQueryParamsForConditionScaleAudience(c));
     if (!UUID_PATTERN.test(scanId)) {
       return c.json({ success: false, message: "Invalid card id." }, 400);
     }
@@ -794,12 +799,14 @@ const router = new Hono<AppEnv>()
     if (!data) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE });
     }
-    const showsAdvancedFilters = isFeatureEnabled("advancedCardFilters", {
-      orgId,
-      isStaff: await isPlatformStaff(c.get("userId")),
-    });
-    const { filterableFields, ...summary } = data;
-    return c.json({ success: true, data: showsAdvancedFilters ? data : summary });
+    const isStaff = await isPlatformStaff(c.get("userId"));
+    const showsAdvancedFilters = isFeatureEnabled("advancedCardFilters", { orgId, isStaff });
+    const summaryForAudience = {
+      ...data,
+      stats: cardStatsForConditionScaleAudience(data.stats, acceptsCardmarketConditions({ orgId, isStaff })),
+    };
+    const { filterableFields, ...summary } = summaryForAudience;
+    return c.json({ success: true, data: showsAdvancedFilters ? summaryForAudience : summary });
   })
   .get("/:guid/cards/export", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
@@ -889,6 +896,7 @@ const router = new Hono<AppEnv>()
     }
     const { location, customTemplate, cards, gameKeys, game, pricing, marketplaceListing, listingPricesByEntryKey } = loaded;
     const result = await buildCardExport({
+      writesCardmarketConditions: acceptsCardmarketConditions({ orgId, isStaff }),
       format: input.data.format,
       customTemplate,
       combineDuplicates: input.data.combineDuplicates,

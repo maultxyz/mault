@@ -1733,6 +1733,10 @@
         "name": "Reservierungsregeln",
         "description": "Läden können Regeln schreiben, die Kunden beim Reservieren aus einem Katalog sehen."
       },
+      "cardmarketConditions": {
+        "name": "Cardmarket-Zustände",
+        "description": "Organisationen bewerten Kopien mit den sieben Cardmarket-Zuständen statt mit denen von TCGplayer."
+      },
       "sorterWifiUpdates": {
         "name": "WLAN-Updates für Sortierer",
         "description": "ESP32-Sortierer laden Firmware-Updates über WLAN. Benötigt Firmware 2.18.0."

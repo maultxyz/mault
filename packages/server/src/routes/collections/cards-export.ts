@@ -2,6 +2,7 @@ import { collectionCsvExportRequestSchema, customExportTemplateGuid } from "@mag
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { buildCardExport, cardExportResponse } from "../../lib/card-export";
+import { acceptsCardmarketConditions } from "../../lib/condition-scale";
 import {
   isCsvExportTemplatesEnabledFor,
   loadCsvExportTemplateForFormat,
@@ -77,6 +78,7 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
               fieldDefinitions: collection.fieldDefinitions,
             }
           : null,
+        writesCardmarketConditions: acceptsCardmarketConditions({ orgId: c.get("orgId"), isStaff }),
         exportName: collection.name,
         pricing,
         listingPricesByEntryKey,

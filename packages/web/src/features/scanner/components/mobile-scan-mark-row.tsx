@@ -1,7 +1,8 @@
 import { MobileScanMarkChip } from "@/features/scanner/components/mobile-scan-mark-chip";
 import { FOIL_NONE_VALUE } from "@/lib/constants/scanner";
 import type { MobileScanMarkRowProps, ScanCardMark } from "@/lib/interfaces/scanner";
-import { CARD_CONDITIONS, scanFinishChoices, toCardCondition } from "@magic-vault/shared";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
+import { conditionRequestFields, scanFinishChoices } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,7 +10,8 @@ export function MobileScanMarkRow({ entry, foilOptions, onMark }: MobileScanMark
   const { t } = useTranslation("scanner");
   const { t: tCards } = useTranslation("cards");
   const [announcement, setAnnouncement] = useState("");
-  const condition = toCardCondition(entry.condition);
+  const conditionGrades = useConditionGrades();
+  const currentGrade = conditionGrades.gradeOf(entry);
   const foilType = entry.isFoil ? (entry.foilType ?? tCards("foil")) : null;
   const choices = scanFinishChoices(entry.card, foilOptions, foilType);
   const finishes = choices ? [...(choices.allowsNonFoil ? [null] : []), ...choices.foilTypes] : [];
@@ -21,13 +23,13 @@ export function MobileScanMarkRow({ entry, foilOptions, onMark }: MobileScanMark
   return (
     <div className="flex flex-col gap-1.5">
       <div role="group" aria-label={tCards("condition.label")} className="flex flex-wrap gap-1.5">
-        {CARD_CONDITIONS.map((option) => (
+        {conditionGrades.choices.map((choice) => (
           <MobileScanMarkChip
-            key={option}
-            label={option}
-            accessibleName={`${option}: ${tCards(`condition.names.${option}`)}`}
-            isSelected={condition === option}
-            onSelect={() => mark({ condition: option }, tCards(`condition.names.${option}`))}
+            key={choice.value}
+            label={choice.value}
+            accessibleName={`${choice.value}: ${choice.label}`}
+            isSelected={currentGrade === choice.value}
+            onSelect={() => mark(conditionRequestFields(choice.fields), choice.label)}
           />
         ))}
       </div>

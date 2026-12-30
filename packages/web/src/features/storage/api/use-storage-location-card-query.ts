@@ -1,3 +1,4 @@
+import { useConditionScaleQuery } from "@/hooks/use-condition-scale";
 import { useCardQueryState } from "@/features/cards/api/use-card-filter-sort";
 import { toScanStats } from "@/features/scanner/lib/compute-stats";
 import { storageLocationCardsSummaryQueryOptions } from "@/features/storage/api/storage-locations";
@@ -35,14 +36,16 @@ export function useStorageLocationCardQuery(
   );
 
   const debouncedSearch = searchQuery;
+  const conditionScaleQuery = useConditionScaleQuery();
   const cardsQuery = useMemo(
     () => ({
       search: debouncedSearch.toLowerCase().trim(),
       sort: sortKey,
       filters,
       grouped: false,
+      ...conditionScaleQuery,
     }),
-    [debouncedSearch, sortKey, filters],
+    [debouncedSearch, sortKey, filters, conditionScaleQuery],
   );
   const stats = useMemo(
     () => (summary ? toScanStats(summary.stats) : null),

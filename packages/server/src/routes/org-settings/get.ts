@@ -1,7 +1,8 @@
 import {
   canManageOrgSettings,
-  toCorrectionAutoCloseSeconds,
   toConditionMultipliers,
+  toConditionScale,
+  toCorrectionAutoCloseSeconds,
   toOrgPriceSource,
   type OrgSettings,
 } from "@magic-vault/shared";
@@ -11,6 +12,7 @@ import { authQuery } from "../../db";
 import { orgSettings } from "../../db/schema";
 import { ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS } from "../../lib/constants/org-settings-compatibility";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { acceptsCardmarketConditions } from "../../lib/condition-scale";
 import { orgHasFeature } from "../../lib/plan-config";
 import {
   isPlatformStaff,
@@ -103,6 +105,9 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
           conditionMultipliers: toConditionMultipliers(
             row?.conditionMultipliers,
           ),
+          ...(acceptsCardmarketConditions({ orgId, isStaff }) && {
+            conditionScale: toConditionScale(row?.conditionScale),
+          }),
           discordGuildId: row?.discordGuildId ?? null,
           canManageOrgSettings: canManageOrgSettings(c.get("orgRole")),
         } satisfies OrgSettings,

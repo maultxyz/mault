@@ -595,7 +595,16 @@
     },
     "priceHint": "{{price}} à {{percent}} % du prix NM",
     "marketPriceHint": "{{price}} prix du marché TCGplayer pour {{condition}}",
-    "setSelected": "État"
+    "setSelected": "État",
+    "cardmarketNames": {
+      "MT": "Mint (MT)",
+      "NM": "Near Mint (NM)",
+      "EX": "Excellent (EX)",
+      "GD": "Good (GD)",
+      "LP": "Light Played (LP)",
+      "PL": "Played (PL)",
+      "PO": "Poor (PO)"
+    }
   },
   "scanOrigin": {
     "scannedAt": "Scanné",

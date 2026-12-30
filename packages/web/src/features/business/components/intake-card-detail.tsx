@@ -92,6 +92,7 @@ export function IntakeCardDetail({
         foilType={stored.foilType ?? undefined}
         stamp={stored.stamp ?? undefined}
         condition={stored.condition}
+        cardmarketCondition={stored.cardmarketCondition}
         language={stored.language ?? undefined}
         binNumber={scanned.binNumber}
         isBinEmptied={scanned.isBinEmptied}

@@ -57,8 +57,8 @@ export function useIntakeCardActions(
       ),
     setCardStamp: (scanId, stamp) =>
       run((guid) => setCollectionCardStamp(guid, scanId, stamp)),
-    setCardCondition: (scanId, condition) =>
-      run((guid) => setCollectionCardCondition(guid, scanId, condition)),
+    setCardCondition: (scanId, condition, cardmarketCondition) =>
+      run((guid) => setCollectionCardCondition(guid, scanId, condition, cardmarketCondition ?? null)),
     setCardLanguage: (scanId, language) =>
       run((guid) => setCollectionCardLanguage(guid, scanId, language)),
     setCardTags: (scanId, tags, enabled) =>

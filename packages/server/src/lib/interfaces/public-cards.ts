@@ -1,4 +1,5 @@
 import type {
+  ConditionScale,
   PublicCardFacetCount,
   PublicCardFacets,
   PublicCardFilters,
@@ -38,6 +39,7 @@ export interface PublicCardsRequest {
   sort: PublicCardSort;
   gameKey: string | null;
   filters: PublicCardFilters;
+  conditionScale: ConditionScale;
   pageSize: number;
   requestedPage: number;
 }

@@ -160,7 +160,9 @@ export function StorageCardSelectionBar({
           disabled={bulkActions.isUpdating}
           buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
           onSetFoilType={(foilType) => void bulkActions.setFoilType(selectedReferences, foilType)}
-          onSetCondition={(condition) => void bulkActions.setCondition(selectedReferences, condition)}
+          onSetCondition={(fields) =>
+            void bulkActions.setCondition(selectedReferences, fields.condition, fields.cardmarketCondition)
+          }
           onSetTag={(tag, enabled) => void bulkActions.setTags(selectedReferences, [tag], enabled)}
         />
         <CardBulkSellMenu

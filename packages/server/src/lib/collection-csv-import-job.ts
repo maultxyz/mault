@@ -28,7 +28,7 @@ export async function insertImportedCopies(
   items: CsvImportJobItem[],
 ): Promise<number> {
   const intakeLotId = await findOpenIntakeLotId(tx, collectionId);
-  const values = items.flatMap(({ quantity, card, isFoil, foilType, condition, language, cost }) =>
+  const values = items.flatMap(({ quantity, card, isFoil, foilType, condition, cardmarketCondition, language, cost }) =>
     Array.from({ length: quantity }, () => ({
       guid: randomUUID(),
       collectionId,
@@ -38,6 +38,7 @@ export async function insertImportedCopies(
       isFoil,
       foilType,
       condition,
+      cardmarketCondition: cardmarketCondition ?? null,
       language,
       isReviewed: true,
       scannedByUserId: userId,

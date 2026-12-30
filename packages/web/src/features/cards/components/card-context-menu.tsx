@@ -41,7 +41,6 @@ import {
 import { useDownloadScanImage } from "@/features/cards/api/use-download-scan-image";
 import { loadCollectionScanImageDownload } from "@/features/cards/api/scan-image-download";
 import {
-  CARD_CONDITIONS,
   scanImageDownloadFileName,
   type GroupedScannedCard,
 } from "@magic-vault/shared";
@@ -68,6 +67,7 @@ function CardContextMenuItems({
     currentFoil,
     foilOptions,
     currentCondition,
+    conditionChoices,
     confirm,
     setFoil,
     setCondition,
@@ -135,17 +135,17 @@ function CardContextMenuItems({
           {t("condition.label")}
         </ContextMenuSubTrigger>
         <ContextMenuSubContent>
-          {CARD_CONDITIONS.map((option) => (
+          {conditionChoices.map((choice) => (
             <ContextMenuItem
-              key={option}
-              onClick={() => setCondition(option)}
+              key={choice.value}
+              onClick={() => setCondition(choice.value)}
             >
-              {currentCondition === option ? (
+              {currentCondition === choice.value ? (
                 <IconCheck />
               ) : (
                 <span className="size-3.5" />
               )}
-              {t(`condition.names.${option}`)}
+              {choice.label}
             </ContextMenuItem>
           ))}
         </ContextMenuSubContent>

@@ -27,6 +27,7 @@ export const COLLECTION_CSV_FORMATS: readonly CollectionCsvFormat[] = [
       condition: ["condition"],
       language: ["language"],
     },
+    conditionScale: "cardmarket",
   },
   {
     key: "helvault",
@@ -57,6 +58,23 @@ export const COLLECTION_CSV_FORMATS: readonly CollectionCsvFormat[] = [
       condition: ["condition"],
       language: ["language"],
     },
+    conditionScale: "cardmarket",
+  },
+  {
+    key: "powertools",
+    label: "TCG Powertools",
+    detectHeaders: ["cardmarketid", "condition"],
+    columns: {
+      name: ["name"],
+      setName: ["set"],
+      collectorNumber: ["cn"],
+      quantity: ["quantity"],
+      foil: ["finishtype"],
+      condition: ["condition"],
+      language: ["language"],
+    },
+    conditionScale: "cardmarket",
+    needsCardmarketConditions: true,
   },
   {
     key: "tcgplayerApp",

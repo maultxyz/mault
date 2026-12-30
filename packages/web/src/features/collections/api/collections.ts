@@ -16,7 +16,9 @@ import {
   type AddManualCardRequest,
   type BulkJobQueued,
   type AddManualCardResult,
+  conditionRequestFields,
   type CardCondition,
+  type CardmarketCondition,
   type CardLanguagePrintingAvailability,
   type CardScanOrigin,
   type CollectionCsvImportRequest,
@@ -281,12 +283,11 @@ export async function setCollectionCardCondition(
   guid: string,
   scanId: string,
   condition: CardCondition,
+  cardmarketCondition: CardmarketCondition | null = null,
 ): Promise<Result<ScannedCard>> {
   return apiPut<Result<ScannedCard>>(
     `/api/collections/${guid}/cards/${scanId}`,
-    {
-      condition,
-    },
+    conditionRequestFields({ condition, cardmarketCondition }),
   );
 }
 
@@ -419,11 +420,12 @@ export async function setCollectionCardsCondition(
   guid: string,
   scanIds: string[],
   condition: CardCondition,
+  cardmarketCondition: CardmarketCondition | null = null,
 ): Promise<Result<BulkJobQueued | null>> {
   return announceQueuedBulkJob(
     await apiPost<Result<BulkJobQueued | null>>(`/api/collections/${guid}/cards/condition`, {
       scanIds,
-      condition,
+      ...conditionRequestFields({ condition, cardmarketCondition }),
     }),
   );
 }

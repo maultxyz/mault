@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
+  type CardConditionFields,
   scanDraftFormSchema,
   type ScanDraftFormValues,
 } from "@magic-vault/shared";
@@ -13,6 +14,7 @@ export function useScanDraft({
   savedFoilType,
   savedStamp,
   savedCondition,
+  savedCardmarketCondition,
   savedLanguage,
   savedAcquisitionCost,
   setCardFoilType,
@@ -26,10 +28,11 @@ export function useScanDraft({
       foilType: savedFoilType,
       stamp: savedStamp,
       condition: savedCondition,
+      cardmarketCondition: savedCardmarketCondition,
       language: savedLanguage,
       acquisitionCost: savedAcquisitionCost,
     }),
-    [savedFoilType, savedStamp, savedCondition, savedLanguage, savedAcquisitionCost],
+    [savedFoilType, savedStamp, savedCondition, savedCardmarketCondition, savedLanguage, savedAcquisitionCost],
   );
   const form = useForm<ScanDraftFormValues>({
     resolver: zodResolver(scanDraftFormSchema),
@@ -56,8 +59,8 @@ export function useScanDraft({
         if (dirtyFields.stamp) {
           setCardStamp(scanId, draft.stamp);
         }
-        if (dirtyFields.condition) {
-          setCardCondition(scanId, draft.condition);
+        if (dirtyFields.condition || dirtyFields.cardmarketCondition) {
+          setCardCondition(scanId, draft.condition, draft.cardmarketCondition);
         }
         if (dirtyFields.language) {
           setCardLanguage(scanId, draft.language);
@@ -102,6 +105,7 @@ export function useScanDraft({
     foilType: form.watch("foilType"),
     stamp: form.watch("stamp"),
     condition: form.watch("condition"),
+    cardmarketCondition: form.watch("cardmarketCondition"),
     language: form.watch("language"),
     acquisitionCost: form.watch("acquisitionCost"),
     acquisitionCostError: form.formState.errors.acquisitionCost?.message,
@@ -111,8 +115,14 @@ export function useScanDraft({
       form.setValue("foilType", foilType, { shouldDirty: true }),
     setStamp: (stamp: string | null) =>
       form.setValue("stamp", stamp, { shouldDirty: true }),
-    setCondition: (condition: ScanDraftFormValues["condition"]) =>
-      form.setValue("condition", condition, { shouldDirty: true }),
+    setCondition: (condition: ScanDraftFormValues["condition"]) => {
+      form.setValue("condition", condition, { shouldDirty: true });
+      form.setValue("cardmarketCondition", null, { shouldDirty: true });
+    },
+    setConditionFields: (fields: CardConditionFields) => {
+      form.setValue("condition", fields.condition, { shouldDirty: true });
+      form.setValue("cardmarketCondition", fields.cardmarketCondition, { shouldDirty: true });
+    },
     setLanguage: (language: string) =>
       form.setValue("language", language, { shouldDirty: true }),
     setAcquisitionCost: (cost: number) =>

@@ -7,7 +7,7 @@ import type {
   SearchNoMatchReason,
 } from "./api.interface";
 import type { PlayingCardWithDistance } from "./card.interface";
-import type { CardCondition } from "./card-condition.interface";
+import type { CardCondition, CardmarketCondition } from "./card-condition.interface";
 import type { FoilDetection } from "./foil-detection.interface";
 import type { RgbaImage } from "./vision-model.interface";
 import type { OcrDiagnostics } from "./ocr-region.interface";
@@ -122,6 +122,7 @@ export interface ScannedCard {
   foilType?: string;
   stamp?: string;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition;
   language?: string;
   isDownloaded?: boolean;
   marketplaceListings?: CardMarketplaceListings;

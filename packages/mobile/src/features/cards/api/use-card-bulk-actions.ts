@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import {
   exportFilename,
-  type CardCondition,
+  type CardConditionFields,
   type CardTag,
 } from "@magic-vault/shared";
 import { useToast } from "@/components/ui/toast-provider";
@@ -148,9 +148,9 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
         work: perCollection((collectionGuid, ids) => setCollectionCardsFoilType(collectionGuid, ids, foilType)),
         successMessage: t("cardBulk.updated", { count }),
       }),
-    setCondition: (condition: CardCondition) =>
+    setCondition: (fields: CardConditionFields) =>
       run.mutate({
-        work: perCollection((collectionGuid, ids) => setCollectionCardsCondition(collectionGuid, ids, condition)),
+        work: perCollection((collectionGuid, ids) => setCollectionCardsCondition(collectionGuid, ids, fields)),
         successMessage: t("cardBulk.updated", { count }),
       }),
     setTag: (tag: CardTag, enabled: boolean) =>
