@@ -8,6 +8,7 @@ import { formatElapsed } from "@/lib/format";
 import type { MobileSessionStatsProps } from "@/lib/interfaces/scanner";
 import {
   buildWrappedSlides,
+  hasWrappedStory,
   MISSING_PRICE_TEXT,
   rarityHexColor,
   rarityLabel,
@@ -79,10 +80,12 @@ export function MobileSessionStats({ entries, gameKey, collectionName }: MobileS
           </ol>
         </div>
       )}
-      <Button variant="secondary" onClick={() => setSummaryOpen(true)}>
-        <IconSparkles />
-        {t("mobileScan.stats.openSummary")}
-      </Button>
+      {hasWrappedStory(slides) && (
+        <Button variant="secondary" onClick={() => setSummaryOpen(true)}>
+          <IconSparkles />
+          {t("mobileScan.stats.openSummary")}
+        </Button>
+      )}
       <WrappedStoryDialog
         open={summaryOpen}
         onOpenChange={setSummaryOpen}

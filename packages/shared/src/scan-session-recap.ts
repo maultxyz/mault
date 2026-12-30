@@ -95,6 +95,10 @@ export function summarizeScanSessionRecap<TEntry extends ScanSessionRecapEntry>(
   };
 }
 
+export function hasWrappedStory(slides: readonly WrappedSlide[]): boolean {
+  return slides.some((slide) => slide.type !== "outro");
+}
+
 export function buildWrappedSlides(
   stats: WrappedSlideStats | null,
   elapsedMs: number,

@@ -36,8 +36,13 @@ export function ScanSessionBar({ summary, waitingToUploadCount, formattedValue, 
       })}
     >
       <AppText size="sm" weight="semibold" numberOfLines={1} style={{ color: colors.onCamera, fontVariant: ["tabular-nums"] }}>
-        {[countText, formattedValue].filter(Boolean).join(" · ")}
+        {countText}
       </AppText>
+      {formattedValue ? (
+        <AppText size="xs" weight="medium" style={{ color: colors.onCamera, fontVariant: ["tabular-nums"] }}>
+          {formattedValue}
+        </AppText>
+      ) : null}
       {waitingText ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
           <Icon name="offline" size={12} color={colors.warning} />

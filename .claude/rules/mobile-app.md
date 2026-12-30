@@ -29,6 +29,7 @@ UI:
 - iOS buttons get their disabled look from SwiftUI alone (extra RN opacity makes labels unreadable).
 - `PageHeader` `options` must stay referentially stable (a new object loops `setOptions`).
 - Toasts through `useToast` are hidden under an open native sheet: close the sheet first. Reversible actions use an Undo toast; irreversible ones keep their alert.
+- `StatGroup`/`StatTile` rendered blank inside the iOS `Sheet` (session summary, Dec 2026): figures in sheets use plain flex rows like `SessionStats`.
 - Bottom sheets go through `Sheet`; iOS can't present a sheet while another animates away (`useQueuedSheetPresentation`). Drawer-like routes are native `formSheet`s (`SHEET_ROUTE_PATTERN`); Android form sheets can't host a pushed page.
 - `SheetContent` caps its height above the keyboard (`useKeyboardHeight`), or iOS pushes the top of a tall sheet off screen. Sheets with their own scroll view around inputs use `InputRevealingScrollView`.
 - iOS form sheets: `sheetOptions` adds `bottom: 0`, sheet screens keep their root `View` `collapsable={false}`, actions go in `PinnedActionsLayout`'s bottom bar, never a `KeyboardAvoidingView` root.

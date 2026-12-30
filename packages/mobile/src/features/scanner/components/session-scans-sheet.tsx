@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FlatList } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { buildWrappedSlides, rarityHexColor, rarityLabel, summarizeScanSessionRecap } from "@magic-vault/shared";
+import { buildWrappedSlides, hasWrappedStory, rarityHexColor, rarityLabel, summarizeScanSessionRecap } from "@magic-vault/shared";
 import { CardRow } from "@/components/cards/card-row";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -96,7 +96,10 @@ export function SessionScansSheet({
         contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: SPACING.md }}
         ListHeaderComponent={
           hasScanTools && recap.scanCount > 0 ? (
-            <SessionStats recap={recap} onOpenSummary={() => setIsStoryOpen(true)} />
+            <SessionStats
+              recap={recap}
+              onOpenSummary={hasWrappedStory(slides) ? () => setIsStoryOpen(true) : undefined}
+            />
           ) : undefined
         }
         ListEmptyComponent={<EmptyState icon="scan" title={t("scan.sessionScans.empty")} />}

@@ -6,6 +6,7 @@ import {
   binFillPercent,
   binLevelStatus,
   buildWrappedSlides,
+  hasWrappedStory,
   createUnmatchedRateTracker,
   fixCollectionCsvRow,
   LABEL_SHEET_TEMPLATES,
@@ -138,4 +139,9 @@ test("storage labels keep the code and text inside every label size", () => {
     assert.ok(layout.textLeft + layout.textWidth <= template.labelWidth);
     assert.ok(layout.nameFontSize > 0);
   }
+});
+
+test("a session summary has a story only while session recaps are on", () => {
+  assert.equal(hasWrappedStory(buildWrappedSlides(null, 0, 0, false)), false);
+  assert.equal(hasWrappedStory(buildWrappedSlides(null, 0, 0, true)), true);
 });
