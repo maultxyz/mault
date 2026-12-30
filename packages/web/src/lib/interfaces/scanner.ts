@@ -1809,6 +1809,7 @@ export type ScannerConnectionState =
 
 export interface ConnectionStatusPillProps extends ComponentProps<"button"> {
   label: string;
+  accessibleLabel?: string;
   stateLabel: string;
   state: ScannerConnectionState;
   icon: ReactNode;

@@ -19,6 +19,7 @@ const SERVO: ServoCalibration = {
   pusherHoldDuration: 150,
   paddleCloseDelay: 100,
   paddleOpenDelay: 50,
+  cardSettleDelay: 300,
 };
 
 function debugText(feederStopPulse: number | null) {

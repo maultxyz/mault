@@ -569,3 +569,6 @@ export const SCAN_SAVE_STATE_ICONS = {
 } as const satisfies Record<ScanSaveState, Icon>;
 
 export const FOIL_LIGHTING_LOG_PIXEL_STRIDE = 7;
+
+export const CAMERA_PILL_NAME_MAX_LENGTH = 10;
+export const CAMERA_NAME_USB_ID_SUFFIX = /\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i;
