@@ -1740,6 +1740,10 @@
       "sessionRecapStory": {
         "name": "Récap de session en plein écran",
         "description": "Affiche le récap de session en plein écran sur téléphone, avec des diapositives animées."
+      },
+      "tabletLayouts": {
+        "name": "Mises en page tablette",
+        "description": "Utilise des mises en page larges, des vues divisées et une barre latérale sur iPad et tablette."
       }
     }
   },

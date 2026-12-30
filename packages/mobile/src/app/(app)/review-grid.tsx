@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert, FlatList, ScrollView, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
+import { useAdaptiveColumns } from "@/hooks/use-adaptive-columns";
+import { REVIEW_GRID_TABLET_TILE_WIDTH } from "@/lib/constants/layout";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import {
   CARD_CONDITIONS,
@@ -78,7 +80,8 @@ export default function ReviewGridScreen() {
     navigation.setOptions({ gestureEnabled: !isSwiping });
   }, [navigation, isSwiping]);
   const width = usePanelWidth();
-  const columns = width >= REVIEW_GRID_WIDE_MIN_WIDTH && !isSwiping ? 2 : 1;
+  const adaptiveColumns = useAdaptiveColumns(width >= REVIEW_GRID_WIDE_MIN_WIDTH ? 2 : 1, REVIEW_GRID_TABLET_TILE_WIDTH);
+  const columns = isSwiping ? 1 : adaptiveColumns;
   const collectionReview = useQuery({
     ...collectionReviewGridQueryOptions(guid ?? ""),
     enabled: !storageGuid && !intakeGuid,
@@ -410,6 +413,7 @@ export default function ReviewGridScreen() {
           }
           data={visibleCards}
           keyExtractor={(card) => card.scanId}
+          key={columns}
           numColumns={columns}
           columnWrapperStyle={columns > 1 ? { gap: SPACING.md } : undefined}
           contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xxl, gap: SPACING.lg + SPACING.xs }}

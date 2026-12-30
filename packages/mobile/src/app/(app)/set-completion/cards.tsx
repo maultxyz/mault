@@ -20,6 +20,8 @@ import {
   type SetCardSort,
   type SetCompletionGoal,
 } from "@magic-vault/shared";
+import { useAdaptiveColumns } from "@/hooks/use-adaptive-columns";
+import { CARD_TILE_TARGET_WIDTH } from "@/lib/constants/layout";
 import { CardTile } from "@/components/cards/card-tile";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -127,7 +129,8 @@ export default function SetCompletionCardsScreen() {
       .map(({ name, copies }) => (places.length > 1 ? `${name} ×${copies}` : name));
     return [...new Set(shown), ...(hiddenCount > 0 ? [t("setCompletion.morePlaces", { count: hiddenCount })] : [])];
   };
-  const tileWidth = (width - CARD_GRID_GUTTER * 2 - CARD_GRID_GAP_X * (CARD_GRID_COLUMNS - 1)) / CARD_GRID_COLUMNS;
+  const gridColumns = useAdaptiveColumns(CARD_GRID_COLUMNS, CARD_TILE_TARGET_WIDTH.medium);
+  const tileWidth = (width - CARD_GRID_GUTTER * 2 - CARD_GRID_GAP_X * (gridColumns - 1)) / gridColumns;
 
   return (
     <Screen
@@ -169,7 +172,8 @@ export default function SetCompletionCardsScreen() {
           if (hasNextPage && !isFetchingNextPage && !isPlaceholderData) void fetchNextPage();
         }}
         ListFooterComponent={isFetchingNextPage ? <ListLoadingFooter /> : undefined}
-        numColumns={CARD_GRID_COLUMNS}
+        key={gridColumns}
+        numColumns={gridColumns}
         windowSize={CARD_GRID_LIST_WINDOW_SIZE}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

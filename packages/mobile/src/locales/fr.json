@@ -7728,6 +7728,11 @@
       "weeks_one": "il y a {{count}} semaine",
       "weeks_other": "il y a {{count}} semaines",
       "date": "le {{date}}"
+    },
+    "splitView": {
+      "nothingSelectedTitle": "Aucune sélection",
+      "chooseCollection": "Choisissez une collection pour voir ses cartes.",
+      "chooseStorageLocation": "Choisissez un emplacement de rangement pour voir ses cartes."
     }
   },
   "business": {
@@ -9695,6 +9700,15 @@
         "clearFilters": "Effacer les filtres"
       },
       "open": "Voir toutes les cartes en vente"
+    },
+    "splitView": {
+      "intake": {
+        "emptyTitle": "Aucune entrée de stock sélectionnée"
+      },
+      "pick": {
+        "emptyTitle": "Aucune préparation sélectionnée"
+      },
+      "emptyDescription": "Choisissez un élément de la liste pour l'afficher ici."
     }
   },
   "machines": {

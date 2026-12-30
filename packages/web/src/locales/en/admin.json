@@ -1740,6 +1740,10 @@
       "sessionRecapStory": {
         "name": "Full-screen session recap",
         "description": "Plays the session recap full screen on phones, with animated slides."
+      },
+      "tabletLayouts": {
+        "name": "Tablet layouts",
+        "description": "Uses wider layouts, split views and a sidebar on iPads and tablets."
       }
     }
   },

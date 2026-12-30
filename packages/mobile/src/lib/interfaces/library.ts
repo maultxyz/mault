@@ -7,6 +7,21 @@ export type LibraryView = (typeof LIBRARY_VIEWS)[number];
 export interface LibraryViewProps {
   title: string;
   viewSwitcher: ReactNode;
+  selectedGuid?: string | null;
+  onSelectGuid?: (guid: string) => void;
+}
+
+export type LibrarySplitViewKind = "collections" | "storage";
+
+export interface LibrarySplitViewProps {
+  view: LibrarySplitViewKind;
+  title: string;
+  viewSwitcher: ReactNode;
+}
+
+export interface LibrarySelectableRowProps {
+  isSelected: boolean;
+  children: ReactNode;
 }
 
 

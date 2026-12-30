@@ -20,6 +20,7 @@ import { BusinessRecentSales } from "@/features/business/components/business-rec
 import { CardsToListSheet } from "@/features/business/components/cards-to-list-sheet";
 import { useMarketplaceSyncEnabled } from "@/features/marketplaces/api/use-marketplace-sync-enabled";
 import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
+import { useLayoutClass } from "@/hooks/use-layout-class";
 import { useActiveOrgId } from "@/hooks/use-org";
 import {
   BUSINESS_CATALOGS_VIEW,
@@ -50,6 +51,8 @@ export function BusinessOverviewView({ stages, onOpenView, onOpenReadyPicks }: B
   const isMarketplaceSyncEnabled = useMarketplaceSyncEnabled();
   const isCatchUpEnabled = useMobileCatchUpEnabled();
   const [isListingSheetOpen, setIsListingSheetOpen] = useState(false);
+  const { isRegularWidth } = useLayoutClass();
+  const bandStyle = isRegularWidth ? { flex: 1, minWidth: 0, gap: BUSINESS_OVERVIEW_SECTION_GAP } : { gap: BUSINESS_OVERVIEW_SECTION_GAP };
   const data = overview.data;
 
   if (overview.isPending) return <BusinessOverviewSkeleton />;
@@ -87,29 +90,37 @@ export function BusinessOverviewView({ stages, onOpenView, onOpenReadyPicks }: B
 
   return (
     <View style={{ gap: BUSINESS_OVERVIEW_BAND_GAP }}>
-      <View style={{ gap: BUSINESS_OVERVIEW_SECTION_GAP }}>
-        <BusinessOverviewTasks tasks={businessOverviewTasks(data, counts)} onOpenTask={(key) => openTask[key]()} />
-        <BusinessOverviewOpenWork overview={data} />
-      </View>
-      <View style={{ gap: BUSINESS_OVERVIEW_SECTION_GAP }}>
-        {data.areSalesHidden ? null : (
-          <BusinessOverviewSales
+      <View
+        style={
+          isRegularWidth
+            ? { flexDirection: "row", alignItems: "flex-start", gap: BUSINESS_OVERVIEW_SECTION_GAP }
+            : { gap: BUSINESS_OVERVIEW_BAND_GAP }
+        }
+      >
+        <View style={bandStyle}>
+          <BusinessOverviewTasks tasks={businessOverviewTasks(data, counts)} onOpenTask={(key) => openTask[key]()} />
+          <BusinessOverviewOpenWork overview={data} />
+        </View>
+        <View style={bandStyle}>
+          {data.areSalesHidden ? null : (
+            <BusinessOverviewSales
+              overview={data}
+              canViewCosts={canViewCosts}
+              onOpenSales={() => onOpenView(BUSINESS_SALES_VIEW)}
+            />
+          )}
+          <BusinessOverviewStock
             overview={data}
             canViewCosts={canViewCosts}
-            onOpenSales={() => onOpenView(BUSINESS_SALES_VIEW)}
+            onOpenIntakes={() => onOpenView(BUSINESS_INTAKE_VIEW)}
           />
-        )}
-        <BusinessOverviewStock
-          overview={data}
-          canViewCosts={canViewCosts}
-          onOpenIntakes={() => onOpenView(BUSINESS_INTAKE_VIEW)}
-        />
-        {data.workflow && !data.areSalesHidden ? (
-          <BusinessRecentSales
-            sales={data.workflow.recentSales}
-            onOpenSales={() => onOpenView(BUSINESS_SALES_VIEW)}
-          />
-        ) : null}
+          {data.workflow && !data.areSalesHidden ? (
+            <BusinessRecentSales
+              sales={data.workflow.recentSales}
+              onOpenSales={() => onOpenView(BUSINESS_SALES_VIEW)}
+            />
+          ) : null}
+        </View>
       </View>
       {canOpenListings ? null : (
         <>

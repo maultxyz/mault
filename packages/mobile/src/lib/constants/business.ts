@@ -14,7 +14,7 @@ import type {
   IntakeLotStatus,
 } from "@magic-vault/shared";
 import { SPACING } from "@/lib/constants/theme";
-import type { BusinessTip } from "@/lib/interfaces/business";
+import type { BusinessSplitRecordKind, BusinessTip } from "@/lib/interfaces/business";
 import type { IconName, PillProps } from "@/lib/interfaces/ui";
 
 export const BUSINESS_QUERY_KEY = ["business"] as const;
@@ -238,6 +238,16 @@ export const BUSINESS_TIPS: Record<(typeof BUSINESS_TIPS_TOPICS)[number], Busine
     { key: "line", icon: "coins" },
     { key: "finish", icon: "check" },
   ],
+};
+
+export const BUSINESS_SPLIT_RECORD_KIND_BY_VIEW: Partial<Record<(typeof BUSINESS_VIEWS)[number], BusinessSplitRecordKind>> = {
+  [BUSINESS_INTAKE_VIEW]: "intake",
+  [BUSINESS_PICKS_VIEW]: "pick",
+};
+
+export const BUSINESS_SPLIT_EMPTY_ICONS: Record<BusinessSplitRecordKind, IconName> = {
+  intake: "coins",
+  pick: "checkAll",
 };
 
 export const BUSINESS_TIPS_TOPIC_BY_VIEW: Partial<

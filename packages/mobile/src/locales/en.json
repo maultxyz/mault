@@ -7728,6 +7728,11 @@
       "weeks_one": "{{count}} week ago",
       "weeks_other": "{{count}} weeks ago",
       "date": "on {{date}}"
+    },
+    "splitView": {
+      "nothingSelectedTitle": "Nothing selected",
+      "chooseCollection": "Choose a collection to see its cards.",
+      "chooseStorageLocation": "Choose a storage location to see its cards."
     }
   },
   "business": {
@@ -9695,6 +9700,15 @@
         "clearFilters": "Clear filters"
       },
       "open": "See all listed cards"
+    },
+    "splitView": {
+      "intake": {
+        "emptyTitle": "No intake selected"
+      },
+      "pick": {
+        "emptyTitle": "No pick selected"
+      },
+      "emptyDescription": "Choose one from the list to see it here."
     }
   },
   "machines": {

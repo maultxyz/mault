@@ -4,6 +4,7 @@ import { BottomActionBar } from "@/components/ui/bottom-action-bar";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useReadableContentStyle } from "@/hooks/use-readable-content-style";
 import { useTheme } from "@/hooks/use-theme";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { ScreenProps } from "@/lib/interfaces/ui";
@@ -18,7 +19,10 @@ export function Screen({
   header,
   footer,
   contentStartsWithList = false,
+  fullWidth = false,
 }: ScreenProps) {
+  const readableContentStyle = useReadableContentStyle();
+  const contentWidthStyle = fullWidth ? undefined : readableContentStyle;
   const colors = useTheme();
   const isOfflineBannerHosted = useContext(OfflineBannerHostContext);
   const padding = padded ? SCREEN_GUTTER : 0;
@@ -35,18 +39,21 @@ export function Screen({
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           automaticallyAdjustKeyboardInsets
-          contentContainerStyle={{
-            paddingHorizontal: padding,
-            paddingTop: topPadding,
-            paddingBottom: footer ? padding : padding + SPACING.xxl,
-            gap: SPACING.lg + SPACING.xs,
-          }}
+          contentContainerStyle={[
+            {
+              paddingHorizontal: padding,
+              paddingTop: topPadding,
+              paddingBottom: footer ? padding : padding + SPACING.xxl,
+              gap: SPACING.lg + SPACING.xs,
+            },
+            contentWidthStyle,
+          ]}
           refreshControl={onRefresh ? <PullToRefreshControl onRefresh={onRefresh} /> : undefined}
         >
           {children}
         </ScrollView>
       ) : (
-        <View style={{ flex: 1, paddingHorizontal: padding, paddingTop: topPadding }}>
+        <View style={[{ flex: 1, paddingHorizontal: padding, paddingTop: topPadding }, contentWidthStyle]}>
           {children}
         </View>
       )}

@@ -1740,6 +1740,10 @@
       "sessionRecapStory": {
         "name": "Sitzungs-Rückblick im Vollbild",
         "description": "Spielt den Sitzungs-Rückblick auf Handys im Vollbild mit animierten Folien ab."
+      },
+      "tabletLayouts": {
+        "name": "Tablet-Layouts",
+        "description": "Nutzt auf iPads und Tablets breitere Layouts, geteilte Ansichten und eine Seitenleiste."
       }
     }
   },

@@ -7728,6 +7728,11 @@
       "weeks_one": "vor {{count}} Woche",
       "weeks_other": "vor {{count}} Wochen",
       "date": "am {{date}}"
+    },
+    "splitView": {
+      "nothingSelectedTitle": "Nichts ausgewählt",
+      "chooseCollection": "Wähle eine Sammlung, um ihre Karten zu sehen.",
+      "chooseStorageLocation": "Wähle einen Lagerort, um seine Karten zu sehen."
     }
   },
   "business": {
@@ -9695,6 +9700,15 @@
         "clearFilters": "Filter zurücksetzen"
       },
       "open": "Alle angebotenen Karten ansehen"
+    },
+    "splitView": {
+      "intake": {
+        "emptyTitle": "Kein Wareneingang ausgewählt"
+      },
+      "pick": {
+        "emptyTitle": "Kein Pick ausgewählt"
+      },
+      "emptyDescription": "Wähle einen Eintrag aus der Liste, um ihn hier zu sehen."
     }
   },
   "machines": {

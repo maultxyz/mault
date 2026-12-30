@@ -203,7 +203,11 @@ export const ONNX_RUNTIME_FAILURE_TOAST_ID = "onnx-runtime-failure";
 export const SCAN_IMAGE_URL_STALE_MS = 50 * 60 * 1000;
 
 export const AUTO_CONNECT_PLUG_DELAY_MS = 1000;
+export const AUTO_CONNECT_PAGE_LOAD_DELAY_MS = 2500;
 export const AUTO_CONNECT_SETTLE_MS = 750;
+export const AUTO_CONNECT_MAX_ATTEMPTS_PER_PORT = 3;
+export const AUTO_CONNECT_ATTEMPT_WINDOW_MS = 60_000;
+export const AUTO_CONNECT_TOAST_ID = "sorter-auto-connect";
 
 export const SCAN_RATE_BUCKET_MS = 60_000;
 export const SCAN_RATE_BUCKET_COUNT = 12;
