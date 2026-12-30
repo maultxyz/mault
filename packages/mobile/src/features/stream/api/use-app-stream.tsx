@@ -67,6 +67,7 @@ import type { RaspberryPiList } from "@/lib/interfaces/raspberry-pis";
 import { getRequestAuth } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/config";
+import { publishCollectionsChanged } from "@/features/stream/lib/collections-changed-listeners";
 import { createStreamReconnectPolicy } from "@/features/stream/lib/stream-reconnect";
 import { SCAN_LOCK_TTL_MS, STREAM_BACKGROUND_RECONNECT_MS } from "@/lib/constants/stream";
 import type { ScanLockInfo } from "@/lib/interfaces/stream";
@@ -175,6 +176,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
           refreshCollections();
         }
         refreshIntakeQueriesAfterCollectionsChange(queryClient, changed);
+        publishCollectionsChanged(changed);
       });
       on(PRICES_CHANGED_EVENT, () => {
         void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });

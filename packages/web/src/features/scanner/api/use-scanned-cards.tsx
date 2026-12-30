@@ -49,6 +49,8 @@ import {
   isOrderSortMode,
   tracksScanBinContents,
   CollectionCopyCounter,
+  changesCollectionCopyCounts,
+  type CollectionsChangedEvent,
   usesCollectionCopyRules,
   toRuleCard,
   UNMATCHED_PREVIEW_COUNT,
@@ -170,7 +172,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { useCollectionLocks } from "@/lib/app-stream";
+import { useAppStreamSource, useCollectionLocks } from "@/lib/app-stream";
 import { useIgnoreIrSensors } from "@/features/scanner/lib/ignore-ir-sensors";
 import { showScanGiftReveal } from "@/features/scanner/lib/scan-gift-reveal-store";
 import { usePriceSource } from "@/hooks/use-price-source";
@@ -265,6 +267,7 @@ export function ScannedCardsProvider({
   );
 
   const { locks, currentUserId } = useCollectionLocks();
+  const appStreamSource = useAppStreamSource();
   const locksRef = useRef(locks);
   const currentUserIdRef = useRef(currentUserId);
 
@@ -401,6 +404,7 @@ export function ScannedCardsProvider({
   const binContentsRef = useRef<BinContentCard[]>([]);
   const [orderSortContents, setOrderSortContents] = useState<BinContentCard[]>([]);
   const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
+  const collectionCopiesGuidRef = useRef<string | undefined>(undefined);
   const isCollectionCopyRulesEnabled = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
   const isSetCompletionEnabled = useFeatureFlag(SET_COMPLETION_FLAG);
   const [ignoreIrSensors] = useIgnoreIrSensors();
@@ -886,22 +890,50 @@ export function ScannedCardsProvider({
     (isCollectionCopyRulesEnabled || isSetCompletionEnabled) && usesCollectionCopyRules(binConfigs);
 
   useEffect(() => {
-    collectionCopiesRef.current = null;
     const guid = activeCollection?.guid;
+    if (!guid || !needsCollectionCopies || collectionCopiesGuidRef.current !== guid)
+      collectionCopiesRef.current = null;
+    collectionCopiesGuidRef.current = needsCollectionCopies ? guid : undefined;
     if (!guid || !needsCollectionCopies) return;
 
     const controller = new AbortController();
-    loadCollectionCopyCounts(guid, controller.signal)
-      .then((counts) => {
-        if (!controller.signal.aborted)
-          collectionCopiesRef.current = new CollectionCopyCounter(counts);
-      })
-      .catch((err) => {
-        if (!controller.signal.aborted)
-          console.error("Failed to load collection copy counts:", err);
-      });
-    return () => controller.abort();
-  }, [activeCollection?.guid, needsCollectionCopies]);
+    const isStillSaving = (scanId: string) => {
+      const saveState = sessionScans
+        .getSnapshot()
+        .find((entry) => entry.scanId === scanId)?.saveState;
+      return saveState === "saving" || saveState === "queued";
+    };
+    const loadCounts = () =>
+      loadCollectionCopyCounts(guid, controller.signal)
+        .then((counts) => {
+          if (controller.signal.aborted) return;
+          collectionCopiesRef.current =
+            collectionCopiesRef.current?.withFreshCounts(counts, isStillSaving) ??
+            new CollectionCopyCounter(counts);
+        })
+        .catch((err) => {
+          if (!controller.signal.aborted)
+            console.error("Failed to load collection copy counts:", err);
+        });
+    void loadCounts();
+    const reloadAfterCollectionChange = (event: Event) => {
+      const changed = JSON.parse(
+        (event as MessageEvent).data,
+      ) as CollectionsChangedEvent;
+      if (changesCollectionCopyCounts(changed, guid)) void loadCounts();
+    };
+    appStreamSource?.addEventListener(
+      "collections_changed",
+      reloadAfterCollectionChange,
+    );
+    return () => {
+      controller.abort();
+      appStreamSource?.removeEventListener(
+        "collections_changed",
+        reloadAfterCollectionChange,
+      );
+    };
+  }, [activeCollection?.guid, needsCollectionCopies, appStreamSource, sessionScans]);
 
   const matchedScanPlanInput = useCallback(
     ({
