@@ -8,19 +8,28 @@ import { Callout } from "@/components/ui/callout";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Surface } from "@/components/ui/surface";
+import { useSortTestCollectionCopies } from "@/features/rules/api/use-sort-test-collection-copies";
 import { SortTestGroupChecks } from "@/features/rules/components/sort-test-group-checks";
 import { SORT_TEST_CARD_WIDTH } from "@/lib/constants/rules";
 import { SPACING } from "@/lib/constants/theme";
 import type { SortTestResultProps } from "@/lib/interfaces/rules";
 import { absoluteUrl } from "@/lib/url";
 
-export function SortTestResult({ subject, bins, binSet, fieldDefinitions }: SortTestResultProps) {
+export function SortTestResult({ subject, bins, binSet, fieldDefinitions, collectionGuid }: SortTestResultProps) {
   const { t } = useTranslation();
-  const { card, isFoil, foilType, stamp, scannedBinNumber } = subject;
+  const { card, isFoil, foilType, stamp, scannedBinNumber, isCardInCollection = false } = subject;
+  const collectionCopyCounter = useSortTestCollectionCopies(collectionGuid, bins);
   const explanation = useMemo(
     () =>
-      explainSortTest({ card: toRuleCard(card, { isFoil, foilType, stamp }), binSet, configs: bins, fieldDefinitions }),
-    [card, isFoil, foilType, stamp, binSet, bins, fieldDefinitions],
+      explainSortTest({
+        card: toRuleCard(card, { isFoil, foilType, stamp }),
+        binSet,
+        configs: bins,
+        fieldDefinitions,
+        collectionCopyCounter,
+        isCardInCollection,
+      }),
+    [card, isFoil, foilType, stamp, binSet, bins, fieldDefinitions, collectionCopyCounter, isCardInCollection],
   );
   const binLabel = (binNumber: number) =>
     bins.find((bin) => bin.binNumber === binNumber)?.isCatchAll

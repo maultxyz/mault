@@ -78,6 +78,8 @@ export const collectionCardsKeys = {
   ) => [...collectionCardsKeys.all(guid), "position", scanId, query] as const,
   binCounts: (guid: string | undefined, bins: BinWindow[]) =>
     [...collectionCardsKeys.all(guid), "bin-counts", bins] as const,
+  copyCounts: (guid: string | undefined) =>
+    [...collectionCardsKeys.all(guid), "copy-counts"] as const,
   scanTimelineCards: (guid: string | undefined, query: CollectionCardsQuery) =>
     [...collectionCardsKeys.all(guid), "scan-timeline-cards", query] as const,
   scanTimelineBuckets: (

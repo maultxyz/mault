@@ -70,6 +70,7 @@ export function BinMatchPreview({ binNumber }: BinMatchPreviewProps) {
                     card={card.card}
                     isFoil={card.isFoil}
                     foilType={card.foilType}
+                    isCardInCollection
                     unsavedRules={preview}
                   />
                 </PopoverContent>

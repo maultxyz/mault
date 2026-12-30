@@ -18,7 +18,7 @@ export function CardSortTestRow({ collection, subject }: CardSortTestRowProps) {
           icon="test"
           title={t("rules.sortTest.cardButton")}
           subtitle={activeSet.name}
-          onPress={() => setTestedSubject(subject)}
+          onPress={() => setTestedSubject({ ...subject, isCardInCollection: true })}
         />
       </ListGroup>
       <SortTestSheet
@@ -26,6 +26,7 @@ export function CardSortTestRow({ collection, subject }: CardSortTestRowProps) {
         bins={bins}
         binSet={activeSet}
         fieldDefinitions={binFieldDefinitions}
+        collectionGuid={collection.guid}
         onClose={() => setTestedSubject(null)}
       />
     </>

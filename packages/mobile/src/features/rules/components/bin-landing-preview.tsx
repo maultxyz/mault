@@ -60,6 +60,7 @@ export function BinLandingPreview({ binNumber, bins, binSet, fieldDefinitions, c
                   isFoil: !!entry.isFoil,
                   foilType: entry.foilType,
                   stamp: entry.stamp,
+                  isCardInCollection: true,
                 })
               }
             >
@@ -81,6 +82,7 @@ export function BinLandingPreview({ binNumber, bins, binSet, fieldDefinitions, c
         bins={bins}
         binSet={binSet}
         fieldDefinitions={fieldDefinitions}
+        collectionGuid={collectionGuid}
         onClose={() => setExplainedSubject(null)}
       />
     </View>
