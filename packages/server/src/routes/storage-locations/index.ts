@@ -1104,6 +1104,7 @@ const router = new Hono<AppEnv>()
               eq(collectionCards.orgId, orgId),
               eq(collections.isDeleted, false),
               sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
+              sql`${collectionCards.locationId} IS DISTINCT FROM ${location.id}`,
             ),
           )
           .orderBy(collectionCards.scannedAt, collectionCards.id);

@@ -99,7 +99,11 @@ export async function moveCardsToLocation(
     "scanIds" in input
       ? sql`${collectionCards.guid} = ANY(${uuidArraySql(input.scanIds)})`
       : sql`${collectionCards.id} = ANY(${integerArraySql(input.collectionCardIds)})`;
-  const movedCardsWhere = and(eq(collectionCards.orgId, orgId), requestedCardsSql)!;
+  const movedCardsWhere = and(
+    eq(collectionCards.orgId, orgId),
+    requestedCardsSql,
+    sql`${collectionCards.locationId} IS DISTINCT FROM ${locationId}`,
+  )!;
   const requestedTargetsSql =
     "scanIds" in input
       ? sql`JOIN (
@@ -107,9 +111,11 @@ export async function moveCardsToLocation(
           FROM unnest(${`{${input.scanIds.join(",")}}`}::text[]) AS r(id)
         ) requested ON requested.guid = cc.guid
         JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
-        WHERE cc.org_id = ${orgId}`
+        WHERE cc.org_id = ${orgId}
+          AND cc.location_id IS DISTINCT FROM ${locationId}`
       : sql`JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
         WHERE cc.org_id = ${orgId}
+          AND cc.location_id IS DISTINCT FROM ${locationId}
           AND cc.id = ANY(${integerArraySql(input.collectionCardIds)})`;
   await assertPrivateCardsFitLocation(
     tx,
