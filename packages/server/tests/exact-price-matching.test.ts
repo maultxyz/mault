@@ -242,6 +242,9 @@ test("the shown price and the SQL price agree for every finish, stamp and condit
     }
   }
   assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Foil" }, "cardmarket"), 5);
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Traditional" }, "manapool"), 12);
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Etched" }, "manapool"), null);
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: null, stamp: "Judge" }, "manapool"), null);
   assert.equal(cardPriceFor(card, false, "tcgplayer", "LP", DEFAULT_ORG_PRICING.conditionMultipliers), 6);
 });
 

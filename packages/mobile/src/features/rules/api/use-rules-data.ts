@@ -7,6 +7,7 @@ import {
   withCardKingdomBuylistRuleFieldsWhenReleased,
   withCollectorNumberRuleFieldWhenReleased,
   withDeprecatedDefaultRuleFields,
+  withManapoolPriceRuleFieldWhenReleased,
   withPriceSourceRuleFieldsWhenReleased,
   withScanRuleFields,
   type Collection,
@@ -27,6 +28,7 @@ import {
 } from "@/features/rules/api/use-card-kingdom-buylist-rules";
 import { useCollectorNumberRulesEnabled } from "@/features/rules/api/use-collector-number-rules-enabled";
 import { usePriceSourceRuleFieldsEnabled } from "@/features/rules/api/use-price-source-rule-fields-enabled";
+import { useManapoolPricesEnabled } from "@/features/cards/api/use-manapool-prices-enabled";
 
 export function useRulesData(chosenCollection?: Collection): RulesData {
   const orgId = useActiveOrgId();
@@ -49,28 +51,32 @@ export function useRulesData(chosenCollection?: Collection): RulesData {
   const collectorNumberRulesEnabled = useCollectorNumberRulesEnabled();
   const cardKingdomBuylistRulesEnabled = useCardKingdomBuylistRulesEnabled();
   const priceSourceRuleFieldsEnabled = usePriceSourceRuleFieldsEnabled();
+  const manapoolPricesEnabled = useManapoolPricesEnabled();
   const scanRuleFieldLabels = useScanRuleFieldLabels();
   const fieldDefinitions = useMemo(
     () =>
       withDeprecatedDefaultRuleFields(
         withCollectionCopyRuleFields(
           withCardLanguageRuleField(
-            withPriceSourceRuleFieldsWhenReleased(
-              withCardKingdomBuylistRuleFieldsWhenReleased(
-                withCollectorNumberRuleFieldWhenReleased(
-                  withScanRuleFields(
-                    collection?.game?.fieldDefinitions ?? [],
-                    collection?.game?.foilTypes ?? [],
+            withManapoolPriceRuleFieldWhenReleased(
+              withPriceSourceRuleFieldsWhenReleased(
+                withCardKingdomBuylistRuleFieldsWhenReleased(
+                  withCollectorNumberRuleFieldWhenReleased(
+                    withScanRuleFields(
+                      collection?.game?.fieldDefinitions ?? [],
+                      collection?.game?.foilTypes ?? [],
+                      collection?.game?.key,
+                      scanRuleFieldLabels,
+                      presetMatchedGameOptions(activeSet, games),
+                    ),
                     collection?.game?.key,
-                    scanRuleFieldLabels,
-                    presetMatchedGameOptions(activeSet, games),
+                    collectorNumberRulesEnabled,
                   ),
-                  collection?.game?.key,
-                  collectorNumberRulesEnabled,
+                  cardKingdomBuylistRulesEnabled,
                 ),
-                cardKingdomBuylistRulesEnabled,
+                priceSourceRuleFieldsEnabled,
               ),
-              priceSourceRuleFieldsEnabled,
+              manapoolPricesEnabled,
             ),
           ),
         ),
@@ -85,6 +91,7 @@ export function useRulesData(chosenCollection?: Collection): RulesData {
       cardKingdomBuylistRulesEnabled,
       collectorNumberRulesEnabled,
       games,
+      manapoolPricesEnabled,
       priceSourceRuleFieldsEnabled,
       scanRuleFieldLabels,
       withCardLanguageRuleField,

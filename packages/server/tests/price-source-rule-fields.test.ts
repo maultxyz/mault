@@ -17,6 +17,7 @@ import {
   SCAN_RULE_MARKET_VALUE_USD_FIELD,
   SCAN_RULE_PRICE_CURRENCY_BY_FIELD,
   toRuleCard,
+  withManapoolPriceRuleFieldWhenReleased,
   withPriceSourceRuleFieldsWhenReleased,
   withScanRuleFields,
   type BinConfig,
@@ -122,4 +123,9 @@ test("the Mana Pool price field reads the scanned finish, only for Magic and onc
   assert.ok(!withScanRuleFields([], [], "pokemon").some((field) => field.field === SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD));
   const released = withPriceSourceRuleFieldsWhenReleased(withScanRuleFields([], [], "mtg"), false);
   assert.ok(!released.some((field) => field.field === SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD));
+  const priceFields = withPriceSourceRuleFieldsWhenReleased(withScanRuleFields([], [], "mtg"), true);
+  const hasManapoolField = (fields: typeof priceFields) =>
+    fields.some((field) => field.field === SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD);
+  assert.ok(!hasManapoolField(withManapoolPriceRuleFieldWhenReleased(priceFields, false)));
+  assert.ok(hasManapoolField(withManapoolPriceRuleFieldWhenReleased(priceFields, true)));
 });

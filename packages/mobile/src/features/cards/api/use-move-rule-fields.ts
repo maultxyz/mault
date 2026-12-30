@@ -3,6 +3,7 @@ import {
   withCardKingdomBuylistRuleFieldsWhenReleased,
   withCollectorNumberRuleFieldWhenReleased,
   withDeprecatedDefaultRuleFields,
+  withManapoolPriceRuleFieldWhenReleased,
   withPriceSourceRuleFieldsWhenReleased,
   withScanRuleFields,
   type Collection,
@@ -15,6 +16,7 @@ import {
 } from "@/features/rules/api/use-card-kingdom-buylist-rules";
 import { useCollectorNumberRulesEnabled } from "@/features/rules/api/use-collector-number-rules-enabled";
 import { usePriceSourceRuleFieldsEnabled } from "@/features/rules/api/use-price-source-rule-fields-enabled";
+import { useManapoolPricesEnabled } from "@/features/cards/api/use-manapool-prices-enabled";
 
 export function useMoveRuleFields(game: Collection["game"]): FieldMeta[] {
   const languageScope = useMemo(() => ({ game, matchAllLanguages: true }), [game]);
@@ -22,25 +24,29 @@ export function useMoveRuleFields(game: Collection["game"]): FieldMeta[] {
   const collectorNumberRulesEnabled = useCollectorNumberRulesEnabled();
   const cardKingdomBuylistRulesEnabled = useCardKingdomBuylistRulesEnabled();
   const priceSourceRuleFieldsEnabled = usePriceSourceRuleFieldsEnabled();
+  const manapoolPricesEnabled = useManapoolPricesEnabled();
   const scanRuleFieldLabels = useScanRuleFieldLabels();
   return useMemo(
     () =>
       withDeprecatedDefaultRuleFields(
         withCardLanguageRuleField(
-          withPriceSourceRuleFieldsWhenReleased(
-            withCardKingdomBuylistRuleFieldsWhenReleased(
-              withCollectorNumberRuleFieldWhenReleased(
-                withScanRuleFields(game?.fieldDefinitions ?? [], game?.foilTypes ?? [], game?.key, scanRuleFieldLabels),
-                game?.key,
-                collectorNumberRulesEnabled,
+          withManapoolPriceRuleFieldWhenReleased(
+            withPriceSourceRuleFieldsWhenReleased(
+              withCardKingdomBuylistRuleFieldsWhenReleased(
+                withCollectorNumberRuleFieldWhenReleased(
+                  withScanRuleFields(game?.fieldDefinitions ?? [], game?.foilTypes ?? [], game?.key, scanRuleFieldLabels),
+                  game?.key,
+                  collectorNumberRulesEnabled,
+                ),
+                cardKingdomBuylistRulesEnabled,
               ),
-              cardKingdomBuylistRulesEnabled,
+              priceSourceRuleFieldsEnabled,
             ),
-            priceSourceRuleFieldsEnabled,
+            manapoolPricesEnabled,
           ),
         ),
         game?.deprecatedDefaultFields,
       ),
-    [game, cardKingdomBuylistRulesEnabled, collectorNumberRulesEnabled, priceSourceRuleFieldsEnabled, scanRuleFieldLabels, withCardLanguageRuleField],
+    [game, cardKingdomBuylistRulesEnabled, collectorNumberRulesEnabled, manapoolPricesEnabled, priceSourceRuleFieldsEnabled, scanRuleFieldLabels, withCardLanguageRuleField],
   );
 }

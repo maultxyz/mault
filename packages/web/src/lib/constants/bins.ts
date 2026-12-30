@@ -132,6 +132,7 @@ export const BIN_COPY_RULES_FLAG: FeatureFlagKey = "binCopyRules";
 export const COLLECTOR_NUMBER_RULES_FLAG: FeatureFlagKey = "collectorNumberRules";
 export const CARD_KINGDOM_BUYLIST_RULES_FLAG: FeatureFlagKey = "cardKingdomBuylistRules";
 export const PRICE_SOURCE_RULE_FIELDS_FLAG: FeatureFlagKey = "priceSourceRuleFields";
+export const MANAPOOL_PRICES_FLAG: FeatureFlagKey = "manapoolPrices";
 export const NO_BINS_EMPTIED_LOCALLY: ReadonlyMap<number, number> = new Map();
 export const CARD_LANGUAGE_RULES_FLAG: FeatureFlagKey = "cardLanguageRules";
 export const DEPRECATED_RULE_FIELDS_FLAG: FeatureFlagKey = "deprecatedRuleFields";

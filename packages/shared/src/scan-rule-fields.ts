@@ -31,6 +31,7 @@ import {
   SCAN_RULE_CARDMARKET_LOW_FIELD,
   SCAN_RULE_CARD_KINGDOM_STOCK_FIELD,
   SCAN_RULE_PRICE_FIELDS,
+  SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD,
   SCAN_RULE_PRICE_FIGURE_FIELDS,
   SCAN_RULE_PRICE_FIGURE_SOURCE_BY_FIELD,
   SCAN_RULE_RELEASED_PRICE_FIELDS,
@@ -291,6 +292,15 @@ export function withPriceSourceRuleFieldsWhenReleased(
           !SCAN_RULE_PRICE_FIELDS.includes(field.field) ||
           SCAN_RULE_RELEASED_PRICE_FIELDS.includes(field.field),
       );
+}
+
+export function withManapoolPriceRuleFieldWhenReleased(
+  fieldDefinitions: FieldMeta[],
+  isReleased: boolean,
+): FieldMeta[] {
+  return isReleased
+    ? fieldDefinitions
+    : fieldDefinitions.filter((field) => field.field !== SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD);
 }
 
 export function collectionCopyRuleFieldDefinitions(
