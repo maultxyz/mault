@@ -1832,6 +1832,7 @@ export interface ConnectionStatusPillProps extends ComponentProps<"button"> {
 }
 
 export interface ScannerStatusBarProps {
+  torch: CameraTorchControl;
   isCameraActive: boolean;
   isConnected: boolean;
   autoFeed: boolean;
@@ -2591,4 +2592,21 @@ export interface ConnectSorterButtonsProps {
   onConnectBluetooth: (bluetoothDevice?: BluetoothDevice) => void;
   onConnectCloud: (deviceGuid: string) => void;
   offersOtherConnections: boolean;
+}
+
+export interface CameraOptions {
+  cameras: MediaDeviceInfo[];
+  activeCameraId: string | null;
+}
+
+export interface CameraOverlayControlsProps extends CameraOptions {
+  torch: CameraTorchControl;
+  onSelectCamera: (cameraId: string) => void;
+}
+
+export interface TorchButtonProps {
+  torch: CameraTorchControl;
+  size?: "xl";
+  variant?: "outline" | "secondary";
+  className?: string;
 }

@@ -1,9 +1,14 @@
 import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
 import { useAutoCardCapture } from "@/features/scanner/api/use-auto-card-capture";
+import { useCameraOptions } from "@/features/scanner/api/use-camera-options";
+import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
+import { CameraOverlayControls } from "@/features/scanner/components/camera-overlay-controls";
+import { saveChosenCameraId } from "@/features/scanner/lib/camera-choice";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
 import { stopMediaStream } from "@/features/scanner/lib/camera-stream";
 import { acquireStorageScanStream } from "@/features/storage/api/use-scan-cards";
+import { usePiHost } from "@/hooks/use-pi-host";
 import type { CardScanCameraProps } from "@/lib/interfaces/storage";
 import { cn } from "@/lib/utils";
 import { IconCamera, IconLoader2 } from "@tabler/icons-react";
@@ -20,9 +25,13 @@ export function CardScanCamera({
 }: CardScanCameraProps) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [cameraFailed, setCameraFailed] = useState(false);
+  const [cameraChangeCount, setCameraChangeCount] = useState(0);
+  const piHost = usePiHost();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const outlineCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const torch = useCameraTorch(videoRef, !!stream);
+  const { cameras, activeCameraId } = useCameraOptions(piHost ? null : stream);
   const { isDetectionUnavailable } = useAutoCardCapture({
     stream,
     isEnabled: canScan,
@@ -57,7 +66,13 @@ export function CardScanCamera({
       releaseCanvases([canvasRef.current]);
       canvasRef.current = null;
     };
-  }, []);
+  }, [cameraChangeCount]);
+
+  const selectCamera = (cameraId: string) => {
+    saveChosenCameraId(cameraId);
+    setStream(null);
+    setCameraChangeCount((count) => count + 1);
+  };
 
   const attachVideo = (video: HTMLVideoElement | null) => {
     videoRef.current = video;
@@ -86,6 +101,14 @@ export function CardScanCamera({
               ref={outlineCanvasRef}
               aria-hidden
               className="pointer-events-none absolute inset-0 size-full object-cover"
+            />
+          )}
+          {stream && (
+            <CameraOverlayControls
+              torch={torch}
+              cameras={cameras}
+              activeCameraId={activeCameraId}
+              onSelectCamera={selectCamera}
             />
           )}
           {!stream && (

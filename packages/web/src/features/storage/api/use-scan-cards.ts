@@ -7,6 +7,7 @@ import { acquirePiRelayStream } from "@/features/scanner/lib/pi-camera";
 import { loadPiHost } from "@/lib/pi-host";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useCardScanQueue } from "@/features/storage/api/use-card-scan-queue";
+import { openChosenCamera } from "@/features/scanner/lib/camera-choice";
 import type {
   ScanCards,
   ScanCardsResult,
@@ -28,7 +29,7 @@ export async function acquireStorageScanStream(
     throw new DOMException("Camera acquisition cancelled", "AbortError");
   const stream = await (piHost
     ? acquirePiRelayStream()
-    : acquireStream(undefined, true));
+    : openChosenCamera((cameraId) => acquireStream(cameraId, true)));
   if (signal?.aborted) {
     stopMediaStream(stream);
     throw new DOMException("Camera acquisition cancelled", "AbortError");

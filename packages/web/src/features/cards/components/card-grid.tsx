@@ -294,8 +294,6 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
   const isGridReviewing =
     !openScanId && reviewParam === CARD_REVIEW_GRID_PARAM_VALUE;
   const isMobile = useIsMobile();
-  const hasMobileQuickAdd = useFeatureFlag("mobileScanTools");
-  const canQuickAdd = !isMobile || hasMobileQuickAdd;
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useCardFilterSidebarOpen();
   const hasFilterSidebar = offersFilterSidebar && showsAdvancedFilters && !isMobile;
   const { isDraggingCard } = useExternalCardDrop({
@@ -1061,13 +1059,11 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         collectionGuid={viewedCollection.guid}
         initialQuery={addCardInitialQuery}
       />
-      {canQuickAdd && (
-        <QuickAddDialog
-          open={quickAddOpen}
-          onOpenChange={setQuickAddOpen}
-          collectionGuid={viewedCollection.guid}
-        />
-      )}
+      <QuickAddDialog
+        open={quickAddOpen}
+        onOpenChange={setQuickAddOpen}
+        collectionGuid={viewedCollection.guid}
+      />
       {isDraggingCard && (
         <ExternalCardDropOverlay collectionName={viewedCollection.name} />
       )}

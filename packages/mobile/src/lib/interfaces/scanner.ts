@@ -706,6 +706,20 @@ export interface TorchControlProps {
   torch: CameraTorch;
 }
 
+export interface TorchToggleProps extends TorchControlProps {
+  variant?: "camera" | "neutral";
+}
+
+export interface CameraPickerToggleProps {
+  camera: CameraChoice;
+  variant?: "camera" | "neutral";
+}
+
+export interface CameraSourceControlsProps {
+  camera: CameraChoice;
+  torch: CameraTorch;
+}
+
 export interface LiveFrameSource {
   liveFrameOutput: CameraFrameOutput | null;
   grabLiveFrame: () => Promise<Image>;

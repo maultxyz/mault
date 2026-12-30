@@ -596,7 +596,7 @@ export default function CollectionScreen() {
             <Button variant="secondary" label={t("collection.clearFilters", { count: activeFilterCount })} onPress={clearFilters} />
           ) : isUnfilteredView ? (
             <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: SPACING.sm }}>
-              <Button variant="secondary" icon="search" label={t("collections.addCard")} onPress={() => runAction("addCard")} />
+              <Button variant="secondary" icon="plus" label={t("collections.addCard")} onPress={() => runAction("addCard")} />
               <Button
                 variant="secondary"
                 label={t("collections.importCsv.button")}

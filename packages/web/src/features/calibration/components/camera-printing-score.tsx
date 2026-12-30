@@ -25,6 +25,7 @@ import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
 import { CameraFocusControl } from "@/features/scanner/components/camera-focus-control";
+import { TorchButton } from "@/features/scanner/components/torch-button";
 import { CameraZoomControl } from "@/features/scanner/components/camera-zoom-control";
 import {
   drawDetectionOverlay,
@@ -115,6 +116,7 @@ export function CameraPrintingScore({
   checkBothOrientations,
   canCapture,
   showCameraControls,
+  torch,
 }: CameraPrintingScoreProps) {
   const { t } = useTranslation("calibration");
   const { activeCollection } = useCollections();
@@ -123,7 +125,7 @@ export function CameraPrintingScore({
   const gameKey = activeCollection?.game?.key;
   const ocrSupported = (OCR_REGIONS_BY_GAME_KEY[gameKey ?? ""]?.length ?? 0) > 0;
   const { zoomRange, focusRange } = useCameraContext();
-  const hasCameraControls = showCameraControls && (!!zoomRange || !!focusRange);
+  const hasCameraControls = showCameraControls && (!!zoomRange || !!focusRange || torch.isSupported);
   const previewRef = useRef<HTMLCanvasElement>(null);
   const [isRating, setIsRating] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -416,6 +418,7 @@ export function CameraPrintingScore({
               {t("cameraPrintingScore.cameraSectionHeading")}
             </h3>
             <div className="flex flex-col gap-3">
+              <TorchButton torch={torch} className="self-start" />
               <CameraZoomControl />
               <CameraFocusControl />
             </div>

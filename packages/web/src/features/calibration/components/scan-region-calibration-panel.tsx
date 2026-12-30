@@ -29,10 +29,12 @@ import {
   rawContourToPortraitBox,
 } from "@/features/calibration/lib/scan-region-geometry";
 import { useCameraContext, useCameraPreviewStream } from "@/features/scanner/api/use-camera";
+import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { usePiScanMode } from "@/features/scanner/api/use-pi-scan-mode";
 import { CameraFocusControl } from "@/features/scanner/components/camera-focus-control";
 import { CameraImageControl } from "@/features/scanner/components/camera-image-control";
 import { CAMERA_IMAGE_CONTROL_KEYS } from "@/lib/constants/scanner";
+import { TorchButton } from "@/features/scanner/components/torch-button";
 import { CameraZoomControl } from "@/features/scanner/components/camera-zoom-control";
 import { PhoneCameraPairingDialog } from "@/features/scanner/components/phone-camera-pairing-dialog";
 import { drawDetectionOverlay } from "@/features/scanner/lib/card-detection";
@@ -215,6 +217,7 @@ export function ScanRegionCalibrationPanel({
     drawCurrentFrame,
   } =
     useCameraFrameCanvas({ stream, phonePhotoUrl, flipCamera });
+  const torch = useCameraTorch(videoRef, isCameraActive);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -577,6 +580,7 @@ export function ScanRegionCalibrationPanel({
               <h3 className="text-xs font-medium">
                 {t("cameraSections.setup.pictureHeading")}
               </h3>
+              <TorchButton torch={torch} className="self-start" />
               {isCameraActive && <CameraZoomControl />}
               {isCameraActive && (
                 <CameraFocusControl
@@ -653,6 +657,7 @@ export function ScanRegionCalibrationPanel({
             checkBothOrientations={checkBothOrientations}
             canCapture={isCameraActive || !!phonePhotoUrl}
             showCameraControls={isCameraActive}
+            torch={torch}
           />
         </CalibrationAidView>
       )}

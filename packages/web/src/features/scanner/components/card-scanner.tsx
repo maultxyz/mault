@@ -1403,6 +1403,7 @@ export function CardScanner({
             region={showStatusStrip ? "viewer" : "all"}
           />
           <ScannerStatusBar
+            torch={torch}
             isCameraActive={isCameraActive}
             isConnected={isConnected}
             autoFeed={autoFeed}

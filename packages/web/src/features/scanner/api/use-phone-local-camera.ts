@@ -2,29 +2,14 @@ import { assertHardwareAllowedWhileImpersonating } from "@/lib/auth/impersonatio
 import {
   CAMERA_IDEAL_HEIGHT,
   CAMERA_IDEAL_WIDTH,
-  PHONE_CAMERA_DEVICE_STORAGE_KEY,
 } from "@/lib/constants/scanner";
 import type { PhoneLocalCameraStatus } from "@/lib/interfaces/scanner";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { listCameras, readChosenCameraId, saveChosenCameraId } from "@/features/scanner/lib/camera-choice";
 import {
   getUserMediaWhenCameraIsReleased,
   stopMediaStream,
 } from "@/features/scanner/lib/camera-stream";
-
-function readStoredDeviceId(): string | null {
-  try {
-    return localStorage.getItem(PHONE_CAMERA_DEVICE_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredDeviceId(deviceId: string | null) {
-  try {
-    if (deviceId) localStorage.setItem(PHONE_CAMERA_DEVICE_STORAGE_KEY, deviceId);
-    else localStorage.removeItem(PHONE_CAMERA_DEVICE_STORAGE_KEY);
-  } catch {}
-}
 
 function openCamera(deviceId: string | null): Promise<MediaStream> {
   assertHardwareAllowedWhileImpersonating();
@@ -37,15 +22,6 @@ function openCamera(deviceId: string | null): Promise<MediaStream> {
       height: { ideal: CAMERA_IDEAL_HEIGHT },
     },
   });
-}
-
-async function listVideoInputs(): Promise<MediaDeviceInfo[]> {
-  try {
-    const devices = await navigator.mediaDevices.enumerateDevices();
-    return devices.filter((d) => d.kind === "videoinput" && d.deviceId);
-  } catch {
-    return [];
-  }
 }
 
 export function usePhoneLocalCamera() {
@@ -71,7 +47,7 @@ export function usePhoneLocalCamera() {
         stream = await openCamera(deviceId);
       } catch (err) {
         if (!deviceId) throw err;
-        writeStoredDeviceId(null);
+        saveChosenCameraId(null);
         stream = await openCamera(null);
       }
       if (cancelledRef.current || requestId !== requestIdRef.current) {
@@ -84,7 +60,7 @@ export function usePhoneLocalCamera() {
         stream.getVideoTracks()[0]?.getSettings().deviceId ?? deviceId,
       );
       setStatus("ready");
-      const inputs = await listVideoInputs();
+      const inputs = await listCameras();
       if (!cancelledRef.current && requestId === requestIdRef.current) {
         setCameras(inputs);
       }
@@ -97,7 +73,7 @@ export function usePhoneLocalCamera() {
 
   const switchCamera = useCallback(
     (deviceId: string) => {
-      writeStoredDeviceId(deviceId);
+      saveChosenCameraId(deviceId);
       void requestCamera(deviceId);
     },
     [requestCamera],
@@ -112,12 +88,12 @@ export function usePhoneLocalCamera() {
   }, []);
 
   const reconnect = useCallback(() => {
-    void requestCamera(readStoredDeviceId());
+    void requestCamera(readChosenCameraId());
   }, [requestCamera]);
 
   useEffect(() => {
     cancelledRef.current = false;
-    void requestCamera(readStoredDeviceId());
+    void requestCamera(readChosenCameraId());
 
     return () => {
       cancelledRef.current = true;

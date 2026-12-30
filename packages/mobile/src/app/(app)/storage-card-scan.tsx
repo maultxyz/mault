@@ -13,6 +13,7 @@ import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { useCameraTuning } from "@/features/scanner/api/use-camera-tuning";
 import { useScanCapture } from "@/features/scanner/api/use-scan-capture";
+import { CameraPickerToggle } from "@/features/scanner/components/camera-picker-toggle";
 import { CameraTuningPanel } from "@/features/scanner/components/camera-tuning-panel";
 import { CameraTuningToggle } from "@/features/scanner/components/camera-tuning-toggle";
 import { LiveCardOutline } from "@/features/scanner/components/live-card-outline";
@@ -216,6 +217,7 @@ export default function StorageCardScanScreen() {
             isOpen={isCameraTuningOpen}
             onToggle={() => setIsCameraTuningOpen((isOpen) => !isOpen)}
           />
+          <CameraPickerToggle camera={camera} />
           <TorchToggle torch={torch} />
         </View>
         <TorchBrightness torch={torch} />

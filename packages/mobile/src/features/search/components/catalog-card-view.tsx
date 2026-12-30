@@ -31,8 +31,7 @@ import { privateTitleIcon } from "@/lib/private-title-icon";
 export function CatalogCardView({ isSheet = false }: CatalogCardViewProps) {
   const { t } = useTranslation();
   const colors = useTheme();
-  const { id, gameKey, addToCollection, addToLocation, searchViewKey, searchQuery } =
-    useLocalSearchParams<CatalogCardRouteParams>();
+  const { id, gameKey, searchViewKey, searchQuery } = useLocalSearchParams<CatalogCardRouteParams>();
   const [searchText, setSearchText] = useState(searchQuery ?? "");
   const [titleBottom, setTitleBottom] = useState<number | null>(null);
   const [isTitleScrolledPast, setIsTitleScrolledPast] = useState(false);
@@ -48,10 +47,9 @@ export function CatalogCardView({ isSheet = false }: CatalogCardViewProps) {
   const cardQuery = useQuery({ ...catalogCardQueryOptions(game, selectedCardId), placeholderData: keepPreviousData });
   const card = cardQuery.data;
   const targets = collections.filter((collection) => collection.game?.key === gameKey);
-  const requestedTarget = targets.find((collection) => collection.guid === addToCollection) ?? null;
   const defaultTarget =
-    requestedTarget ?? targets.find((collection) => collection.guid === scanTargetCollection?.guid) ?? targets[0] ?? null;
-  const addsDirectly = (targets.length === 1 || !!requestedTarget) && !!defaultTarget;
+    targets.find((collection) => collection.guid === scanTargetCollection?.guid) ?? targets[0] ?? null;
+  const addsDirectly = targets.length === 1 && !!defaultTarget;
   const hasFailed = cardQuery.isError || (!cardQuery.isPending && !card) || (!game && !catalogGamesLoading);
 
   const searchAgain = () => {
@@ -76,7 +74,7 @@ export function CatalogCardView({ isSheet = false }: CatalogCardViewProps) {
     const target = targets.find((collection) => collection.guid === collectionGuid);
     if (!target) return;
     addCard.mutate(
-      { collectionGuid, card, locationGuid: addToLocation || undefined },
+      { collectionGuid, card },
       {
         onSuccess: () => {
           if (isSheet) router.back();

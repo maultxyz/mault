@@ -10669,7 +10669,6 @@
     "cancel": "Cancel"
   },
   "quickAdd": {
-    "button": "Quick add",
     "title": "Quick add cards",
     "description": "Type a card and tap Return to add it.",
     "searchLabel": "Card to add",

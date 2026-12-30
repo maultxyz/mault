@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import { useDevice } from "@/features/calibration/api/use-device";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
+import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { usePhoneCameraResponder } from "@/features/scanner/api/use-phone-camera-responder";
 import { usePhoneLocalCamera } from "@/features/scanner/api/use-phone-local-camera";
 import { useVideoCanvasPreview } from "@/features/scanner/api/use-video-canvas-preview";
+import { TorchButton } from "@/features/scanner/components/torch-button";
 import { CAPTURE_FLASH_MS } from "@/lib/constants/timing";
 import { cn } from "@/lib/utils";
 import { DEFAULT_SCAN_REGION, type ScanRegion } from "@magic-vault/shared";
@@ -43,6 +45,7 @@ export default function PhoneCameraPage() {
     liveScanRegion ?? device?.scanRegion ?? DEFAULT_SCAN_REGION;
   const { videoRef, displayCanvasRef, overlayCanvasRef } =
     useVideoCanvasPreview(localStream, scanRegion);
+  const torch = useCameraTorch(videoRef, status === "ready");
 
   const [justCaptured, setJustCaptured] = useState(false);
   const handleCapture = useCallback(() => {
@@ -176,6 +179,7 @@ export default function PhoneCameraPage() {
                 </span>
               </Button>
             )}
+            <TorchButton torch={torch} size="xl" />
             <Button
               variant="outline"
               size="xl"

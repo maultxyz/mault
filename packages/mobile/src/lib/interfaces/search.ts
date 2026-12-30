@@ -13,10 +13,6 @@ export interface SwipeRowActionsProps {
   children: ReactNode;
 }
 
-export interface GlobalSearchViewProps {
-  onBack?: () => void;
-}
-
 export interface RecentSearch {
   query: string;
   gameKey?: string | null;
@@ -37,16 +33,11 @@ export interface CardPrintingsGridProps {
   onSelect: (printing: PlayingCard) => void;
 }
 
-export type AddCardTargetRouteParams = {
-  addToCollection?: string;
-  addToLocation?: string;
-};
-
 export interface CatalogCardViewProps {
   isSheet?: boolean;
 }
 
-export type CatalogCardRouteParams = AddCardTargetRouteParams & {
+export type CatalogCardRouteParams = {
   id: string;
   gameKey: string;
   searchViewKey?: string;

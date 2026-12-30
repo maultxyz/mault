@@ -1,6 +1,5 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ScrollView, View } from "react-native";
@@ -38,7 +37,7 @@ import { Button } from "@/components/ui/button";
 import { forgetRecentSearches, readRecentSearches, rememberRecentSearch } from "@/features/search/lib/recent-searches";
 import { subscribeToGlobalSearchRequests, takeRequestedGlobalSearch } from "@/features/search/lib/global-search-requests";
 import { GLOBAL_SEARCH_TAB_VIEW_KEY } from "@/lib/constants/search";
-import type { AddCardTargetRouteParams, GlobalSearchViewProps, RecentSearch } from "@/lib/interfaces/search";
+import type { RecentSearch } from "@/lib/interfaces/search";
 import {
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
   GLOBAL_SEARCH_MIN_QUERY_LENGTH,
@@ -52,26 +51,23 @@ import {
 } from "@magic-vault/shared";
 import { privateTitleIcon } from "@/lib/private-title-icon";
 
-export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
+export function GlobalSearchView() {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
-  const addCardTarget = useLocalSearchParams<AddCardTargetRouteParams>();
   const [search, setSearch] = useState("");
   const [collapsedSections, setCollapsedSections] = useState<GlobalSearchSectionKey[]>([]);
   const toggleSection = (section: GlobalSearchSectionKey) =>
     setCollapsedSections((current) => toggledGlobalSearchSections(current, section));
   const searchViewKey = useId();
-  const isSearchTab = !onBack;
-  const hasScanTools = useMobileScanToolsEnabled();
   useEffect(() => {
-    const viewKeys = isSearchTab ? [searchViewKey, GLOBAL_SEARCH_TAB_VIEW_KEY] : [searchViewKey];
+    const viewKeys = [searchViewKey, GLOBAL_SEARCH_TAB_VIEW_KEY];
     const applyRequestedSearch = () => {
       const requestedQuery = takeRequestedGlobalSearch(viewKeys);
       if (requestedQuery != null) setSearch(requestedQuery);
     };
     applyRequestedSearch();
     return subscribeToGlobalSearchRequests(applyRequestedSearch);
-  }, [isSearchTab, searchViewKey]);
+  }, [searchViewKey]);
   const [recentSearches, setRecentSearches] = useState(readRecentSearches);
   const clearRecentSearches = () => {
     forgetRecentSearches();
@@ -164,25 +160,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
     <Screen
       onRefresh={() => Promise.all([locations.refetch(), searchesCards ? cards.refetch() : null])}
       header={
-        <PageHeader
-          title={t("search.title")}
-          onBack={onBack}
-          actions={
-            onBack && hasScanTools ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                label={t("quickAdd.button")}
-                onPress={() =>
-                  router.push({
-                    pathname: "/quick-add",
-                    params: { collectionGuid: addCardTarget.addToCollection, locationGuid: addCardTarget.addToLocation },
-                  })
-                }
-              />
-            ) : undefined
-          }
-        />
+        <PageHeader title={t("search.title")} />
       }
     >
       <SearchInput
@@ -353,8 +331,6 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
                                   gameKey: game.gameKey,
                                   searchViewKey,
                                   searchQuery: query,
-                                  ...(addCardTarget.addToCollection ? { addToCollection: addCardTarget.addToCollection } : {}),
-                                  ...(addCardTarget.addToLocation ? { addToLocation: addCardTarget.addToLocation } : {}),
                                 },
                               });
                             }}

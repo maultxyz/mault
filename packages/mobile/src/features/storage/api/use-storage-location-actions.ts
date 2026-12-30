@@ -33,7 +33,6 @@ export function useStorageLocationActions({ onDeleted, shareLinkCountGuid }: Sto
       label: activeShareLinkCount > 0 ? t("storage.shareWithCount", { count: activeShareLinkCount }) : t("storage.share"),
     },
     { value: "addCard", label: t("collections.addCard") },
-    ...(hasScanTools ? [{ value: "quickAdd", label: t("quickAdd.button") }] : []),
     { value: "printLabel", label: t("storage.printLabel") },
     { value: "rename", label: t("storage.edit") },
     { value: "delete", label: t("storage.delete") },
@@ -43,8 +42,6 @@ export function useStorageLocationActions({ onDeleted, shareLinkCountGuid }: Sto
     if (action === "share") {
       router.push({ pathname: "/share-link", params: { kind: "storage", guid: location.guid } });
     } else if (action === "addCard") {
-      router.push({ pathname: "/add-card", params: { addToLocation: location.guid } });
-    } else if (action === "quickAdd") {
       router.push({ pathname: "/quick-add", params: { locationGuid: location.guid } });
     } else if (action === "printLabel" && hasScanTools) {
       setStorageSelection([location.guid]);

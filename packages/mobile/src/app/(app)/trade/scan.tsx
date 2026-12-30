@@ -30,6 +30,7 @@ import { CameraChip } from "@/features/scanner/components/camera-chip";
 import { CameraColorScope } from "@/features/scanner/components/camera-color-scope";
 import { CameraEmptyStateFrame } from "@/features/scanner/components/camera-empty-state-frame";
 import { CameraNotice } from "@/features/scanner/components/camera-notice";
+import { CameraPickerToggle } from "@/features/scanner/components/camera-picker-toggle";
 import { CameraTuningPanel } from "@/features/scanner/components/camera-tuning-panel";
 import { CameraTuningToggle } from "@/features/scanner/components/camera-tuning-toggle";
 import { LiveCardOutline } from "@/features/scanner/components/live-card-outline";
@@ -229,6 +230,7 @@ export default function TradeScanScreen() {
             isOpen={isCameraTuningOpen}
             onToggle={() => setIsCameraTuningOpen((isOpen) => !isOpen)}
           />
+          <CameraPickerToggle camera={camera} />
           <TorchToggle torch={torch} />
         </View>
         <TorchBrightness torch={torch} />

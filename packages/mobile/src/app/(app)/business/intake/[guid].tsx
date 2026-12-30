@@ -27,7 +27,6 @@ import {
   intakeLotQueryOptions,
 } from "@/features/business/api/business";
 import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-workflow-enabled";
-import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { BusinessDetailSkeleton } from "@/features/business/components/business-detail-skeleton";
 import { useMarkReadyToList } from "@/features/business/api/use-mark-ready-to-list";
@@ -96,7 +95,6 @@ export default function IntakeLotScreen() {
   const isCatchUpEnabled = useMobileCatchUpEnabled();
   const { canMarkAll, isMarking, markAll } = useMarkReadyToList();
   const canOpenListings = useBusinessStages().some(({ views }) => views.includes(BUSINESS_LISTINGS_VIEW));
-  const hasScanTools = useMobileScanToolsEnabled();
   const isWorkflowEnabled = useBusinessWorkflowEnabled();
   const startReview = useStartIntakeReview(guid);
   const tips = useBusinessTips("buys");
@@ -191,7 +189,6 @@ export default function IntakeLotScreen() {
       ? [{ value: "review", label: t("business.intake.review.start") }]
       : []),
     ...(canEditCards ? [{ value: "addCard", label: t("business.intake.addCard") }] : []),
-    ...(canEditCards && hasScanTools ? [{ value: "quickAdd", label: t("quickAdd.button") }] : []),
     ...(canEditCards && cardItems.length > 0 && !isSelecting
       ? [{ value: "select", label: t("business.intake.selectCards") }]
       : []),
@@ -215,9 +212,6 @@ export default function IntakeLotScreen() {
       router.push({ pathname: "/business/intake-receipt", params: { guid: lot.guid } });
     }
     if (action === "addCard" && lot) {
-      router.push({ pathname: "/add-card", params: { addToCollection: lot.collectionGuid } });
-    }
-    if (action === "quickAdd" && lot) {
       router.push({
         pathname: "/quick-add",
         params: { collectionGuid: lot.collectionGuid, addsToIntakeLot: "1" } satisfies QuickAddScreenParams,
