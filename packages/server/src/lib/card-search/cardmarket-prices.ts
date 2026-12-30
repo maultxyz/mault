@@ -9,7 +9,9 @@ import { and, eq, inArray } from "drizzle-orm";
 import { singleStatementDb } from "../../db";
 import { cardmarketPrices, cardmarketProducts } from "../../db/schema";
 import type { CardSearchAdapter, CardmarketPricing } from "../interfaces/card-search";
+import type { TokenBackPriceSource } from "../interfaces/token-back-prices";
 import { onlyPriceRecord } from "./only-price-record";
+import { tokenBackProductIds, withTokenBackPrices } from "./token-back-prices";
 
 export function cardmarketMatchName(name: string): string {
   return name
@@ -165,24 +167,21 @@ function productPrices(row: typeof cardmarketPrices.$inferSelect): {
   };
 }
 
-export function withTokenBackPrices<T extends PlayingCard>(
-  card: T,
+export function cardmarketTokenBackPriceSource(
   rowsByProductId: ReadonlyMap<number, typeof cardmarketPrices.$inferSelect>,
-): T {
-  const pricedBacks = (card.tokenBacks ?? []).flatMap(({ name, cardmarketProductId }) => {
-    const row = rowsByProductId.get(cardmarketProductId ?? -1);
-    if (!row) return [];
-    const { regular, foil } = productPrices(row);
-    const prices: CardStampPrices = {
-      ...card.stampPrices?.[name],
-      ...(regular ? { cardmarketPrice: regular, priceEur: cardmarketMarketPrice(regular) } : {}),
-      ...(foil ? { cardmarketPriceFoil: foil, priceEurFoil: cardmarketMarketPrice(foil) } : {}),
-    };
-    return regular || foil ? [[name, prices] as const] : [];
-  });
-  return pricedBacks.length > 0
-    ? { ...card, stampPrices: { ...card.stampPrices, ...Object.fromEntries(pricedBacks) } }
-    : card;
+): TokenBackPriceSource<typeof cardmarketPrices.$inferSelect> {
+  return {
+    productIdOf: (back) => back.cardmarketProductId,
+    recordFor: (productId) => rowsByProductId.get(productId),
+    stampPricesOf: (row): CardStampPrices | null => {
+      const { regular, foil } = productPrices(row);
+      if (!regular && !foil) return null;
+      return {
+        ...(regular ? { cardmarketPrice: regular, priceEur: cardmarketMarketPrice(regular) } : {}),
+        ...(foil ? { cardmarketPriceFoil: foil, priceEurFoil: cardmarketMarketPrice(foil) } : {}),
+      };
+    },
+  };
 }
 
 export async function applyCardmarketPrices<T extends PlayingCard>(
@@ -196,9 +195,7 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
   const productIds = [
     ...new Set([
       ...productIdsByCard.flat(),
-      ...cards.flatMap((card) =>
-        (card.tokenBacks ?? []).flatMap(({ cardmarketProductId }) => cardmarketProductId ?? []),
-      ),
+      ...tokenBackProductIds(cards, (back) => back.cardmarketProductId),
     ]),
   ];
   if (productIds.length === 0) return cards;
@@ -208,9 +205,10 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
     .from(cardmarketPrices)
     .where(inArray(cardmarketPrices.productId, productIds));
   const byProduct = new Map(rows.map((row) => [row.productId, row]));
+  const tokenBackPrices = cardmarketTokenBackPriceSource(byProduct);
 
   return cards.map((unpricedCard, i) => {
-    const card = withTokenBackPrices(unpricedCard, byProduct);
+    const card = withTokenBackPrices(unpricedCard, tokenBackPrices);
     const row = byProduct.get(onlyPriceRecord(productIdsByCard[i]) ?? -1);
     if (!row) return card;
     if (pricing.hasOneProductForAllEditions && isPricedByEdition(card)) return card;

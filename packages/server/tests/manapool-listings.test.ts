@@ -172,3 +172,22 @@ test("Mana Pool price updates send only listings whose sent price differs", () =
     ["moved", "unknown"],
   );
 });
+
+test("lists a token copy with a chosen back under its pair's product, apart from the single token", () => {
+  const tokenBacks = [{ name: "Spirit", tcgplayerProductId: 501 }];
+  const plan = planManapoolListings([
+    copy("pair", { stamp: "Spirit" }, { tokenBacks }),
+    copy("pairFoil", { stamp: "Spirit", isFoil: true }, { tokenBacks }),
+    copy("single", {}, { tokenBacks }),
+    copy("unknownBack", { stamp: "Zombie" }, { tokenBacks }),
+  ]);
+  assert.deepEqual(
+    plan.listings.map((listing) => [listing.cardIds.join(), listing.idKind, listing.productId, listing.finishId]),
+    [
+      ["pair", "tcgplayer_id", "501", "NF"],
+      ["pairFoil", "tcgplayer_id", "501", "FO"],
+      ["single", "tcgplayer_id", "4841", "NF"],
+    ],
+  );
+  assert.deepEqual(plan.skipped, [{ reason: "noProduct", count: 1 }]);
+});

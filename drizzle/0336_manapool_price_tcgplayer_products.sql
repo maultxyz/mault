@@ -1,0 +1,2 @@
+ALTER TABLE "manapool_prices" ADD COLUMN "tcgplayer_product_id" integer;--> statement-breakpoint
+CREATE INDEX "manapool_prices_tcgplayer_product_idx" ON "manapool_prices" USING btree ("tcgplayer_product_id");

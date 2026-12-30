@@ -9,11 +9,12 @@ import {
   conditionMultiplierLabel,
   DEFAULT_CONDITION_SCALE,
   PRICE_SOURCE_FIELDS,
-  ORG_PRICE_SOURCES,
   pricingTabOfBusinessField,
+  selectableOrgPriceSources,
   type ConditionGradeLabels,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
+import { useManapoolPricesEnabled } from "@/features/cards/api/use-manapool-prices-enabled";
 import { Callout } from "@/components/ui/callout";
 import { Input } from "@/components/ui/input";
 import { ListGroup } from "@/components/ui/list-group";
@@ -46,6 +47,7 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
   const { showToast } = useToast();
   const draft = useOrgSettingsDraft();
   const hasCardmarketConditions = useCardmarketConditionsEnabled();
+  const isManapoolPriceSourceReleased = useManapoolPricesEnabled();
   const draftConditionScale = useWatch({ control: draft.control, name: "conditionScale" });
   const conditionScale = hasCardmarketConditions ? draftConditionScale : DEFAULT_CONDITION_SCALE;
   const conditionLabels: ConditionGradeLabels = {
@@ -125,7 +127,7 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
               name="priceSource"
               render={({ field }) => (
                 <ListGroup>
-                  {ORG_PRICE_SOURCES.map((source) => (
+                  {selectableOrgPriceSources(isManapoolPriceSourceReleased, field.value).map((source) => (
                     <ListRow
                       key={source}
                       title={t(`settings.pricing.sources.${source}`)}

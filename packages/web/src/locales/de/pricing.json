@@ -115,7 +115,7 @@
       },
       "manapoolPrices": {
         "title": "Mana-Pool-Preise",
-        "description": "Mana-Pool-Marktpreise und Links auf Magic-Karten."
+        "description": "Mana-Pool-Marktpreise und Links auf Magic-Karten, auch als Preisquelle."
       },
       "collectionStats": {
         "title": "Sammlungsstatistiken",

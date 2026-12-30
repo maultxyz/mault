@@ -55,6 +55,7 @@ import {
   setNameKey,
 } from "./keys";
 import { refusedProductIdsOf } from "./refused-products";
+import { tcgplayerStampProductsOf } from "../card-search/token-back-prices";
 
 interface MergeContext {
   config: TcgtrackingGameConfig;
@@ -99,7 +100,7 @@ function toPrimaryCard(
     baseNameKey: baseCardNameKey(card.name),
     variantProductIds: [
       ...(context.adapter.tcgplayer?.finishProducts?.(card) ?? []),
-      ...(context.adapter.tcgplayer?.stampProducts?.(card) ?? []),
+      ...(context.adapter.tcgplayer ? tcgplayerStampProductsOf(context.adapter.tcgplayer, card) : []),
     ].map((product) => product.productId),
     sourceCardmarketProductId:
       Number(context.adapter.cardmarket?.productIdFromRaw?.(card)) || null,

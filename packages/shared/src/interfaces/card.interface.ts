@@ -87,6 +87,9 @@ export type CardStampPrices = Partial<
     | "priceEurFoil"
     | "cardmarketPrice"
     | "cardmarketPriceFoil"
+    | "priceManapool"
+    | "priceManapoolFoil"
+    | "manapoolUrl"
   >
 > & {
   lowPrice?: number | null;

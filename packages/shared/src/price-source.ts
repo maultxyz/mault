@@ -2,8 +2,11 @@ import { DEFAULT_CARD_CONDITION } from "./constants/card-condition.constant";
 import {
   CARD_PRICE_AT_SCAN_KEYS,
   DEFAULT_PRICE_SOURCE,
+  OLD_STORE_APP_PRICE_SOURCE_FALLBACK,
   ORG_PRICE_SOURCES,
   PRICE_SOURCE_FIELDS,
+  PRICE_SOURCES_UNKNOWN_TO_OLD_STORE_APPS,
+  PRICE_SOURCES_WITHOUT_STAMP_PRICES,
 } from "./constants/price-source.constant";
 import { FOIL_FINISH_LABEL } from "./constants/card-export.constant";
 import { conditionFactor } from "./card-condition";
@@ -35,6 +38,19 @@ export function isOrgPriceSource(value: unknown): value is PriceSource {
 
 export function toOrgPriceSource(value: unknown): PriceSource {
   return isOrgPriceSource(value) ? value : DEFAULT_PRICE_SOURCE;
+}
+
+export function selectableOrgPriceSources(
+  isManapoolPriceSourceReleased: boolean,
+  selectedSource: PriceSource | null | undefined,
+): PriceSource[] {
+  return ORG_PRICE_SOURCES.filter(
+    (source) => source !== "manapool" || isManapoolPriceSourceReleased || source === selectedSource,
+  );
+}
+
+export function priceSourceForOldStoreApps(source: PriceSource): PriceSource {
+  return PRICE_SOURCES_UNKNOWN_TO_OLD_STORE_APPS.includes(source) ? OLD_STORE_APP_PRICE_SOURCE_FALLBACK : source;
 }
 
 export function toCardFinish(finish: boolean | CardFinish | null | undefined): CardFinish {
@@ -207,7 +223,7 @@ function exactFinishPrice(
 ): number | null {
   const fields = PRICE_SOURCE_FIELDS[source];
   if (finish.stamp) {
-    if (source === "cardkingdom" || source === "manapool") return null;
+    if (PRICE_SOURCES_WITHOUT_STAMP_PRICES.includes(source)) return null;
     const stampPrices: CardPricesAtScan | null = stampPricesFor(card, finish.stamp);
     return stampPrices?.[finish.isFoil ? fields.priceFoil : fields.price] ?? null;
   }

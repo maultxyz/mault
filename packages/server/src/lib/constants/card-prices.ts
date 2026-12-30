@@ -1,5 +1,5 @@
 import type { PriceSource } from "@magic-vault/shared";
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { collectionCards } from "../../db/schema";
 import type { ScannedCardSqlColumns } from "../interfaces/card-prices";
 
@@ -85,6 +85,10 @@ export const SHARE_LINK_HIDDEN_SCAN_KEYS: ReadonlySet<string> = new Set([
 export const CARD_PRICE_REFRESH_BATCH_SIZE = 1000;
 export const CARD_PRICE_REFRESH_PROGRESS_LOG_EVERY_BATCHES = 20;
 
+function savedCardPriceSql(card: SQL, key: string): SQL {
+  return sql`(CASE WHEN jsonb_typeof(${card} -> ${key}::text) = 'number' THEN (${card} ->> ${key}::text)::float8 END)`;
+}
+
 export const COLLECTION_CARD_SQL_COLUMNS: ScannedCardSqlColumns = {
   savedPrices: {
     price: collectionCards.cardSavedPrice,
@@ -93,6 +97,8 @@ export const COLLECTION_CARD_SQL_COLUMNS: ScannedCardSqlColumns = {
     priceEurFoil: collectionCards.cardSavedPriceEurFoil,
     priceCardKingdom: collectionCards.cardSavedPriceCardKingdom,
     priceCardKingdomFoil: collectionCards.cardSavedPriceCardKingdomFoil,
+    priceManapool: savedCardPriceSql(sql`${collectionCards.card}`, "priceManapool"),
+    priceManapoolFoil: savedCardPriceSql(sql`${collectionCards.card}`, "priceManapoolFoil"),
   },
   cardLang: collectionCards.cardLang,
   language: collectionCards.language,
@@ -114,6 +120,8 @@ function scannedCardSqlColumnsOfAlias(alias: string): ScannedCardSqlColumns {
       priceEurFoil: column("card_saved_price_eur_foil"),
       priceCardKingdom: column("card_saved_price_card_kingdom"),
       priceCardKingdomFoil: column("card_saved_price_card_kingdom_foil"),
+      priceManapool: savedCardPriceSql(column("card"), "priceManapool"),
+      priceManapoolFoil: savedCardPriceSql(column("card"), "priceManapoolFoil"),
     },
     cardLang: column("card_lang"),
     language: column("language"),

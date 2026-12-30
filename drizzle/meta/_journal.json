@@ -2353,6 +2353,20 @@
       "when": 1798668106148,
       "tag": "0335_manapool_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 336,
+      "version": "7",
+      "when": 1798668836458,
+      "tag": "0336_manapool_price_tcgplayer_products",
+      "breakpoints": true
+    },
+    {
+      "idx": 337,
+      "version": "7",
+      "when": 1798669268077,
+      "tag": "0337_stock_removal_token_backs",
+      "breakpoints": true
     }
   ]
 }

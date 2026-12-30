@@ -2787,6 +2787,7 @@ export const marketplaceStockRemovals = pgTable(
     condition: text("condition").notNull(),
     isFoil: boolean("is_foil").notNull(),
     foilType: text("foil_type"),
+    stamp: text("stamp"),
     language: text("language"),
     reason: text("reason").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -3048,12 +3049,16 @@ export const manapoolPrices = pgTable(
   {
     manapoolCardId: text("manapool_card_id").primaryKey(),
     scryfallId: text("scryfall_id"),
+    tcgplayerProductId: integer("tcgplayer_product_id"),
     market: doublePrecision("market"),
     marketFoil: doublePrecision("market_foil"),
     url: text("url"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (table) => [index("manapool_prices_scryfall_idx").on(table.scryfallId)],
+  (table) => [
+    index("manapool_prices_scryfall_idx").on(table.scryfallId),
+    index("manapool_prices_tcgplayer_product_idx").on(table.tcgplayerProductId),
+  ],
 );
 
 export const cardPrices = pgTable(

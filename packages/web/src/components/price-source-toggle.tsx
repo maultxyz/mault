@@ -4,15 +4,18 @@ import {
 } from "@/lib/constants/ui";
 import type { PriceSourceToggleProps } from "@/lib/interfaces/settings";
 import { cn } from "@/lib/utils";
-import { ORG_PRICE_SOURCES, PRICE_SOURCE_FIELDS } from "@magic-vault/shared";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { MANAPOOL_PRICES_FLAG } from "@/lib/constants/bins";
+import { PRICE_SOURCE_FIELDS, selectableOrgPriceSources } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PriceSourceToggle({ value, disabled = false, onChange }: PriceSourceToggleProps) {
   const { t } = useTranslation("settings");
+  const isManapoolPriceSourceReleased = useFeatureFlag(MANAPOOL_PRICES_FLAG);
 
   return (
-    <div className="flex gap-2">
-      {ORG_PRICE_SOURCES.map((source) => {
+    <div className="flex flex-wrap gap-2">
+      {selectableOrgPriceSources(isManapoolPriceSourceReleased, value).map((source) => {
         const isSelected = value === source;
         return (
           <button

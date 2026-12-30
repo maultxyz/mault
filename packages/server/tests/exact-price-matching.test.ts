@@ -207,7 +207,7 @@ test("the shown price and the SQL price agree for every finish, stamp and condit
       Halo: { priceEurFoil: 12 },
       Foil: { priceEurFoil: 5 },
     },
-    stampPrices: { Judge: { price: 90, priceByCondition: { MP: 44 }, priceFoil: 95 } },
+    stampPrices: { Judge: { price: 90, priceByCondition: { MP: 44 }, priceFoil: 95, priceManapool: 80, priceManapoolFoil: 85 } },
   };
   const prices = { price: 10, priceFoil: 20, priceEur: 9, priceEurFoil: null, priceCardKingdom: 8, priceCardKingdomFoil: 16, priceManapool: 6, priceManapoolFoil: 12 };
   const card = { id: "copy-prices", name: "Bolt", ...prices, ...details } as unknown as PlayingCard;
@@ -244,7 +244,7 @@ test("the shown price and the SQL price agree for every finish, stamp and condit
   assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Foil" }, "cardmarket"), 5);
   assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Traditional" }, "manapool"), 12);
   assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Etched" }, "manapool"), null);
-  assert.equal(cardPriceFor(card, { isFoil: true, foilType: null, stamp: "Judge" }, "manapool"), null);
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: null, stamp: "Judge" }, "manapool"), 85);
   assert.equal(cardPriceFor(card, false, "tcgplayer", "LP", DEFAULT_ORG_PRICING.conditionMultipliers), 6);
 });
 

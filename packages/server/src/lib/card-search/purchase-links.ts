@@ -78,6 +78,7 @@ export function purchaseLinksForTokenBack(
     cardmarketProductId: tokenBack.cardmarketProductId ?? null,
     language: card.lang,
     cardKingdomUrl: card.cardKingdomPrice?.url ?? card.cardKingdomPriceFoil?.url ?? null,
+    manapoolUrl: card.stampPrices?.[tokenBack.name]?.manapoolUrl ?? null,
   });
 }
 

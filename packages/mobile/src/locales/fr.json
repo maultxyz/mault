@@ -3975,7 +3975,8 @@
       "sources": {
         "tcgplayer": "TCGplayer",
         "cardmarket": "Cardmarket",
-        "cardkingdom": "Card Kingdom"
+        "cardkingdom": "Card Kingdom",
+        "manapool": "Mana Pool"
       },
       "buying": {
         "heading": "Prix de rachat",

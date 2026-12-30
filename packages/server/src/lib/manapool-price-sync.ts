@@ -30,6 +30,7 @@ async function upsertPrices(
         batch.map((entry) => ({
           manapoolCardId: entry.card_id,
           scryfallId: entry.scryfall_id,
+          tcgplayerProductId: entry.tcgplayer_product_id,
           market: dollarsOf(entry.price_market),
           marketFoil: dollarsOf(entry.price_market_foil),
           url: entry.url,
@@ -40,6 +41,7 @@ async function upsertPrices(
         target: manapoolPrices.manapoolCardId,
         set: {
           scryfallId: sql`excluded.scryfall_id`,
+          tcgplayerProductId: sql`excluded.tcgplayer_product_id`,
           market: sql`excluded.market`,
           marketFoil: sql`excluded.market_foil`,
           url: sql`excluded.url`,
@@ -83,7 +85,9 @@ export async function syncManapoolPrices({
     throw new Error(`GET ${MANAPOOL_PRICES_SINGLES_URL} failed: HTTP ${res.status}`);
   }
   const file = (await res.json()) as ManapoolSinglesPriceFile;
-  const entries = file.data.filter((entry) => !!entry.card_id && !!entry.scryfall_id);
+  const entries = file.data.filter(
+    (entry) => !!entry.card_id && (!!entry.scryfall_id || entry.tcgplayer_product_id != null),
+  );
   log(`Mana Pool: saving ${entries.length} prices...`);
   await upsertPrices(entries, startedAt);
 

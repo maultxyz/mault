@@ -49,6 +49,7 @@ import {
   compressResponses,
   shouldCompressResponses,
 } from "./middleware/compression";
+import { priceSourcesForOldStoreApps } from "./middleware/client-price-sources";
 import { adminRouter } from "./routes/admin";
 import { announcementsRouter } from "./routes/announcements";
 import { featureHighlightsRouter } from "./routes/feature-highlights";
@@ -175,6 +176,7 @@ app.use((c, next) =>
 );
 
 if (shouldCompressResponses()) app.use(compressResponses);
+app.use(priceSourcesForOldStoreApps);
 
 if (process.env.AUTH_PROVIDER === "local") {
   app.route("/local-auth", localAuthRouter);

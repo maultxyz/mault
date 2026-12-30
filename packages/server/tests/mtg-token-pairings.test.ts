@@ -15,7 +15,13 @@ import {
   scryfallTokenPairings,
 } from "../src/lib/adapters/scryfall/token-pairings";
 import { allLanguagesPricesOf } from "../src/lib/card-search/all-languages-prices";
-import { withTokenBackPrices } from "../src/lib/card-search/cardmarket-prices";
+import { cardmarketTokenBackPriceSource } from "../src/lib/card-search/cardmarket-prices";
+import {
+  tcgplayerStampProductsOf,
+  tcgplayerTokenBackProducts,
+  withTokenBackPrices,
+} from "../src/lib/card-search/token-back-prices";
+import { scryfallAdapter } from "../src/lib/adapters/scryfall/search";
 import type { SyncSourceCard } from "../src/lib/interfaces/card-search";
 import type { TcgtrackingCatalogEntry } from "../src/lib/interfaces/tcgtracking";
 
@@ -137,9 +143,11 @@ const card = {
 } as unknown as PlayingCardWithDistance;
 const pricedCard = withTokenBackPrices(
   card,
-  new Map([
-    [900, { productId: 900, low: 0.1, trend: 0.3, avg: null, avg7: null, avg30: null } as never],
-  ]),
+  cardmarketTokenBackPriceSource(
+    new Map([
+      [900, { productId: 900, low: 0.1, trend: 0.3, avg: null, avg7: null, avg30: null } as never],
+    ]),
+  ),
 );
 
 test("token backs: the chosen side sets the price on both marketplaces", () => {
@@ -188,4 +196,23 @@ test("token backs: a copy waits for its other side until it is chosen or reviewe
 test("token backs: the picker lists them only with the flag on", () => {
   assert.deepEqual(cardStampOptionsFor(card, null, false), []);
   assert.deepEqual(cardStampOptionsFor(card, null, false, true), ["Treasure (29)", "Cat (26)"]);
+});
+
+test("token backs: TCGplayer sells each pair as the back's product in both finishes", () => {
+  const pricing = scryfallAdapter.tcgplayer!;
+  assert.equal(pricing.stampProducts, undefined);
+  assert.deepEqual(
+    tcgplayerStampProductsOf(pricing, card).map(({ stamp, isFoil, productId, subTypes }) => [stamp, isFoil, productId, subTypes]),
+    [
+      ["Treasure (29)", false, 100, ["Normal"]],
+      ["Treasure (29)", true, 100, ["Foil"]],
+      ["Cat (26)", false, 101, ["Normal"]],
+      ["Cat (26)", true, 101, ["Foil"]],
+    ],
+  );
+  const refusingCat = { ...card, raw: { ...(card.raw as object), tcgtrackingRefusedProductIds: [101] } };
+  assert.deepEqual(
+    [...new Set(tcgplayerTokenBackProducts(pricing, refusingCat).map(({ stamp }) => stamp))],
+    ["Treasure (29)"],
+  );
 });

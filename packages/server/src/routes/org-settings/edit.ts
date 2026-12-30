@@ -22,6 +22,7 @@ import { orgSettings } from "../../db/schema";
 import { eq, sql } from "drizzle-orm";
 import { ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS } from "../../lib/constants/org-settings-compatibility";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { knowsEveryPriceSource, savedOrgPriceSource } from "../../lib/client-price-sources";
 import { acceptsCardmarketConditions } from "../../lib/condition-scale";
 import { orgHasFeature } from "../../lib/plan-config";
 import {
@@ -119,6 +120,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       orgId,
       isStaff,
     });
+    const isManapoolPriceSourceEnabled = isFeatureEnabled("manapoolPrices", { orgId, isStaff });
     const pricingChange:{ savedPricing: OrgPricing | null } = { savedPricing: null };
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const existing = await tx.query.orgSettings.findFirst({
@@ -209,9 +211,12 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
             ? body.correctionAutoCloseSeconds
             : existing?.correctionAutoCloseSeconds,
         ),
-        priceSource: toOrgPriceSource(
-          "priceSource" in body ? body.priceSource : existing?.priceSource,
-        ),
+        priceSource: savedOrgPriceSource({
+          requestedSource: "priceSource" in body ? toOrgPriceSource(body.priceSource) : undefined,
+          storedSource: toOrgPriceSource(existing?.priceSource),
+          isManapoolPriceSourceEnabled,
+          knowsEverySource: knowsEveryPriceSource(c),
+        }),
         conditionMultipliers: toConditionMultipliers(
           "conditionMultipliers" in body
             ? body.conditionMultipliers

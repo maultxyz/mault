@@ -115,7 +115,7 @@
       },
       "manapoolPrices": {
         "title": "Prix Mana Pool",
-        "description": "Prix du marché Mana Pool et liens sur les cartes Magic."
+        "description": "Prix du marché Mana Pool et liens sur les cartes Magic, ou comme source de prix."
       },
       "collectionStats": {
         "title": "Statistiques de collection",
