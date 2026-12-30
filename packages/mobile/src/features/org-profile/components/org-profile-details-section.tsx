@@ -18,6 +18,7 @@ export function OrgProfileDetailsSection({ control, disabled }: OrgProfileSectio
         name="displayName"
         render={({ field, fieldState }) => (
           <TextField
+            inputRef={field.ref}
             label={t("settings.orgProfile.displayNameLabel")}
             value={field.value}
             onBlur={field.onBlur}
@@ -36,6 +37,7 @@ export function OrgProfileDetailsSection({ control, disabled }: OrgProfileSectio
         render={({ field, fieldState }) => (
           <View style={{ gap: SPACING.xs }}>
             <TextField
+              inputRef={field.ref}
               label={t("settings.orgProfile.bioLabel")}
               placeholder={t("settings.orgProfile.bioPlaceholder")}
               value={field.value}

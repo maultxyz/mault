@@ -165,7 +165,6 @@ export default function AppLayout() {
             options={{ contentStyle: { backgroundColor: colors.background } }}
           />
           <Stack.Screen name="shared-link" />
-          <Stack.Screen name="add-card" />
           <Stack.Screen name="quick-add" />
           <Stack.Screen name="storage-labels" />
           <Stack.Screen name="control-cards" />

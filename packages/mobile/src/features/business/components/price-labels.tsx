@@ -105,7 +105,8 @@ export function PriceLabels({ header, initialSource, initialSourceGuid }: PriceL
   const template = LABEL_SHEET_TEMPLATES[templateId];
   const isRoll = isLabelRoll(template);
   const isLocked = !!access.data?.isLocked;
-  const canPrint = selectedItems.length > 0 && form.formState.isValid && !isLocked && runningAction === null;
+  const { isValid } = form.formState;
+  const canPrint = selectedItems.length > 0 && isValid && !isLocked && runningAction === null;
   const foilLabel = t("cards.foil");
   const editingItem = items.find((item) => item.card.scanId === editingScanId) ?? null;
 

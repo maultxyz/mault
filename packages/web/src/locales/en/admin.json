@@ -1647,7 +1647,7 @@
       },
       "mobileScanTools": {
         "name": "Phone scan and card tools",
-        "description": "Adds session stats, bin levels and quick add. Marking the last scan needs its own flag."
+        "description": "Adds session stats and bin levels. Marking the last scan needs its own flag."
       },
       "mobileSorterTools": {
         "name": "Phone sorter tools",
@@ -1744,6 +1744,10 @@
       "tabletLayouts": {
         "name": "Tablet layouts",
         "description": "Uses wider layouts, split views and a sidebar on iPads and tablets."
+      },
+      "quickListing": {
+        "name": "Quick listing",
+        "description": "Adds Mark all ready with undo, and listing every ready card on Mana Pool."
       }
     }
   },

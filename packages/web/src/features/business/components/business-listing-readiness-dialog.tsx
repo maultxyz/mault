@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 
 export function BusinessListingReadinessDialog({
   listingReadiness,
+  opensUnmarkedCards = false,
   open,
   onOpenChange,
 }: BusinessListingReadinessDialogProps) {
@@ -29,7 +30,10 @@ export function BusinessListingReadinessDialog({
           {listingReadiness.collections.map((collection) => (
             <BusinessOverviewRow
               key={collection.guid}
-              to={listingCollectionPath(collection, collection.readyCardCount > 0 ? "ready" : "notReady")}
+              to={listingCollectionPath(
+                collection,
+                !opensUnmarkedCards && collection.readyCardCount > 0 ? "ready" : "notReady",
+              )}
               icon={IconTag}
               stacksMeta
               title={collection.name}

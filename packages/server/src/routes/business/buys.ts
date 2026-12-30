@@ -70,8 +70,6 @@ async function loadBuyPerformance(
   lot: {
     id: number;
     paidTotal: number | null;
-    cashOffer: number | null;
-    payoutMethod: string | null;
     cardCount: number | null;
     currency?: string | null;
   },
@@ -112,7 +110,6 @@ async function loadBuyPerformance(
   const revenue = roundMoney(Number(sold?.revenue ?? 0));
   const costOfSold = roundMoney(Number(sold?.costOfSold ?? 0));
   const paidTotal = lot.paidTotal;
-  const cashCostTotal = lot.payoutMethod === "credit" && lot.cashOffer != null ? lot.cashOffer : paidTotal;
   return {
     currency,
     paidTotal,
@@ -121,7 +118,7 @@ async function loadBuyPerformance(
     revenue,
     costOfSold,
     profit: roundMoney(revenue - costOfSold),
-    returnPercent: cashCostTotal ? percentOf(revenue, cashCostTotal) : null,
+    returnPercent: paidTotal ? percentOf(revenue, paidTotal) : null,
     remainingCount: Number(remaining?.remainingCount ?? 0),
     remainingCost: roundMoney(Number(remaining?.remainingCost ?? 0)),
     remainingSellValue: roundMoney(Number(remaining?.remainingSellValue ?? 0)),

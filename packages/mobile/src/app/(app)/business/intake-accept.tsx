@@ -175,7 +175,13 @@ export default function FinishBuyScreen() {
           render={({ field, fieldState }) => (
             <View style={{ gap: SPACING.xs }}>
               <TextField
-                label={t(isOpenedProduct ? "business.buy.productCost" : "business.buy.totalPaid")}
+                label={t(
+                  isOpenedProduct
+                    ? "business.buy.productCost"
+                    : payoutMethod === "credit"
+                      ? "business.intake.stats.cash"
+                      : "business.buy.totalPaid",
+                )}
                 keyboardType="decimal-pad"
                 value={totalText}
                 onBlur={field.onBlur}
@@ -187,7 +193,13 @@ export default function FinishBuyScreen() {
                 error={fieldState.error ? translateFormErrorMessage(t, fieldState.error.message) : undefined}
               />
               <AppText size="xs" tone="secondary">
-                {t(isOpenedProduct ? "business.buy.productCostHint" : "business.buy.totalPaidHint")}
+                {t(
+                  isOpenedProduct
+                    ? "business.buy.productCostHint"
+                    : payoutMethod === "credit"
+                      ? "business.buy.totalPaidCreditHint"
+                      : "business.buy.totalPaidHint",
+                )}
               </AppText>
             </View>
           )}
@@ -213,9 +225,6 @@ export default function FinishBuyScreen() {
               </AppText>
               <AppText size="3xl" heading weight="bold">
                 {format(payout)}
-              </AppText>
-              <AppText size="xs" tone="secondary">
-                {t("business.intake.costBasisNote", { amount: format(cash) })}
               </AppText>
             </View>
           </Surface>

@@ -135,8 +135,8 @@ export function useManapoolActions() {
   };
 
   const upload = useMutation({
-    mutationFn: async (scanIds: string[]) =>
-      dataOrThrow(await uploadToManapool({ scanIds }), t("manapool.uploadFailed")),
+    mutationFn: async (scanIds: string[] | null) =>
+      dataOrThrow(await uploadToManapool(scanIds ? { scanIds } : {}), t("manapool.uploadFailed")),
     onSuccess: (result) => {
       finish(result.status, manapoolUploadSummary(result), result.changedCollectionGuids);
     },

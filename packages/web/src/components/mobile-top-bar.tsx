@@ -1,3 +1,6 @@
+import { BackgroundTasksTopBarButton } from "@/features/bulk-jobs/components/background-tasks-top-bar-button";
+import { OpenIntakeTopBarChip } from "@/features/business/components/open-intake-top-bar-chip";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { NotificationsButton } from "@/components/notifications-button";
 import { SmallBrandIcon } from "@/components/small-brand-icon";
 import { ValidateMatchesButton } from "@/components/validate-matches-button";
@@ -16,6 +19,7 @@ export function MobileTopBar() {
   const { data } = useAuthSession();
   const user = data?.user;
   const showsMatchValidations = useMatchValidationsEnabled();
+  const showsBackgroundTasks = useFeatureFlag("queuedOperations");
 
   return (
     <header className="relative flex h-11 shrink-0 items-center gap-1 px-2.5">
@@ -26,8 +30,10 @@ export function MobileTopBar() {
       <div className="flex min-w-0 flex-1 items-center gap-1">
         <MobileOrgSwitcher />
       </div>
+      <OpenIntakeTopBarChip isCompact />
       {showsMatchValidations && <ValidateMatchesButton iconOnly />}
       <NotificationsButton />
+      {showsBackgroundTasks && <BackgroundTasksTopBarButton />}
       <Link
         to={MOBILE_ACCOUNT_PATH}
         aria-label={t("mobileTabs.openMenu")}

@@ -1,5 +1,5 @@
-import type { ReactElement, ReactNode, RefObject } from "react";
-import type { AccessibilityValue, RefreshControlProps, StyleProp, TextInput, TextProps, ViewStyle } from "react-native";
+import type { ReactElement, ReactNode, Ref } from "react";
+import type { AccessibilityValue, RefreshControlProps, StyleProp, TextInputInstance, TextProps, ViewStyle } from "react-native";
 import type { CardReviewStatus, PlayingCard, ScanRegion, ValueChange } from "@magic-vault/shared";
 import type { ICONS } from "@/lib/constants/icons";
 import type { LiveCorners } from "@/lib/interfaces/scanner";
@@ -50,7 +50,7 @@ export interface TextFieldProps {
   secureTextEntry?: boolean;
   autoComplete?: "email" | "password" | "name" | "off" | "new-password";
   textContentType?: "emailAddress" | "password" | "newPassword" | "name" | "none";
-  keyboardType?: "default" | "email-address" | "decimal-pad" | "number-pad" | "numeric" | "numbers-and-punctuation" | "url";
+  keyboardType?: "default" | "email-address" | "phone-pad" | "decimal-pad" | "number-pad" | "numeric" | "numbers-and-punctuation" | "url";
   editable?: boolean;
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
   autoCorrect?: boolean;
@@ -59,7 +59,7 @@ export interface TextFieldProps {
   multiline?: boolean;
   prefix?: string;
   maxLength?: number;
-  inputRef?: RefObject<TextInput | null>;
+  inputRef?: Ref<TextInputInstance>;
   autoFocus?: boolean;
 }
 
@@ -350,6 +350,7 @@ export interface TabStripProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   inline?: boolean;
+  itemGap?: number;
   accessibilityLabel?: string;
 }
 
@@ -480,6 +481,11 @@ export interface SwitchControlProps {
 export interface BottomActionBarProps {
   children: ReactNode;
   direction?: "row" | "column";
+}
+
+export interface KeyboardAvoidingScreenProps {
+  children: ReactNode;
+  backgroundColor?: string;
 }
 
 export interface PinnedActionsLayoutProps {

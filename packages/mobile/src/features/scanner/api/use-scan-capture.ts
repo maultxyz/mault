@@ -30,5 +30,5 @@ export function useScanCapture(cameraRef: RefObject<CameraRef | null>): ScanCapt
         : captureFrame(photoOutput),
     [capturesVideoFrames, grabLiveFrame, photoOutput],
   );
-  return { photoOutput, liveFrameOutput, grabLiveFrame, capture };
+  return { photoOutput, liveFrameOutput, grabLiveFrame, capture, capturesVideoFrames };
 }

@@ -1,3 +1,4 @@
+import { LoadingResults } from "@/components/loading-results";
 import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
 import { LoadErrorCallout } from "@/components/load-error-callout";
@@ -124,61 +125,63 @@ export function LookingForListedSection({
           }
         />
       ) : (
-        <LookingForCardTable
-          cards={cards}
-          games={games}
-          columns={[
-            {
-              key: "price",
-              label: t("scannedCardTable.price"),
-              alignsEnd: true,
-              render: (card) =>
-                card.marketPrice === null ? <MissingPrice /> : format(card.marketPrice),
-            },
-            {
-              key: "added",
-              label: t("lookingFor.list.added"),
-              alignsEnd: true,
-              render: (card) => dateFormat.format(new Date(card.addedAt)),
-            },
-          ]}
-          selection={
-            canEdit && !isMobile
-              ? {
-                  isSelected: (card) => selectedKeys.has(lookingForCardKey(card)),
-                  onToggle: toggle,
-                  onToggleAll: () =>
-                    selectedCards.length === cards.length ? clearSelection() : selectAll(),
-                }
-              : undefined
-          }
-          renderActions={
-            canEdit
-              ? (card) => (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t("lookingFor.manage.markMostWanted", { name: card.name })}
-                      title={t("lookingFor.manage.markMostWanted", { name: card.name })}
-                      onClick={() => onMarkMostWanted([card])}
-                    >
-                      <IconStar />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t("lookingFor.manage.removeCard", { name: card.name })}
-                      title={t("lookingFor.manage.removeCard", { name: card.name })}
-                      onClick={() => onRemove([card])}
-                    >
-                      <IconTrash />
-                    </Button>
-                  </>
-                )
-              : undefined
-          }
-        />
+        <LoadingResults isLoading={page.isPlaceholderData}>
+          <LookingForCardTable
+            cards={cards}
+            games={games}
+            columns={[
+              {
+                key: "price",
+                label: t("scannedCardTable.price"),
+                alignsEnd: true,
+                render: (card) =>
+                  card.marketPrice === null ? <MissingPrice /> : format(card.marketPrice),
+              },
+              {
+                key: "added",
+                label: t("lookingFor.list.added"),
+                alignsEnd: true,
+                render: (card) => dateFormat.format(new Date(card.addedAt)),
+              },
+            ]}
+            selection={
+              canEdit && !isMobile
+                ? {
+                    isSelected: (card) => selectedKeys.has(lookingForCardKey(card)),
+                    onToggle: toggle,
+                    onToggleAll: () =>
+                      selectedCards.length === cards.length ? clearSelection() : selectAll(),
+                  }
+                : undefined
+            }
+            renderActions={
+              canEdit
+                ? (card) => (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("lookingFor.manage.markMostWanted", { name: card.name })}
+                        title={t("lookingFor.manage.markMostWanted", { name: card.name })}
+                        onClick={() => onMarkMostWanted([card])}
+                      >
+                        <IconStar />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("lookingFor.manage.removeCard", { name: card.name })}
+                        title={t("lookingFor.manage.removeCard", { name: card.name })}
+                        onClick={() => onRemove([card])}
+                      >
+                        <IconTrash />
+                      </Button>
+                    </>
+                  )
+                : undefined
+            }
+          />
+        </LoadingResults>
       )}
       <ListPagination
         pagination={pagination}

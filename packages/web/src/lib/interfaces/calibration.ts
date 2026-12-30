@@ -1,3 +1,4 @@
+import type { CameraTorchControl } from "@/lib/interfaces/scanner";
 import type { ServoName } from "@magic-vault/shared";
 import type { ReactNode, RefObject } from "react";
 import type {
@@ -520,6 +521,7 @@ export interface CameraPrintingScoreProps {
   checkBothOrientations: boolean;
   canCapture: boolean;
   showCameraControls: boolean;
+  torch: CameraTorchControl;
 }
 
 export interface ScorePrintingFrameInput {

@@ -5,6 +5,7 @@ import { ListingCount } from "@/features/business/components/listings-count";
 import { ListingsMarketplaceActions } from "@/features/business/components/listings-marketplace-actions";
 import { ListingsTakeDownCount } from "@/features/business/components/listings-take-down-count";
 import { MarketplaceActivityText } from "@/features/marketplaces/components/marketplace-activity-text";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { PRICING_UPDATES_PATH } from "@/lib/constants/business";
 import { LISTINGS_MARKETPLACES_SECTION_ID, LISTINGS_SECTION_HEADING_CLASS } from "@/lib/constants/listings";
@@ -32,6 +33,11 @@ function MarketplaceName({ row }: MarketplaceListingActionsProps) {
 
 function MarketplaceHow({ row }: MarketplaceListingActionsProps) {
   const { t } = useTranslation("business");
+  const isQuickListingOn = useFeatureFlag("quickListing");
+  const listsReadyCards = isQuickListingOn && row.marketplace.integration.listing === "automatic";
+  if (listsReadyCards) {
+    return <span className="text-xs text-foreground/70">{t("readyToList.howAutomatic")}</span>;
+  }
   return (
     <span className="text-xs text-foreground/70">
       {t(`listings.how.${row.marketplace.integration.listing}`, { marketplace: row.marketplace.name })}

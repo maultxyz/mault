@@ -1,3 +1,4 @@
+import { RefreshingList } from "@/components/ui/refreshing-list";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { rememberListedCards } from "@/features/cards/lib/card-neighbours-store";
@@ -331,195 +332,197 @@ export function StorageLocationDetail({ guid, availableWidth, onBack, onDeleted 
             ) : null}
           </View>
         ) : null}
-        <FlatList
-          key={`${viewMode}-${gridColumns}`}
-          style={{ marginHorizontal: -SCREEN_GUTTER }}
-          data={items}
-          keyExtractor={(entry) => entry.scanId}
-          numColumns={isGrid ? gridColumns : 1}
-          columnWrapperStyle={isGrid ? { gap: CARD_GRID_GAP_X, paddingHorizontal: SCREEN_GUTTER } : undefined}
-          contentContainerStyle={{ paddingBottom: SPACING.xxl, gap: isGrid ? CARD_GRID_GAP_Y : undefined }}
-          onEndReachedThreshold={LIST_END_THRESHOLD}
-          windowSize={CARD_GRID_LIST_WINDOW_SIZE}
-          onEndReached={() => {
-            if (cards.hasNextPage && !cards.isFetchingNextPage) void cards.fetchNextPage();
-          }}
-          refreshControl={
-            <PullToRefreshControl
-              onRefresh={() => Promise.all([cards.refetch(), summary.refetch()])}
-            />
-          }
-          ListHeaderComponent={
-            <View style={{ gap: SPACING.md, paddingHorizontal: SCREEN_GUTTER, paddingBottom: isGrid ? SPACING.xs : SPACING.md }}>
-              {hasCards ? (
-                <>
-                  <CardQuickFilters
-                    filters={filters}
-                    onChange={setFilters}
-                    activeFilterCount={countActiveCardFilters(filters)}
-                    onClear={() => setFilters(EMPTY_CARD_FILTERS)}
-                    breakdown={breakdown}
-                  />
-                  <CardListFigures
-                    figures={
-                      isQueryActive
-                        ? [t("collection.cardsCount", { count: totalMatchingCards })]
-                        : [storageLocationFillLabel(location, t), pricing.format(location.totalValue)]
-                    }
-                    privateLabel={location.isPrivate ? t("storage.private") : null}
-                    trailing={isStorageLocked ? null : <StorageLocationPlanUses locationGuid={location.guid} />}
-                  />
-                </>
-              ) : null}
-              <BulkJobSections subjectGuid={guid} />
-              {remove.isError ? (
-                <Callout
-                  tone="destructive"
-                  title={t("storage.actionFailed")}
-                  action={
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      label={t("recovery.retry")}
-                      loading={remove.isPending}
-                      onPress={() => remove.variables && remove.mutate(remove.variables)}
-                    />
-                  }
-                />
-              ) : null}
-              {cards.isError ? (
-                <Callout
-                  tone="destructive"
-                  title={t("recovery.cardsLoadFailed")}
-                  error={cards.error}
-                  action={
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      label={t("recovery.retry")}
-                      loading={cards.isRefetching}
-                      onPress={() => void cards.refetch()}
-                    />
-                  }
-                />
-              ) : null}
-              {notice ? <Callout tone={notice.tone} title={notice.text} /> : null}
-            </View>
-          }
-          ListEmptyComponent={
-            cards.isPending ? (
-              <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
-                {isGrid ? <CollectionGridSkeleton tileWidth={tileWidth} /> : <ListSkeleton rows={5} leading="thumbnail" hasSubtitle />}
-              </View>
-            ) : (
-              <EmptyState
-                icon={isQueryActive ? "search" : "collections"}
-                title={isQueryActive ? t("storage.noMatchingCards") : t("storage.noCardsTitle")}
-                description={isQueryActive || isStorageLocked ? undefined : t("storage.noCardsDescription")}
-                action={
-                  isQueryActive || isStorageLocked || !location ? undefined : (
-                    <Button
-                      icon="plus"
-                      label={t("collections.addCard")}
-                      onPress={() => locationActions.runAction({ guid, name: location.name }, "addCard")}
-                    />
-                  )
-                }
+        <RefreshingList isRefreshing={cards.isPlaceholderData}>
+          <FlatList
+            key={`${viewMode}-${gridColumns}`}
+            style={{ marginHorizontal: -SCREEN_GUTTER }}
+            data={items}
+            keyExtractor={(entry) => entry.scanId}
+            numColumns={isGrid ? gridColumns : 1}
+            columnWrapperStyle={isGrid ? { gap: CARD_GRID_GAP_X, paddingHorizontal: SCREEN_GUTTER } : undefined}
+            contentContainerStyle={{ paddingBottom: SPACING.xxl, gap: isGrid ? CARD_GRID_GAP_Y : undefined }}
+            onEndReachedThreshold={LIST_END_THRESHOLD}
+            windowSize={CARD_GRID_LIST_WINDOW_SIZE}
+            onEndReached={() => {
+              if (cards.hasNextPage && !cards.isFetchingNextPage) void cards.fetchNextPage();
+            }}
+            refreshControl={
+              <PullToRefreshControl
+                onRefresh={() => Promise.all([cards.refetch(), summary.refetch()])}
               />
-            )
-          }
-          ListFooterComponent={
-            cards.isFetchingNextPage ? <ListLoadingFooter /> : undefined
-          }
-          renderItem={({ item: entry, index }) => {
-            const value = pricing.priceOf(
-              entry.card,
-              { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp },
-              entry.condition,
-            );
-            const valueAtScan = showsPriceChangeSinceScan
-              ? pricing.priceAtScanOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp }, entry.condition)
-              : null;
-            const changeSinceScan = priceChangeSinceScan(valueAtScan, value);
-            const needsFinishChoice = showsFinishPrompts && unresolvedFinishOptions(entry.card, entry).length > 0;
-            const needsTokenBack = showsTokenBackPrompts && needsTokenBackChoice(entry);
-            const isEntrySelected = selection.isSelected([entry.scanId]);
-            const openEntry = () => {
-              if (selection.isSelecting) {
-                selection.toggle([{ scanId: entry.scanId, collectionGuid: entry.collectionGuid }]);
-                return;
-              }
-              if (hasScanTools) {
-                rememberListedCards(items.map(({ scanId, collectionGuid }) => ({ scanId, collectionGuid })));
-              }
-              router.push({
-                pathname: "/card/[scanId]",
-                params: { scanId: entry.scanId, guid: entry.collectionGuid, ...(hasScanTools ? { list: "1" } : {}) },
-              });
-            };
-            const prefetchEntry = () => {
-              if (!selection.isSelecting) prefetchCollectionCard(entry.collectionGuid, entry.scanId);
-            };
-            if (isGrid) {
-              return (
-                <View style={{ width: tileWidth }}>
-                  <CardTile
-                    name={entry.card.name}
-                    caption={[t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) }), ...(value != null ? [pricing.format(value)] : [])].join(" · ")}
-                    captionHighlight={
-                      changeSinceScan && valueAtScan != null
-                        ? {
-                            text: changeSinceScan.percentLabel,
-                            tone: changeSinceScan.direction === "up" ? "success" : "destructive",
-                            accessibilityText: t("priceTable.priceChangeSinceScan", {
-                              change: changeSinceScan.percentLabel,
-                              price: pricing.format(valueAtScan),
-                            }),
-                          }
-                        : null
+            }
+            ListHeaderComponent={
+              <View style={{ gap: SPACING.md, paddingHorizontal: SCREEN_GUTTER, paddingBottom: isGrid ? SPACING.xs : SPACING.md }}>
+                {hasCards ? (
+                  <>
+                    <CardQuickFilters
+                      filters={filters}
+                      onChange={setFilters}
+                      activeFilterCount={countActiveCardFilters(filters)}
+                      onClear={() => setFilters(EMPTY_CARD_FILTERS)}
+                      breakdown={breakdown}
+                    />
+                    <CardListFigures
+                      figures={
+                        isQueryActive
+                          ? [t("collection.cardsCount", { count: totalMatchingCards })]
+                          : [storageLocationFillLabel(location, t), pricing.format(location.totalValue)]
+                      }
+                      privateLabel={location.isPrivate ? t("storage.private") : null}
+                      trailing={isStorageLocked ? null : <StorageLocationPlanUses locationGuid={location.guid} />}
+                    />
+                  </>
+                ) : null}
+                <BulkJobSections subjectGuid={guid} />
+                {remove.isError ? (
+                  <Callout
+                    tone="destructive"
+                    title={t("storage.actionFailed")}
+                    action={
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        label={t("recovery.retry")}
+                        loading={remove.isPending}
+                        onPress={() => remove.variables && remove.mutate(remove.variables)}
+                      />
                     }
-                    {...cardTileArtSources(entry.card.image)}
-                    isFoil={entry.isFoil}
-                    foilType={entry.foilType}
-                    listedMarketplaceNames={listedMarketplaceNames(canListOnMarketplaces ? entry.marketplaceListings : null)}
-                    isReadyToList={canListOnMarketplaces && entry.isReadyToList}
-                    reviewStatus={cardReviewStatus({
-                      hasAlternatives: entry.hasAlternatives,
-                      lowConfidenceMatch: entry.lowConfidenceMatch,
-                      wasCorrected: entry.corrected,
-                      isReviewed: entry.reviewed,
-                    })}
-                    needsFinishChoice={needsFinishChoice}
-                    needsTokenBack={needsTokenBack}
-                    selected={isEntrySelected}
-                    onPress={openEntry}
-                    onPressIn={prefetchEntry}
                   />
+                ) : null}
+                {cards.isError ? (
+                  <Callout
+                    tone="destructive"
+                    title={t("recovery.cardsLoadFailed")}
+                    error={cards.error}
+                    action={
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        label={t("recovery.retry")}
+                        loading={cards.isRefetching}
+                        onPress={() => void cards.refetch()}
+                      />
+                    }
+                  />
+                ) : null}
+                {notice ? <Callout tone={notice.tone} title={notice.text} /> : null}
+              </View>
+            }
+            ListEmptyComponent={
+              cards.isPending ? (
+                <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
+                  {isGrid ? <CollectionGridSkeleton tileWidth={tileWidth} /> : <ListSkeleton rows={5} leading="thumbnail" hasSubtitle />}
+                </View>
+              ) : (
+                <EmptyState
+                  icon={isQueryActive ? "search" : "collections"}
+                  title={isQueryActive ? t("storage.noMatchingCards") : t("storage.noCardsTitle")}
+                  description={isQueryActive || isStorageLocked ? undefined : t("storage.noCardsDescription")}
+                  action={
+                    isQueryActive || isStorageLocked || !location ? undefined : (
+                      <Button
+                        icon="plus"
+                        label={t("collections.addCard")}
+                        onPress={() => locationActions.runAction({ guid, name: location.name }, "addCard")}
+                      />
+                    )
+                  }
+                />
+              )
+            }
+            ListFooterComponent={
+              cards.isFetchingNextPage ? <ListLoadingFooter /> : undefined
+            }
+            renderItem={({ item: entry, index }) => {
+              const value = pricing.priceOf(
+                entry.card,
+                { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp },
+                entry.condition,
+              );
+              const valueAtScan = showsPriceChangeSinceScan
+                ? pricing.priceAtScanOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp }, entry.condition)
+                : null;
+              const changeSinceScan = priceChangeSinceScan(valueAtScan, value);
+              const needsFinishChoice = showsFinishPrompts && unresolvedFinishOptions(entry.card, entry).length > 0;
+              const needsTokenBack = showsTokenBackPrompts && needsTokenBackChoice(entry);
+              const isEntrySelected = selection.isSelected([entry.scanId]);
+              const openEntry = () => {
+                if (selection.isSelecting) {
+                  selection.toggle([{ scanId: entry.scanId, collectionGuid: entry.collectionGuid }]);
+                  return;
+                }
+                if (hasScanTools) {
+                  rememberListedCards(items.map(({ scanId, collectionGuid }) => ({ scanId, collectionGuid })));
+                }
+                router.push({
+                  pathname: "/card/[scanId]",
+                  params: { scanId: entry.scanId, guid: entry.collectionGuid, ...(hasScanTools ? { list: "1" } : {}) },
+                });
+              };
+              const prefetchEntry = () => {
+                if (!selection.isSelecting) prefetchCollectionCard(entry.collectionGuid, entry.scanId);
+              };
+              if (isGrid) {
+                return (
+                  <View style={{ width: tileWidth }}>
+                    <CardTile
+                      name={entry.card.name}
+                      caption={[t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) }), ...(value != null ? [pricing.format(value)] : [])].join(" · ")}
+                      captionHighlight={
+                        changeSinceScan && valueAtScan != null
+                          ? {
+                              text: changeSinceScan.percentLabel,
+                              tone: changeSinceScan.direction === "up" ? "success" : "destructive",
+                              accessibilityText: t("priceTable.priceChangeSinceScan", {
+                                change: changeSinceScan.percentLabel,
+                                price: pricing.format(valueAtScan),
+                              }),
+                            }
+                          : null
+                      }
+                      {...cardTileArtSources(entry.card.image)}
+                      isFoil={entry.isFoil}
+                      foilType={entry.foilType}
+                      listedMarketplaceNames={listedMarketplaceNames(canListOnMarketplaces ? entry.marketplaceListings : null)}
+                      isReadyToList={canListOnMarketplaces && entry.isReadyToList}
+                      reviewStatus={cardReviewStatus({
+                        hasAlternatives: entry.hasAlternatives,
+                        lowConfidenceMatch: entry.lowConfidenceMatch,
+                        wasCorrected: entry.corrected,
+                        isReviewed: entry.reviewed,
+                      })}
+                      needsFinishChoice={needsFinishChoice}
+                      needsTokenBack={needsTokenBack}
+                      selected={isEntrySelected}
+                      onPress={openEntry}
+                      onPressIn={prefetchEntry}
+                    />
+                  </View>
+                );
+              }
+              const sellPrice = sellPriceOf(entry.scanId);
+              return (
+                <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
+                  <ListGroupItem index={index} count={items.length}>
+                    <CardRow
+                      name={entry.card.name}
+                      subtitle={`${t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) })} · ${entry.collectionName}`}
+                      imageUrl={absoluteUrl(entry.card.image?.small)}
+                      price={value != null ? pricing.format(value) : null}
+                      sellPrice={sellPrice != null ? pricing.format(sellPrice) : null}
+                      lowConfidence={entry.lowConfidenceMatch && !entry.reviewed}
+                      needsFinishChoice={needsFinishChoice}
+                      needsTokenBack={needsTokenBack}
+                      checked={selection.isSelecting ? isEntrySelected : undefined}
+                      onPress={openEntry}
+                      onPressIn={prefetchEntry}
+                    />
+                  </ListGroupItem>
                 </View>
               );
-            }
-            const sellPrice = sellPriceOf(entry.scanId);
-            return (
-              <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
-                <ListGroupItem index={index} count={items.length}>
-                  <CardRow
-                    name={entry.card.name}
-                    subtitle={`${t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) })} · ${entry.collectionName}`}
-                    imageUrl={absoluteUrl(entry.card.image?.small)}
-                    price={value != null ? pricing.format(value) : null}
-                    sellPrice={sellPrice != null ? pricing.format(sellPrice) : null}
-                    lowConfidence={entry.lowConfidenceMatch && !entry.reviewed}
-                    needsFinishChoice={needsFinishChoice}
-                    needsTokenBack={needsTokenBack}
-                    checked={selection.isSelecting ? isEntrySelected : undefined}
-                    onPress={openEntry}
-                    onPressIn={prefetchEntry}
-                  />
-                </ListGroupItem>
-              </View>
-            );
-          }}
-        />
+            }}
+          />
+        </RefreshingList>
         </>
       )}
       <CardBulkActionsSheet

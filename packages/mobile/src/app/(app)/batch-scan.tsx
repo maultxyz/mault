@@ -25,6 +25,7 @@ import { useBatchScan } from "@/features/scanner/api/use-batch-scan";
 import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { CameraPermissionEmptyState } from "@/features/scanner/components/camera-permission-empty-state";
+import { CameraPickerToggle } from "@/features/scanner/components/camera-picker-toggle";
 import { TorchBrightness } from "@/features/scanner/components/torch-brightness";
 import { CameraNoticeAction } from "@/features/scanner/components/camera-notice-action";
 import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
@@ -494,6 +495,7 @@ export default function BatchScanScreen() {
               onPress={openDestinationPicker}
             />
           </View>
+          <CameraPickerToggle camera={camera} />
           <TorchToggle torch={torch} />
         </View>
         <View pointerEvents="box-none" style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SPACING.sm }}>

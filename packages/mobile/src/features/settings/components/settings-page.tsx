@@ -1,6 +1,7 @@
 import { router, useNavigation, usePreventRemove } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Alert, KeyboardAvoidingView, Platform } from "react-native";
+import { Alert } from "react-native";
+import { KeyboardAvoidingScreen } from "@/components/ui/keyboard-avoiding-screen";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageLoading } from "@/components/ui/page-loading";
 import { QueryErrorState } from "@/components/ui/query-error-state";
@@ -49,7 +50,7 @@ export function SettingsPage({
     ]);
   });
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingScreen>
       <Screen
         onRefresh={onRefresh}
         header={<PageHeader title={title} subtitle={subtitle ?? org?.name} onBack={() => router.back()} tabs={tabs} />}
@@ -73,6 +74,6 @@ export function SettingsPage({
         onDiscard={onSaveBarDiscard ?? onDiscard}
         errorMessage={saveError ? (saveErrorMessage ?? t("settings.draft.saveFailed")) : undefined}
       />
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingScreen>
   );
 }

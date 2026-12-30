@@ -1,13 +1,14 @@
 import { useIsFocused } from "expo-router";
 import { useRef } from "react";
 import { StyleSheet, View } from "react-native";
-import { Camera, type CameraRef, useCameraDevice, usePhotoOutput } from "react-native-vision-camera";
+import { Camera, type CameraRef, usePhotoOutput } from "react-native-vision-camera";
 import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
 import { useCameraFrameAspectRatio } from "@/features/scanner/api/use-camera-frame-aspect-ratio";
-import { useCameraToolsEnabled } from "@/features/scanner/api/use-camera-tools-enabled";
+import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { useCameraTuning } from "@/features/scanner/api/use-camera-tuning";
 import { useLiveCorners } from "@/features/scanner/api/use-live-corners";
 import { useLiveFrameSource } from "@/features/scanner/api/use-live-frame-source";
+import { CameraSourceControls } from "@/features/scanner/components/camera-source-controls";
 import { CameraTuningControls } from "@/features/scanner/components/camera-tuning-controls";
 import { DetectedOutline } from "@/features/scanner/components/detected-outline";
 import { ScanRegionDragSurface } from "@/features/calibration/components/scan-region-drag-surface";
@@ -21,13 +22,12 @@ export function ScanRegionEditor({ region, onChange, isDetectionPaused = false }
   const colors = useTheme();
   const focused = useIsFocused();
   const appState = useAppState();
-  const backCamera = useCameraDevice("back");
-  const cameraChoice = useCameraChoice();
-  const usesScanCamera = useCameraToolsEnabled();
-  const device = usesScanCamera ? cameraChoice.device : backCamera;
+  const camera = useCameraChoice();
+  const device = camera.device;
   const photoOutput = usePhotoOutput({ targetResolution: CAPTURE_TARGET_RESOLUTION, qualityPrioritization: "speed" });
   const cameraRef = useRef<CameraRef>(null);
   const frameAspectRatio = useCameraFrameAspectRatio();
+  const torch = useCameraTorch(device, cameraRef);
   const cameraTuning = useCameraTuning(device, cameraRef);
   const active = focused && appState === "active" && !!device;
   const { liveFrameOutput, grabLiveFrame } = useLiveFrameSource(cameraRef);
@@ -45,11 +45,15 @@ export function ScanRegionEditor({ region, onChange, isDetectionPaused = false }
             resizeMode="cover"
             orientationSource="interface"
             zoom={cameraTuning.appliedZoom}
-            onStarted={cameraTuning.onCameraStarted}
+            onStarted={() => {
+              torch.onCameraStarted();
+              cameraTuning.onCameraStarted();
+            }}
           />
         ) : null}
         {corners ? <DetectedOutline corners={corners} color={colors.primary} /> : null}
       </ScanRegionDragSurface>
+      <CameraSourceControls camera={camera} torch={torch} />
       <CameraTuningControls tuning={cameraTuning} />
     </View>
   );

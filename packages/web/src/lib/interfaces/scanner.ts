@@ -1054,6 +1054,7 @@ export interface MonitorCardsState {
   setGroupDuplicates: (grouped: boolean) => void;
   entries: GroupedScannedCard[];
   isLoading: boolean;
+  isRefreshing: boolean;
   hasMoreCards: boolean;
   isLoadingMoreCards: boolean;
   loadMoreCards: () => void;
@@ -1071,6 +1072,7 @@ export interface MobileSessionMonitorProps {
   collectionGuid: string;
   header?: ReactNode;
   toolbarLeading?: ReactNode;
+  notice?: ReactNode;
   binCount?: number;
   canEditCards: boolean;
   backHref?: string;
@@ -1535,6 +1537,19 @@ export interface QueuedHandScanCard {
   expectsDifferentCard: boolean;
 }
 
+export interface AutoCardCaptureInput {
+  stream: MediaStream | null;
+  isEnabled: boolean;
+  canCapture: boolean;
+  getVideo: () => HTMLVideoElement | null;
+  getOutlineCanvas: () => HTMLCanvasElement | null;
+  onCapture: (card: QueuedHandScanCard) => void;
+}
+
+export interface AutoCardCapture {
+  isDetectionUnavailable: boolean;
+}
+
 export interface CardImageSearchExtras {
   timing?: ScanTiming;
   settledCapture?: SettledCardCapture | null;
@@ -1818,6 +1833,7 @@ export interface ConnectionStatusPillProps extends ComponentProps<"button"> {
 }
 
 export interface ScannerStatusBarProps {
+  torch: CameraTorchControl;
   isCameraActive: boolean;
   isConnected: boolean;
   autoFeed: boolean;
@@ -2536,6 +2552,7 @@ export interface ScanGiftSparkleBurstProps {
 }
 
 export interface MonitorCardPages {
+  isRefreshing: boolean;
   entries: GroupedScannedCard[];
   firstPage: CollectionCardsPage | undefined;
   isFirstPagePending: boolean;
@@ -2578,4 +2595,21 @@ export interface ConnectSorterButtonsProps {
   onConnectBluetooth: (bluetoothDevice?: BluetoothDevice) => void;
   onConnectCloud: (deviceGuid: string) => void;
   offersOtherConnections: boolean;
+}
+
+export interface CameraOptions {
+  cameras: MediaDeviceInfo[];
+  activeCameraId: string | null;
+}
+
+export interface CameraOverlayControlsProps extends CameraOptions {
+  torch: CameraTorchControl;
+  onSelectCamera: (cameraId: string) => void;
+}
+
+export interface TorchButtonProps {
+  torch: CameraTorchControl;
+  size?: "xl";
+  variant?: "outline" | "secondary";
+  className?: string;
 }

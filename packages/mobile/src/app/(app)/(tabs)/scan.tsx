@@ -55,6 +55,7 @@ import { useScannerQrWatcher } from "@/features/scanner/api/use-scanner-qr-watch
 import { useOpenOrderPick } from "@/features/business/api/use-open-order-pick";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
 import { useCanStartBuy } from "@/features/business/api/use-can-start-buy";
+import { useCancelIntake } from "@/features/business/api/use-cancel-intake";
 import { ScanBuyChip } from "@/features/business/components/scan-buy-chip";
 import { ScanBuySheet } from "@/features/business/components/scan-buy-sheet";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
@@ -180,6 +181,7 @@ export default function ScanScreen() {
     setAcceptingBuy(currentAcceptingBuy);
   }
   if (finishedBuy && (openBuy || finishedBuy.collectionGuid !== collection?.guid)) setFinishedBuy(null);
+  const intakeCancel = useCancelIntake(openBuy);
   const openBuyLabel = openBuy?.bulkJob
     ? openBuy.bulkJob.hasFailed
       ? t("bulkJobs.failedTitle", {
@@ -1327,6 +1329,14 @@ export default function ScanScreen() {
               <ScanBuyChip
                 buy={openBuy}
                 onPress={isSorterSessionRunning ? explainSorterSessionLock : () => openBuySheet(openBuy)}
+                onCancel={
+                  intakeCancel.canCancel
+                    ? isSorterSessionRunning
+                      ? explainSorterSessionLock
+                      : intakeCancel.requestCancel
+                    : undefined
+                }
+                isCancelling={intakeCancel.isCancelling}
               />
             ) : null}
             <TorchBrightness torch={torch} />

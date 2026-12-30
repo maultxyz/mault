@@ -100,12 +100,15 @@ export interface OfferedTradeCardDetailsSheetProps {
   onClose: () => void;
 }
 
+export type AddOfferedCardResult = { isAdded: true } | { isAdded: false; limit: number };
+
 export interface TradeScanNotice {
   noticeId: number;
   kind: "added" | "not-owned" | "limit-reached" | "no-match" | "failed";
   cardName?: string;
   side?: InPersonTradeSide;
   isUnsureMatch?: boolean;
+  limit?: number;
   undo?: () => void;
 }
 

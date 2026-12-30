@@ -20,7 +20,7 @@ import { useBusinessAccess } from "@/features/business/api/use-business";
 import { formatDateTime } from "@/features/business/lib/format";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { usePriceSource } from "@/hooks/use-price-source";
-import { intakeReceiptLines, intakeReference } from "@magic-vault/shared";
+import { intakeCreditBonus, intakeReceiptLines, intakeReference } from "@magic-vault/shared";
 import { IconArrowLeft, IconPrinter } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -106,10 +106,7 @@ function IntakeReceipt() {
   const lines = intakeReceiptLines(lot);
   const isAccepted = lot.status === "accepted";
   const money = (value: number | null) => (value == null ? "-" : format(value));
-  const creditBonus =
-    lot.payoutMethod === "credit" && lot.cashOffer != null && lot.paidTotal != null
-      ? Math.round((lot.paidTotal - lot.cashOffer) * 100) / 100
-      : null;
+  const creditBonus = intakeCreditBonus(lot);
 
   return (
     <main

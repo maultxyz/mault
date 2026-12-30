@@ -2,6 +2,7 @@ import {
   BULK_JOB_INLINE_MAX_CARDS,
   bulkJobLabel,
   bulkJobPercent,
+  bulkJobsPercent,
   bulkJobsWithEvent,
   lotsWithBulkJobEvent,
   type BulkJob,
@@ -110,4 +111,17 @@ test("lot lists only change for the lot the job belongs to", () => {
   assert.equal(patched[0], lots[0]);
   assert.equal(patched[1].bulkJob?.subjectGuid, "lot-2");
   assert.equal(lotsWithBulkJobEvent([{ guid: "other" }], event).length, 1);
+});
+
+test("progress over several jobs counts every card and leaves out stopped jobs", () => {
+  assert.equal(bulkJobsPercent([]), null);
+  assert.equal(bulkJobsPercent([job({ hasFailed: true, processedCount: 600 })]), null);
+  assert.equal(
+    bulkJobsPercent([
+      job({ processedCount: 1200 }),
+      job({ guid: "job-2", totalCount: 3600 }),
+      job({ guid: "job-3", hasFailed: true, processedCount: 1100 }),
+    ]),
+    25,
+  );
 });

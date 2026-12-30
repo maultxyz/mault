@@ -148,6 +148,11 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
         releaseFlags: ["marketplaceListings"],
       },
       {
+        key: "quickListing",
+        planFeature: "businessTools",
+        releaseFlags: ["marketplaceListings", "quickListing"],
+      },
+      {
         key: "marketplacePriceUpdates",
         planFeature: "businessTools",
         releaseFlags: ["marketplaceListings", "marketplacePriceUpdates"],

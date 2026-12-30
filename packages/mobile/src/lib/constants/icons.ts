@@ -121,6 +121,7 @@ export const ICONS = {
   zoomIn: IconZoomIn,
   zoomOut: IconZoomOut,
   multiCard: IconCards,
+  cards: IconCards,
   test: IconTestPipe,
   arrowDown: IconArrowDown,
   back: IconChevronLeft,

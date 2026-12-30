@@ -7,11 +7,10 @@ import type { AddCatalogCardInput } from "@/lib/interfaces/cards";
 export function useAddCatalogCard() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ collectionGuid, card, locationGuid }: AddCatalogCardInput) =>
+    mutationFn: ({ collectionGuid, card }: AddCatalogCardInput) =>
       unwrap(
         apiPost<Result<ScannedCard>>(`/api/collections/${collectionGuid}/cards/manual`, {
           card,
-          locationGuid,
         } satisfies AddManualCardRequest),
       ),
     onSuccess: (_card, { collectionGuid }) => {

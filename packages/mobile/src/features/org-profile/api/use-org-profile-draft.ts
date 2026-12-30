@@ -98,7 +98,12 @@ export function useOrgProfileDraft(): OrgProfileDraft {
       const result = await saveOrgProfile(withFormattedContactPhone(input));
       if (!result.success || !result.data) {
         if (result.errorCode === "handleTaken") {
-          form.setError("handle", { type: "server", message: t("settings.orgProfile.handleTaken") });
+          form.setError(
+            "handle",
+            { type: "server", message: t("settings.orgProfile.handleTaken") },
+            { shouldFocus: true },
+          );
+          showToast({ tone: "destructive", message: t("settings.orgProfile.saveErrors.handleTaken") });
           return;
         }
         showToast({
@@ -121,6 +126,9 @@ export function useOrgProfileDraft(): OrgProfileDraft {
     }
   };
 
+  const showInvalidFields = () =>
+    showToast({ tone: "destructive", message: t("settings.orgProfile.saveErrors.invalid") });
+
   return {
     control: form.control,
     settings: data ?? null,
@@ -140,7 +148,7 @@ export function useOrgProfileDraft(): OrgProfileDraft {
     isSaving: form.formState.isSubmitting,
     saveError,
     save: () => {
-      if (data?.canEdit) void form.handleSubmit(submit)();
+      if (data?.canEdit) void form.handleSubmit(submit, showInvalidFields)();
     },
     discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };

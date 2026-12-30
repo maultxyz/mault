@@ -1647,7 +1647,7 @@
       },
       "mobileScanTools": {
         "name": "Outils de scan et de cartes sur téléphone",
-        "description": "Ajoute statistiques de session, niveaux des bacs et ajout rapide sur mobile. Marquer le dernier scan demande aussi cette fonctionnalité."
+        "description": "Ajoute statistiques de session et niveaux des bacs sur mobile. Marquer le dernier scan demande aussi cette fonctionnalité."
       },
       "mobileSorterTools": {
         "name": "Outils de trieuse sur téléphone",
@@ -1744,6 +1744,10 @@
       "tabletLayouts": {
         "name": "Mises en page tablette",
         "description": "Utilise des mises en page larges, des vues divisées et une barre latérale sur iPad et tablette."
+      },
+      "quickListing": {
+        "name": "Mise en vente rapide",
+        "description": "Ajoute Tout marquer prêt, avec annulation, et la mise en vente groupée sur Mana Pool."
       }
     }
   },

@@ -1,3 +1,4 @@
+import { LoadingResults } from "@/components/loading-results";
 import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
 import { LoadErrorCallout } from "@/components/load-error-callout";
@@ -98,13 +99,15 @@ export function PublicLookingForBoard({ source, overview }: PublicLookingForBoar
           ) : cards.length === 0 ? (
             <EmptyState size="compact" icon={IconSearch} title={t("lookingFor.list.noResults")} />
           ) : (
-            <LookingForCardTable
-              cards={cards}
-              games={overview.games}
-              renderActions={
-                takesOffers ? (card) => <LookingForOfferToggle card={card} /> : undefined
-              }
-            />
+            <LoadingResults isLoading={page.isPlaceholderData}>
+              <LookingForCardTable
+                cards={cards}
+                games={overview.games}
+                renderActions={
+                  takesOffers ? (card) => <LookingForOfferToggle card={card} /> : undefined
+                }
+              />
+            </LoadingResults>
           )}
           <ListPagination pagination={pagination} />
         </section>

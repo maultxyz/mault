@@ -121,9 +121,10 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
   const selectedLocations = locations.filter((location) => selectedGuids.has(location.guid));
   const template = LABEL_SHEET_TEMPLATES[templateId];
   const dividerPlan = planBatchDividers(selectedLocations, customDividerText);
+  const { isValid } = form.formState;
   const canPrint = printsBatchDividers
     ? dividerPlan.dividers.length > 0
-    : selectedLocations.length > 0 && form.formState.isValid;
+    : selectedLocations.length > 0 && isValid;
   const preview = useLabelSheetPreview(
     printsBatchDividers
       ? Math.ceil(dividerPlan.dividers.length / BATCH_DIVIDERS_PER_PAGE)

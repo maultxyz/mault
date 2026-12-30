@@ -1,4 +1,5 @@
 import {
+  acceptedIntakeCardCosts,
   creditOfferFor,
   intakeReferenceSearch,
   isBelowBuylistMinimum,
@@ -9,7 +10,6 @@ import {
   INTAKE_TEXT_MAX_LENGTH,
   SET_NAME_MAX_LENGTH,
   roundCurrency,
-  spreadTotal,
   type BulkJobQueued,
   type IntakeAcceptInput,
   type IntakeCancelInput,
@@ -532,15 +532,19 @@ export const intakeRoute = new Hono<AppEnv>()
       );
       const summary = summarizeIntakeCards(cards, settings.buylist);
       const cashTotal = override ?? summary.cashOffer;
-      const costs =
-        override === null
-          ? cards.map((card) => card.offer ?? 0)
-          : spreadTotal(
-              cards.map((card) =>
-                usesOffers ? card.offer || card.marketPrice || 0 : card.marketPrice || 0,
-              ),
-              override,
-            );
+      const acceptedPayoutMethod = usesOffers ? (payoutMethod as IntakePayoutMethod) : "cash";
+      const creditTotal = usesOffers ? creditOfferFor(cashTotal, settings.buylist) : null;
+      const paidTotal =
+        acceptedPayoutMethod === "credit" && creditTotal !== null
+          ? creditTotal
+          : roundCurrency(cashTotal);
+      const costs = acceptedIntakeCardCosts({
+        cards,
+        usesOffers,
+        totalOverride: override,
+        payoutMethod: acceptedPayoutMethod,
+        paidTotal,
+      });
       const now = new Date();
       const costByScanId = new Map(
         cards.map((card, i) => [card.scanId, costs[i]]),
@@ -552,14 +556,11 @@ export const intakeRoute = new Hono<AppEnv>()
         kind: "intakeAccept",
         lotId: row.id,
         destinationLocationId: row.destinationLocationId,
-        payoutMethod: usesOffers ? payoutMethod : "cash",
+        payoutMethod: acceptedPayoutMethod,
         marketTotal: summary.marketTotal,
         cashOffer: usesOffers ? cashTotal : null,
-        creditOffer: usesOffers ? creditOfferFor(cashTotal, settings.buylist) : null,
-        paidTotal:
-          usesOffers && payoutMethod === "credit"
-            ? creditOfferFor(cashTotal, settings.buylist)
-            : roundCurrency(cashTotal),
+        creditOffer: creditTotal,
+        paidTotal,
         currency,
         acquiredAt: now.toISOString(),
         items: orderedCards.map((card) => [card.id, costByScanId.get(card.scanId) ?? 0]),

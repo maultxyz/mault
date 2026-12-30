@@ -39,7 +39,7 @@ export function IconButton({
   }[variant];
 
   return (
-    <Host colorScheme={colorScheme} alignment="center" style={{ width: size, height: size }}>
+    <Host colorScheme={colorScheme} ignoreSafeArea="all" alignment="center" style={{ width: size, height: size }}>
       <SwiftUIButton
         onPress={disabled ? undefined : onPress}
         modifiers={[

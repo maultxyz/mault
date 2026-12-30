@@ -1,3 +1,4 @@
+import { LoadingResults } from "@/components/loading-results";
 import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { ListPagination } from "@/components/list-pagination";
 import { EmptyState } from "@/components/empty-state";
@@ -34,7 +35,6 @@ import { setPageSize, usePageSize } from "@/lib/page-size-store";
 import { toServerPagination } from "@/lib/pagination";
 import { RarityGameKeyContext } from "@/lib/rarity-game-key-context";
 import type { ListPaginationProps } from "@/lib/interfaces/pagination";
-import { cn } from "@/lib/utils";
 import type { SetCardOwnershipFilterProps, SetCardsBrowserProps } from "@/lib/interfaces/set-completion";
 import { countActiveCardFilters, SET_CARD_SORTS } from "@magic-vault/shared";
 import { IconSearchOff } from "@tabler/icons-react";
@@ -144,7 +144,7 @@ export function SetCardsBrowser({
     ) : (
       <RarityGameKeyContext value={game.key}>
         <ListPagination {...paginationProps} />
-        <div className={cn("@container", isLoadingPage && "opacity-60")} aria-busy={isLoadingPage}>
+        <LoadingResults isLoading={isLoadingPage} contentClassName="@container">
           <ul className={isMobile ? CARD_GRID_CLASS : CARD_GRID_DENSITY_CLASS[density]}>
             {pagination.pageItems.map((card) => {
               const { to, state } = cardLink(card.cardId);
@@ -162,7 +162,7 @@ export function SetCardsBrowser({
               );
             })}
           </ul>
-        </div>
+        </LoadingResults>
         <ListPagination {...paginationProps} className="pt-2" />
       </RarityGameKeyContext>
     );

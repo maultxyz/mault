@@ -29,7 +29,8 @@
     "cancel": "Annuler",
     "decreaseBy": "Diminuer de {{step}}",
     "increaseBy": "Augmenter de {{step}}",
-    "changesSaved": "Modifications enregistrées"
+    "changesSaved": "Modifications enregistrées",
+    "loadingResults": "Chargement des résultats"
   },
   "tabs": {
     "search": "Recherche",
@@ -49,7 +50,8 @@
   "topBar": {
     "openMenu": "Ouvrir le menu",
     "switchOrganization": "Changer d'organisation",
-    "switchOrganizationFrom": "{{name}}, changer d'organisation"
+    "switchOrganizationFrom": "{{name}}, changer d'organisation",
+    "intake": "Entrée de stock"
   },
   "auth": {
     "tagline": "Scanne, trie et suis tes cartes depuis ton téléphone.",
@@ -1579,8 +1581,8 @@
       "start": "Démarrer une entrée de stock",
       "openBuy": "Ouvrir l'entrée de stock",
       "cancelFailed": "Impossible d'annuler l'entrée de stock",
-      "chipTitle_one": "{{name}} · {{count}} carte",
-      "chipTitle_other": "{{name}} · {{count}} cartes",
+      "chipTitle_one": "Entrée de stock : {{name}} · {{count}} carte",
+      "chipTitle_other": "Entrée de stock : {{name}} · {{count}} cartes",
       "chipCash": "Espèces {{amount}}",
       "chipCredit": "Avoir {{amount}}",
       "chipMarket": "Marché {{amount}}",
@@ -3534,11 +3536,13 @@
         "picked": "{{name}} sortie de {{location}}, place {{position}}",
         "failed": "Le scan a échoué. Réessayez.",
         "title": "Scanner pour cocher",
-        "hint": "Placez une carte dans le cadre et appuyez sur le déclencheur.",
+        "hint": "Présentez une carte. Elle est scannée automatiquement.",
         "done": "Terminé",
         "remaining": "Encore {{count}} à sortir",
         "loadingModels": "Préparation du scanner",
-        "alreadyPicked": "Tous les exemplaires de {{name}} de votre liste de collecte sont déjà sortis."
+        "alreadyPicked": "Tous les exemplaires de {{name}} de votre liste de collecte sont déjà sortis.",
+        "undo": "Annuler",
+        "scanAgain": "Scanner à nouveau"
       },
       "finishFailed": "Les cartes sorties n'ont pas pu être retirées. Réessayez.",
       "finishCount_one": "Retirer {{count}} carte sortie de son emplacement",
@@ -3567,7 +3571,7 @@
         "verified": "{{name}} vérifiée, place {{position}}",
         "alreadyVerified": "Tous les exemplaires de {{name}} dans cet emplacement sont déjà vérifiés.",
         "notInLocation": "{{name}} n'est pas rangée dans cet emplacement.",
-        "hint": "Placez une carte de cet emplacement dans le cadre et appuyez sur le déclencheur.",
+        "hint": "Présentez une carte de cet emplacement. Elle est scannée automatiquement.",
         "title": "Vérifier les cartes",
         "remaining": "Encore {{count}} à vérifier"
       },
@@ -7189,7 +7193,7 @@
       "getEmptyScan": "Scannez ou cherchez pour ajouter les cartes que vous recevez.",
       "scanAddedGiven": "{{name}} ajoutée aux cartes que vous donnez",
       "scanNotOwned": "Vous n'avez plus d'exemplaire de {{name}} à donner",
-      "scanGiveHint": "Placez une carte que vous donnez dans le cadre et scannez-la.",
+      "scanGiveHint": "Présentez une carte que vous donnez. Elle est scannée automatiquement.",
       "scanUnsure": "Correspondance incertaine. Vérifiez l'impression.",
       "scanUndo": "Annuler",
       "chooseCopyTitle": "Quel exemplaire donnez-vous ?",
@@ -7246,7 +7250,7 @@
       "scanAdded": "{{name}} ajoutée aux cartes que vous recevez",
       "scannedCount_one": "{{count}} scannée",
       "scannedCount_other": "{{count}} scannées",
-      "scanHint": "Placez une carte que vous recevez dans le cadre et appuyez sur le déclencheur.",
+      "scanHint": "Présentez une carte que vous recevez. Elle est scannée automatiquement.",
       "reviewTitle": "Échange en personne avec {{name}}",
       "recordedOn": "Enregistré en personne le {{date}}",
       "youGave_one": "Vous avez donné {{count}} carte",
@@ -7464,8 +7468,7 @@
     "noCollectionCards": "Aucune carte trouvée",
     "collectionCardsLoadFailed": "Impossible de charger les cartes de cette collection",
     "scanCollectionLabel": "Reconnaître avec",
-    "scanHint": "Tenez une de vos cartes dans le cadre et touchez le déclencheur.",
-    "scanButton": "Scanner la carte",
+    "scanHint": "Présentez une de vos cartes. Elle est scannée automatiquement.",
     "scanNoMatch": "Carte non reconnue. Réessayez.",
     "scanFailed": "Échec du scan. Réessayez.",
     "sendTitle": "Envoyer votre offre",
@@ -7475,7 +7478,8 @@
       "description_other": "Vous demandez {{count}} cartes à {{source}}. Les offres avec des cartes ou de l'argent sont plus souvent acceptées.",
       "confirm": "Envoyer quand même",
       "cancel": "Ajouter quelque chose"
-    }
+    },
+    "scanAgain": "Scanner à nouveau"
   },
   "widgets": {
     "collectionValueTitle": "Valeur de la collection",
@@ -8133,7 +8137,6 @@
       },
       "overrideLabel": "Utiliser un autre total",
       "overrideAmount": "Total en espèces",
-      "costBasisNote": "Coût d'achat enregistré : {{amount}}",
       "transfer": "Déplacer les cartes vers le stock",
       "contact": "Contact",
       "notesTitle": "Notes",
@@ -8203,7 +8206,11 @@
       },
       "reference": "Référence",
       "noCardsLeft": "Aucune de ces cartes n'est encore en stock.",
-      "addCollection": "Nouvelle collection"
+      "addCollection": "Nouvelle collection",
+      "inProgress": {
+        "title": "Entrée de stock en cours : {{name}}",
+        "description": "Chaque carte scannée dans {{collection}} est ajoutée à cette entrée de stock."
+      }
     },
     "transfer": {
       "title": "Déplacer les cartes de l'entrée de stock",
@@ -8289,7 +8296,7 @@
       },
       "scan": {
         "title": "Scanner pour préparer",
-        "hint": "Placez une carte de la préparation dans le cadre et appuyez sur le déclencheur.",
+        "hint": "Présentez une carte de la préparation. Elle est scannée automatiquement.",
         "remaining_one": "Encore {{count}} à préparer",
         "remaining_other": "Encore {{count}} à préparer",
         "picked": "{{name}} pris dans {{spot}}",
@@ -8714,7 +8721,8 @@
       "scanPileUse": "Utiliser pour cette entrée de stock",
       "scanPileSave": "Enregistrer dans une collection",
       "scanPileLeft_one": "{{count}} carte reste dans la pile, car cette collection ne peut pas la contenir.",
-      "scanPileLeft_other": "{{count}} cartes restent dans la pile, car cette collection ne peut pas les contenir."
+      "scanPileLeft_other": "{{count}} cartes restent dans la pile, car cette collection ne peut pas les contenir.",
+      "totalPaidCreditHint": "Montant en espèces avant le bonus. Le total de l'avoir devient le coût des cartes."
     },
     "sales": {
       "fromBuy": "De {{name}}",
@@ -9565,11 +9573,6 @@
         "heading": "Par collection"
       },
       "partialLoadFailed": "Impossible de charger les prix à envoyer et l'activité des places de marché.",
-      "nextStep": {
-        "title": "Choisissez ce qui est mis en vente",
-        "description": "Ajoutez l'étiquette Prête à mettre en vente aux cartes d'une collection pour les proposer.",
-        "action": "Ouvrir {{collection}}"
-      },
       "empty": {
         "title": "Rien en stock à mettre en vente",
         "description": "Achetez des cartes ou scannez-les dans une collection pour les mettre en vente.",
@@ -9709,6 +9712,34 @@
         "emptyTitle": "Aucune préparation sélectionnée"
       },
       "emptyDescription": "Choisissez un élément de la liste pour l'afficher ici."
+    },
+    "pricingReadyToList": {
+      "title_one": "{{formattedCount}} carte n'est pas marquée prête à mettre en vente",
+      "title_other": "{{formattedCount}} cartes ne sont pas marquées prêtes à mettre en vente",
+      "description": "Seules les cartes marquées sont proposées. Sélectionnez-les, puis Actions, Prête à mettre en vente.",
+      "action": "Choisir des cartes"
+    },
+    "readyToList": {
+      "markAll": "Tout marquer prêt",
+      "markAllIn": "Tout marquer prêt : {{name}}",
+      "description": "Seules les cartes marquées sont proposées. Marquez-les toutes ou choisissez lesquelles.",
+      "intakeDescription": "Marque les cartes de ce rachat prêtes à mettre en vente.",
+      "marked_one": "{{formattedCount}} carte marquée prête à mettre en vente.",
+      "marked_other": "{{formattedCount}} cartes marquées prêtes à mettre en vente.",
+      "skippedForReview_one": "{{formattedCount}} carte doit d'abord être vérifiée.",
+      "skippedForReview_other": "{{formattedCount}} cartes doivent d'abord être vérifiées.",
+      "nothingMarked": "Aucune nouvelle carte à marquer.",
+      "undo": "Annuler",
+      "undone_one": "{{formattedCount}} carte n'est plus marquée.",
+      "undone_other": "{{formattedCount}} cartes ne sont plus marquées.",
+      "markFailed": "Impossible de marquer toutes les cartes.",
+      "undoFailed": "Impossible d'annuler le marquage de toutes les cartes.",
+      "howAutomatic": "Mault met en vente pour vous vos cartes marquées prêtes.",
+      "manapool": {
+        "action": "Vendre les cartes prêtes",
+        "title": "Mettre en vente toutes les cartes prêtes sur Mana Pool ?",
+        "description": "Toutes les cartes Magic marquées prêtes sont mises en vente à vos prix."
+      }
     }
   },
   "machines": {
@@ -10660,7 +10691,6 @@
     "cancel": "Annuler"
   },
   "quickAdd": {
-    "button": "Ajout rapide",
     "title": "Ajout rapide de cartes",
     "description": "Saisissez une carte et touchez Retour pour l'ajouter.",
     "searchLabel": "Carte à ajouter",

@@ -66,7 +66,7 @@ export function useMonitorCards(
     setLoadedPageCount(1);
   }, [cardsQuery, cardsSource.collectionGuid, pageSize]);
 
-  const { entries, firstPage, isFirstPagePending, isLoadingMoreCards } =
+  const { entries, firstPage, isFirstPagePending, isRefreshing, isLoadingMoreCards } =
     useQueries({
       queries: Array.from({ length: loadedPageCount }, (_, page) =>
         monitorCardsPageQueryOptions(cardsSource, cardsQuery, page, pageSize),
@@ -129,6 +129,7 @@ export function useMonitorCards(
     setGroupDuplicates: handleGroupDuplicatesChange,
     entries,
     isLoading: isFirstPagePending,
+    isRefreshing,
     hasMoreCards,
     isLoadingMoreCards,
     loadMoreCards,

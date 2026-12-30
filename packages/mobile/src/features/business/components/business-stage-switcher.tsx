@@ -20,10 +20,11 @@ export function BusinessStageSwitcher({ view, stages, onOpenView }: BusinessStag
   };
 
   return (
-    <View style={{ gap: SPACING.sm }}>
+    <View style={{ gap: SPACING.md }}>
       <View style={{ marginHorizontal: -SCREEN_GUTTER }}>
         <TabStrip<BusinessStageTab>
           accessibilityLabel={t("business.viewSwitcher")}
+          itemGap={SPACING.sm}
           value={currentTab}
           onChange={openTab}
           items={tabs.map((tab) => ({

@@ -14,6 +14,7 @@ import { BusinessMobileSectionTabs } from "@/features/business/components/busine
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { PriceWarningsCallout } from "@/features/business/components/price-warnings-callout";
 import { PricingHeaderActions } from "@/features/business/components/pricing-header-actions";
+import { ReadyToListNotice } from "@/features/business/components/ready-to-list-notice";
 import { PricingReviewHistory } from "@/features/business/components/pricing-review-history";
 import { PricingReviewLink } from "@/features/business/components/pricing-review-link";
 import { PricingReviewUpdates } from "@/features/business/components/pricing-review-updates";
@@ -121,6 +122,7 @@ function BusinessPricingTabbedPage({ drafts }: PricingDraftsProps) {
         />
       )}
       <div className="flex w-full flex-col gap-4 p-4 md:gap-2 md:px-3 md:py-2">
+        <ReadyToListNotice />
         {isMobile && priceReviewViews.length > 0 && <PricingReviewLink views={priceReviewViews} />}
         <div className="md:self-start">
           <ResponsiveSegmented<BusinessPricingTab>

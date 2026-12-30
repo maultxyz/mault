@@ -264,6 +264,7 @@ export interface CardPriceRangeFieldsProps {
 
 export interface CollectionDetailProps {
   guid: string;
+  listingReadiness?: string;
   availableWidth?: number;
   onBack?: () => void;
   onDeleted: () => void;

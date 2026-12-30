@@ -25,6 +25,7 @@ import { BuylistSettings } from "@/features/business/components/buylist-settings
 import { PriceChangesSection } from "@/features/business/components/price-changes-section";
 import { PriceWarningSettingsFields } from "@/features/business/components/price-warning-settings-fields";
 import { MarketplacePricingSection } from "@/features/business/components/marketplace-pricing-section";
+import { ReadyToListNotice } from "@/features/business/components/ready-to-list-notice";
 import { PricingReviewLink } from "@/features/business/components/pricing-review-link";
 import { PricingRulesOverview } from "@/features/business/components/pricing-rules-overview";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
@@ -97,6 +98,7 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
         ) : undefined
       }
     >
+      {hasTabs ? <ReadyToListNotice /> : null}
       {hasTabs && priceReview.views.length > 0 && !priceReview.isLoading ? (
         <PricingReviewLink views={priceReview.views} counts={priceReview.counts} />
       ) : null}

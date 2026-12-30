@@ -876,7 +876,7 @@
       "getEmptyScan": "Scan or search to add the cards you're getting.",
       "scanAddedGiven": "Added {{name}} to the cards you give",
       "scanNotOwned": "You have no more copies of {{name}} to give",
-      "scanGiveHint": "Hold a card you're giving in the frame and scan it.",
+      "scanGiveHint": "Hold a card you're giving in view. It scans by itself.",
       "scanUnsure": "Not sure about this match. Check the printing.",
       "scanUndo": "Undo",
       "chooseCopyTitle": "Which copy are you giving?",
@@ -888,7 +888,7 @@
       "scanSide": "Which side to scan",
       "scanButton": "Scan card",
       "scanAdded": "Added {{name}} to the cards you get",
-      "scanGetHint": "Hold a card you're getting in front of the camera and scan it.",
+      "scanGetHint": "Hold a card you're getting in view. It scans by itself.",
       "scanNoMatch": "No match. Hold the card flat and try again.",
       "scanFailed": "Couldn't scan the card. Try again.",
       "cameraFailed": "The camera couldn't be started. Check that this browser is allowed to use it.",
@@ -947,7 +947,8 @@
       "searchCatalog": "Search cards",
       "noResults": "No cards found",
       "editCardHint": "Change quantity, condition or foil",
-      "remove": "Remove"
+      "remove": "Remove",
+      "scanAgain": "Scan again"
     },
     "received": {
       "title_one": "Add the card you got",

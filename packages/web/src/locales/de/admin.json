@@ -1647,7 +1647,7 @@
       },
       "mobileScanTools": {
         "name": "Scan- und Karten-Werkzeuge fürs Handy",
-        "description": "Bringt Sitzungsstatistik, Fach-Füllstände und Schnelles Hinzufügen aufs Handy. Das Markieren des letzten Scans braucht zusätzlich diese Funktion."
+        "description": "Bringt Sitzungsstatistik und Fach-Füllstände aufs Handy. Das Markieren des letzten Scans braucht zusätzlich diese Funktion."
       },
       "mobileSorterTools": {
         "name": "Sortierer-Werkzeuge fürs Handy",
@@ -1744,6 +1744,10 @@
       "tabletLayouts": {
         "name": "Tablet-Layouts",
         "description": "Nutzt auf iPads und Tablets breitere Layouts, geteilte Ansichten und eine Seitenleiste."
+      },
+      "quickListing": {
+        "name": "Schnelles Einstellen",
+        "description": "Markiert alle Karten auf einmal als bereit und stellt sie auf Mana Pool ein."
       }
     }
   },

@@ -245,11 +245,13 @@
       "notOnList": "{{name}} isn't left on your pick list.",
       "picked": "Picked {{name}} from {{location}}, position {{position}}",
       "failed": "Scanning failed. Try again.",
-      "hint": "Hold one card in front of the camera and press Scan card.",
+      "hint": "Hold a card in view. It scans by itself.",
       "scanCard": "Scan card",
       "cameraFailed": "The camera couldn't be started. Check that this browser is allowed to use it.",
       "stop": "Stop scanning",
-      "alreadyPicked": "Every copy of {{name}} on your pick list is already picked."
+      "alreadyPicked": "Every copy of {{name}} on your pick list is already picked.",
+      "undo": "Undo",
+      "scanAgain": "Scan again"
     },
     "toasts": {
       "removed_one": "Removed {{count}} card from its location",
@@ -288,7 +290,7 @@
       "verified": "Verified {{name}}, position {{position}}",
       "alreadyVerified": "Every copy of {{name}} in this location is already verified.",
       "notInLocation": "{{name}} isn't stored in this location.",
-      "hint": "Hold a card from this location up to the camera and press Scan card."
+      "hint": "Hold a card from this location in view. It scans by itself."
     },
     "start": "Verify cards"
   },

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useBusinessAccess } from "@/features/business/api/use-business";
 import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-stages";
 import { useManapoolActions } from "@/features/integrations/api/use-manapool";
+import { ManapoolListReadyButton } from "@/features/integrations/components/manapool-list-ready-button";
 import { ManapoolOrderImportButton } from "@/features/integrations/components/manapool-order-import-button";
 import { MANAPOOL_PICK_IMPORT_PATH, PICK_IMPORT_PATH } from "@/lib/constants/business";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
@@ -24,6 +25,7 @@ export function ListingsMarketplaceActions({ row }: MarketplaceListingActionsPro
   const importsOrderFile = marketplace.integration.orderImport === "fileImport" || importsManapoolFile;
   return (
     <div className="flex flex-wrap items-center gap-1.5 md:flex-nowrap md:justify-end">
+      {isManapool && <ManapoolListReadyButton readyCardCount={row.readyCardCount} />}
       {isManapool && canUpload && (
         <Button variant="outline" disabled={checkListings.isPending} onClick={() => checkListings.mutate()}>
           {checkListings.isPending ? (

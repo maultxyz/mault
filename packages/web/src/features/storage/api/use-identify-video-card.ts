@@ -6,6 +6,7 @@ import {
   SCAN_IMAGE_IMPORT_CHECK_BOTH_ORIENTATIONS,
   SCAN_IMAGE_IMPORT_MATCHES_NEEDED,
 } from "@/lib/constants/scanner";
+import type { SettledCardCapture } from "@/lib/interfaces/scanner";
 import type { IdentifyVideoCard, IdentifyVideoCardInput } from "@/lib/interfaces/storage";
 import { OCR_REGIONS_BY_GAME_KEY, readsPrintedLanguageEveryScan, scanOcrMode } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 
 export function useIdentifyVideoCard({
   collectionGuid,
+  scopeKey = collectionGuid,
   onIdentified,
   onFailed,
 }: IdentifyVideoCardInput): IdentifyVideoCard {
@@ -23,7 +25,7 @@ export function useIdentifyVideoCard({
   const runId = useRef(0);
   const mounted = useRef(true);
   const scanning = useRef(false);
-  const scope = `${activeOrg?.id ?? ""}:${collectionGuid ?? ""}`;
+  const scope = `${activeOrg?.id ?? ""}:${scopeKey ?? ""}`;
   const latestScope = useRef(scope);
   latestScope.current = scope;
 
@@ -37,28 +39,23 @@ export function useIdentifyVideoCard({
     };
   }, [scope]);
 
-  const scanVideoFrame = async (video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
+  const identify = async (
+    canvas: HTMLCanvasElement,
+    isSourceCurrent: () => boolean,
+    drawFrame: (isCurrent: () => boolean) => boolean,
+    settledCapture: SettledCardCapture | null,
+  ) => {
     if (!collectionGuid || scanning.current) return;
     const capturedScope = scope;
-    const capturedStream = video.srcObject;
     const currentRun = ++runId.current;
     const isCurrent = () =>
       mounted.current &&
       currentRun === runId.current &&
       latestScope.current === capturedScope &&
-      video.srcObject === capturedStream;
-    const drawFrame = () => {
-      if (!isCurrent()) return false;
-      if (drawPiRelayFrame(capturedStream as MediaStream | null, canvas)) return true;
-      if (!video.videoWidth || !video.videoHeight) return false;
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      canvas.getContext("2d")?.drawImage(video, 0, 0);
-      return true;
-    };
+      isSourceCurrent();
     const scanCollection = collections.find((collection) => collection.guid === collectionGuid);
     const gameKey = scanCollection?.game?.key ?? "";
-    if (!drawFrame()) return;
+    if (!drawFrame(isCurrent)) return;
     scanning.current = true;
     setIsScanning(true);
     try {
@@ -67,7 +64,7 @@ export function useIdentifyVideoCard({
       const outcome = await searchCardImageWithConsensus(
         canvas,
         () => {
-          drawFrame();
+          drawFrame(isCurrent);
         },
         null,
         { collectionGuid },
@@ -79,6 +76,9 @@ export function useIdentifyVideoCard({
         SCAN_IMAGE_IMPORT_MATCHES_NEEDED,
         SCAN_IMAGE_IMPORT_CHECK_BOTH_ORIENTATIONS,
         gameKey || undefined,
+        null,
+        null,
+        { settledCapture },
       );
       if (!isCurrent()) return;
       await onIdentified(outcome, isCurrent);
@@ -92,5 +92,26 @@ export function useIdentifyVideoCard({
     }
   };
 
-  return { isScanning, scanVideoFrame };
+  const scanVideoFrame = (video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
+    const capturedStream = video.srcObject;
+    return identify(
+      canvas,
+      () => video.srcObject === capturedStream,
+      (isCurrent) => {
+        if (!isCurrent()) return false;
+        if (drawPiRelayFrame(capturedStream as MediaStream | null, canvas)) return true;
+        if (!video.videoWidth || !video.videoHeight) return false;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext("2d")?.drawImage(video, 0, 0);
+        return true;
+      },
+      null,
+    );
+  };
+
+  const identifySettledCard = (settled: SettledCardCapture) =>
+    identify(settled.frame, () => true, () => true, settled);
+
+  return { isScanning, scanVideoFrame, identifySettledCard };
 }

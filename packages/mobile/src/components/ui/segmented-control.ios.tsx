@@ -10,7 +10,7 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   const colorScheme = useNativeColorScheme();
   return (
-    <Host colorScheme={colorScheme} matchContents={{ vertical: true }} style={{ alignSelf: "stretch" }}>
+    <Host colorScheme={colorScheme} ignoreSafeArea="all" matchContents={{ vertical: true }} style={{ alignSelf: "stretch" }}>
       <Picker<T> selection={value} onSelectionChange={onChange} modifiers={[pickerStyle("segmented")]}>
         {options.map((option) => (
           <Text key={option.value} modifiers={[tag(option.value)]}>

@@ -24,7 +24,6 @@ import type { IntakeLotHeaderProps } from "@/lib/interfaces/business";
 import { bulkJobLabel, bulkJobPercent, intakeReference } from "@magic-vault/shared";
 import {
   IconArrowsTransferUp,
-  IconBolt,
   IconCheck,
   IconDots,
   IconListCheck,
@@ -56,7 +55,6 @@ export function IntakeLotHeader({
   const { access } = useBusinessAccess();
   const hasMobileShopTools = useFeatureFlag("mobileShopTools");
   const hasSellingTools = useSellingToolsEnabled();
-  const hasMobileQuickAdd = useFeatureFlag("mobileScanTools");
   const isWorkflowEnabled = useBusinessWorkflowEnabled();
   const isOpen = lot.status === "open";
   const canAccept = access?.canAcceptIntake ?? false;
@@ -173,15 +171,9 @@ export function IntakeLotHeader({
                   </DropdownMenuItem>
                 )}
                 {showsAddCardItem && (
-                  <DropdownMenuItem disabled={access?.isLocked} onClick={onAddCard}>
+                  <DropdownMenuItem disabled={access?.isLocked} onClick={onQuickAdd}>
                     <IconPlus />
                     {t("intake.addCard")}
-                  </DropdownMenuItem>
-                )}
-                {showsAddCardItem && hasMobileQuickAdd && (
-                  <DropdownMenuItem disabled={access?.isLocked} onClick={onQuickAdd}>
-                    <IconBolt />
-                    {t("cards:quickAdd.button")}
                   </DropdownMenuItem>
                 )}
                 {showsReceiptItem && (
