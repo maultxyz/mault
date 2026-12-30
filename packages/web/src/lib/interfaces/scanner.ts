@@ -2408,6 +2408,8 @@ export interface ScanImageRegion {
   height: number;
 }
 
+export type ScanImagePadding = "solidColor" | "repeatedEdgePixels";
+
 export interface ScanImageCanvas {
   canvas: HTMLCanvasElement;
   imageContour: CardContour;

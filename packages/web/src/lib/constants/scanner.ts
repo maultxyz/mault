@@ -362,6 +362,7 @@ export const SCAN_PAGE_CARD_EDGES: ReadonlyArray<readonly [ContourCornerName, Co
 ];
 export const SCANNER_HELPER_DPI = 300;
 export const SCAN_PAGE_CARD_CROP_MARGIN_MM = 2;
+export const SCAN_PAGE_CARD_MAX_LONG_SIDE_MM = 110;
 export const SCAN_PAGE_BACKGROUND_SAMPLE_PX = 256;
 export const MM_PER_INCH = 25.4;
 export const SCAN_IMAGE_IMPORT_MATCHES_NEEDED = 1;
