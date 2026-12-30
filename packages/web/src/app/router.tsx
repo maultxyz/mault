@@ -617,6 +617,10 @@ const marketingPageRoutes: RouteObject[] = [
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.chromeExtension} />,
   },
   {
+    path: MARKETING_PAGE_PATHS.mobileApp,
+    element: <MarketingRoute path={MARKETING_PAGE_PATHS.mobileApp} />,
+  },
+  {
     path: MARKETING_PAGE_PATHS.download,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.download} />,
   },
@@ -645,6 +649,7 @@ const hiddenMarketingPageRoutes: RouteObject[] = [
     MARKETING_PAGE_PATHS.selfHost,
     MARKETING_PAGE_PATHS.discordBot,
     MARKETING_PAGE_PATHS.chromeExtension,
+    MARKETING_PAGE_PATHS.mobileApp,
     MARKETING_PAGE_PATHS.download,
   ].map((path) => ({ path, element: <HostedMarketingPageRedirect /> })),
 ];

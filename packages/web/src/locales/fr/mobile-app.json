@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "title": "L'application mobile | Mault",
+    "description": "Téléchargez l'application Mault pour iPhone. Scannez vos cartes à collectionner avec l'appareil photo, parcourez vos collections et rangements, consultez les prix, échangez par lien et pilotez votre trieuse en Bluetooth ou en Wi-Fi. Android arrive bientôt."
+  },
+  "hero": {
+    "title": "Toute votre collection dans votre poche",
+    "description": "Scannez vos cartes avec l'appareil photo et gérez votre collection où que vous soyez.",
+    "appStore": "Télécharger dans l'App Store",
+    "note": "Gratuite, connexion avec votre compte mault.xyz. Android arrive bientôt."
+  },
+  "features": {
+    "title": "Tout ce qu'il faut loin du bureau",
+    "description": "Le même compte et les mêmes cartes que l'application web, pensés pour le téléphone.",
+    "items": [
+      {
+        "title": "Scannez avec l'appareil photo",
+        "description": "Montrez une carte et Mault trouve l'impression exacte, puis l'enregistre."
+      },
+      {
+        "title": "Collections et rangements",
+        "description": "Parcourez chaque collection et retrouvez où chaque carte est rangée."
+      },
+      {
+        "title": "Voyez ce que valent vos cartes",
+        "description": "Les prix et la valeur de votre collection, où que vous soyez."
+      },
+      {
+        "title": "Échangez par lien",
+        "description": "Envoyez des offres d'échange et répondez-y depuis votre téléphone."
+      },
+      {
+        "title": "Pilotez votre trieuse",
+        "description": "Connectez-vous en Bluetooth ou en Wi-Fi pour lancer, mettre en pause et suivre un tri."
+      },
+      {
+        "title": "Outils d'achat et de vente",
+        "description": "Les boutiques gèrent préparations, réservations et rachats directement en magasin."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Emportez vos cartes partout",
+    "subtitle": "Installez l'application, connectez-vous et scannez votre première carte."
+  }
+}

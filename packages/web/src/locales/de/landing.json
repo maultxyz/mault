@@ -54,6 +54,11 @@
       "Die Kabel und Wago-Klemmen der IR-Sensoren"
     ]
   },
+  "mobileAppAnnouncement": {
+    "title": "Die Mault-App ist im App Store",
+    "description": "Scanne Karten mit der Kamera deines iPhones. Android folgt bald.",
+    "link": "Zur App"
+  },
   "customPcbGoalMet": {
     "title": "Die eigene Sortierer-Platine kommt",
     "description": "Danke an alle, die vorbestellt haben. Das Ziel von {{goal}} ist erreicht, wir bestellen die Platinen in Kürze."

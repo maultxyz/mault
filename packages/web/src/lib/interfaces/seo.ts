@@ -21,6 +21,7 @@ export type MarketingStructuredDataKind =
   | "howTo"
   | "techArticle"
   | "softwareDownload"
+  | "mobileApplication"
   | "webPage";
 
 export interface MarketingPageDefinition {

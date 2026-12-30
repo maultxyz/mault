@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "title": "Get the Mobile App | Mault",
+    "description": "Get the Mault app for iPhone. Scan trading cards with your camera, browse your collections and storage, check prices, trade with a link and run your sorter over Bluetooth or Wi-Fi. Android is coming soon."
+  },
+  "hero": {
+    "title": "Your whole collection in your pocket",
+    "description": "Scan cards with your camera and manage your collection from anywhere.",
+    "appStore": "Download on the App Store",
+    "note": "Free, signs in with your mault.xyz account. Android is coming soon."
+  },
+  "features": {
+    "title": "Everything you need away from the desk",
+    "description": "The same account and cards as the web app, built for your phone.",
+    "items": [
+      {
+        "title": "Scan with your camera",
+        "description": "Hold up a card and Mault finds the exact printing and saves it."
+      },
+      {
+        "title": "Collections and storage",
+        "description": "Browse every collection and find where each card is stored."
+      },
+      {
+        "title": "See what your cards are worth",
+        "description": "Prices and collection value, wherever you are."
+      },
+      {
+        "title": "Trade with a link",
+        "description": "Send trade offers and answer them from your phone."
+      },
+      {
+        "title": "Run your sorter",
+        "description": "Connect over Bluetooth or Wi-Fi to start, pause and watch a sort."
+      },
+      {
+        "title": "Buy and sell tools",
+        "description": "Card shops can handle picks, reservations and intake from the shop floor."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Take your cards with you",
+    "subtitle": "Install the app, sign in and scan your first card."
+  }
+}

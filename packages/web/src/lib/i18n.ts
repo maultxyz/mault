@@ -10,6 +10,7 @@ const NAMESPACE_FILE_NAMES: Record<string, string> = {
   chromeExtension: "chrome-extension",
   discordBot: "discord-bot",
   matchValidations: "match-validations",
+  mobileApp: "mobile-app",
 };
 
 const localeModules = import.meta.glob<{ default: Record<string, unknown> }>(
