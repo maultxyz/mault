@@ -364,7 +364,9 @@
     "summaryRate": "{{rate}}/hr",
     "summaryUnmatched_one": "{{count}} unmatched",
     "summaryUnmatched_other": "{{count}} unmatched",
-    "unmatched": "Unmatched"
+    "unmatched": "Unmatched",
+    "rateSinceStart": "Since start",
+    "rateSinceStartDescription": "Count pauses too, from the first time you pressed start."
   },
   "scannerControls": {
     "scanAgain": "Scan Again",

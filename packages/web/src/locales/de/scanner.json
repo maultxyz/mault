@@ -364,7 +364,9 @@
     "summaryRate": "{{rate}}/Std",
     "summaryUnmatched_one": "{{count}} nicht erkannt",
     "summaryUnmatched_other": "{{count}} nicht erkannt",
-    "unmatched": "Nicht erkannt"
+    "unmatched": "Nicht erkannt",
+    "rateSinceStart": "Seit Start",
+    "rateSinceStartDescription": "Pausen mitzählen, ab dem ersten Druck auf Start."
   },
   "scannerControls": {
     "scanAgain": "Erneut scannen",

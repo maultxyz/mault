@@ -169,7 +169,11 @@ vi.mock("@/features/scanner/api/use-pi-scan-mode", async () => {
 vi.mock("./use-session-monitor", () => ({ useSessionMonitor: () => ({}) }));
 vi.mock("./use-scan-timer", () => ({
   useScanTimer: () => ({
-    store: { subscribe: () => () => {}, getSnapshot: () => 0 },
+    store: {
+      subscribe: () => () => {},
+      getSnapshot: () => 0,
+      getSinceStartMs: () => 0,
+    },
     isActive: false,
   }),
   useScanTimerElapsedMs: () => 0,

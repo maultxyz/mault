@@ -1,6 +1,6 @@
 {
-  "id": "2f9b8fc8-613f-4ff0-a9e0-aef5953f40b4",
-  "prevId": "950bebef-1e12-4dba-92c9-aaa428e1882d",
+  "id": "12a88aaf-b457-433a-8b78-e0bd7aba648c",
+  "prevId": "eb5257ca-0237-4703-b0de-4cef9273d366",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -4896,6 +4896,12 @@
             },
             {
               "expression": "has_alternative_matches",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "is_reviewed",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

@@ -1,1 +1,0 @@
-ALTER TABLE "module_configs" ADD COLUMN "card_settle_delay" integer DEFAULT 300 NOT NULL;

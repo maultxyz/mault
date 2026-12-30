@@ -307,11 +307,17 @@ export interface QrDecodeWorkerScope {
 export interface ScanTimerStore {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => number;
+  getSinceStartMs: (now: number) => number;
 }
 
 export interface WritableScanTimerStore extends ScanTimerStore {
   set: (elapsedMs: number) => void;
+  markStarted: (startedAt: number) => void;
+  markStopped: (stoppedAt: number) => void;
+  clearSinceStart: (restartAt: number | null) => void;
 }
+
+export type ScanRateMode = "active" | "sinceStart";
 
 export type AddScanToPile = (
   matches: PlayingCardWithDistance[],

@@ -364,7 +364,9 @@
     "summaryRate": "{{rate}}/h",
     "summaryUnmatched_one": "{{count}} non reconnue",
     "summaryUnmatched_other": "{{count}} non reconnues",
-    "unmatched": "Non reconnues"
+    "unmatched": "Non reconnues",
+    "rateSinceStart": "Depuis le début",
+    "rateSinceStartDescription": "Compter aussi les pauses, depuis le premier appui sur démarrer."
   },
   "scannerControls": {
     "scanAgain": "Scanner à nouveau",
