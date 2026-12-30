@@ -152,6 +152,15 @@ export function newCopyConditionFields(
   );
 }
 
+export function conditionMultiplierLabel(
+  condition: CardCondition,
+  scale: ConditionScale,
+  labels: ConditionGradeLabels,
+): string {
+  if (scale !== "cardmarket") return labels.tcgplayer(condition);
+  return cardmarketConditionsOfUsCondition(condition).map(labels.cardmarket).join(", ");
+}
+
 export function conditionGradesFor(scale: ConditionScale, labels: ConditionGradeLabels): ConditionGrades {
   const labelOfGrade = (grade: string) => {
     if (scale === "cardmarket" && isCardmarketCondition(grade)) return labels.cardmarket(grade);

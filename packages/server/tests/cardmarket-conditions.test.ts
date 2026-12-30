@@ -16,6 +16,7 @@ import {
   conditionFieldsOfGrade,
   conditionGradeOf,
   conditionGradeOptions,
+  conditionMultiplierLabel,
   effectiveCardmarketCondition,
   resolveCardConditionWrite,
   toConditionScale,
@@ -210,4 +211,16 @@ test("an explicit empty Cardmarket grade without a condition clears the stored g
   );
   assert.equal(resolveCardConditionWrite({ cardmarketCondition: null }, { condition: "MP", cardmarketCondition: null }, true), undefined);
   assert.equal(resolveCardConditionWrite({ cardmarketCondition: null }, { condition: "MP", cardmarketCondition: "LP" }, false), undefined);
+});
+
+test("cardmarket conditions: condition pricing rows name the grades each US grade covers", () => {
+  const labels = { tcgplayer: (condition: string) => `us:${condition}`, cardmarket: (grade: string) => grade };
+  assert.deepEqual(
+    CARD_CONDITIONS.map((condition) => conditionMultiplierLabel(condition, "cardmarket", labels)),
+    ["MT, NM", "EX", "GD, LP", "PL", "PO"],
+  );
+  assert.deepEqual(
+    CARD_CONDITIONS.map((condition) => conditionMultiplierLabel(condition, "tcgplayer", labels)),
+    ["us:NM", "us:LP", "us:MP", "us:HP", "us:DMG"],
+  );
 });

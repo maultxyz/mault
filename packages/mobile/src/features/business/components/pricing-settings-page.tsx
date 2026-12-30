@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { Controller } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, View } from "react-native";
 import {
   CARD_CONDITIONS,
   CONDITION_MULTIPLIER_MAX,
   CONDITION_SCALES,
+  conditionMultiplierLabel,
+  DEFAULT_CONDITION_SCALE,
   PRICE_SOURCE_FIELDS,
   PRICE_SOURCES,
   pricingTabOfBusinessField,
+  type ConditionGradeLabels,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
@@ -43,6 +46,12 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
   const { showToast } = useToast();
   const draft = useOrgSettingsDraft();
   const hasCardmarketConditions = useCardmarketConditionsEnabled();
+  const draftConditionScale = useWatch({ control: draft.control, name: "conditionScale" });
+  const conditionScale = hasCardmarketConditions ? draftConditionScale : DEFAULT_CONDITION_SCALE;
+  const conditionLabels: ConditionGradeLabels = {
+    tcgplayer: (condition) => t(`settings.conditions.${condition}`),
+    cardmarket: (grade) => t(`cardDetail.cardmarketConditions.${grade}`),
+  };
   const businessDraft = useBusinessSettingsDraft();
   const isSaving = draft.isSaving || businessDraft.isSaving;
   const disabled = draft.isLoading || isSaving || !draft.canManageOrgSettings;
@@ -164,12 +173,12 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
                   {CARD_CONDITIONS.map((condition) => (
                     <ListRow
                       key={condition}
-                      title={t(`settings.conditions.${condition}`)}
+                      title={conditionMultiplierLabel(condition, conditionScale, conditionLabels)}
                       rightIsInteractive
                       right={
                         <View style={{ width: CONDITION_MULTIPLIER_INPUT_WIDTH, flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
                           <Input
-                            accessibilityLabel={t(`settings.conditions.${condition}`)}
+                            accessibilityLabel={conditionMultiplierLabel(condition, conditionScale, conditionLabels)}
                             keyboardType="number-pad"
                             maxLength={3}
                             editable={!disabled && condition !== "NM"}

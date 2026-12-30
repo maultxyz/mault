@@ -24,6 +24,7 @@ export interface ConditionMultipliersSettingProps {
   disabled?: boolean;
   errors?: Array<{ message?: string } | undefined>;
   layout?: "list" | "row";
+  conditionScale?: ConditionScale;
   onChange: (value: ConditionMultipliers) => void;
 }
 

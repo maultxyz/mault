@@ -9,13 +9,16 @@ import {
   PriceSourceToggleSkeleton,
 } from "@/components/market-pricing-skeletons";
 import type { MarketPricingSectionsProps } from "@/lib/interfaces/settings";
-import { Controller } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
+import { DEFAULT_CONDITION_SCALE } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function MarketPricingSections({ draft }: MarketPricingSectionsProps) {
   const { t } = useTranslation("settings");
   const disabled = draft.isLoading || draft.isSaving;
   const hasCardmarketConditions = useFeatureFlag("cardmarketConditions");
+  const draftConditionScale = useWatch({ control: draft.control, name: "conditionScale" });
+  const conditionScale = hasCardmarketConditions ? draftConditionScale : DEFAULT_CONDITION_SCALE;
 
   return (
     <>
@@ -73,6 +76,7 @@ export function MarketPricingSections({ draft }: MarketPricingSectionsProps) {
             render={({ field, fieldState }) => (
               <ConditionMultipliersSetting
                 value={field.value}
+                conditionScale={conditionScale}
                 disabled={disabled || !draft.canManageOrgSettings}
                 errors={[fieldState.error]}
                 onChange={field.onChange}

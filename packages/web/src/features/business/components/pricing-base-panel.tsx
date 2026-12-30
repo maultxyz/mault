@@ -5,7 +5,8 @@ import { ManagersOnlyNote } from "@/components/managers-only-note";
 import { PriceSourceToggle } from "@/components/price-source-toggle";
 import { PricingPanel, PricingPanelStage } from "@/features/business/components/pricing-panel";
 import type { PricingDraftsProps } from "@/lib/interfaces/business";
-import { Controller } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
+import { DEFAULT_CONDITION_SCALE } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PricingBasePanel({ drafts }: PricingDraftsProps) {
@@ -14,6 +15,8 @@ export function PricingBasePanel({ drafts }: PricingDraftsProps) {
   const { orgDraft } = drafts;
   const disabled = orgDraft.isSaving || !orgDraft.canManageOrgSettings;
   const hasCardmarketConditions = useFeatureFlag("cardmarketConditions");
+  const draftConditionScale = useWatch({ control: orgDraft.control, name: "conditionScale" });
+  const conditionScale = hasCardmarketConditions ? draftConditionScale : DEFAULT_CONDITION_SCALE;
   return (
     <PricingPanel
       heading={t("pricingWorkspace.views.base")}
@@ -50,6 +53,7 @@ export function PricingBasePanel({ drafts }: PricingDraftsProps) {
             <ConditionMultipliersSetting
               layout="row"
               value={field.value}
+              conditionScale={conditionScale}
               disabled={disabled}
               errors={[fieldState.error]}
               onChange={field.onChange}
