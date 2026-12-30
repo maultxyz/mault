@@ -15,6 +15,7 @@ import { loadOrgPricing } from "../../lib/price-source";
 import { applyPriceWarningSettingsInBackground } from "../../lib/price-warnings";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { revalidateWithEtag } from "../../middleware/etag";
+import { clientKnownPriceSources } from "../../lib/client-price-sources";
 import { businessQuery, readJson } from "./shared";
 import {
   BUSINESS_FORBIDDEN_RESULT,
@@ -51,7 +52,7 @@ export const businessSettingsRoute = new Hono<AppEnv>()
       const mergedSell =
         body.sell === undefined
           ? storedSell
-          : mergeSellPriceConfigUpdate(storedSell, body.sell, new Date());
+          : mergeSellPriceConfigUpdate(storedSell, body.sell, new Date(), clientKnownPriceSources(c));
       const sell = {
         ...mergedSell,
         priceWarnings: !arePriceWarningsEnabled

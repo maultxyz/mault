@@ -5,10 +5,14 @@ import {
   CARD_PRICE_SORT_CURRENCIES,
   CARD_PRICE_SORT_DEFAULT_SOURCE_BY_CURRENCY,
   CARD_PRICE_SORT_FIELD_ROOT,
+  CARD_PRICE_SOURCE_SORT_FIELD_ROOT,
   EUR_CARD_PRICE_FIELD_PATTERN,
 } from "./constants/card-price-sort.constant";
 import { CARD_DUPLICATES_SORT_FIELD } from "./constants/collection-cards.constant";
-import { PRICE_SOURCE_FIELDS } from "./constants/price-source.constant";
+import { PRICE_SOURCE_FIELDS, PRICE_SOURCES } from "./constants/price-source.constant";
+import { PRICE_SOURCE_DEFINITIONS } from "./constants/price-source-definitions.constant";
+import type { FeatureFlagKey } from "./interfaces/feature-flags.interface";
+import { isPriceSourceReleased } from "./price-source";
 import { SORTABLE_FIELD_TYPES } from "./constants/sort-bins.constant";
 import type {
   CardPriceSortCurrency,
@@ -21,12 +25,32 @@ export function cardPriceSortField(currency: CardPriceSortCurrency): string {
   return `${CARD_PRICE_SORT_FIELD_ROOT}.${currency.toLowerCase()}`;
 }
 
+export function cardPriceSourceSortField(source: PriceSource): string {
+  return `${CARD_PRICE_SOURCE_SORT_FIELD_ROOT}.${source}`;
+}
+
+export function cardPriceSourceSortOf(field: string): PriceSource | null {
+  return PRICE_SOURCES.find((source) => cardPriceSourceSortField(source) === field) ?? null;
+}
+
+export function sortablePriceSources(
+  gameKey: string | null | undefined,
+  isFeatureEnabled: (key: FeatureFlagKey) => boolean,
+): PriceSource[] {
+  if (!isFeatureEnabled("priceSourceSorts")) return [];
+  return PRICE_SOURCES.filter((source) => {
+    const { gameKeys } = PRICE_SOURCE_DEFINITIONS[source];
+    const coversGame = !gameKey || !gameKeys || gameKeys.includes(gameKey);
+    return coversGame && isPriceSourceReleased(source, isFeatureEnabled);
+  });
+}
+
 export function cardPriceSortCurrencyOf(field: string): CardPriceSortCurrency | null {
   return CARD_PRICE_SORT_CURRENCIES.find((currency) => cardPriceSortField(currency) === field) ?? null;
 }
 
 export function isCardPriceField(field: Pick<FieldMeta, "field" | "path">): boolean {
-  if (cardPriceSortCurrencyOf(field.field) !== null) return false;
+  if (cardPriceSortCurrencyOf(field.field) !== null || cardPriceSourceSortOf(field.field) !== null) return false;
   return CARD_PRICE_FIELD_PATTERN.test(field.path) || CARD_PRICE_FIELD_PATTERN.test(field.field);
 }
 
@@ -69,6 +93,17 @@ export function cardSortableFields(
     type: "numeric",
     operators: [],
   }));
+  for (const source of PRICE_SOURCES) {
+    const label = labels.priceSources?.[source];
+    if (!label) continue;
+    priceSortFields.push({
+      field: cardPriceSourceSortField(source),
+      path: cardPriceSourceSortField(source),
+      label,
+      type: "numeric",
+      operators: [],
+    });
+  }
   if (labels.priceChange) {
     priceSortFields.push({
       field: CARD_PRICE_CHANGE_SORT_FIELD,

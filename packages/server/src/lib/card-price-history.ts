@@ -7,6 +7,7 @@ import {
 import { and, asc, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "../db";
 import { cardPriceHistory } from "../db/schema";
+import { cardPriceCentsOf, cardPricesFromCents } from "./card-price-columns";
 import { CARD_PRICE_KEYS, CARD_PRICE_RULES_VERSION } from "./constants/card-prices";
 import type { StoredPriceBasis } from "./interfaces/card-prices";
 import type {
@@ -24,14 +25,7 @@ const fromCents = (cents: number | null) => (cents == null ? null : cents / 100)
 function toPoint(row: CardPriceHistoryRow): CardPriceHistoryPoint {
   return {
     day: row.day,
-    price: fromCents(row.priceCents),
-    priceFoil: fromCents(row.priceFoilCents),
-    priceEur: fromCents(row.priceEurCents),
-    priceEurFoil: fromCents(row.priceEurFoilCents),
-    priceCardKingdom: fromCents(row.priceCardKingdomCents),
-    priceCardKingdomFoil: fromCents(row.priceCardKingdomFoilCents),
-    priceManapool: fromCents(row.priceManapoolCents),
-    priceManapoolFoil: fromCents(row.priceManapoolFoilCents),
+    ...cardPricesFromCents(row, fromCents),
   };
 }
 
@@ -81,14 +75,7 @@ export async function recordCardPriceHistory(
         lang: prices.lang,
         cardId: prices.cardId,
         day,
-        priceCents: toCents(prices.price),
-        priceFoilCents: toCents(prices.priceFoil),
-        priceEurCents: toCents(prices.priceEur),
-        priceEurFoilCents: toCents(prices.priceEurFoil),
-        priceCardKingdomCents: toCents(prices.priceCardKingdom),
-        priceCardKingdomFoilCents: toCents(prices.priceCardKingdomFoil),
-        priceManapoolCents: toCents(prices.priceManapool),
-        priceManapoolFoilCents: toCents(prices.priceManapoolFoil),
+        ...cardPriceCentsOf(prices, toCents),
         startsNewPriceBasis: prices.startsNewPriceBasis ?? false,
       })),
     )

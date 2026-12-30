@@ -117,6 +117,10 @@
         "title": "Mana Pool prices",
         "description": "Mana Pool market prices and links on Magic cards, or as your price source."
       },
+      "priceSourceSorts": {
+        "title": "Sort by any marketplace",
+        "description": "Sort your collection by TCGplayer, Cardmarket or other marketplace prices."
+      },
       "collectionStats": {
         "title": "Collection stats",
         "description": "Card counts, total value and charts for each collection."

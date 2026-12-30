@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   CollectionCopyCounter,
-  changesCollectionCopyCounts,
+  changesCollectionCards,
   SCAN_RULE_COLLECTION_NAME_COPIES_FIELD,
   SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD,
   resolveCorrectedScanBin,
@@ -91,12 +91,12 @@ test("fresh copy counts include imported cards and keep only scans still saving"
 });
 
 test("copy counts reload after imports and adds, never after scan saves alone", () => {
-  assert.equal(changesCollectionCopyCounts({ guid: "c-1", guids: ["c-1"] }, "c-1"), true);
-  assert.equal(changesCollectionCopyCounts({ guid: "c-2", guids: ["c-2"] }, "c-1"), false);
-  assert.equal(changesCollectionCopyCounts({ guid: "*" }, "c-1"), true);
-  assert.equal(changesCollectionCopyCounts({}, "c-1"), true);
-  assert.equal(changesCollectionCopyCounts({ guid: "c-1", onlyScanSaves: true }, "c-1"), false);
-  assert.equal(changesCollectionCopyCounts(null, "c-1"), false);
+  assert.equal(changesCollectionCards({ guid: "c-1", guids: ["c-1"] }, "c-1"), true);
+  assert.equal(changesCollectionCards({ guid: "c-2", guids: ["c-2"] }, "c-1"), false);
+  assert.equal(changesCollectionCards({ guid: "*" }, "c-1"), true);
+  assert.equal(changesCollectionCards({}, "c-1"), true);
+  assert.equal(changesCollectionCards({ guid: "c-1", onlyScanSaves: true }, "c-1"), false);
+  assert.equal(changesCollectionCards(null, "c-1"), false);
 });
 
 test("copies in the collection count the scanned card, so at most 4 keeps exactly four", () => {

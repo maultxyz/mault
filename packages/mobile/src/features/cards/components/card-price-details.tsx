@@ -1,4 +1,4 @@
-import { CARD_CONDITIONS, cardReferencePricesFor, priceChangeSinceScan, tcgplayerHeadlinePrices, MISSING_PRICE_TEXT } from "@magic-vault/shared";
+import { CARD_CONDITIONS, cardReferencePricesFor, priceChangeSinceScan, tcgplayerHeadlinePrices, MISSING_PRICE_TEXT, priceSourceName } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -40,7 +40,7 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
         format: formatUsd,
       },
       table: {
-        heading: t("priceTable.heading"),
+        heading: priceSourceName("tcgplayer"),
         columns: [t("priceTable.low"), t("priceTable.market")],
         rows: [
           {
@@ -92,7 +92,7 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
         format: formatEur,
       },
       table: {
-        heading: t("priceTable.cardmarketHeading"),
+        heading: priceSourceName("cardmarket"),
         columns: [t("priceTable.low"), t("priceTable.trend"), t("priceTable.avg"), t("priceTable.avg7"), t("priceTable.avg30")],
         rows: [
           {
@@ -131,7 +131,7 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
         format: formatUsd,
       },
       table: {
-        heading: t("priceTable.cardKingdomHeading"),
+        heading: priceSourceName("cardkingdom"),
         columns: [t("priceTable.retail"), t("priceTable.buylist")],
         rows: [
           {
@@ -162,7 +162,7 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
         format: formatUsd,
       },
       table: {
-        heading: t("priceTable.manapoolHeading"),
+        heading: priceSourceName("manapool"),
         columns: [t("priceTable.market")],
         rows: [
           { label: t("priceTable.regular"), values: [card.priceManapool ?? null] },

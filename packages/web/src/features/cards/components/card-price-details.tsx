@@ -12,6 +12,7 @@ import {
   priceChangeSinceScan,
   cardReferencePricesFor,
   tcgplayerHeadlinePrices,
+  priceSourceName,
 } from "@magic-vault/shared";
 import { MissingPrice } from "@/components/missing-price";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
@@ -169,7 +170,7 @@ export function CardPriceDetails({
         format: formatUsd,
       },
       table: {
-        heading: t("priceTable.heading"),
+        heading: priceSourceName("tcgplayer"),
         columns: [t("priceTable.low"), t("priceTable.market")],
         rows: [
           {
@@ -227,7 +228,7 @@ export function CardPriceDetails({
         format: formatEur,
       },
       table: {
-        heading: t("priceTable.cardmarketHeading"),
+        heading: priceSourceName("cardmarket"),
         columns: [
           t("priceTable.low"),
           t("priceTable.trend"),
@@ -276,7 +277,7 @@ export function CardPriceDetails({
         format: formatUsd,
       },
       table: {
-        heading: t("priceTable.cardKingdomHeading"),
+        heading: priceSourceName("cardkingdom"),
         columns: [t("priceTable.retail"), t("priceTable.buylist")],
         rows: [
           {
@@ -311,7 +312,7 @@ export function CardPriceDetails({
         format: formatUsd,
       },
       table: {
-        heading: t("priceTable.manapoolHeading"),
+        heading: priceSourceName("manapool"),
         columns: [t("priceTable.market")],
         rows: [
           { label: t("priceTable.regular"), values: [card.priceManapool ?? null] },

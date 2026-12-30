@@ -218,7 +218,7 @@ test("stamped and special finish copies use their own TCGplayer prices", () => {
     rule_sell_price: null, rule_sell_currency: null, rule_sell_rule_id: null, rule_priced_at: null,
     acquisition_cost: null, acquisition_currency: null,
     org_market: 10, current_source_price: 10, source_price_7_days_ago: null, source_price_30_days_ago: null,
-    tcg_price: 10, tcg_price_foil: 20, ck_price: null, ck_price_foil: null,
+    tcg_price: 10, tcg_price_foil: 20,
     details: {
       priceRange: { low: 8, mid: null, high: null, market: 10, directLow: null },
       priceRangeFoil: { low: 15, mid: null, high: null, market: 20, directLow: null },
@@ -339,8 +339,7 @@ test("reprice inputs read the finish and condition specific source data", () => 
     source_price_30_days_ago: null,
     tcg_price: "10",
     tcg_price_foil: "20",
-    ck_price: null,
-    ck_price_foil: "30",
+    source_prices: { priceCardKingdom: null, priceCardKingdomFoil: 30 },
     details: {
       priceRange: { low: 8, market: 10 },
       priceRangeFoil: { low: 15, market: null },

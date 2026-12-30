@@ -1,6 +1,7 @@
 import { PRICING_INPUTS, pricingInputsForCurrency } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { OptionPickerField } from "@/features/business/components/option-picker-field";
+import { useFeatureFlagLookup } from "@/hooks/use-feature-flag-lookup";
 import { PRICING_RULE_NO_INPUT_OPTION } from "@/lib/constants/business";
 import type { PricingInputFieldProps } from "@/lib/interfaces/business";
 
@@ -15,7 +16,8 @@ export function PricingInputField({
   extraOption,
 }: PricingInputFieldProps) {
   const { t } = useTranslation();
-  const available = pricingInputsForCurrency(currency).filter(
+  const isFeatureEnabled = useFeatureFlagLookup();
+  const available = pricingInputsForCurrency(currency, isFeatureEnabled).filter(
     (input) => input === value || !excluded.includes(input),
   );
   const options = [

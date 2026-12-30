@@ -15,3 +15,5 @@ export const NEW_CARD_PRICING_DELAY_MS = 3000;
 export const NEW_CARD_PRICING_FEATURE_CACHE_VARIANT_KEY = "businessTools";
 export const REPRICE_RUN_NOT_FOUND_MESSAGE = "There are no price changes from this reprice to undo.";
 export const REPRICE_RUN_ALREADY_REVERTED_MESSAGE = "This reprice was already undone.";
+
+export const PRICING_INPUTS_READ_FROM_SOURCE_RECORDS: readonly string[] = ["tcgMarket"];

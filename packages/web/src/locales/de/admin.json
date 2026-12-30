@@ -1760,6 +1760,10 @@
       "quickListing": {
         "name": "Schnelles Einstellen",
         "description": "Markiert alle Karten auf einmal als bereit und stellt sie auf Mana Pool ein."
+      },
+      "priceSourceSorts": {
+        "name": "Preise nach Marktplatz in Rastern",
+        "description": "Sammlungsraster nach dem Preis jedes Marktplatzes sortieren, nicht nur dem des Ladens."
       }
     }
   },

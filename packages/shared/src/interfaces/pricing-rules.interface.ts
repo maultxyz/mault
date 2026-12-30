@@ -1,15 +1,15 @@
 import type { BulkJobQueued } from "./bulk-jobs.interface";
 import type {
-  PRICING_INPUTS,
   PRICING_RULE_FINISHES,
   PRICING_RULE_TREND_DAYS,
 } from "../constants/pricing-rules.constant";
 import type { CardCondition } from "./card-condition.interface";
+import type { PriceSourcePricingInput } from "./price-source.interface";
 import type { CardLanguage } from "./card-language.interface";
 import type { Collection } from "./collections.interface";
 import type { PriceLabelRoundingMode } from "./price-labels.interface";
 
-export type PricingInput = (typeof PRICING_INPUTS)[number];
+export type PricingInput = "orgMarket" | PriceSourcePricingInput;
 
 export type PricingRuleFinish = (typeof PRICING_RULE_FINISHES)[number];
 

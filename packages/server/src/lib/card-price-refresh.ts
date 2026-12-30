@@ -1,4 +1,4 @@
-import type { PlayingCard } from "@magic-vault/shared";
+import { PRICE_SOURCES, type PlayingCard } from "@magic-vault/shared";
 import { and, asc, eq, gt, isNotNull, sql } from "drizzle-orm";
 import { db } from "../db";
 import { cardImageVectors, cardPrices } from "../db/schema";
@@ -7,6 +7,12 @@ import {
   cardPriceHistoryKey,
   recordCardPriceHistory,
 } from "./card-price-history";
+import {
+  cardPricesChangedSql,
+  cardPriceTableColumns,
+  cardPriceValuesOf,
+  excludedCardPriceColumns,
+} from "./card-price-columns";
 import { dataSectionIsOn } from "./data-sections";
 import { resolveLiveCardPrices } from "./card-search/card-prices";
 import { adapterEntriesForGameKeys } from "./card-search/resolve";
@@ -40,17 +46,7 @@ const CARDMARKET_PRODUCT_ID = sql<number | null>`coalesce(
   ${cardPrices.details} -> 'cardmarketPriceFoil' ->> 'productId'
 )::int`;
 
-const PRICES_CHANGED = sql`(
-  ${cardPrices.price}, ${cardPrices.priceFoil}, ${cardPrices.priceEur},
-  ${cardPrices.priceEurFoil}, ${cardPrices.priceCardKingdom},
-  ${cardPrices.priceCardKingdomFoil}, ${cardPrices.priceManapool}, ${cardPrices.priceManapoolFoil},
-  ${cardPrices.details}, ${cardPrices.rulesVersion}
-) IS DISTINCT FROM (
-  excluded.price, excluded.price_foil, excluded.price_eur,
-  excluded.price_eur_foil, excluded.price_card_kingdom,
-  excluded.price_card_kingdom_foil, excluded.price_manapool, excluded.price_manapool_foil,
-  excluded.details, excluded.rules_version
-)`;
+const PRICES_CHANGED = cardPricesChangedSql();
 
 export async function refreshCardPrices({
   log,
@@ -59,9 +55,7 @@ export async function refreshCardPrices({
 }: CardPriceRefreshOptions): Promise<number> {
   let total = 0;
   for (const [gameKey, adapter] of adapterEntriesForGameKeys(gameKeys)) {
-    if (!adapter.tcgplayer && !adapter.cardmarket && !adapter.cardkingdom && !adapter.manapool) {
-      continue;
-    }
+    if (!PRICE_SOURCES.some((source) => adapter[source])) continue;
 
     let written = 0;
     let lastId = 0;
@@ -77,14 +71,7 @@ export async function refreshCardPrices({
             ? sql<unknown>`${adapter.priceRefreshDataSql}`
             : cardImageVectors.data,
           previousPrices: {
-            price: cardPrices.price,
-            priceFoil: cardPrices.priceFoil,
-            priceEur: cardPrices.priceEur,
-            priceEurFoil: cardPrices.priceEurFoil,
-            priceCardKingdom: cardPrices.priceCardKingdom,
-            priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
-            priceManapool: cardPrices.priceManapool,
-            priceManapoolFoil: cardPrices.priceManapoolFoil,
+            ...cardPriceTableColumns(),
             rulesVersion: cardPrices.rulesVersion,
             cardmarketProductId: CARDMARKET_PRODUCT_ID,
           },
@@ -126,14 +113,7 @@ export async function refreshCardPrices({
         gameKey,
         lang: row.lang,
         cardId: row.cardId,
-        price: priced[i].price ?? null,
-        priceFoil: priced[i].priceFoil ?? null,
-        priceEur: priced[i].priceEur ?? null,
-        priceEurFoil: priced[i].priceEurFoil ?? null,
-        priceCardKingdom: priced[i].priceCardKingdom ?? null,
-        priceCardKingdomFoil: priced[i].priceCardKingdomFoil ?? null,
-        priceManapool: priced[i].priceManapool ?? null,
-        priceManapoolFoil: priced[i].priceManapoolFoil ?? null,
+        ...cardPriceValuesOf(priced[i]),
         details: detailsOf(priced[i]),
         rulesVersion: CARD_PRICE_RULES_VERSION,
       }));
@@ -152,14 +132,7 @@ export async function refreshCardPrices({
           .onConflictDoUpdate({
             target: [cardPrices.gameKey, cardPrices.lang, cardPrices.cardId],
             set: {
-              price: sql`excluded.price`,
-              priceFoil: sql`excluded.price_foil`,
-              priceEur: sql`excluded.price_eur`,
-              priceEurFoil: sql`excluded.price_eur_foil`,
-              priceCardKingdom: sql`excluded.price_card_kingdom`,
-              priceCardKingdomFoil: sql`excluded.price_card_kingdom_foil`,
-              priceManapool: sql`excluded.price_manapool`,
-              priceManapoolFoil: sql`excluded.price_manapool_foil`,
+              ...excludedCardPriceColumns(),
               details: sql`excluded.details`,
               rulesVersion: sql`excluded.rules_version`,
               updatedAt: new Date(),
@@ -170,14 +143,7 @@ export async function refreshCardPrices({
             gameKey: cardPrices.gameKey,
             lang: cardPrices.lang,
             cardId: cardPrices.cardId,
-            price: cardPrices.price,
-            priceFoil: cardPrices.priceFoil,
-            priceEur: cardPrices.priceEur,
-            priceEurFoil: cardPrices.priceEurFoil,
-            priceCardKingdom: cardPrices.priceCardKingdom,
-            priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
-            priceManapool: cardPrices.priceManapool,
-            priceManapoolFoil: cardPrices.priceManapoolFoil,
+            ...cardPriceTableColumns(),
             cardmarketProductId: CARDMARKET_PRODUCT_ID,
           });
         if (dataSectionIsOn("priceHistory")) {

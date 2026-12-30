@@ -1888,7 +1888,8 @@
       "cmTrend": "Cardmarket trend price",
       "cmAvg7": "Cardmarket 7-day average",
       "cmAvg30": "Cardmarket 30-day average",
-      "ckRetail": "Card Kingdom price"
+      "ckRetail": "Card Kingdom price",
+      "manapoolMarket": "Mana Pool price"
     },
     "inputHelp": {
       "orgMarket": "The price shown across the app, from your source under Market prices.",
@@ -1899,7 +1900,8 @@
       "cmTrend": "Cardmarket's estimate of the current price.",
       "cmAvg7": "Average Cardmarket sale price over the last week.",
       "cmAvg30": "Average Cardmarket sale price over the last month. Steadier than the trend.",
-      "ckRetail": "What Card Kingdom sells the card for."
+      "ckRetail": "What Card Kingdom sells the card for.",
+      "manapoolMarket": "The market price of the card on Mana Pool."
     },
     "summary": {
       "heading": "This rule at a glance",

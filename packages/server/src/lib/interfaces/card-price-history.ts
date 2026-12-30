@@ -1,5 +1,6 @@
 import type { Transaction } from "../../db";
 import type { cardPriceHistory } from "../../db/schema";
+import type { CardPriceValues } from "./card-prices";
 
 export type CardPriceHistoryWriter = Pick<Transaction, "insert">;
 
@@ -11,15 +12,7 @@ export interface CardPriceHistoryKey {
   cardId: string;
 }
 
-export interface ChangedCardPrices extends CardPriceHistoryKey {
-  price: number | null;
-  priceFoil: number | null;
-  priceEur: number | null;
-  priceEurFoil: number | null;
-  priceCardKingdom: number | null;
-  priceCardKingdomFoil: number | null;
-  priceManapool: number | null;
-  priceManapoolFoil: number | null;
+export interface ChangedCardPrices extends CardPriceHistoryKey, CardPriceValues {
   cardmarketProductId?: number | null;
   startsNewPriceBasis?: boolean;
 }

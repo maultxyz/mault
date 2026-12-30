@@ -32,10 +32,6 @@
     "loadFailed": "Couldn't load the price history."
   },
   "priceTable": {
-    "heading": "TCGplayer",
-    "cardmarketHeading": "Cardmarket",
-    "cardKingdomHeading": "Card Kingdom",
-    "manapoolHeading": "Mana Pool",
     "showDetails": "Show price details",
     "hideDetails": "Hide price details",
     "cardKingdomRetail": "Card Kingdom retail",
@@ -224,7 +220,8 @@
       "usd": "Price (USD)",
       "eur": "Price (EUR)",
       "change": "Price change since scan (%)",
-      "changeAmount": "Price change since scan (amount)"
+      "changeAmount": "Price change since scan (amount)",
+      "source": "{{source}} price"
     },
     "duplicatesSort": "Duplicates",
     "deselectAll": "Deselect all",

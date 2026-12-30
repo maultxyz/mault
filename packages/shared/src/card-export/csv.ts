@@ -1,11 +1,8 @@
 import { isCardPriceField } from "../card-price-sort";
-import {
-  GENERIC_CSV_PRIMARY_PRICE_COLUMN,
-  PRICE_SOURCE_EXPORT_LABELS,
-} from "../constants/card-export.constant";
+import { GENERIC_CSV_PRIMARY_PRICE_COLUMN } from "../constants/card-export.constant";
 import { PRICE_SOURCE_FIELDS } from "../constants/price-source.constant";
 import { getCardValue } from "../evaluate-bin";
-import { cardPriceFor } from "../price-source";
+import { cardPriceFor, priceSourceName } from "../price-source";
 import { conditionLabel, csvEscape, finishLabel } from "./base";
 import type {
   ExportAdapter,
@@ -28,7 +25,7 @@ function genericCsvColumns(ctx: ExportContext): (FieldMeta | typeof GENERIC_CSV_
 
 function primaryPriceHeader(ctx: ExportContext): string {
   const source = ctx.pricing!.source;
-  return `${PRICE_SOURCE_EXPORT_LABELS[source]} Price (${PRICE_SOURCE_FIELDS[source].currency})`;
+  return `${priceSourceName(source)} Price (${PRICE_SOURCE_FIELDS[source].currency})`;
 }
 
 export function primaryPriceValue(

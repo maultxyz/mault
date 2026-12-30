@@ -4,18 +4,15 @@ import {
 } from "@/lib/constants/ui";
 import type { PriceSourceToggleProps } from "@/lib/interfaces/settings";
 import { cn } from "@/lib/utils";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { MANAPOOL_PRICES_FLAG } from "@/lib/constants/bins";
-import { PRICE_SOURCE_FIELDS, selectableOrgPriceSources } from "@magic-vault/shared";
-import { useTranslation } from "react-i18next";
+import { useFeatureFlagLookup } from "@/features/feature-flags/api/use-feature-flag-lookup";
+import { PRICE_SOURCE_FIELDS, priceSourceName, selectableOrgPriceSources } from "@magic-vault/shared";
 
 export function PriceSourceToggle({ value, disabled = false, onChange }: PriceSourceToggleProps) {
-  const { t } = useTranslation("settings");
-  const isManapoolPriceSourceReleased = useFeatureFlag(MANAPOOL_PRICES_FLAG);
+  const isFeatureEnabled = useFeatureFlagLookup();
 
   return (
     <div className="flex flex-wrap gap-2">
-      {selectableOrgPriceSources(isManapoolPriceSourceReleased, value).map((source) => {
+      {selectableOrgPriceSources(isFeatureEnabled, value).map((source) => {
         const isSelected = value === source;
         return (
           <button
@@ -32,7 +29,7 @@ export function PriceSourceToggle({ value, disabled = false, onChange }: PriceSo
             )}
           >
             <span className="text-xs font-medium">
-              {t(`pricing.sources.${source}`)}
+              {priceSourceName(source)}
             </span>
             <span className="text-2xs leading-tight text-foreground/70">
               {PRICE_SOURCE_FIELDS[source].currency}

@@ -117,6 +117,10 @@
         "title": "Prix Mana Pool",
         "description": "Prix du marché Mana Pool et liens sur les cartes Magic, ou comme source de prix."
       },
+      "priceSourceSorts": {
+        "title": "Trier par place de marché",
+        "description": "Triez votre collection selon les prix TCGplayer, Cardmarket ou d'autres places de marché."
+      },
       "collectionStats": {
         "title": "Statistiques de collection",
         "description": "Nombre de cartes, valeur totale et graphiques pour chaque collection."

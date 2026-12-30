@@ -6,12 +6,14 @@ import {
   isConditionMultiplier,
   isConditionScale,
   isOrgPriceSource,
+  isPriceSourceReleased,
   ORG_SETTINGS_MANAGER_ONLY_KEYS,
   toConditionMultipliers,
   toConditionScale,
   toCorrectionAutoCloseSeconds,
   toOrgPriceSource,
   type OrgPricing,
+  type PriceSource,
 } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
@@ -22,7 +24,7 @@ import { orgSettings } from "../../db/schema";
 import { eq, sql } from "drizzle-orm";
 import { ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS } from "../../lib/constants/org-settings-compatibility";
 import { isFeatureEnabled } from "../../lib/feature-flags";
-import { knowsEveryPriceSource, savedOrgPriceSource } from "../../lib/client-price-sources";
+import { clientKnownPriceSources, savedOrgPriceSource } from "../../lib/client-price-sources";
 import { acceptsCardmarketConditions } from "../../lib/condition-scale";
 import { orgHasFeature } from "../../lib/plan-config";
 import {
@@ -120,7 +122,8 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       orgId,
       isStaff,
     });
-    const isManapoolPriceSourceEnabled = isFeatureEnabled("manapoolPrices", { orgId, isStaff });
+    const isPriceSourceEnabled = (source: PriceSource) =>
+      isPriceSourceReleased(source, (key) => isFeatureEnabled(key, { orgId, isStaff }));
     const pricingChange:{ savedPricing: OrgPricing | null } = { savedPricing: null };
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const existing = await tx.query.orgSettings.findFirst({
@@ -214,8 +217,8 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
         priceSource: savedOrgPriceSource({
           requestedSource: "priceSource" in body ? toOrgPriceSource(body.priceSource) : undefined,
           storedSource: toOrgPriceSource(existing?.priceSource),
-          isManapoolPriceSourceEnabled,
-          knowsEverySource: knowsEveryPriceSource(c),
+          isReleased: isPriceSourceEnabled,
+          knownSources: clientKnownPriceSources(c),
         }),
         conditionMultipliers: toConditionMultipliers(
           "conditionMultipliers" in body

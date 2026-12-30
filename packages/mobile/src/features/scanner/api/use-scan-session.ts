@@ -50,7 +50,8 @@ import {
   isOrderSortMode,
   tracksScanBinContents,
   CollectionCopyCounter,
-  changesCollectionCopyCounts,
+  changesCollectionCards,
+  SavedBinContentScans,
   usesCollectionCopyRules,
   classifyFeedReply,
   classifyRouteReply,
@@ -356,6 +357,7 @@ export function useScanSession({
   const pendingDuplicateRef = useRef<IdentifyOutcome | null>(null);
   const secondAttemptResolverRef = useRef<((choice: ScanSecondAttemptChoice) => void) | null>(null);
   const binContentsRef = useRef<BinContentCard[]>([]);
+  const savedBinContentScansRef = useRef(new SavedBinContentScans());
   const [orderSortBinContents, setOrderSortBinContents] = useState<BinContentCard[]>([]);
   const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
   const collectionCopiesLoadedRef = useRef(false);
@@ -611,22 +613,30 @@ export function useScanSession({
 
   useEffect(() => {
     binContentsRef.current = [];
+    savedBinContentScansRef.current.forgetAll();
     setOrderSortBinContents([]);
     binContentsLoadedRef.current = !needsBinContents;
     if (!collectionGuid || !needsBinContents) return;
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     const windows: BinWindow[] = JSON.parse(binContentsWindowsKey);
-    void fetchBinContents(collectionGuid, windows)
-      .then((contents) => {
+    const loadContents = () => {
+      const mergeReloaded = savedBinContentScansRef.current.startReload();
+      return fetchBinContents(collectionGuid, windows).then((contents) => {
         if (cancelled) return;
-        binContentsRef.current = contents.map((entry) => ({
-          ...entry,
-          card: toRuleCard(entry.card, entry),
-        }));
+        binContentsRef.current = mergeReloaded(
+          binContentsRef.current,
+          contents.map((entry) => ({ ...entry, card: toRuleCard(entry.card, entry) })),
+        );
         binContentsLoadedRef.current = true;
         publishOrderSortBinContents();
-      })
+      });
+    };
+    const reloadAfterCollectionChange = onCollectionsChanged((changed) => {
+      if (!binContentsLoadedRef.current || !changesCollectionCards(changed, collectionGuid)) return;
+      loadContents().catch((error: unknown) => console.warn("Reloading bin contents failed", error));
+    });
+    void loadContents()
       .catch((error: unknown) => {
         console.warn("Loading bin contents failed, retrying", error);
         if (!cancelled)
@@ -637,6 +647,7 @@ export function useScanSession({
       });
     return () => {
       cancelled = true;
+      reloadAfterCollectionChange();
       if (retryTimer) clearTimeout(retryTimer);
     };
   }, [
@@ -656,7 +667,7 @@ export function useScanSession({
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     const isStillSaving = (scanId: string) => !savedCopyScanIdsRef.current.has(scanId);
     const reloadAfterCollectionChange = onCollectionsChanged((changed) => {
-      if (!changesCollectionCopyCounts(changed, collectionGuid)) return;
+      if (!changesCollectionCards(changed, collectionGuid)) return;
       void fetchCollectionCopyCounts(collectionGuid)
         .then((counts) => {
           if (cancelled || !collectionCopiesRef.current) return;
@@ -1138,7 +1149,10 @@ export function useScanSession({
         void saving
           .then((result) => {
             isSaved = result.success;
-            if (result.success && keepsCard) savedCopyScanIdsRef.current.add(record.scanId);
+            if (result.success && keepsCard) {
+              savedCopyScanIdsRef.current.add(record.scanId);
+              savedBinContentScansRef.current.markSaved(record.scanId);
+            }
             if (keepsCard)
               updateFeedEntry(record.scanId, {
                 saveState: result.success ? "saved" : "failed",

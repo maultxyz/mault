@@ -1760,6 +1760,10 @@
       "quickListing": {
         "name": "Mise en vente rapide",
         "description": "Ajoute Tout marquer prêt, avec annulation, et la mise en vente groupée sur Mana Pool."
+      },
+      "priceSourceSorts": {
+        "name": "Prix par place de marché dans les grilles",
+        "description": "Trier les grilles de collection selon le prix de chaque place de marché."
       }
     }
   },

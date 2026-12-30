@@ -1,20 +1,19 @@
-import type { PriceSource } from "@magic-vault/shared";
-import { sql, type SQL } from "drizzle-orm";
+import {
+  CARD_PRICE_KEYS as SHARED_CARD_PRICE_KEYS,
+  PRICE_SOURCE_DEFINITIONS,
+  PRICE_SOURCES,
+  type PriceSource,
+} from "@magic-vault/shared";
+import { sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { cardPriceColumnName } from "../../db/price-columns";
 import { collectionCards } from "../../db/schema";
-import type { ScannedCardSqlColumns } from "../interfaces/card-prices";
+import type { CardPriceKey, ScannedCardSqlColumns } from "../interfaces/card-prices";
 
-export const CARD_PRICE_COLUMNS = {
-  price: "price",
-  priceFoil: "price_foil",
-  priceEur: "price_eur",
-  priceEurFoil: "price_eur_foil",
-  priceCardKingdom: "price_card_kingdom",
-  priceCardKingdomFoil: "price_card_kingdom_foil",
-  priceManapool: "price_manapool",
-  priceManapoolFoil: "price_manapool_foil",
-} as const;
+export const CARD_PRICE_KEYS: readonly CardPriceKey[] = SHARED_CARD_PRICE_KEYS;
 
-export const CARD_PRICE_KEYS = Object.keys(CARD_PRICE_COLUMNS) as (keyof typeof CARD_PRICE_COLUMNS)[];
+export const CARD_PRICE_COLUMNS = Object.fromEntries(
+  CARD_PRICE_KEYS.map((key) => [key, cardPriceColumnName(key)]),
+) as Record<CardPriceKey, string>;
 
 export const CARD_PRICE_DETAIL_KEYS = [
   "priceRange",
@@ -35,9 +34,14 @@ export const CARD_PRICE_DETAIL_KEYS = [
   "foilOnlyFoilType",
 ] as const;
 
-export const PRICE_SOURCE_FOR_ALL_LANGUAGES: PriceSource = "cardmarket";
+export const PRICE_SOURCES_FOR_ALL_LANGUAGES: PriceSource[] = PRICE_SOURCES.filter(
+  (source) => PRICE_SOURCE_DEFINITIONS[source].pricesEveryLanguage,
+);
 
-export const ALL_LANGUAGES_PRICE_KEYS = ["priceEur", "priceEurFoil"] as const;
+export const ALL_LANGUAGES_PRICE_KEYS: readonly CardPriceKey[] = PRICE_SOURCES_FOR_ALL_LANGUAGES.flatMap((source) => [
+  PRICE_SOURCE_DEFINITIONS[source].fields.price,
+  PRICE_SOURCE_DEFINITIONS[source].fields.priceFoil,
+]);
 
 export const CARDMARKET_STAMP_PRICE_KEYS = [
   "priceEur",
@@ -89,17 +93,26 @@ function savedCardPriceSql(card: SQL, key: string): SQL {
   return sql`(CASE WHEN jsonb_typeof(${card} -> ${key}::text) = 'number' THEN (${card} ->> ${key}::text)::float8 END)`;
 }
 
+const SAVED_PRICE_GENERATED_COLUMNS: Partial<Record<CardPriceKey, AnyColumn>> = {
+  price: collectionCards.cardSavedPrice,
+  priceFoil: collectionCards.cardSavedPriceFoil,
+  priceEur: collectionCards.cardSavedPriceEur,
+  priceEurFoil: collectionCards.cardSavedPriceEurFoil,
+  priceCardKingdom: collectionCards.cardSavedPriceCardKingdom,
+  priceCardKingdomFoil: collectionCards.cardSavedPriceCardKingdomFoil,
+};
+
+function savedPricesOf(card: SQL, generatedColumn: (key: CardPriceKey, column: AnyColumn) => SQL | AnyColumn) {
+  return Object.fromEntries(
+    CARD_PRICE_KEYS.map((key) => {
+      const column = SAVED_PRICE_GENERATED_COLUMNS[key];
+      return [key, column ? generatedColumn(key, column) : savedCardPriceSql(card, key)];
+    }),
+  ) as Record<CardPriceKey, SQL | AnyColumn>;
+}
+
 export const COLLECTION_CARD_SQL_COLUMNS: ScannedCardSqlColumns = {
-  savedPrices: {
-    price: collectionCards.cardSavedPrice,
-    priceFoil: collectionCards.cardSavedPriceFoil,
-    priceEur: collectionCards.cardSavedPriceEur,
-    priceEurFoil: collectionCards.cardSavedPriceEurFoil,
-    priceCardKingdom: collectionCards.cardSavedPriceCardKingdom,
-    priceCardKingdomFoil: collectionCards.cardSavedPriceCardKingdomFoil,
-    priceManapool: savedCardPriceSql(sql`${collectionCards.card}`, "priceManapool"),
-    priceManapoolFoil: savedCardPriceSql(sql`${collectionCards.card}`, "priceManapoolFoil"),
-  },
+  savedPrices: savedPricesOf(sql`${collectionCards.card}`, (_key, column) => column),
   cardLang: collectionCards.cardLang,
   language: collectionCards.language,
   isFoil: collectionCards.isFoil,
@@ -113,16 +126,7 @@ export const COLLECTION_CARD_SQL_COLUMNS: ScannedCardSqlColumns = {
 function scannedCardSqlColumnsOfAlias(alias: string): ScannedCardSqlColumns {
   const column = (name: string) => sql.raw(`${alias}.${name}`);
   return {
-    savedPrices: {
-      price: column("card_saved_price"),
-      priceFoil: column("card_saved_price_foil"),
-      priceEur: column("card_saved_price_eur"),
-      priceEurFoil: column("card_saved_price_eur_foil"),
-      priceCardKingdom: column("card_saved_price_card_kingdom"),
-      priceCardKingdomFoil: column("card_saved_price_card_kingdom_foil"),
-      priceManapool: savedCardPriceSql(column("card"), "priceManapool"),
-      priceManapoolFoil: savedCardPriceSql(column("card"), "priceManapoolFoil"),
-    },
+    savedPrices: savedPricesOf(column("card"), (key) => column(`card_saved_${cardPriceColumnName(key)}`)),
     cardLang: column("card_lang"),
     language: column("language"),
     isFoil: column("is_foil"),

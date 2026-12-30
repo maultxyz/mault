@@ -25,6 +25,7 @@ import {
   type OrgCustomDomainStatus,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
+import { cardPriceCentsColumns, cardPriceColumns } from "./price-columns";
 import { authenticatedRole, crudPolicy } from "drizzle-orm/neon/rls";
 import {
   boolean,
@@ -3067,14 +3068,7 @@ export const cardPrices = pgTable(
     gameKey: text("game_key").notNull(),
     lang: text("lang").notNull(),
     cardId: text("card_id").notNull(),
-    price: doublePrecision("price"),
-    priceFoil: doublePrecision("price_foil"),
-    priceEur: doublePrecision("price_eur"),
-    priceEurFoil: doublePrecision("price_eur_foil"),
-    priceCardKingdom: doublePrecision("price_card_kingdom"),
-    priceCardKingdomFoil: doublePrecision("price_card_kingdom_foil"),
-    priceManapool: doublePrecision("price_manapool"),
-    priceManapoolFoil: doublePrecision("price_manapool_foil"),
+    ...cardPriceColumns(),
     details: jsonb("details").$type<CardPriceDetails>(),
     rulesVersion: integer("rules_version"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -3097,14 +3091,7 @@ export const cardPriceHistory = pgTable(
     lang: text("lang").notNull(),
     cardId: text("card_id").notNull(),
     day: date("day", { mode: "string" }).notNull(),
-    priceCents: integer("price_cents"),
-    priceFoilCents: integer("price_foil_cents"),
-    priceEurCents: integer("price_eur_cents"),
-    priceEurFoilCents: integer("price_eur_foil_cents"),
-    priceCardKingdomCents: integer("price_card_kingdom_cents"),
-    priceCardKingdomFoilCents: integer("price_card_kingdom_foil_cents"),
-    priceManapoolCents: integer("price_manapool_cents"),
-    priceManapoolFoilCents: integer("price_manapool_foil_cents"),
+    ...cardPriceCentsColumns(),
     startsNewPriceBasis: boolean("starts_new_price_basis").default(false).notNull(),
   },
   (table) => [

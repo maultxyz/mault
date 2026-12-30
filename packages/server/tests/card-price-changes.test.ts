@@ -82,8 +82,6 @@ function cardRow(overrides: Partial<RepriceCardRow>): RepriceCardRow {
     source_price_30_days_ago: null,
     tcg_price: "10",
     tcg_price_foil: null,
-    ck_price: null,
-    ck_price_foil: null,
     details: null,
     ...overrides,
   };

@@ -1228,6 +1228,7 @@ export interface CardGridLocationState {
 }
 
 export interface CardQueryStateOptions {
+  priceSortGameKey?: string | null;
   persistsSearchAndSortInUrl?: boolean;
   offersDuplicatesSort?: boolean;
   filterFieldDefinitions?: FieldMeta[];

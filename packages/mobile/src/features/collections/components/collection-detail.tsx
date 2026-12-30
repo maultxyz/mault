@@ -24,6 +24,7 @@ import {
   type CardGridTile,
   type GroupedScannedCard,
   type InlineUnmatchedCard,
+  sortablePriceSources,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -355,6 +356,7 @@ export function CollectionDetail({ guid, listingReadiness, availableWidth, onBac
   const featureFlags = useQuery(billingQueryOptions(orgId)).data?.featureFlags;
   const showsPriceChangeSinceScan = featureFlags?.gridPriceChange === true;
   const showsDuplicatesSort = featureFlags?.duplicatesSort === true;
+  const priceSortSources = sortablePriceSources(collection?.game?.key, (key) => featureFlags?.[key] === true);
   const sortOptions = cardSortOptions(
     collection?.game?.fieldDefinitions ?? [],
     t("collection.sort.scanOrder"),
@@ -363,6 +365,7 @@ export function CollectionDetail({ guid, listingReadiness, availableWidth, onBac
     t,
     showsPriceChangeSinceScan,
     showsDuplicatesSort,
+    priceSortSources,
   );
   const showsAdvancedFilters = featureFlags?.advancedCardFilters === true;
   const filterableFields = useMemo(
@@ -370,7 +373,7 @@ export function CollectionDetail({ guid, listingReadiness, availableWidth, onBac
     [showsAdvancedFilters, collection?.game?.fieldDefinitions],
   );
   const thenSortOptions = showsAdvancedFilters
-    ? cardThenSortOptions(collection?.game?.fieldDefinitions ?? [], sort, pricing.source, t, showsPriceChangeSinceScan)
+    ? cardThenSortOptions(collection?.game?.fieldDefinitions ?? [], sort, pricing.source, t, showsPriceChangeSinceScan, priceSortSources)
     : [];
   const activeSortAndFilterCount =
     countActiveCardFilters(filters) + (sort && !scanTimelineGrouping ? 1 : 0) + (scanTimelineGrouping ? 1 : 0);

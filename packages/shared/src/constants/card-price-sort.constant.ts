@@ -3,6 +3,8 @@ import type { PriceSource } from "../interfaces/price-source.interface";
 
 export const CARD_PRICE_SORT_FIELD_ROOT = "$price";
 
+export const CARD_PRICE_SOURCE_SORT_FIELD_ROOT = "$priceSource";
+
 export const CARD_PRICE_CHANGE_SORT_FIELD = "$priceChange";
 
 export const CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD = "$priceChangeAmount";

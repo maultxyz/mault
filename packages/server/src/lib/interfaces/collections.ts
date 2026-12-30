@@ -1,9 +1,9 @@
 import type {
-  CardPriceSortCurrency,
   FieldMeta,
   GroupedScannedCard,
   OrgPricing,
   PlayingCardWithDistance,
+  PriceSource,
 } from "@magic-vault/shared";
 import type { StoredCardPrices } from "./card-prices";
 import type { SQL } from "drizzle-orm";
@@ -33,7 +33,7 @@ export interface CardSortScope {
 
 export type ParsedCardSort =
   | { kind: "field"; meta: FieldMeta; dir: "asc" | "desc" }
-  | { kind: "price"; currency: CardPriceSortCurrency; pricing: OrgPricing; dir: "asc" | "desc" }
+  | { kind: "price"; source: PriceSource; pricing: OrgPricing; dir: "asc" | "desc" }
   | { kind: "priceChange"; pricing: OrgPricing; dir: "asc" | "desc" }
   | { kind: "priceChangeAmount"; pricing: OrgPricing; dir: "asc" | "desc" }
   | { kind: "duplicates"; dir: "asc" | "desc" };

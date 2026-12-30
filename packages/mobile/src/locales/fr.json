@@ -1924,7 +1924,8 @@
       "priceChange": "Variation de prix depuis le scan (%)",
       "priceChangeAmount": "Variation de prix depuis le scan (montant)",
       "duplicates": "Doublons",
-      "thenBy": "Puis par"
+      "thenBy": "Puis par",
+      "priceSource": "Prix {{source}}"
     },
     "actions": {
       "copies_one": "{{count}} exemplaire",
@@ -3972,12 +3973,6 @@
     "pricing": {
       "heading": "Tarifs",
       "description": "Choisis les prix de quelle place de marché ton organisation utilise. Card Kingdom ne couvre que Magic: The Gathering.",
-      "sources": {
-        "tcgplayer": "TCGplayer",
-        "cardmarket": "Cardmarket",
-        "cardkingdom": "Card Kingdom",
-        "manapool": "Mana Pool"
-      },
       "buying": {
         "heading": "Prix de rachat",
         "description": "Ce que vous proposez par carte, selon votre source de prix et vos valeurs d'état."
@@ -5583,10 +5578,6 @@
     "loadFailed": "Impossible de charger l'historique des prix."
   },
   "priceTable": {
-    "heading": "TCGplayer",
-    "cardmarketHeading": "Cardmarket",
-    "cardKingdomHeading": "Card Kingdom",
-    "manapoolHeading": "Mana Pool",
     "showDetails": "Afficher le détail des prix",
     "hideDetails": "Masquer le détail des prix",
     "cardKingdomRetail": "Prix de vente Card Kingdom",
@@ -8823,7 +8814,8 @@
         "cmTrend": "Tendance Cardmarket",
         "cmAvg7": "Moyenne sur 7 jours Cardmarket",
         "cmAvg30": "Moyenne sur 30 jours Cardmarket",
-        "ckRetail": "Prix Card Kingdom"
+        "ckRetail": "Prix Card Kingdom",
+        "manapoolMarket": "Prix Mana Pool"
       },
       "summary": {
         "heading": "Cette règle en bref",
@@ -8886,7 +8878,8 @@
         "cmTrend": "L'estimation du prix actuel par Cardmarket.",
         "cmAvg7": "Prix de vente moyen sur Cardmarket la semaine dernière.",
         "cmAvg30": "Prix de vente moyen sur Cardmarket le mois dernier. Plus stable que la tendance.",
-        "ckRetail": "Le prix de vente de Card Kingdom."
+        "ckRetail": "Le prix de vente de Card Kingdom.",
+        "manapoolMarket": "Le prix du marché de la carte sur Mana Pool."
       },
       "roundingOptions": {
         "none": "Ne pas arrondir",

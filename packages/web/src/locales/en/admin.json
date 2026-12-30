@@ -1760,6 +1760,10 @@
       "quickListing": {
         "name": "Quick listing",
         "description": "Adds Mark all ready with undo, and listing every ready card on Mana Pool."
+      },
+      "priceSourceSorts": {
+        "name": "Prices by marketplace in grids",
+        "description": "Sort collection grids by any marketplace's price, not just the store's."
       }
     }
   },

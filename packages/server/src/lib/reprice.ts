@@ -2,7 +2,11 @@ import { setTimeout } from "node:timers/promises";
 import {
   cardSellPrice,
   conditionFactor,
+  cardPriceFor,
   mainPriceAppliesToFinish,
+  PRICE_SOURCE_DEFINITIONS,
+  PRICE_SOURCES,
+  PRICING_INPUTS,
   type PlayingCardCardmarketPrice,
   evaluatePricingRules,
   reachesPriceChangeLimit,
@@ -37,6 +41,7 @@ import {
 } from "./card-price-changes";
 import { loadSellPriceConfig, toSellRule } from "./card-pricing";
 import {
+  cardPriceColumnsJsonSql,
   cardPricesJoinSql,
   cardSourcePriceDaysAgoSql,
   isInPricedLanguageSql,
@@ -47,8 +52,10 @@ import {
 import { foilOnlyCardmarketPrice } from "./card-search/cardmarket-prices";
 import { allLanguagesPricesOf } from "./card-search/all-languages-prices";
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
-import { CARD_PRICE_COLUMNS, CC_ALIAS_SQL_COLUMNS } from "./constants/card-prices";
+import { ALL_LANGUAGES_PRICE_KEYS, CARD_PRICE_COLUMNS, CC_ALIAS_SQL_COLUMNS } from "./constants/card-prices";
+import type { CardPriceKey } from "./interfaces/card-prices";
 import {
+  PRICING_INPUTS_READ_FROM_SOURCE_RECORDS,
   REPRICE_CHANGES_TRIM_FACTOR,
   REPRICE_PAGE_SIZE,
   REPRICE_UPDATE_CHUNK_SIZE,
@@ -164,7 +171,7 @@ export async function loadRepricePage(
       ${sourcePriceDaysAgo(30)} AS source_price_30_days_ago,
       cp.price AS tcg_price, cp.price_foil AS tcg_price_foil,
       cp.price_eur_foil AS cm_price_foil,
-      cp.price_card_kingdom AS ck_price, cp.price_card_kingdom_foil AS ck_price_foil,
+      ${cardPriceColumnsJsonSql("cp")} AS source_prices,
       cp.details,
       ${isInPricedLanguageSql("cp", CC_ALIAS_SQL_COLUMNS)} AS is_in_priced_language,
       ${options.holdLimits ? hasNewPriceRulesSql(sql`cc.id`, "cp") : sql`false`} AS has_new_price_rules
@@ -220,6 +227,33 @@ function tcgplayerCopyPrices(row: RepriceCardRow, isFoil: boolean): TcgplayerCop
   };
 }
 
+function emptyPricingInputs(): PricingInputValues {
+  return Object.fromEntries(PRICING_INPUTS.map((input) => [input, null])) as PricingInputValues;
+}
+
+function pickedPrices(
+  prices: Partial<Record<CardPriceKey, number | null>>,
+  keys: readonly CardPriceKey[],
+): Partial<Record<CardPriceKey, number | null>> {
+  return Object.fromEntries(keys.map((key) => [key, prices[key] ?? null]));
+}
+
+function marketPricingInputs(
+  row: RepriceCardRow,
+  isFoil: boolean,
+  factor: number,
+): Partial<PricingInputValues> {
+  const card = { ...row.source_prices, ...row.details };
+  const finish = { isFoil, foilType: row.foil_type, stamp: row.stamp };
+  return Object.fromEntries(
+    PRICE_SOURCES.flatMap((source) =>
+      Object.entries(PRICE_SOURCE_DEFINITIONS[source].pricingInputs)
+        .filter(([input, figure]) => figure === "market" && !PRICING_INPUTS_READ_FROM_SOURCE_RECORDS.includes(input))
+        .map(([input]) => [input, scaled(cardPriceFor(card, finish, source), factor)]),
+    ),
+  );
+}
+
 function mainPriceAppliesToRow(row: RepriceCardRow, isFoil: boolean): boolean {
   return mainPriceAppliesToFinish(row.details ?? {}, {
     isFoil,
@@ -262,8 +296,7 @@ function withAllLanguagesPricesOnly(row: RepriceCardRow): RepriceCardRow {
     ...row,
     tcg_price: null,
     tcg_price_foil: null,
-    ck_price: null,
-    ck_price_foil: null,
+    source_prices: row.source_prices && pickedPrices(row.source_prices, ALL_LANGUAGES_PRICE_KEYS),
     details: row.details && allLanguagesPricesOf(row.details),
   };
 }
@@ -280,10 +313,8 @@ export function repriceInputsFromRow(
   const factor = conditionFactor(condition, pricing.conditionMultipliers);
   const tcgplayer = tcgplayerCopyPrices(row, isFoil);
   const cardmarket = cardmarketCopyPrices(row, isFoil);
-  const cardKingdomPrice = mainPriceAppliesToRow(row, isFoil)
-    ? toNumberOrNull(isFoil ? row.ck_price_foil : row.ck_price)
-    : null;
-  const prices: PricingInputValues = {
+  const prices = {
+    ...emptyPricingInputs(),
     orgMarket: toNumberOrNull(row.org_market),
     tcgMarket: scaled(tcgplayer.market, factor),
     tcgLow: scaled(tcgplayer.low, factor),
@@ -292,8 +323,8 @@ export function repriceInputsFromRow(
     cmTrend: scaled(cardmarket?.trend, factor),
     cmAvg7: scaled(cardmarket?.avg7, factor),
     cmAvg30: scaled(cardmarket?.avg30, factor),
-    ckRetail: scaled(cardKingdomPrice, factor),
-  };
+    ...marketPricingInputs(row, isFoil, factor),
+  } satisfies PricingInputValues;
   const currentSourcePrice = toNumberOrNull(row.current_source_price);
   return {
     gameKey: row.game_key,

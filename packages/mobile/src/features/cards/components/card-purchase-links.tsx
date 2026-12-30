@@ -1,6 +1,5 @@
-import { PRICE_SOURCES, PRICE_SOURCE_STORE_NAME_KEYS } from "@magic-vault/shared";
+import { PRICE_SOURCES, priceSourceName } from "@magic-vault/shared";
 import * as Linking from "expo-linking";
-import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { useManapoolPricesEnabled } from "@/features/cards/api/use-manapool-prices-enabled";
@@ -10,7 +9,6 @@ import { SPACING } from "@/lib/constants/theme";
 import type { CardPurchaseLinksProps } from "@/lib/interfaces/cards";
 
 export function CardPurchaseLinks({ card }: CardPurchaseLinksProps) {
-  const { t } = useTranslation();
   const colors = useTheme();
   const showsManapoolPrices = useManapoolPricesEnabled();
   const links = PRICE_SOURCES.flatMap((source) => {
@@ -29,7 +27,7 @@ export function CardPurchaseLinks({ card }: CardPurchaseLinksProps) {
           hitSlop={SPACING.sm}
           style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs, paddingVertical: SPACING.xs }}
         >
-          <AppText tone="primary">{t(PRICE_SOURCE_STORE_NAME_KEYS[source])}</AppText>
+          <AppText tone="primary">{priceSourceName(source)}</AppText>
           <Icon name="external" size={14} color={colors.primaryText} />
         </Pressable>
       ))}

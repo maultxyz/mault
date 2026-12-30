@@ -1924,7 +1924,8 @@
       "priceChange": "Price change since scan (%)",
       "priceChangeAmount": "Price change since scan (amount)",
       "duplicates": "Duplicates",
-      "thenBy": "Then by"
+      "thenBy": "Then by",
+      "priceSource": "{{source}} price"
     },
     "actions": {
       "copies_one": "{{count}} copy",
@@ -3972,12 +3973,6 @@
     "pricing": {
       "heading": "Pricing",
       "description": "Choose which marketplace prices your organization uses. Card Kingdom only covers Magic: The Gathering.",
-      "sources": {
-        "tcgplayer": "TCGplayer",
-        "cardmarket": "Cardmarket",
-        "cardkingdom": "Card Kingdom",
-        "manapool": "Mana Pool"
-      },
       "buying": {
         "heading": "Buying prices",
         "description": "What you offer per card, based on your price source and condition values."
@@ -5583,10 +5578,6 @@
     "loadFailed": "Couldn't load the price history."
   },
   "priceTable": {
-    "heading": "TCGplayer",
-    "cardmarketHeading": "Cardmarket",
-    "cardKingdomHeading": "Card Kingdom",
-    "manapoolHeading": "Mana Pool",
     "showDetails": "Show price details",
     "hideDetails": "Hide price details",
     "cardKingdomRetail": "Card Kingdom retail",
@@ -8823,7 +8814,8 @@
         "cmTrend": "Cardmarket trend price",
         "cmAvg7": "Cardmarket 7-day average",
         "cmAvg30": "Cardmarket 30-day average",
-        "ckRetail": "Card Kingdom price"
+        "ckRetail": "Card Kingdom price",
+        "manapoolMarket": "Mana Pool price"
       },
       "summary": {
         "heading": "This rule at a glance",
@@ -8886,7 +8878,8 @@
         "cmTrend": "Cardmarket's estimate of the current price.",
         "cmAvg7": "Average Cardmarket sale price over the last week.",
         "cmAvg30": "Average Cardmarket sale price over the last month. Steadier than the trend.",
-        "ckRetail": "What Card Kingdom sells the card for."
+        "ckRetail": "What Card Kingdom sells the card for.",
+        "manapoolMarket": "The market price of the card on Mana Pool."
       },
       "roundingOptions": {
         "none": "Don't round",

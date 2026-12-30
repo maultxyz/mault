@@ -2,12 +2,15 @@ import { DEFAULT_CARD_CONDITION } from "./constants/card-condition.constant";
 import {
   CARD_PRICE_AT_SCAN_KEYS,
   DEFAULT_PRICE_SOURCE,
-  OLD_STORE_APP_PRICE_SOURCE_FALLBACK,
   ORG_PRICE_SOURCES,
   PRICE_SOURCE_FIELDS,
-  PRICE_SOURCES_UNKNOWN_TO_OLD_STORE_APPS,
   PRICE_SOURCES_WITHOUT_STAMP_PRICES,
 } from "./constants/price-source.constant";
+import {
+  PRICE_SOURCE_DEFINITIONS,
+  PRICE_SOURCES_KNOWN_TO_APPS_WITHOUT_SOURCE_LIST,
+} from "./constants/price-source-definitions.constant";
+import type { FeatureFlagKey } from "./interfaces/feature-flags.interface";
 import { FOIL_FINISH_LABEL } from "./constants/card-export.constant";
 import { conditionFactor } from "./card-condition";
 import type {
@@ -28,6 +31,7 @@ import type {
   CardRegularAndFoilPrices,
   PriceChangeSinceScan,
   PriceSource,
+  PriceSourceFields,
   TcgplayerHeadlinePrices,
 } from "./interfaces/price-source.interface";
 import { correctedScanFoilType } from "./foil-detection";
@@ -40,17 +44,46 @@ export function toOrgPriceSource(value: unknown): PriceSource {
   return isOrgPriceSource(value) ? value : DEFAULT_PRICE_SOURCE;
 }
 
+export function isPriceSource(value: unknown): value is PriceSource {
+  return typeof value === "string" && Object.hasOwn(PRICE_SOURCE_DEFINITIONS, value);
+}
+
+export function priceSourceName(source: PriceSource): string {
+  return PRICE_SOURCE_DEFINITIONS[source].name;
+}
+
+export function priceSourceFields(source: string | null | undefined): PriceSourceFields {
+  return PRICE_SOURCE_FIELDS[isPriceSource(source) ? source : DEFAULT_PRICE_SOURCE];
+}
+
+export function isPriceSourceReleased(
+  source: PriceSource,
+  isFeatureEnabled: (key: FeatureFlagKey) => boolean,
+): boolean {
+  const { releaseFlag } = PRICE_SOURCE_DEFINITIONS[source];
+  return releaseFlag === null || isFeatureEnabled(releaseFlag);
+}
+
 export function selectableOrgPriceSources(
-  isManapoolPriceSourceReleased: boolean,
+  isFeatureEnabled: (key: FeatureFlagKey) => boolean,
   selectedSource: PriceSource | null | undefined,
 ): PriceSource[] {
   return ORG_PRICE_SOURCES.filter(
-    (source) => source !== "manapool" || isManapoolPriceSourceReleased || source === selectedSource,
+    (source) => source === selectedSource || isPriceSourceReleased(source, isFeatureEnabled),
   );
 }
 
-export function priceSourceForOldStoreApps(source: PriceSource): PriceSource {
-  return PRICE_SOURCES_UNKNOWN_TO_OLD_STORE_APPS.includes(source) ? OLD_STORE_APP_PRICE_SOURCE_FALLBACK : source;
+export function knownPriceSourcesFromHeader(header: string | null | undefined): PriceSource[] {
+  if (!header) return [...PRICE_SOURCES_KNOWN_TO_APPS_WITHOUT_SOURCE_LIST];
+  return header.split(",").map((source) => source.trim()).filter(isPriceSource);
+}
+
+export function priceSourceForApp(source: PriceSource, knownSources: readonly PriceSource[]): PriceSource {
+  let shown: PriceSource | null = source;
+  while (shown && !knownSources.includes(shown)) {
+    shown = PRICE_SOURCE_DEFINITIONS[shown].fallbackForOlderApps;
+  }
+  return shown ?? DEFAULT_PRICE_SOURCE;
 }
 
 export function toCardFinish(finish: boolean | CardFinish | null | undefined): CardFinish {
@@ -285,7 +318,7 @@ export function cardPriceAtScanFor(
 export const MISSING_PRICE_TEXT = "–";
 
 export function formatPrice(value: number, source: PriceSource): string {
-  return formatPriceInCurrency(value, PRICE_SOURCE_FIELDS[source].currency);
+  return formatPriceInCurrency(value, priceSourceFields(source).currency);
 }
 
 export function formatPriceInCurrency(value: number, currency: string): string {

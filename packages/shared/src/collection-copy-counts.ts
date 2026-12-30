@@ -26,7 +26,7 @@ function addTo(counts: Map<string, number>, key: string | null, delta: number) {
   else counts.delete(key);
 }
 
-export function changesCollectionCopyCounts(
+export function changesCollectionCards(
   event: CollectionsChangedEvent | null | undefined,
   collectionGuid: string,
 ): boolean {

@@ -32,10 +32,6 @@
     "loadFailed": "Der Preisverlauf konnte nicht geladen werden."
   },
   "priceTable": {
-    "heading": "TCGplayer",
-    "cardmarketHeading": "Cardmarket",
-    "cardKingdomHeading": "Card Kingdom",
-    "manapoolHeading": "Mana Pool",
     "showDetails": "Preisdetails anzeigen",
     "hideDetails": "Preisdetails ausblenden",
     "cardKingdomRetail": "Card Kingdom Verkaufspreis",
@@ -224,7 +220,8 @@
       "usd": "Preis (USD)",
       "eur": "Preis (EUR)",
       "change": "Preisänderung seit Scan (%)",
-      "changeAmount": "Preisänderung seit Scan (Betrag)"
+      "changeAmount": "Preisänderung seit Scan (Betrag)",
+      "source": "Preis {{source}}"
     },
     "duplicatesSort": "Duplikate",
     "deselectAll": "Alle abwählen",

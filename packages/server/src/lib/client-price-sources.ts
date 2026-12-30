@@ -1,7 +1,10 @@
 import {
+  isPriceSource,
   KNOWN_PRICE_SOURCES_HEADER,
-  priceSourceForOldStoreApps,
-  PRICE_SOURCES_UNKNOWN_TO_OLD_STORE_APPS,
+  knownPriceSourcesFromHeader,
+  PRICE_SOURCE_DEFINITIONS,
+  priceSourceForApp,
+  PRICE_SOURCES,
   type PriceSource,
 } from "@magic-vault/shared";
 import type { Context } from "hono";
@@ -10,37 +13,46 @@ import {
   PRICE_SOURCE_JSON_PATTERN,
 } from "./constants/client-price-sources";
 
-export function knowsEveryPriceSource(c: Context): boolean {
-  if (c.req.header("User-Agent")?.startsWith(BROWSER_USER_AGENT_PREFIX)) return true;
-  const knownSources = (c.req.header(KNOWN_PRICE_SOURCES_HEADER) ?? "").split(",").map((source) => source.trim());
-  return PRICE_SOURCES_UNKNOWN_TO_OLD_STORE_APPS.every((source) => knownSources.includes(source));
+export function clientKnownPriceSources(c: Context): readonly PriceSource[] {
+  if (c.req.header("User-Agent")?.startsWith(BROWSER_USER_AGENT_PREFIX)) return PRICE_SOURCES;
+  return knownPriceSourcesFromHeader(c.req.header(KNOWN_PRICE_SOURCES_HEADER));
 }
 
-export function hasPriceSourceUnknownToOldStoreApps(json: string): boolean {
-  return [...json.matchAll(PRICE_SOURCE_JSON_PATTERN)].some((match) =>
-    PRICE_SOURCES_UNKNOWN_TO_OLD_STORE_APPS.includes(match[1] as PriceSource),
-  );
+function namedPriceSources(json: string): PriceSource[] {
+  return [...json.matchAll(PRICE_SOURCE_JSON_PATTERN)].map((match) => match[1]).filter(isPriceSource);
 }
 
-export function withPriceSourcesForOldStoreApps(json: string): string {
+export function namesPriceSourceSomeAppsLack(json: string): boolean {
+  return namedPriceSources(json).some((source) => PRICE_SOURCE_DEFINITIONS[source].fallbackForOlderApps !== null);
+}
+
+export function namesPriceSourceUnknownTo(json: string, knownSources: readonly PriceSource[]): boolean {
+  return namedPriceSources(json).some((source) => !knownSources.includes(source));
+}
+
+export function withPriceSourcesForApp(json: string, knownSources: readonly PriceSource[]): string {
   return json.replace(PRICE_SOURCE_JSON_PATTERN, (whole, source: string) =>
-    whole.replace(`"${source}"`, `"${priceSourceForOldStoreApps(source as PriceSource)}"`),
+    isPriceSource(source)
+      ? whole.replace(`"${source}"`, `"${priceSourceForApp(source, knownSources)}"`)
+      : whole,
   );
 }
 
 export function savedOrgPriceSource({
   requestedSource,
   storedSource,
-  isManapoolPriceSourceEnabled,
-  knowsEverySource,
+  isReleased,
+  knownSources,
 }: {
   requestedSource: PriceSource | undefined;
   storedSource: PriceSource;
-  isManapoolPriceSourceEnabled: boolean;
-  knowsEverySource: boolean;
+  isReleased: (source: PriceSource) => boolean;
+  knownSources: readonly PriceSource[];
 }): PriceSource {
   if (!requestedSource) return storedSource;
-  if (!knowsEverySource && requestedSource === priceSourceForOldStoreApps(storedSource)) return storedSource;
-  if (requestedSource === "manapool" && !isManapoolPriceSourceEnabled) return storedSource;
+  if (!knownSources.includes(storedSource) && requestedSource === priceSourceForApp(storedSource, knownSources)) {
+    return storedSource;
+  }
+  if (requestedSource !== storedSource && !isReleased(requestedSource)) return storedSource;
   return requestedSource;
 }

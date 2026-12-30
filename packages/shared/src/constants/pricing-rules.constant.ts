@@ -1,28 +1,25 @@
+import type { PriceSource, PriceSourcePricingInput } from "../interfaces/price-source.interface";
 import type { PricingInput, PricingRuleMatch } from "../interfaces/pricing-rules.interface";
+import { PRICE_SOURCES } from "./price-source.constant";
+import { PRICE_SOURCE_DEFINITIONS } from "./price-source-definitions.constant";
 
 export const PRICING_INPUTS = [
   "orgMarket",
-  "tcgMarket",
-  "tcgLow",
-  "tcgConditionMarket",
-  "cmLow",
-  "cmTrend",
-  "cmAvg7",
-  "cmAvg30",
-  "ckRetail",
-] as const;
+  ...PRICE_SOURCES.flatMap((source) => Object.keys(PRICE_SOURCE_DEFINITIONS[source].pricingInputs)),
+] as [PricingInput, ...PricingInput[]];
 
-export const PRICING_INPUT_CURRENCIES: Record<PricingInput, string | null> = {
-  orgMarket: null,
-  tcgMarket: "USD",
-  tcgLow: "USD",
-  tcgConditionMarket: "USD",
-  cmLow: "EUR",
-  cmTrend: "EUR",
-  cmAvg7: "EUR",
-  cmAvg30: "EUR",
-  ckRetail: "USD",
-};
+export const PRICE_SOURCE_BY_PRICING_INPUT = Object.fromEntries(
+  PRICE_SOURCES.flatMap((source) =>
+    Object.keys(PRICE_SOURCE_DEFINITIONS[source].pricingInputs).map((input) => [input, source]),
+  ),
+) as Record<PriceSourcePricingInput, PriceSource>;
+
+export const PRICING_INPUT_CURRENCIES = Object.fromEntries(
+  PRICING_INPUTS.map((input) => [
+    input,
+    input === "orgMarket" ? null : PRICE_SOURCE_DEFINITIONS[PRICE_SOURCE_BY_PRICING_INPUT[input]].currency,
+  ]),
+) as Record<PricingInput, string | null>;
 
 export const PRICING_RULE_FINISHES = ["any", "nonfoil", "foil"] as const;
 export const PRICING_RULE_TREND_DAYS = [7, 30] as const;

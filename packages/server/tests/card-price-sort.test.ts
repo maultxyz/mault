@@ -3,8 +3,11 @@ import { test } from "node:test";
 import {
   cardPriceSortCurrencyOf,
   cardPriceSortSource,
+  cardPriceSourceSortField,
+  cardPriceSourceSortOf,
   cardSortableFields,
   DEFAULT_ORG_PRICING,
+  sortablePriceSources,
   type FieldMeta,
 } from "@magic-vault/shared";
 import { PgDialect } from "drizzle-orm/pg-core";
@@ -95,4 +98,24 @@ test("the price change amount sort orders by current price minus scan price, car
   assert.match(amountSql, /^\(CASE WHEN .+ > 0 THEN \(.+ - .+\) END\) DESC NULLS LAST$/);
   assert.doesNotMatch(amountSql, /\//);
   assert.equal(cardSortKeySql("$priceChangeAmount-asc", { fieldDefinitions: [], pricing: null }), null);
+});
+
+test("a grid can sort by any released source that prices its game, whatever the store's own source", () => {
+  const flags = (...on: string[]) => (key: string) => on.includes(key);
+  assert.deepEqual(sortablePriceSources("mtg", flags()), []);
+  assert.deepEqual(sortablePriceSources("mtg", flags("priceSourceSorts")), ["tcgplayer", "cardmarket", "cardkingdom"]);
+  assert.deepEqual(sortablePriceSources("mtg", flags("priceSourceSorts", "manapoolPrices")), ["tcgplayer", "cardmarket", "cardkingdom", "manapool"]);
+  assert.deepEqual(sortablePriceSources("pokemon", flags("priceSourceSorts", "manapoolPrices")), ["tcgplayer", "cardmarket"]);
+  const sortable = cardSortableFields([field("price_usd", "prices.usd", "Price (USD)")], "tcgplayer", {
+    ...LABELS,
+    priceSources: { manapool: "Mana Pool price" },
+  });
+  assert.deepEqual(sortable.map((sortField) => sortField.field), ["$price.usd", cardPriceSourceSortField("manapool")]);
+  assert.equal(cardPriceSourceSortOf(cardPriceSourceSortField("cardkingdom")), "cardkingdom");
+  assert.equal(cardPriceSourceSortOf("$priceSource.unknown"), null);
+  const sortScope = { fieldDefinitions: [], pricing: DEFAULT_ORG_PRICING };
+  const sourceSort = cardSortKeySql(`${cardPriceSourceSortField("manapool")}-desc`, sortScope);
+  assert.ok(sourceSort);
+  assert.match(new PgDialect().sqlToQuery(sourceSort).sql, /price_manapool/);
+  assert.equal(cardSortKeySql(`${cardPriceSourceSortField("manapool")}-desc`, { fieldDefinitions: [], pricing: null }), null);
 });

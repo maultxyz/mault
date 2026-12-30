@@ -14,7 +14,10 @@ import type { PricingRule, PricingRuleMatch } from "./interfaces/pricing-rules.i
 import { roundPriceUp } from "./price-labels";
 import { toMarketplacePricing } from "./marketplace-pricing";
 import { toPriceWarningSettings } from "./price-warnings";
+import { PRICE_SOURCES } from "./constants/price-source.constant";
+import type { PriceSource } from "./interfaces/price-source.interface";
 import {
+  isPricingRuleReadableBy,
   marketOnlyPricingCard,
   pricingRulePrice,
   toPricingRules,
@@ -128,15 +131,36 @@ function withStoredRuleMatchFields(rules: unknown, storedRules: PricingRule[]): 
   return rules.map((rule) => withPricingRuleMatchDefaults(rule, storedMatchById.get(rule?.id)));
 }
 
+function withRulesTheClientCannotRead(
+  rules: unknown,
+  storedRules: PricingRule[],
+  knownSources: readonly PriceSource[],
+): unknown {
+  if (!Array.isArray(rules)) return rules;
+  const sentIds = new Set(rules.map((rule) => rule?.id));
+  const merged = [...rules];
+  storedRules.forEach((rule, storedIndex) => {
+    if (sentIds.has(rule.id) || isPricingRuleReadableBy(rule, knownSources)) return;
+    merged.splice(Math.min(storedIndex, merged.length), 0, rule);
+  });
+  return merged;
+}
+
 export function mergeSellPriceConfigUpdate(
   stored: SellPriceConfig,
   update: unknown,
   now: Date,
+  knownSources: readonly PriceSource[] = PRICE_SOURCES,
 ): SellPriceConfig {
   const input = update && typeof update === "object" ? (update as Record<string, unknown>) : {};
+  const keepsStoredFallbackRule =
+    !("fallbackRule" in input) || !isPricingRuleReadableBy(stored.fallbackRule, knownSources);
   const next = toSellPriceConfig({
-    rules: "rules" in input ? withStoredRuleMatchFields(input.rules, stored.rules) : stored.rules,
-    fallbackRule: "fallbackRule" in input ? input.fallbackRule : stored.fallbackRule,
+    rules:
+      "rules" in input
+        ? withRulesTheClientCannotRead(withStoredRuleMatchFields(input.rules, stored.rules), stored.rules, knownSources)
+        : stored.rules,
+    fallbackRule: keepsStoredFallbackRule ? stored.fallbackRule : input.fallbackRule,
     autoRepriceAfterPriceSync:
       "autoRepriceAfterPriceSync" in input
         ? input.autoRepriceAfterPriceSync
