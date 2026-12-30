@@ -1695,7 +1695,8 @@
         "medium": "Bon rythme",
         "slow": "Lent et minutieux",
         "unknown": "Pas encore assez de scans"
-      }
+      },
+      "close": "Fermer le récap"
     },
     "cameraTuning": {
       "title": "Zoom et mise au point",

@@ -1695,7 +1695,8 @@
         "medium": "Solides Tempo",
         "slow": "Langsam und gründlich",
         "unknown": "Noch nicht genug Scans"
-      }
+      },
+      "close": "Rückblick schließen"
     },
     "cameraTuning": {
       "title": "Zoom und Fokus",

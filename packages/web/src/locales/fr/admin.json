@@ -1736,6 +1736,10 @@
       "intakeScanPileChoice": {
         "name": "Pile au début d'une entrée de stock",
         "description": "Demande sur téléphone quoi faire des cartes de la pile au début d'une entrée de stock."
+      },
+      "sessionRecapStory": {
+        "name": "Récap de session en plein écran",
+        "description": "Affiche le récap de session en plein écran sur téléphone, avec des diapositives animées."
       }
     }
   },

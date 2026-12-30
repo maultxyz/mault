@@ -1736,6 +1736,10 @@
       "intakeScanPileChoice": {
         "name": "Pile on intake start",
         "description": "Asks phones what to do with pile cards when an intake starts."
+      },
+      "sessionRecapStory": {
+        "name": "Full-screen session recap",
+        "description": "Plays the session recap full screen on phones, with animated slides."
       }
     }
   },

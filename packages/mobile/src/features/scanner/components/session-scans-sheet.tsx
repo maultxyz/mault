@@ -13,10 +13,14 @@ import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { SessionStats } from "@/features/scanner/components/session-stats";
 import { SessionStory } from "@/features/scanner/components/session-story";
+import { openSessionRecapWith } from "@/features/scanner/lib/session-recap-store";
+import { billingQueryOptions } from "@/features/org/api/billing";
+import { SESSION_RECAP_ROUTE } from "@/lib/constants/scanner";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { SessionScansSheetProps } from "@/lib/interfaces/scanner";
+import { runAfterSheetsDismissed } from "@/lib/sheet-presentation";
 import { absoluteUrl } from "@/lib/url";
 
 export function SessionScansSheet({
@@ -31,7 +35,10 @@ export function SessionScansSheet({
   const { t, i18n } = useTranslation();
   const pricing = usePricing();
   const hasScanTools = useMobileScanToolsEnabled();
-  const { data: orgSettings } = useQuery(orgSettingsQueryOptions(useActiveOrgId()));
+  const orgId = useActiveOrgId();
+  const { data: orgSettings } = useQuery(orgSettingsQueryOptions(orgId));
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const playsFullScreenRecap = billing?.featureFlags?.sessionRecapStory === true;
   const [isStoryOpen, setIsStoryOpen] = useState(false);
   const { priceOf } = pricing;
   const recap = useMemo(
@@ -55,6 +62,15 @@ export function SessionScansSheet({
       ),
     [recap, orgSettings?.sessionWrappedEnabled],
   );
+  const openSummary = () => {
+    if (!playsFullScreenRecap) {
+      setIsStoryOpen(true);
+      return;
+    }
+    openSessionRecapWith({ slides, recap, collectionName });
+    closeSheet();
+    runAfterSheetsDismissed(() => router.push(SESSION_RECAP_ROUTE));
+  };
   const onClose = () => {
     setIsStoryOpen(false);
     closeSheet();
@@ -98,7 +114,7 @@ export function SessionScansSheet({
           hasScanTools && recap.scanCount > 0 ? (
             <SessionStats
               recap={recap}
-              onOpenSummary={hasWrappedStory(slides) ? () => setIsStoryOpen(true) : undefined}
+              onOpenSummary={hasWrappedStory(slides) ? openSummary : undefined}
             />
           ) : undefined
         }

@@ -95,6 +95,21 @@ export function summarizeScanSessionRecap<TEntry extends ScanSessionRecapEntry>(
   };
 }
 
+export function wrappedSlideCountTarget(slide: WrappedSlide): number {
+  switch (slide.type) {
+    case "total":
+      return slide.count;
+    case "unique":
+      return slide.uniqueCount;
+    case "value":
+      return slide.totalValue;
+    case "speed":
+      return slide.cardsPerHour ?? 0;
+    default:
+      return 0;
+  }
+}
+
 export function hasWrappedStory(slides: readonly WrappedSlide[]): boolean {
   return slides.some((slide) => slide.type !== "outro");
 }

@@ -1736,6 +1736,10 @@
       "intakeScanPileChoice": {
         "name": "Stapel beim Start eines Wareneingangs",
         "description": "Fragt auf Handys, was mit Karten im Stapel beim Ankaufsstart passiert."
+      },
+      "sessionRecapStory": {
+        "name": "Sitzungs-Rückblick im Vollbild",
+        "description": "Spielt den Sitzungs-Rückblick auf Handys im Vollbild mit animierten Folien ab."
       }
     }
   },

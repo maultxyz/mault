@@ -11,6 +11,8 @@ import type {
   ExternalCardSourceHost,
 } from "@/lib/interfaces/cards";
 
+export const WRAPPED_PREVIOUS_ZONE_RATIO = 0.3;
+
 export const WRAPPED_BLOB_POSITIONS = ["15% 15%", "85% 10%", "10% 95%", "90% 85%"];
 
 export const WRAPPED_GRAIN_OVERLAY =

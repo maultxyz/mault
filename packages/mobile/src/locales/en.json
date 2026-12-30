@@ -1695,7 +1695,8 @@
         "medium": "Solid pace",
         "slow": "Slow and steady",
         "unknown": "Not enough scans yet"
-      }
+      },
+      "close": "Close recap"
     },
     "cameraTuning": {
       "title": "Zoom and focus",

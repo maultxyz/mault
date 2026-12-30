@@ -167,6 +167,31 @@ export const SESSION_STORY_SLIDE_ICONS = {
   value: "coins",
   speed: "clock",
 } as const;
+export const SESSION_RECAP_ROUTE = "/session-recap";
+export const SESSION_RECAP_DISPLAY_FONT_SIZE = 88;
+export const SESSION_RECAP_TITLE_FONT_SIZE = 44;
+export const SESSION_RECAP_PREVIOUS_ZONE_RATIO = 0.3;
+export const SESSION_RECAP_HOLD_DELAY_MS = 180;
+export const SESSION_RECAP_CLOSE_SWIPE_DISTANCE = 120;
+export const SESSION_RECAP_COUNT_DURATION_MS = 1100;
+export const SESSION_RECAP_MESH_TURN_MS = 32000;
+export const SESSION_RECAP_MESH_SCALE = 1.8;
+export const SESSION_RECAP_MESH_FADE_MS = 450;
+export const SESSION_RECAP_STAGGER_MS = 140;
+export const SESSION_RECAP_BAR_FILL_MS = 700;
+export const SESSION_RECAP_ICON_SIZE = 64;
+export const SESSION_RECAP_SCRIM = "rgba(0, 0, 0, 0.3)";
+export const SESSION_RECAP_TEXT_SHADOW = {
+  textShadowColor: "rgba(0, 0, 0, 0.35)",
+  textShadowOffset: { width: 0, height: 2 },
+  textShadowRadius: 12,
+} as const;
+export const SESSION_RECAP_MESH_BLOBS = [
+  { cx: "15%", cy: "15%" },
+  { cx: "85%", cy: "10%" },
+  { cx: "10%", cy: "95%" },
+  { cx: "90%", cy: "85%" },
+] as const;
 export const FILE_URI_SCHEME_PATTERN = /^file:\/\//;
 export const BATCH_SCAN_PHOTO_MIME_TYPE = "image/*";
 
