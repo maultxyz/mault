@@ -69,6 +69,7 @@ vi.mock("@/features/business/api/use-price-warnings", () => ({ usePriceWarningsE
 vi.mock("@/components/unsaved-changes-guard", () => ({ UnsavedChangesGuard: () => null }));
 vi.mock("@/features/business/api/use-marketplace-listings-enabled", () => ({
   useMarketplacePriceUpdatesEnabled: () => true,
+  useMarketplaceListingsEnabled: () => true,
   useReleasedMarketplaces: () => MARKETPLACES,
 }));
 vi.mock("@/features/business/components/reprice-dialog", () => ({ RepriceDialog: () => null }));

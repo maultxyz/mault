@@ -6,7 +6,7 @@ import {
 import { acquirePiRelayStream } from "@/features/scanner/lib/pi-camera";
 import { loadPiHost } from "@/lib/pi-host";
 import { useOrg } from "@/features/companies/api/use-organization";
-import { useIdentifyVideoCard } from "@/features/storage/api/use-identify-video-card";
+import { useCardScanQueue } from "@/features/storage/api/use-card-scan-queue";
 import type {
   ScanCards,
   ScanCardsResult,
@@ -57,8 +57,10 @@ export function useScanCards(source: ScanCardsSource): ScanCards {
     setResult({ ...next, resultId: resultId.current });
   };
 
-  const { isScanning, scanVideoFrame } = useIdentifyVideoCard({
+  const { isScanning, canQueueCard, scanVideoFrame, scanSettledCard } = useCardScanQueue({
     collectionGuid: scanCollectionGuid,
+    scopeKey: null,
+    captureContext: () => null,
     onFailed: () => showResult({ kind: "failed" }),
     onIdentified: ({ card }) => {
       if (!card) {
@@ -82,14 +84,20 @@ export function useScanCards(source: ScanCardsSource): ScanCards {
           match.card.position,
           match.card.locationBatchSize,
         ),
+        checkedScanId: match.kind === "unchecked" ? match.card.scanId : undefined,
       });
     },
   });
-
   return {
     canScan: !!scanCollectionGuid,
     isScanning,
+    canQueueCard,
     result,
     scanVideoFrame,
+    scanSettledCard,
+    undoCheck: (scanId) => {
+      latestSource.current.setChecked(scanId, false);
+      setResult(null);
+    },
   };
 }

@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, Platform } from "react-native";
+import { KeyboardAvoidingScreen } from "@/components/ui/keyboard-avoiding-screen";
 import { BottomActionBar } from "@/components/ui/bottom-action-bar";
 import { InputRevealingScrollView } from "@/components/ui/input-revealing-scroll-view";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
@@ -11,7 +11,7 @@ export function PinnedActionsLayout({
   onScrollOffsetChange,
 }: PinnedActionsLayoutProps) {
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingScreen>
       <InputRevealingScrollView
         style={{ flex: 1 }}
         onScroll={onScrollOffsetChange ? (event) => onScrollOffsetChange(event.nativeEvent.contentOffset.y) : undefined}
@@ -20,6 +20,6 @@ export function PinnedActionsLayout({
         {children}
       </InputRevealingScrollView>
       {actions ? <BottomActionBar direction={actionsDirection}>{actions}</BottomActionBar> : null}
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingScreen>
   );
 }

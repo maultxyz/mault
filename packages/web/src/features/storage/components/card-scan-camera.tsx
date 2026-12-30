@@ -1,5 +1,6 @@
 import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
+import { useAutoCardCapture } from "@/features/scanner/api/use-auto-card-capture";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
 import { stopMediaStream } from "@/features/scanner/lib/camera-stream";
 import { acquireStorageScanStream } from "@/features/storage/api/use-scan-cards";
@@ -15,11 +16,23 @@ export function CardScanCamera({
   cameraFailedMessage,
   videoClassName,
   onScan,
+  automatic,
 }: CardScanCameraProps) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [cameraFailed, setCameraFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const outlineCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDetectionUnavailable } = useAutoCardCapture({
+    stream,
+    isEnabled: canScan,
+    canCapture: automatic.canCapture,
+    getVideo: () => videoRef.current,
+    getOutlineCanvas: () => outlineCanvasRef.current,
+    onCapture: (card) => automatic.onCapture(card),
+  });
+  const detectsCards = !isDetectionUnavailable;
+  const showsScanButton = !detectsCards || automatic.offersScanAgain;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -68,15 +81,24 @@ export function CardScanCamera({
       ) : (
         <div className={cn("relative w-full overflow-hidden rounded-lg bg-black", videoClassName)}>
           <video ref={attachVideo} autoPlay muted playsInline className="size-full object-cover" />
+          {detectsCards && (
+            <canvas
+              ref={outlineCanvasRef}
+              aria-hidden
+              className="pointer-events-none absolute inset-0 size-full object-cover"
+            />
+          )}
           {!stream && (
             <IconLoader2 className="absolute top-1/2 left-1/2 size-5 -translate-x-1/2 -translate-y-1/2 animate-spin text-white motion-reduce:animate-none" />
           )}
         </div>
       )}
-      <Button type="button" className="w-full" disabled={!stream || !canScan || isScanning} onClick={scan}>
-        {isScanning ? <IconLoader2 className="animate-spin motion-reduce:animate-none" /> : <IconCamera />}
-        {scanLabel}
-      </Button>
+      {showsScanButton && (
+        <Button type="button" className="w-full" disabled={!stream || !canScan || isScanning} onClick={scan}>
+          {isScanning ? <IconLoader2 className="animate-spin motion-reduce:animate-none" /> : <IconCamera />}
+          {detectsCards ? automatic.scanAgainLabel : scanLabel}
+        </Button>
+      )}
     </>
   );
 }

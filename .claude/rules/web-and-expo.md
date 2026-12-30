@@ -9,7 +9,9 @@ paths:
 - Never name a `<Trans>` tag after a void HTML element (`source`, `link`, `img`): its text renders outside the component.
 - Web matches the Expo app's structure: `/app/home` is the post-login landing; Library holds collections, storage and trade offers.
 - Forms: React Hook Form + Zod resolver, never `useState` per field. Schemas for forms both apps have live in `shared`; messages are `formValidationMessage(...)` keys, never literal English.
+- Read `form.formState.isValid` into a variable at the top of the component, never behind `&&`: React Hook Form only computes it once it was read during a render, so a short-circuited read stays `false`.
 - Loading: screens never render an empty form or list; use a skeleton shaped like the loaded screen.
+- Card grids that keep the previous cards while a new page, search, filter or sort loads (`keepPreviousData`) wrap them in web `LoadingResults` or Expo `RefreshingList` with `isPlaceholderData`: the old cards dim and a loading pill shows. Pass web `isAnnounced={false}` when the search field already gets `isLoading`.
 - Edits update caches first and roll back on failure.
 - Guest offers and reservations are claimed only while `unclaimedGuestKey` returns a key: a claim is remembered per user, and every request sent as a guest forgets it.
 - Retry and reconnect rules live in shared `retry-policy.ts`: queries retry only network errors and 502 to 504, live streams reconnect after a random, growing delay (up to 5 minutes once refused). Never a fixed delay, or every client returns at once after a deploy. API helpers throw `ApiStatusError`, never a plain "API error".

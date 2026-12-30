@@ -17,12 +17,16 @@ paths:
   - "packages/**/*packing-slip*"
   - "packages/**/*removed-cards*"
   - "packages/**/*shop-catalog*"
+  - "packages/**/*ready-to-list*"
 ---
 
 # Buy and sell (business tools)
 
 - Buy and sell follows a card through five stages, shared `BUSINESS_STAGES`: Intake, Pricing, Listings (Marketplaces, Catalogs, Labels), Orders (Picks, Reservations), Reports (Sales, Staff, Spot checks), after the overview. A new page joins a stage in `BUSINESS_STAGE_VIEWS` (web and Expo); which ones show comes from web `useBusinessStages`. Lists with a record use `BusinessSplitView`, `BusinessDetailHeader` and one `BusinessNextStep`, which hands the record to the next stage.
 - Flag `businessWorkflow` gates the Marketplaces page and `overview.workflow` (`lib/business-workflow*.ts`: money is null without `canViewCosts`, `pricing` null without settings rights); counts and tasks on the overview come from shared `businessStageWork` and `businessOverviewTasks`.
+- The top bar (web, mobile web, Expo) shows `OpenIntakeTopBarChip` while the collection being scanned into has an open intake; it opens that intake, where it can be cancelled.
+- Mark all ready (flag `quickListing`, with `marketplaceListings` and `canManageListings`; Pricing, Listings, finished intakes): `POST /business/ready-to-list` marks unlisted shop stock (all, one collection or one intake) and leaves out cards awaiting review. Every batch of one mark shares one `ready_to_list_at`, which is also its undo key, so clients go through shared `markAllReadyToList`/`undoAllReadyToList`.
+- Pricing and Listings (web and Expo) show the same `ReadyToListNotice` while stock isn't marked Ready to list; it opens a collection filtered to its unmarked cards (Expo `collection/[guid]` param `listingReadiness`), choosing between collections through shared `collectionsWithUnmarkedCards`.
 - Reopening (flag `businessWorkflow`): before a pick, reservation or cancelled intake deletes cards, `keepRemovedCards` (`lib/removed-cards.ts`) copies the rows into `audit_log.before` (no scan photos, alternatives or diagnostics), and `restoreRemovedCards` puts them back and removes their sales. Records closed before those copies existed are refused or reopen empty.
 - An intake page and receipt also list cards that left stock (`lib/intake-gone-cards.ts`, `GET /business/intake/:guid/gone-cards`): sales by `intake_lot_id`, copies kept by `keepCardsLeavingIntakes`, and cards in deleted collections. Every path that deletes `collection_cards` without recording a sale calls `keepCardsLeavingIntakes` first. An intake's reference is shared `intakeReference`, searchable in the intake list.
 - Price files (`POST /business/marketplace-price-updates/file`, then `/file/sent`): downloading marks nothing, only the user's confirmation records the sent prices.
@@ -30,6 +34,7 @@ paths:
 - Detailed permissions (same flag): keys are grouped by stage in shared `BUSINESS_PERMISSION_GROUPS`. A key missing from stored settings follows `BUSINESS_PERMISSION_FOLLOWS`, so existing shops and store apps that send only `BUSINESS_BASIC_PERMISSION_KEYS` keep their behaviour (`mergeBusinessPermissionsUpdate`); `BUSINESS_PERMISSION_REQUIRES` keys count only while their parent is on. With the flag off only the basic keys apply. Check the matching `BusinessAccess` field, never `canManageSettings`, which stays for permissions, titles and marketplace links.
 - `/business` routes go through `businessQuery`; permission failures return 200 with `success: false`, never 403.
 - Every path that inserts `collection_cards` stamps `intake_lot_id` via `findOpenIntakeLotId`. Cards in open or cancelled lots aren't inventory (`inventoryCardSql`).
+- An intake paid in store credit records the credit given as the cards' cost (shared `acceptedIntakeCardCosts`), so costs always add up to `paidTotal`. Lots accepted before that kept the cash offers as cost: receipts show their bonus as its own line through `intakeCreditBonus`.
 - Write costs through `updateAcquisitionCosts`. Fulfilling an order hard-deletes its cards and writes permanent `card_sales`.
 - Pick progress is server state (`POST /business/orders/picked-cards` for several picks at once; store apps keep `PUT /business/orders/:guid/picked`). Clients trust the optimistic tick and refetch only on failure; pick-only routes send `orders_changed` with `onlyPickProgress` and no reservations event.
 - Sales channels (flag `salesChannels`): `fulfilment_orders.sales_channel` (shared `SALES_CHANNEL_KEYS`) says where a pick was sold, separate from `source` (the import format). Clients require it on create while the flag is on; the server never does (store apps omit it) and falls back to `salesChannelForOrderSource`. Mana Pool imports and reservation pickups set it themselves. The overview mix reads `card_sales` joined to the pick by `order_id`.

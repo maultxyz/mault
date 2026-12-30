@@ -6,6 +6,10 @@ import {
   SORTER_STATUS_FALLBACK_REFETCH_MS,
   EmployeeTitleInput,
   EmployeeTitlesResponse,
+  type MarkedReadyToListBatch,
+  type MarkReadyToListRequest,
+  type ReadyToListBatch,
+  type UndoReadyToListRequest,
 } from "@magic-vault/shared";
 import { announceQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import {
@@ -1025,3 +1029,15 @@ export const inventoryMarginQueryOptions = (orgId: string | undefined, enabled: 
       apiGet<Result<InventoryMargin>>("/api/business/inventory/margin").then(unwrap),
     enabled: !!orgId && enabled,
   });
+
+export async function markReadyToList(request: MarkReadyToListRequest): Promise<MarkedReadyToListBatch> {
+  const batch = unwrap(await apiPost<Result<MarkedReadyToListBatch>>("/api/business/ready-to-list", request));
+  if (!batch) throw new Error("Failed to change which cards are ready to list.");
+  return batch;
+}
+
+export async function undoReadyToList(request: UndoReadyToListRequest): Promise<ReadyToListBatch> {
+  const batch = unwrap(await apiPost<Result<ReadyToListBatch>>("/api/business/ready-to-list/undo", request));
+  if (!batch) throw new Error("Failed to change which cards are ready to list.");
+  return batch;
+}

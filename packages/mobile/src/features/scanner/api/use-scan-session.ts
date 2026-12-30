@@ -85,8 +85,6 @@ import {
   measureScanTiming,
   ScanIdentifyRequestError,
   type ScanTiming,
-  cardFingerprint,
-  createHandScanCardTracker,
   createSharpnessBaseline,
 } from "@magic-vault/shared";
 import {
@@ -126,13 +124,14 @@ import {
 import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
 import { sendSortOnlyScan } from "@/features/scanner/api/scan-saves";
 import { gamesQueryOptions } from "@/features/games/api/games";
+import { useHandScanCapture } from "@/features/scanner/api/use-hand-scan-capture";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { usePersistedScanSettings } from "@/features/scanner/api/use-persisted-scan-settings";
 import { useScanDestination } from "@/features/scanner/api/use-scan-destination";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { configsFromSet } from "@/features/scanner/lib/bin-routing";
-import { createHandScanTracker, handScanTargetKey } from "@/features/scanner/lib/hand-scan";
+import { handScanTargetKey } from "@/features/scanner/lib/hand-scan";
 import { identifyCard } from "@/features/scanner/lib/identify";
 import { readScannerQrText } from "@/features/scanner/lib/scanner-control-code";
 import { detectCornersWithPixels, warmScanModels } from "@/features/scanner/lib/inference";
@@ -153,7 +152,6 @@ import {
   SESSION_FEED_IMAGE_LIMIT,
   SESSION_FEED_LIMIT,
   HAND_SCAN_QUEUEING_PHASES,
-  MOBILE_HAND_SCAN_MAX_QUEUED_CARDS,
 } from "@/lib/constants/scanner";
 import { HAND_SCAN_BINS_KEY, HAND_SCAN_KEY } from "@/lib/constants/storage-keys";
 import { readKv, writeKv } from "@/lib/storage/kv";
@@ -167,10 +165,7 @@ import type {
   HeldHandScanRepeat,
   IdentifyOutcome,
   Orientation,
-  LiveCorners,
   LiveDetectedFrame,
-  QueuedHandScanCard,
-  LiveDetectionCadence,
   RoutedCardTarget,
   ScanFeedEntry,
   ScanFeedEntryPatch,
@@ -210,15 +205,12 @@ export function useScanSession({
   const { data: isScanTimingEnabled = false } = useQuery(scanTimingSettingsQueryOptions(orgId));
   const scanTimingRef = useRef<ScanTiming | null>(null);
   const stillLiveFrameRef = useRef<LiveDetectedFrame | null>(null);
-  const queuedHandScanCardsRef = useRef<QueuedHandScanCard[]>([]);
   const expectsDifferentHandScanCardRef = useRef(false);
   const lastHandScanCardIdRef = useRef<string | null>(null);
   useEffect(
     () => () => {
       stillLiveFrameRef.current?.image.dispose();
       stillLiveFrameRef.current = null;
-      for (const { liveFrame } of queuedHandScanCardsRef.current) liveFrame.image.dispose();
-      queuedHandScanCardsRef.current = [];
     },
     [],
   );
@@ -232,7 +224,6 @@ export function useScanSession({
   const [pauseDetail, setPauseDetail] = useState<string | null>(null);
   const [pauseBinNumbers, setPauseBinNumbers] = useState<number[]>([]);
   const [feed, setFeed] = useState<ScanFeedEntry[]>([]);
-  const [holdStillProgress, setHoldStillProgress] = useState(0);
   const [heldHandScanRepeat, setHeldHandScanRepeat] = useState<HeldHandScanRepeat | null>(null);
   const heldHandScanRepeatRef = useRef<IdentifyOutcome | null>(null);
   const [sessionCount, setSessionCount] = useState(0);
@@ -2200,96 +2191,22 @@ export function useScanSession({
     [triggerFeed],
   );
 
-  const [handScanCardTracker] = useState(() =>
-    createHandScanCardTracker({ sharpnessBaseline: createSharpnessBaseline() }),
-  );
-  useEffect(() => {
-    if (!handScanActive) handScanCardTracker.reset();
-  }, [handScanActive, handScanCardTracker]);
-
-  const captureQueuedHandScanCard = useCallback(() => {
-    const ctx = latestRef.current;
-    if (!runningRef.current || phaseRef.current !== "ready") return;
-    let queued = queuedHandScanCardsRef.current.shift();
-    while (queued && queued.scanTargetKey !== handScanTargetKey(ctx)) {
-      queued.liveFrame.image.dispose();
-      queued = queuedHandScanCardsRef.current.shift();
-    }
-    if (!queued) return;
-    stillLiveFrameRef.current?.image.dispose();
-    stillLiveFrameRef.current = queued.liveFrame;
-    expectsDifferentHandScanCardRef.current = queued.expectsDifferentCard;
-    void runCapture();
-  }, [runCapture]);
-
-  const trackHandScannedCard = useCallback(
-    (corners: LiveCorners | null, liveFrame: LiveDetectedFrame): LiveDetectionCadence => {
-      const ctx = latestRef.current;
-      captureQueuedHandScanCard();
-      const { width: frameWidth, height: frameHeight } = liveFrame.image;
-      const canCapture =
-        runningRef.current &&
-        (phaseRef.current === "ready" ||
-          (ctx.capturesVideoFrames &&
-            HAND_SCAN_QUEUEING_PHASES.includes(phaseRef.current) &&
-            queuedHandScanCardsRef.current.length < MOBILE_HAND_SCAN_MAX_QUEUED_CARDS));
-      const capture = handScanCardTracker.update({
-        contour: corners?.contour ?? null,
-        frameWidth,
-        frameHeight,
-        sharpness: liveFrame.detection.sharpness,
-        fingerprintAt: (contour) =>
-          cardFingerprint(liveFrame.pixels, contour, frameWidth, frameHeight),
-        canCapture,
-      });
-      setHoldStillProgress(
-        capture ? 1 : canCapture ? handScanCardTracker.holdStillProgress() : 0,
-      );
-      if (capture) {
-        void Haptics.selectionAsync().catch(() => {});
-        if (ctx.capturesVideoFrames) {
-          liveFrame.retain();
-          queuedHandScanCardsRef.current.push({
-            liveFrame,
-            expectsDifferentCard: capture.expectsDifferentCard,
-            scanTargetKey: handScanTargetKey(ctx),
-          });
-          captureQueuedHandScanCard();
-        } else {
-          expectsDifferentHandScanCardRef.current = capture.expectsDifferentCard;
-          void runCapture();
-        }
+  const { trackLiveCorners, holdStillProgress } = useHandScanCapture({
+    isActive: handScanActive,
+    tracksCards: latest.tracksHandScannedCards,
+    capturesVideoFrames: latest.capturesVideoFrames,
+    isReady: () => runningRef.current && phaseRef.current === "ready",
+    canQueue: () => runningRef.current && HAND_SCAN_QUEUEING_PHASES.includes(phaseRef.current),
+    targetKey: () => handScanTargetKey(latestRef.current),
+    onCapture: ({ liveFrame, expectsDifferentCard }) => {
+      if (liveFrame) {
+        stillLiveFrameRef.current?.image.dispose();
+        stillLiveFrameRef.current = liveFrame;
       }
-      return handScanCardTracker.needsFastObservation() ? "fast" : "normal";
+      expectsDifferentHandScanCardRef.current = expectsDifferentCard;
+      void runCapture();
     },
-    [captureQueuedHandScanCard, handScanCardTracker, runCapture],
-  );
-
-  const handScanTrackerRef = useRef(createHandScanTracker());
-  const trackLiveCorners = useCallback(
-    (corners: LiveCorners | null, liveFrame: LiveDetectedFrame | null): LiveDetectionCadence => {
-      if (!latestRef.current.handScanActive) return "normal";
-      if (latestRef.current.tracksHandScannedCards)
-        return liveFrame ? trackHandScannedCard(corners, liveFrame) : "normal";
-      const canCapture = runningRef.current && phaseRef.current === "ready";
-      const tracker = handScanTrackerRef.current;
-      const captures = tracker.update(corners, canCapture);
-      setHoldStillProgress(
-        captures ? 1 : canCapture ? tracker.holdStillProgress() : 0,
-      );
-      if (captures) {
-        if (liveFrame && latestRef.current.capturesVideoFrames) {
-          liveFrame.retain();
-          stillLiveFrameRef.current?.image.dispose();
-          stillLiveFrameRef.current = liveFrame;
-        }
-        void runCapture();
-        return "normal";
-      }
-      return canCapture && tracker.isWaitingForStillCard() ? "fast" : "normal";
-    },
-    [runCapture, trackHandScannedCard],
-  );
+  });
 
   const setHandScan = useCallback((value: boolean) => {
     setHandScanState(value);

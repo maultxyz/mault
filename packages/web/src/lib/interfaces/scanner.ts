@@ -1053,6 +1053,7 @@ export interface MonitorCardsState {
   setGroupDuplicates: (grouped: boolean) => void;
   entries: GroupedScannedCard[];
   isLoading: boolean;
+  isRefreshing: boolean;
   hasMoreCards: boolean;
   isLoadingMoreCards: boolean;
   loadMoreCards: () => void;
@@ -1070,6 +1071,7 @@ export interface MobileSessionMonitorProps {
   collectionGuid: string;
   header?: ReactNode;
   toolbarLeading?: ReactNode;
+  notice?: ReactNode;
   binCount?: number;
   canEditCards: boolean;
   backHref?: string;
@@ -1532,6 +1534,19 @@ export interface SettledCardCapture {
 export interface QueuedHandScanCard {
   settled: SettledCardCapture;
   expectsDifferentCard: boolean;
+}
+
+export interface AutoCardCaptureInput {
+  stream: MediaStream | null;
+  isEnabled: boolean;
+  canCapture: boolean;
+  getVideo: () => HTMLVideoElement | null;
+  getOutlineCanvas: () => HTMLCanvasElement | null;
+  onCapture: (card: QueuedHandScanCard) => void;
+}
+
+export interface AutoCardCapture {
+  isDetectionUnavailable: boolean;
 }
 
 export interface CardImageSearchExtras {
@@ -2533,6 +2548,7 @@ export interface ScanGiftSparkleBurstProps {
 }
 
 export interface MonitorCardPages {
+  isRefreshing: boolean;
   entries: GroupedScannedCard[];
   firstPage: CollectionCardsPage | undefined;
   isFirstPagePending: boolean;

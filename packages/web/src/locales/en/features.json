@@ -256,9 +256,9 @@
       "body": "Offers follow your buylist tiers, with flat bulk prices and an optional store credit bonus.",
       "steps": [
         "Set up your tiers under Buy and sell, then Pricing.",
-        "Open Buy and sell, then Intake, and press New intake. Choose where the cards come from and where they go.",
+        "Open Buy and sell, then Intake, and press New intake. Choose where the cards come from and where they go. The top bar shows Intake while one is running.",
         "Scan the cards. The offer updates live, and you can change any card's offer.",
-        "Press Finish, choose cash or store credit and print the receipt. Search intakes for the receipt's reference to find it again, with every card you sold since."
+        "Press Finish, choose cash or store credit and print the receipt. Store credit counts as the cards' cost, bonus included. Search intakes for the receipt's reference to find it again, with every card you sold since."
       ]
     },
     "picks": {

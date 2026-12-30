@@ -8,7 +8,7 @@ import { CONTROL_RADIUS, RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/
 import { CHIP_MIN_HEIGHT, CHIP_TOUCH_TARGET_PADDING, COUNT_BADGE_LINE_HEIGHT, COUNT_BADGE_MIN_SIZE } from "@/lib/constants/ui";
 import type { TabStripProps } from "@/lib/interfaces/ui";
 
-export function TabStrip<T extends string>({ items, value, onChange, inline = false, accessibilityLabel }: TabStripProps<T>) {
+export function TabStrip<T extends string>({ items, value, onChange, inline = false, itemGap = SPACING.xs, accessibilityLabel }: TabStripProps<T>) {
   const colors = useTheme();
   const [tabLayouts, setTabLayouts] = useState<Partial<Record<string, LayoutRectangle>>>({});
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -50,7 +50,7 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
       accessibilityLabel={accessibilityLabel}
       style={{
         flexDirection: "row",
-        gap: SPACING.xs,
+        gap: itemGap,
         paddingVertical: CHIP_TOUCH_TARGET_PADDING,
         paddingHorizontal: inline ? 0 : SCREEN_GUTTER,
       }}

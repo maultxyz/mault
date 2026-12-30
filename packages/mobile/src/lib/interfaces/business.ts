@@ -12,6 +12,7 @@ import type {
   PickSortGroup,
   StaffReport,
   ListedCard,
+  ReadyToListScope,
 } from "@magic-vault/shared";
 import type { PICK_WALK_VIEWS, SALES_CUSTOM_RANGE } from "@/lib/constants/business";
 import type {
@@ -201,11 +202,13 @@ export interface CardsToListSheetProps {
   collections: BusinessOverviewListingCollection[];
   visible: boolean;
   onClose: () => void;
+  onOpenCollection?: (guid: string) => void;
 }
 
 export interface ListingCollectionRowsProps {
   collections: BusinessOverviewListingCollection[];
   onOpenCollection: (guid: string) => void;
+  offersMarkAll?: boolean;
 }
 
 export interface ListingsViewProps {
@@ -216,6 +219,7 @@ export interface ListingMarketplaceRow {
   marketplace: Marketplace;
   listedCardCount: number;
   recentlyListedCardCount: number;
+  readyCardCount: number;
   priceUpdateCount: number | null;
   status: MarketplaceStatus | null;
 }
@@ -496,9 +500,15 @@ export interface IntakeOfferSummaryProps {
   isLive: boolean;
 }
 
+export interface OpenIntakeNoticeProps {
+  lot: IntakeLot;
+}
+
 export interface ScanBuyChipProps {
   buy: IntakeLot;
   onPress: () => void;
+  onCancel?: () => void;
+  isCancelling?: boolean;
 }
 
 export interface OrderRowProps {
@@ -900,3 +910,9 @@ export interface ListedCardRowProps {
 }
 
 export type ListedCardsFilterSheet = "marketplace" | "collection" | "sort";
+
+export interface MarkReadyToListState {
+  canMarkAll: boolean;
+  isMarking: boolean;
+  markAll: (scope: ReadyToListScope) => void;
+}

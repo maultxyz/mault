@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BULK_MOVE_RULES_FLAG, CARD_CONDITIONS, EXPORT_RULES_FLAG, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
+import { BULK_MOVE_RULES_FLAG, CARD_CONDITIONS, EXPORT_RULES_FLAG, READY_TO_LIST_CARD_TAG, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -129,6 +129,14 @@ export function CardBulkActionsSheet({
                     router.push(SET_PRICES_ROUTE);
                   })
                 }
+              />
+            ) : null}
+            {tagOptions.some(({ value }) => value === READY_TO_LIST_CARD_TAG) ? (
+              <ListRow
+                icon="store"
+                title={t(`cardTags.names.${READY_TO_LIST_CARD_TAG}`)}
+                disabled={bulk.isPending}
+                onPress={() => choose(() => bulk.setTag(READY_TO_LIST_CARD_TAG, true))}
               />
             ) : null}
             {manapool.canUpload ? (

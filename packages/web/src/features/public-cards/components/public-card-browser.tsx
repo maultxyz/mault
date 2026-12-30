@@ -1,3 +1,4 @@
+import { LoadingResults } from "@/components/loading-results";
 import { CardRightsNotice } from "@/components/card-rights-notice";
 import { PublicPageBrand } from "@/features/public-cards/components/public-page-brand";
 import { PublicCardNoResults } from "@/features/public-cards/components/public-card-no-results";
@@ -563,13 +564,7 @@ export function PublicCardBrowser({
                   {resultsNote && (
                     <p className="pb-2 text-xs text-foreground/70">{resultsNote}</p>
                   )}
-                  <div
-                    aria-busy={cards.isPlaceholderData}
-                    className={cn(
-                      "transition-opacity duration-150 motion-reduce:transition-none",
-                      cards.isPlaceholderData && "opacity-60",
-                    )}
-                  >
+                  <LoadingResults isLoading={cards.isPlaceholderData} isAnnounced={false}>
                     <PublicCardResults
                       info={info}
                       page={cards.data}
@@ -595,7 +590,7 @@ export function PublicCardBrowser({
                         />
                       }
                     />
-                  </div>
+                  </LoadingResults>
                 </>
               )}
               {pageEnd}

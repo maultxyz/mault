@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
 export interface LoadingLogoKeyframe {
@@ -29,4 +30,9 @@ export interface LoadingLogoLayerViewProps {
   width: number;
   height: number;
   color: string;
+}
+
+export interface RefreshingListProps {
+  isRefreshing: boolean;
+  children: ReactNode;
 }

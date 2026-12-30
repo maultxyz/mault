@@ -1732,6 +1732,10 @@
       "sorterHealthDetails": {
         "name": "Détails de l'état du trieur",
         "description": "Affiche les mouvements de servo échoués, les plantages et la mémoire. Firmware 2.18.0 requis."
+      },
+      "quickListing": {
+        "name": "Mise en vente rapide",
+        "description": "Ajoute Tout marquer prêt, avec annulation, et la mise en vente groupée sur Mana Pool."
       }
     }
   },

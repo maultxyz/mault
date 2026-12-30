@@ -20,6 +20,7 @@ import {
 import { ListingCollectionRows } from "@/features/business/components/listing-collection-rows";
 import { ListingMarketplaceRows } from "@/features/business/components/listing-marketplace-rows";
 import { ListingsSkeleton } from "@/features/business/components/listings-skeleton";
+import { ReadyToListNotice } from "@/features/business/components/ready-to-list-notice";
 import { listingMarketplaceRows, sortedListingCollections } from "@/features/business/lib/listings";
 import { marketplaceStatusQueryOptions } from "@/features/marketplaces/api/marketplaces";
 import { useMarketplaceSyncEnabled } from "@/features/marketplaces/api/use-marketplace-sync-enabled";
@@ -82,7 +83,6 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
     (sum, { status }) => sum + (status?.syncsStock ? status.pendingStockRemovalCount : 0),
     0,
   );
-  const unmarkedCollection = collections.find((collection) => collection.notReadyCardCount > 0);
   const failedQueries = [priceUpdates, statusQuery].filter((query) => query.isError && !query.data);
   const openCollection = (guid: string) => router.push({ pathname: "/collection/[guid]", params: { guid } });
 
@@ -137,21 +137,7 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
           }
         />
       ) : null}
-      {readyCardCount === 0 && listedCardCount === 0 && unmarkedCollection ? (
-        <Callout
-          tone="info"
-          title={t("business.listings.nextStep.title")}
-          description={t("business.listings.nextStep.description")}
-          action={
-            <Button
-              size="sm"
-              variant="secondary"
-              label={t("business.listings.nextStep.action", { collection: unmarkedCollection.name })}
-              onPress={() => openCollection(unmarkedCollection.guid)}
-            />
-          }
-        />
-      ) : null}
+      <ReadyToListNotice />
       {rows.length > 0 ? (
         <View style={{ gap: SPACING.sm }}>
           <SectionHeader title={t("business.listings.marketplaces.heading")} />
@@ -178,7 +164,7 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
       ) : null}
       <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("business.listings.collections.heading")} />
-        <ListingCollectionRows collections={collections} onOpenCollection={openCollection} />
+        <ListingCollectionRows collections={collections} onOpenCollection={openCollection} offersMarkAll />
       </View>
     </View>
   );

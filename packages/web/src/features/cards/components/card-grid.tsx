@@ -1,3 +1,4 @@
+import { LoadingResults } from "@/components/loading-results";
 import type { CardGridProps, SelectToggleOptions } from "@/lib/interfaces/cards";
 import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -1480,13 +1481,12 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
           }
         />
       )}
-      <div
-        aria-busy={isCardListRefreshing}
-        className={cn(
-          "p-2 flex-1 transition-opacity duration-150 motion-reduce:transition-none",
-          CARD_GRID_SELECTION_GROUP_CLASS,
-          isCardListRefreshing && "opacity-60",
-        )}
+      <LoadingResults
+        isLoading={isCardListRefreshing}
+        isAnnounced={false}
+        stickyTop={`${toolbarHeight}px`}
+        className="flex-1"
+        contentClassName={cn("p-2", CARD_GRID_SELECTION_GROUP_CLASS)}
       >
         {showsCardListLoadError ? (
           <CardListLoadError
@@ -1568,7 +1568,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
             />
           </>
         )}
-      </div>
+      </LoadingResults>
       </div>
       </div>
 

@@ -1,49 +1,36 @@
-import { useQuery } from "@tanstack/react-query";
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Camera, type CameraRef, useCameraPermission, usePhotoOutput } from "react-native-vision-camera";
-import {
-  DEFAULT_CHECK_BOTH_ORIENTATIONS,
-  DEFAULT_MATCHES_NEEDED,
-  DEFAULT_SCAN_REGION,
-  findCardForScan,
-  OCR_REGIONS_BY_GAME_KEY,
-  scanCheckCollectionGuid,
-  readsPrintedLanguageEveryScan,
-  scanOcrMode,
-  formatStorageSlot,
-} from "@magic-vault/shared";
+import { Camera, type CameraRef, useCameraPermission } from "react-native-vision-camera";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { collectionsQueryOptions } from "@/features/collections/api/collections";
-import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
+import { useCameraTuning } from "@/features/scanner/api/use-camera-tuning";
+import { useScanCapture } from "@/features/scanner/api/use-scan-capture";
+import { CameraTuningPanel } from "@/features/scanner/components/camera-tuning-panel";
+import { CameraTuningToggle } from "@/features/scanner/components/camera-tuning-toggle";
+import { LiveCardOutline } from "@/features/scanner/components/live-card-outline";
 import { TorchBrightness } from "@/features/scanner/components/torch-brightness";
 import { TorchToggle } from "@/features/scanner/components/torch-toggle";
 import { CameraChip } from "@/features/scanner/components/camera-chip";
 import { CameraEmptyStateFrame } from "@/features/scanner/components/camera-empty-state-frame";
 import { CameraNotice } from "@/features/scanner/components/camera-notice";
 import { CameraPermissionEmptyState } from "@/features/scanner/components/camera-permission-empty-state";
-import { ScanRegionOverlay } from "@/features/scanner/components/scan-region-overlay";
-import { ShutterButton } from "@/features/scanner/components/shutter-button";
-import { captureFrame } from "@/features/scanner/lib/frame";
-import { identifyCard } from "@/features/scanner/lib/identify";
 import { useScanModelsReady } from "@/features/storage/api/use-scan-models-ready";
 import { usePickWalk } from "@/features/business/api/use-pick-walk";
 import { pickWalkSpotLabel } from "@/features/business/lib/pick-walk-labels";
+import { useCardCheckScan } from "@/features/storage/api/use-card-check-scan";
 import { useStoragePickList } from "@/features/storage/api/use-storage-pick-list";
 import { useStorageVerify } from "@/features/storage/api/use-storage-verify";
 import { useAppState } from "@/hooks/use-app-state";
-import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
-import { CAMERA_ASPECT_RATIO, CAPTURE_TARGET_RESOLUTION, CARD_SCAN_NOTICE_TONES } from "@/lib/constants/scanner";
+import { CARD_SCAN_NOTICE_TONES } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { CardScanNotice, ScanCheckSource } from "@/lib/interfaces/storage";
 import { PICK_WALK_ORDERS_SEPARATOR } from "@/lib/constants/business";
@@ -62,9 +49,9 @@ export default function StorageCardScanScreen() {
   const cameraRef = useRef<CameraRef>(null);
   const device = camera.device;
   const torch = useCameraTorch(device, cameraRef);
-  const orgId = useActiveOrgId();
-  const { data: orgSettings } = useQuery(orgSettingsQueryOptions(orgId));
-  const { data: collections } = useQuery(collectionsQueryOptions(orgId));
+  const cameraTuning = useCameraTuning(device, cameraRef);
+  const [isCameraTuningOpen, setIsCameraTuningOpen] = useState(false);
+  const scanCapture = useScanCapture(cameraRef);
   const { verifyGuid, pickOrders } = useLocalSearchParams<{ verifyGuid?: string; pickOrders?: string }>();
   const isVerifying = !!verifyGuid;
   const orderGuids = useMemo(() => (pickOrders ?? "").split(PICK_WALK_ORDERS_SEPARATOR).filter(Boolean), [pickOrders]);
@@ -107,76 +94,11 @@ export default function StorageCardScanScreen() {
         setChecked: pickList.setPicked,
         onNotListed: undefined,
       };
-  const latestSource = useRef(source);
-  latestSource.current = source;
-  const photoOutput = usePhotoOutput({ targetResolution: CAPTURE_TARGET_RESOLUTION, qualityPrioritization: "speed" });
-  const [frameAspect, setFrameAspect] = useState(CAMERA_ASPECT_RATIO);
   const { areModelsReady: modelsReady, haveModelsFailed: modelError, retryModels } = useScanModelsReady();
-  const [isIdentifying, setIsIdentifying] = useState(false);
-  const [notice, setNotice] = useState<CardScanNotice | null>(null);
-  const noticeId = useRef(0);
   const active = cameraMounted && appState === "active" && permission.hasPermission && !!device;
-  const scanCollectionGuid = scanCheckCollectionGuid(source.cards, source.checkedScanIds);
+  const { canScan, isIdentifying, notice, trackLiveCorners, holdStillProgress, scanAgain, undoCheck } =
+    useCardCheckScan({ source, scanCapture, isActive: active && modelsReady });
   const remaining = source.cards.length - source.checkedCount;
-
-  const capture = useCallback(async () => {
-    const frame = await captureFrame(photoOutput);
-    const { width, height } = frame.pixels;
-    if (width > 0 && height > 0) setFrameAspect(Math.min(width, height) / Math.max(width, height));
-    return frame;
-  }, [photoOutput]);
-
-  const showNotice = (next: Omit<CardScanNotice, "noticeId">) => {
-    noticeId.current += 1;
-    setNotice({ ...next, noticeId: noticeId.current });
-  };
-
-  const scan = async () => {
-    if (!scanCollectionGuid) return;
-    const scanCollection = collections?.find((collection) => collection.guid === scanCollectionGuid);
-    const gameKey = scanCollection?.game?.key ?? "";
-    setIsIdentifying(true);
-    try {
-      const outcome = await identifyCard(
-        capture,
-        {
-          scope: { collectionGuid: scanCollectionGuid },
-          matchesNeeded: DEFAULT_MATCHES_NEEDED,
-          checkBothOrientations: DEFAULT_CHECK_BOTH_ORIENTATIONS,
-          preferredOrientation: "upright",
-          ocrMode: scanOcrMode(
-            orgSettings,
-            (OCR_REGIONS_BY_GAME_KEY[gameKey]?.length ?? 0) > 0,
-            readsPrintedLanguageEveryScan(scanCollection, gameKey),
-          ),
-          gameKey: gameKey || null,
-        },
-        DEFAULT_SCAN_REGION,
-      );
-      if (!outcome.card) {
-        showNotice({ kind: "no-match" });
-        return;
-      }
-      const latest = latestSource.current;
-      const match = findCardForScan(latest.cards, latest.checkedScanIds, outcome.card);
-      if (!match) {
-        latest.onNotListed?.(outcome.card.name);
-        showNotice({ kind: "not-listed", cardName: outcome.card.name });
-        return;
-      }
-      if (match.kind === "unchecked") latest.setChecked(match.card.scanId, true);
-      showNotice({
-        kind: match.kind === "unchecked" ? "checked" : "already-checked",
-        cardName: match.card.card.name,
-        locationName: match.card.locationName,
-        position: formatStorageSlot(match.card.position, match.card.locationBatchSize),
-      });
-    } catch {
-      showNotice({ kind: "failed" });
-    } finally {
-      setIsIdentifying(false);
-    }
-  };
 
   const noticeTitle = (current: CardScanNotice) => {
     const name = current.cardName ?? "";
@@ -207,6 +129,16 @@ export default function StorageCardScanScreen() {
     }
   };
 
+  const noticeAction = ({ kind, checkedScanId }: CardScanNotice) => {
+    if (checkedScanId) {
+      return { actionLabel: t("storage.pickList.scan.undo"), onAction: () => undoCheck(checkedScanId) };
+    }
+    if (kind === "no-match" || kind === "failed") {
+      return { actionLabel: t("storage.pickList.scan.scanAgain"), onAction: scanAgain };
+    }
+    return {};
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.camera }}>
       {focused ? <StatusBar style="light" /> : null}
@@ -225,17 +157,25 @@ export default function StorageCardScanScreen() {
               style={StyleSheet.absoluteFill}
               device={device}
               isActive={active}
-              outputs={[photoOutput]}
+              outputs={[scanCapture.photoOutput, ...(scanCapture.liveFrameOutput ? [scanCapture.liveFrameOutput] : [])]}
               resizeMode="cover"
               orientationSource="interface"
-              enableNativeTapToFocusGesture
-              onStarted={torch.onCameraStarted}
+              zoom={cameraTuning.appliedZoom}
+              enableNativeTapToFocusGesture={!cameraTuning.isFocusLocked}
+              onStarted={() => {
+                torch.onCameraStarted();
+                cameraTuning.onCameraStarted();
+              }}
             />
           ) : null}
-          <ScanRegionOverlay
-            region={DEFAULT_SCAN_REGION}
-            frameAspect={frameAspect}
-            strokeColor={isIdentifying ? colors.success : colors.onCamera}
+          <LiveCardOutline
+            grabLiveFrame={scanCapture.grabLiveFrame}
+            isActive={canScan}
+            isPaused={false}
+            color={colors.primary}
+            holdStillProgress={holdStillProgress}
+            isIdentifying={isIdentifying}
+            onDetection={trackLiveCorners}
           />
         </>
       ) : (
@@ -271,9 +211,15 @@ export default function StorageCardScanScreen() {
                 : t("storage.pickList.scan.remaining", { count: remaining })
             }
           />
+          <CameraTuningToggle
+            tuning={cameraTuning}
+            isOpen={isCameraTuningOpen}
+            onToggle={() => setIsCameraTuningOpen((isOpen) => !isOpen)}
+          />
           <TorchToggle torch={torch} />
         </View>
         <TorchBrightness torch={torch} />
+        {isCameraTuningOpen ? <CameraTuningPanel tuning={cameraTuning} /> : null}
       </View>
 
       <View
@@ -294,7 +240,12 @@ export default function StorageCardScanScreen() {
             onAction={retryModels}
           />
         ) : notice ? (
-          <CameraNotice key={notice.noticeId} tone={CARD_SCAN_NOTICE_TONES[notice.kind]} title={noticeTitle(notice)} />
+          <CameraNotice
+            key={notice.noticeId}
+            tone={CARD_SCAN_NOTICE_TONES[notice.kind]}
+            title={noticeTitle(notice)}
+            {...noticeAction(notice)}
+          />
         ) : (
           <AppText size="xs" style={{ color: colors.onCamera, textAlign: "center" }}>
             {modelsReady
@@ -306,21 +257,7 @@ export default function StorageCardScanScreen() {
               : t("storage.pickList.scan.loadingModels")}
           </AppText>
         )}
-        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
-          <Button
-            style={{ flex: 1 }}
-            variant="secondary"
-            label={t("storage.pickList.scan.done")}
-            onPress={() => router.back()}
-          />
-          <ShutterButton
-            running={isIdentifying}
-            icon="camera"
-            label={isVerifying ? t("storage.verify.scan.button") : t("storage.pickList.scan.button")}
-            disabled={!active || !modelsReady || modelError || isIdentifying || !scanCollectionGuid}
-            onPress={() => void scan()}
-          />
-        </View>
+        <Button variant="secondary" label={t("storage.pickList.scan.done")} onPress={() => router.back()} />
       </View>
     </View>
   );

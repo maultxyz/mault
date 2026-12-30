@@ -25,8 +25,8 @@ export function disconnectManapool(): Promise<ManapoolConnectionStatus> {
   return unwrap(apiDelete<Result<ManapoolConnectionStatus>>("/api/manapool/connection"));
 }
 
-export function uploadToManapool(scanIds: string[]): Promise<ManapoolUploadResult> {
-  return unwrap(apiPost<Result<ManapoolUploadResult>>("/api/manapool/uploads", { scanIds }));
+export function uploadToManapool(scanIds: string[] | null): Promise<ManapoolUploadResult> {
+  return unwrap(apiPost<Result<ManapoolUploadResult>>("/api/manapool/uploads", scanIds ? { scanIds } : {}));
 }
 
 export function importManapoolOrders(): Promise<ManapoolOrderImportResult> {

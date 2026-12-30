@@ -7,10 +7,10 @@ import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import { CAMERA_CONTROL_SIZE } from "@/lib/constants/scanner";
 import { RADIUS, SPACING } from "@/lib/constants/theme";
-import { PRESSED_OPACITY } from "@/lib/constants/ui";
+import { DISABLED_OPACITY, MIN_TOUCH_TARGET, PRESSED_OPACITY } from "@/lib/constants/ui";
 import type { ScanBuyChipProps } from "@/lib/interfaces/business";
 
-export function ScanBuyChip({ buy, onPress }: ScanBuyChipProps) {
+export function ScanBuyChip({ buy, onPress, onCancel, isCancelling = false }: ScanBuyChipProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const { format } = usePricing();
@@ -30,37 +30,65 @@ export function ScanBuyChip({ buy, onPress }: ScanBuyChipProps) {
           .filter(Boolean)
           .join(" · ") || null;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[title, offerText].filter(Boolean).join(", ")}
-      accessibilityHint={t("scan.buy.chipHint")}
-      onPress={onPress}
-      style={({ pressed }) => ({
+    <View
+      style={{
         flexDirection: "row",
         alignItems: "center",
         alignSelf: "flex-start",
         maxWidth: "100%",
         minHeight: CAMERA_CONTROL_SIZE,
-        gap: SPACING.sm,
-        paddingHorizontal: SPACING.md,
-        paddingVertical: SPACING.xs,
         borderRadius: RADIUS.lg,
         backgroundColor: colors.cameraScrim,
-        opacity: pressed ? PRESSED_OPACITY : 1,
-      })}
+      }}
     >
-      <Icon name="coins" size={18} color={colors.onCamera} />
-      <View style={{ flexShrink: 1, minWidth: 0 }}>
-        <AppText size="xs" weight="medium" numberOfLines={1} style={{ color: colors.onCamera }}>
-          {title}
-        </AppText>
-        {offerText ? (
-          <AppText size="base" weight="semibold" numberOfLines={1} style={{ color: colors.onCamera, fontVariant: ["tabular-nums"] }}>
-            {offerText}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[title, offerText].filter(Boolean).join(", ")}
+        accessibilityHint={t("scan.buy.chipHint")}
+        onPress={onPress}
+        style={({ pressed }) => ({
+          flexShrink: 1,
+          flexDirection: "row",
+          alignItems: "center",
+          minHeight: CAMERA_CONTROL_SIZE,
+          gap: SPACING.sm,
+          paddingLeft: SPACING.md,
+          paddingRight: onCancel ? SPACING.xs : SPACING.md,
+          paddingVertical: SPACING.xs,
+          opacity: pressed ? PRESSED_OPACITY : 1,
+        })}
+      >
+        <Icon name="coins" size={18} color={colors.onCamera} />
+        <View style={{ flexShrink: 1, minWidth: 0 }}>
+          <AppText size="xs" weight="medium" numberOfLines={1} style={{ color: colors.onCamera }}>
+            {title}
           </AppText>
-        ) : null}
-      </View>
-      <Icon name="chevron" size={14} color={colors.onCamera} />
-    </Pressable>
+          {offerText ? (
+            <AppText size="base" weight="semibold" numberOfLines={1} style={{ color: colors.onCamera, fontVariant: ["tabular-nums"] }}>
+              {offerText}
+            </AppText>
+          ) : null}
+        </View>
+        <Icon name="chevron" size={14} color={colors.onCamera} />
+      </Pressable>
+      {onCancel ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("business.intake.cancelLot")}
+          accessibilityState={{ disabled: isCancelling }}
+          disabled={isCancelling}
+          onPress={onCancel}
+          style={({ pressed }) => ({
+            minWidth: MIN_TOUCH_TARGET,
+            minHeight: MIN_TOUCH_TARGET,
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: isCancelling ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1,
+          })}
+        >
+          <Icon name="close" size={18} color={colors.onCamera} />
+        </Pressable>
+      ) : null}
+    </View>
   );
 }

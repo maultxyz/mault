@@ -38,6 +38,7 @@ export function MobileSessionMonitor({
   collectionGuid,
   header,
   toolbarLeading,
+  notice,
   binCount,
   canEditCards,
   backHref,
@@ -199,6 +200,7 @@ export function MobileSessionMonitor({
             MOBILE_NAV_SCROLL_PADDING_CLASS,
           )}
         >
+          {notice}
           {errors.length > 0 && (
             <div className="px-4 pt-4">
               <SessionErrorsPanel errors={errors} />

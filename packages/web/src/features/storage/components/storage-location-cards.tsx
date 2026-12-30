@@ -1,3 +1,4 @@
+import { LoadingResults } from "@/components/loading-results";
 import { EmptyState } from "@/components/empty-state";
 import { StorageCardsSkeleton } from "@/features/storage/components/storage-cards-skeleton";
 import { ListPagination } from "@/components/list-pagination";
@@ -207,8 +208,6 @@ export function StorageLocationCards({
   }
 
   const hasFilterSidebar = cardQuery.showsAdvancedFilters && !isMobile;
-  const isLoading =
-    isPending || (isPlaceholderData && data?.page !== requestedPage);
   const selectionProps: StoredCardSelectionProps = isMobile
     ? {}
     : {
@@ -222,6 +221,7 @@ export function StorageLocationCards({
       <div ref={setToolbarElement} className="sticky top-[var(--storage-toolbar-top,0px)] z-50 -mx-4 border-b bg-background/95 px-4 py-2 md:-mx-3 md:px-3">
         <StorageCardQueryToolbar
           cardQuery={cardQuery}
+          isLoadingCards={isPlaceholderData}
           allSelected={allSelected}
           canSelectAll={total > 0}
           onToggleSelectAll={() => void toggleSelectAll()}
@@ -273,72 +273,79 @@ export function StorageLocationCards({
           filterFacets={cardQuery.stats ?? undefined}
         />
       )}
-      {!isMobile && !isLoading && entries.length > 0 && (
-        <ListPagination
-          alignsEnd
-          pagination={{
-            page,
-            pageCount,
-            setPage: goToPage,
-            from: start + 1,
-            to: start + entries.length,
-            total,
-          }}
-          pageSize={preferredPageSize}
-          onPageSizeChange={changePageSize}
-        />
-      )}
-      {isLoading ? (
-        <StorageCardsSkeleton viewMode={viewMode} density={density} />
-      ) : showsLoadError ? (
-        <CardListLoadError
-          message={t("cards.loadFailed")}
-          hasQuery={
-            !!cardQuery.searchQuery.trim() || cardQuery.activeFilterCount > 0
-          }
-          onClearQuery={() => {
-            cardQuery.setSearchQuery("");
-            cardQuery.setFilters(EMPTY_CARD_FILTERS);
-          }}
-          onRetry={() => void refetch()}
-        />
-      ) : entries.length === 0 ? (
-        <EmptyState
-          size="compact"
-          icon={IconFilterOff}
-          title={t("cards.noMatchesTitle")}
-          description={t("cards.noMatchesDescription")}
-        />
-      ) : viewMode === "grid" ? (
-        <StorageCardGrid
-          entries={entries}
-          density={density}
-          onOpenCard={onOpenCard}
-          {...selectionProps}
-        />
-      ) : (
-        <StorageCardList
-          entries={entries}
-          onOpenCard={onOpenCard}
-          stickyHeaderTop={stickyContentTop}
-          {...selectionProps}
-        />
-      )}
-      {!isLoading && entries.length > 0 && (
-        <ListPagination
-          alignsEnd
-          pagination={{
-            page,
-            pageCount,
-            setPage: goToPage,
-            from: start + 1,
-            to: start + entries.length,
-            total,
-          }}
-          pageSize={preferredPageSize}
-          onPageSizeChange={changePageSize}
-        />
-      )}
+      <LoadingResults
+        isLoading={isPlaceholderData}
+        isAnnounced={false}
+        stickyTop={stickyContentTop}
+        contentClassName="flex min-w-0 flex-col gap-4 md:gap-2"
+      >
+        {!isMobile && !isPending && entries.length > 0 && (
+          <ListPagination
+            alignsEnd
+            pagination={{
+              page,
+              pageCount,
+              setPage: goToPage,
+              from: start + 1,
+              to: start + entries.length,
+              total,
+            }}
+            pageSize={preferredPageSize}
+            onPageSizeChange={changePageSize}
+          />
+        )}
+        {isPending ? (
+          <StorageCardsSkeleton viewMode={viewMode} density={density} />
+        ) : showsLoadError ? (
+          <CardListLoadError
+            message={t("cards.loadFailed")}
+            hasQuery={
+              !!cardQuery.searchQuery.trim() || cardQuery.activeFilterCount > 0
+            }
+            onClearQuery={() => {
+              cardQuery.setSearchQuery("");
+              cardQuery.setFilters(EMPTY_CARD_FILTERS);
+            }}
+            onRetry={() => void refetch()}
+          />
+        ) : entries.length === 0 ? (
+          <EmptyState
+            size="compact"
+            icon={IconFilterOff}
+            title={t("cards.noMatchesTitle")}
+            description={t("cards.noMatchesDescription")}
+          />
+        ) : viewMode === "grid" ? (
+          <StorageCardGrid
+            entries={entries}
+            density={density}
+            onOpenCard={onOpenCard}
+            {...selectionProps}
+          />
+        ) : (
+          <StorageCardList
+            entries={entries}
+            onOpenCard={onOpenCard}
+            stickyHeaderTop={stickyContentTop}
+            {...selectionProps}
+          />
+        )}
+        {!isPending && entries.length > 0 && (
+          <ListPagination
+            alignsEnd
+            pagination={{
+              page,
+              pageCount,
+              setPage: goToPage,
+              from: start + 1,
+              to: start + entries.length,
+              total,
+            }}
+            pageSize={preferredPageSize}
+            onPageSizeChange={changePageSize}
+          />
+        )}
+      </LoadingResults>
       </div>
       </div>
       {selectedReferences.length > 0 && (

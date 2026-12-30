@@ -8,10 +8,10 @@ import {
   useMarketplacePriceUpdatesEnabled,
   useReleasedMarketplaces,
 } from "@/features/business/api/use-marketplace-listings-enabled";
-import { BusinessNextStep } from "@/features/business/components/business-next-step";
 import { ListingsCollections } from "@/features/business/components/listings-collections";
 import { ListingsMarketplaces } from "@/features/business/components/listings-marketplaces";
 import { ListingsTakeDown } from "@/features/business/components/listings-take-down";
+import { ReadyToListNotice } from "@/features/business/components/ready-to-list-notice";
 import {
   collectionListingRows,
   focusListingsSection,
@@ -31,7 +31,7 @@ import {
 import type { ListingsOverviewProps } from "@/lib/interfaces/listings";
 import type { StatGroupTile } from "@/lib/interfaces/stat-group";
 import { MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS } from "@magic-vault/shared";
-import { IconArchive, IconBuildingStore, IconCards, IconChecks, IconTag, IconUpload } from "@tabler/icons-react";
+import { IconArchive, IconBuildingStore, IconCards, IconChecks, IconUpload } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -147,7 +147,6 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
   ];
 
   const failedQueries = [priceUpdates, statusQuery].filter((query) => query.isError);
-  const firstUnmarkedCollection = collectionRows.find((row) => row.notReadyCardCount > 0);
 
   return (
     <>
@@ -164,15 +163,7 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
           onRetry={() => failedQueries.forEach((query) => void query.refetch())}
         />
       )}
-      {readyCardCount === 0 && listedCardCount === 0 && firstUnmarkedCollection && (
-        <BusinessNextStep
-          icon={IconTag}
-          title={t("listings.nextStep.title")}
-          description={t("listings.nextStep.description")}
-          to={firstUnmarkedCollection.notReadyPath}
-          actionLabel={t("listings.nextStep.action", { collection: firstUnmarkedCollection.name })}
-        />
-      )}
+      <ReadyToListNotice />
       {marketplaceRows.length > 0 && (
         <ListingsMarketplaces
           rows={marketplaceRows}

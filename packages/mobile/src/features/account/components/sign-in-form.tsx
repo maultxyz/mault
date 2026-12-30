@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { type TextInput, View } from "react-native";
+import { type TextInputInstance, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { TextField } from "@/components/ui/text-field";
@@ -17,7 +17,7 @@ import type { SignInValues } from "@/lib/interfaces/forms";
 export function SignInForm() {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
-  const passwordInputRef = useRef<TextInput>(null);
+  const passwordInputRef = useRef<TextInputInstance>(null);
   const [pendingSocialProvider, setPendingSocialProvider] = useState<NeonSocialProvider | null>(null);
   const { control, handleSubmit, formState } = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),

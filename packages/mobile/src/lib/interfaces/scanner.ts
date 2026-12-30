@@ -682,6 +682,7 @@ export interface CameraTuningToggleProps extends CameraTuningControlsProps {
 export interface ScanCaptureSource extends LiveFrameSource {
   photoOutput: CameraPhotoOutput;
   capture: () => Promise<CapturedFrame>;
+  capturesVideoFrames: boolean;
 }
 
 export interface PrintingCheckInput {
@@ -732,9 +733,46 @@ export interface LiveDetectedFrame extends CornerDetectionWithPixels {
 }
 
 export interface QueuedHandScanCard {
+  context: string;
   liveFrame: LiveDetectedFrame;
   expectsDifferentCard: boolean;
   scanTargetKey: string;
+}
+
+export interface HandScanCaptureEvent {
+  liveFrame: LiveDetectedFrame | null;
+  expectsDifferentCard: boolean;
+  context: string;
+}
+
+export interface HandScanCaptureInput {
+  isActive: boolean;
+  tracksCards: boolean;
+  capturesVideoFrames: boolean;
+  isReady: () => boolean;
+  canQueue: () => boolean;
+  targetKey?: () => string;
+  captureContext?: () => string;
+  onCapture: (event: HandScanCaptureEvent) => void;
+}
+
+export interface HandScanCaptureState {
+  trackLiveCorners: LiveDetectionListener;
+  holdStillProgress: number;
+}
+
+export interface AutomaticCardScanInput {
+  collection: Collection | null;
+  scanCapture: Pick<ScanCaptureSource, "capture" | "capturesVideoFrames">;
+  isActive: boolean;
+  captureContext?: () => string;
+  onIdentified: (outcome: IdentifyOutcome, context: string) => void | Promise<void>;
+  onFailed: () => void;
+}
+
+export interface AutomaticCardScan extends HandScanCaptureState {
+  isIdentifying: boolean;
+  scanAgain: () => void;
 }
 
 export interface CameraPermissionEmptyStateProps {

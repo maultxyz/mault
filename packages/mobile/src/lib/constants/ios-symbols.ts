@@ -20,6 +20,7 @@ export const IOS_SYMBOLS: Record<IconName, IosSymbolName> = {
   link: "link",
   shoppingBag: "bag",
   multiCard: "rectangle.stack",
+  cards: "rectangle.portrait.on.rectangle.portrait.angled",
   test: "testtube.2",
   arrowDown: "arrow.down",
   back: "chevron.left",

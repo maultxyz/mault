@@ -210,3 +210,39 @@ it("drops a delayed identification when the active organization changes", async 
   expect(input.setChecked).not.toHaveBeenCalled();
   expect(result.current.result).toBeNull();
 });
+
+function settledCard(expectsDifferentCard = false) {
+  const { canvas } = frame();
+  return {
+    settled: { frame: canvas, detection: {} as never },
+    expectsDifferentCard,
+  };
+}
+
+it("identifies cards the camera settled on one after another, and can undo a check", async () => {
+  const checks = source();
+  const { result } = renderHook(() => useScanCards(checks));
+  const first = settledCard();
+  act(() => {
+    result.current.scanSettledCard(first);
+    result.current.scanSettledCard(settledCard());
+  });
+  await waitFor(() => expect(mocks.identify).toHaveBeenCalledTimes(2));
+  expect(mocks.identify.mock.calls[0]?.at(-1)).toEqual({ settledCapture: first.settled });
+  expect(checks.setChecked).toHaveBeenCalledWith("scan", true);
+  await waitFor(() => expect(result.current.result?.checkedScanId).toBe("scan"));
+  act(() => result.current.undoCheck("scan"));
+  expect(checks.setChecked).toHaveBeenLastCalledWith("scan", false);
+  expect(result.current.result).toBeNull();
+});
+
+it("ignores glare on the last card instead of checking a second copy", async () => {
+  const checks = source();
+  const { result } = renderHook(() => useScanCards(checks));
+  act(() => result.current.scanSettledCard(settledCard()));
+  await waitFor(() => expect(checks.setChecked).toHaveBeenCalledTimes(1));
+  act(() => result.current.scanSettledCard(settledCard(true)));
+  await waitFor(() => expect(mocks.identify).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(result.current.isScanning).toBe(false));
+  expect(checks.setChecked).toHaveBeenCalledTimes(1);
+});

@@ -91,7 +91,9 @@ export function Button({
           </Text>
         )}
       </View>
-      <Host colorScheme={colorScheme}
+      <Host
+        colorScheme={colorScheme}
+        ignoreSafeArea="all"
         alignment="center"
         style={StyleSheet.absoluteFill}
         onLayoutContent={({ nativeEvent }) =>

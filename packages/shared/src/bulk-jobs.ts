@@ -113,3 +113,12 @@ export function bulkJobDestination(
       return null;
   }
 }
+
+export function bulkJobsPercent(jobs: BulkJob[]): number | null {
+  const unfinished = jobs.filter((job) => !job.hasFailed);
+  if (unfinished.length === 0) return null;
+  return bulkJobPercent({
+    processedCount: unfinished.reduce((sum, job) => sum + job.processedCount, 0),
+    totalCount: unfinished.reduce((sum, job) => sum + job.totalCount, 0),
+  });
+}

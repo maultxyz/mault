@@ -396,7 +396,6 @@
     "acceptTitle": "Wareneingang abschließen",
     "acceptDescription_one": "{{count}} Karte von {{name}} in deinen Bestand übernehmen. Das Angebot wird zum Einkaufspreis.",
     "acceptDescription_other": "{{count}} Karten von {{name}} in deinen Bestand übernehmen. Die Angebote werden zu Einkaufspreisen.",
-    "costBasisNote": "Erfasster Einkaufspreis: {{amount}}",
     "accepted": "Wareneingang abgeschlossen",
     "acceptProgress": {
       "finishedTitle": "Wareneingang abgeschlossen",
@@ -470,7 +469,8 @@
       "printReceipt": "Beleg drucken",
       "destination": "Die Karten bleiben in {{collection}}.",
       "destinationWithLocation": "Die Karten bleiben in {{collection}} und kommen nach {{location}}.",
-      "legacyMoveNote": "Danach kannst du sie in deinen Bestand verschieben."
+      "legacyMoveNote": "Danach kannst du sie in deinen Bestand verschieben.",
+      "totalPaidCreditHint": "Barbetrag vor dem Bonus. Das gesamte Guthaben wird zum Einkaufspreis der Karten."
     },
     "performance": {
       "heading": "Ergebnis",
@@ -660,7 +660,7 @@
     "scanToPick": {
       "open": "Zum Picken scannen",
       "close": "Kamera ausblenden",
-      "hint": "Halte eine Karte aus dem Pick in den Rahmen und tippe auf Karte scannen.",
+      "hint": "Halte eine Karte aus dem Pick ins Bild. Sie wird automatisch gescannt.",
       "picked": "{{name}} aus {{spot}} gepickt",
       "alreadyPicked": "Alle Exemplare von {{name}} in diesem Pick sind schon gepickt.",
       "notOnPick": "{{name}} ist in diesem Pick nicht mehr offen."
@@ -1840,12 +1840,13 @@
     "cardCount_one": "{{count}} Karte",
     "cardCount_other": "{{count}} Karten",
     "offer": "Angebot {{amount}}",
-    "chipTitle_one": "{{name}} · {{count}} Karte",
-    "chipTitle_other": "{{name}} · {{count}} Karten",
+    "chipTitle_one": "Wareneingang: {{name}} · {{count}} Karte",
+    "chipTitle_other": "Wareneingang: {{name}} · {{count}} Karten",
     "chipCash": "Bar {{amount}}",
     "chipCredit": "Guthaben {{amount}}",
     "chipMarket": "Markt {{amount}}",
-    "chipOpen": "Laufenden Wareneingang anzeigen"
+    "chipOpen": "Laufenden Wareneingang anzeigen",
+    "topBar": "Wareneingang"
   },
   "pricingRules": {
     "heading": "Preisregeln",
@@ -2131,6 +2132,13 @@
       "buying": "Ankaufen",
       "updates": "Preisaktualisierungen",
       "changes": "Preisänderungen"
+    },
+    "readyToList": {
+      "title_one": "{{formattedCount}} Karte ist nicht zum Einstellen markiert",
+      "title_other": "{{formattedCount}} Karten sind nicht zum Einstellen markiert",
+      "description": "Nur markierte Karten werden angeboten. Wähle Karten aus, dann Verkaufen und Bereit zum Einstellen.",
+      "phoneDescription": "Nur markierte Karten werden angeboten. Öffne eine Karte und füge den Tag Bereit zum Einstellen hinzu.",
+      "action": "Karten auswählen"
     }
   },
   "manapool": {
@@ -2496,11 +2504,6 @@
       "heading": "Zu entfernen"
     },
     "partialLoadFailed": "Zu sendende Preise und Marktplatz-Aktivitäten konnten nicht geladen werden.",
-    "nextStep": {
-      "title": "Wähle aus, was verkauft wird",
-      "description": "Füge Karten in einer Sammlung die Markierung Bereit zum Einstellen hinzu, um sie anzubieten.",
-      "action": "{{collection}} öffnen"
-    },
     "empty": {
       "title": "Nichts auf Lager zum Einstellen",
       "description": "Kaufe Karten an oder scanne sie in eine Sammlung, um sie anzubieten.",
@@ -2579,5 +2582,27 @@
     "confirmFailed": "Diese Preise konnten nicht als gesendet markiert werden.",
     "hint": "Exportiere eine Preisdatei, um {{marketplace}} zu aktualisieren.",
     "pricingToolHint": "Aktualisiere {{marketplace}} mit dem Mault Pricing Tool oder exportiere eine Preisdatei."
+  },
+  "readyToList": {
+    "markAll": "Alle als bereit markieren",
+    "markAllIn": "Alle als bereit markieren: {{name}}",
+    "description": "Nur markierte Karten werden angeboten. Markiere alle oder wähle einzelne aus.",
+    "marked_one": "{{formattedCount}} Karte als bereit markiert.",
+    "marked_other": "{{formattedCount}} Karten als bereit markiert.",
+    "skippedForReview_one": "{{formattedCount}} Karte muss zuerst geprüft werden.",
+    "skippedForReview_other": "{{formattedCount}} Karten müssen zuerst geprüft werden.",
+    "nothingMarked": "Keine neuen Karten zum Markieren.",
+    "undo": "Rückgängig",
+    "undone_one": "{{formattedCount}} Karte ist nicht mehr markiert.",
+    "undone_other": "{{formattedCount}} Karten sind nicht mehr markiert.",
+    "markFailed": "Es konnten nicht alle Karten markiert werden.",
+    "undoFailed": "Die Markierung konnte nicht vollständig rückgängig gemacht werden.",
+    "howAutomatic": "Mault stellt deine als bereit markierten Karten für dich ein.",
+    "manapool": {
+      "action": "Bereite Karten einstellen",
+      "title": "Alle bereiten Karten auf Mana Pool einstellen?",
+      "description": "Alle als bereit markierten Magic-Karten werden zu deinen Verkaufspreisen angeboten.",
+      "cancel": "Abbrechen"
+    }
   }
 }

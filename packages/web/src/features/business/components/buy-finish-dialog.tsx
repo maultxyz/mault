@@ -158,7 +158,13 @@ export function BuyFinishDialog({
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid || undefined}>
                   <FieldLabel htmlFor="buy-total-paid">
-                    {t(isOpenedProduct ? "intake.finish.productCost" : "intake.finish.totalPaid")}
+                    {t(
+                      isOpenedProduct
+                        ? "intake.finish.productCost"
+                        : payoutMethod === "credit"
+                          ? "intake.stats.cash"
+                          : "intake.finish.totalPaid",
+                    )}
                   </FieldLabel>
                   <NumberInput
                     id="buy-total-paid"
@@ -171,9 +177,11 @@ export function BuyFinishDialog({
                   <FieldDescription>
                     {isOpenedProduct
                       ? t("intake.finish.productCostHint")
-                      : isOverridden
-                        ? t("intake.finish.totalPaidSpread", { offer: format(offeredTotal) })
-                        : t("intake.finish.totalPaidHint")}
+                      : payoutMethod === "credit"
+                        ? t("intake.finish.totalPaidCreditHint")
+                        : isOverridden
+                          ? t("intake.finish.totalPaidSpread", { offer: format(offeredTotal) })
+                          : t("intake.finish.totalPaidHint")}
                   </FieldDescription>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
@@ -186,11 +194,6 @@ export function BuyFinishDialog({
                 {t(`intake.payoutTotal.${payoutMethod}`)}
               </p>
               <p className="text-2xl font-bold tabular-nums">{format(payout)}</p>
-              {payoutMethod === "credit" && (
-                <p className="text-xs text-foreground/70">
-                  {t("intake.costBasisNote", { amount: format(cash) })}
-                </p>
-              )}
             </div>
           )}
           <p className="text-sm text-foreground/70">

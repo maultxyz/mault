@@ -5,6 +5,7 @@ export const LOADING_LOGO_VIEW_BOX_WIDTH = 235;
 export const LOADING_LOGO_VIEW_BOX_HEIGHT = 217;
 export const LOADING_LOGO_DEFAULT_SIZE = 40;
 export const LOADING_LOGO_INLINE_SIZE = 18;
+export const REFRESHING_LIST_OPACITY = 0.6;
 
 const LOADING_LOGO_HOP_KEYFRAMES: LoadingLogoKeyframe[] = [
   { at: 0, translateY: 0, rotate: 0, scaleX: 1, scaleY: 1 },

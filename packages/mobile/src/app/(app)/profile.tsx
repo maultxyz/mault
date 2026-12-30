@@ -70,7 +70,7 @@ export default function ProfileScreen() {
     setHasNameSaveFailed(false);
     try {
       await updateName(name.trim());
-      await refreshOrganizations();
+      await refreshOrganizations().catch(() => undefined);
       nameForm.reset({ name: name.trim() });
       setMessage({ tone: "success", text: t("account.profile.profile.updated") });
     } catch {
@@ -150,6 +150,7 @@ export default function ProfileScreen() {
               name="name"
               render={({ field, fieldState }) => (
                 <TextField
+                  inputRef={field.ref}
                   label={t("account.profile.profile.nameLabel")}
                   value={field.value}
                   onBlur={field.onBlur}

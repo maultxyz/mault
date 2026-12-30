@@ -1,4 +1,4 @@
-import { intakeReceiptLines, MISSING_PRICE_TEXT } from "@magic-vault/shared";
+import { intakeCreditBonus, intakeReceiptLines, MISSING_PRICE_TEXT } from "@magic-vault/shared";
 import { PACKING_SLIP_PAGE_MARGIN_MM } from "@/lib/constants/packing-slips";
 import { PRINT_FONT_STACK } from "@/lib/constants/printing";
 import { escapeHtml } from "@/lib/html";
@@ -19,10 +19,7 @@ export function buildIntakeReceiptHtml({
 }: IntakeReceiptHtmlInput): string {
   const isAccepted = receipt.status === "accepted";
   const money = (value: number | null) => (value === null ? MISSING_PRICE_TEXT : formatPrice(value));
-  const creditBonus =
-    receipt.payoutMethod === "credit" && receipt.cashOffer != null && receipt.paidTotal != null
-      ? Math.round((receipt.paidTotal - receipt.cashOffer) * 100) / 100
-      : null;
+  const creditBonus = intakeCreditBonus(receipt);
   const rows = intakeReceiptLines(receipt)
     .map((entry) => {
       const name = `${entry.name}${entry.isFoil ? ` (${strings.foil})` : ""}`;

@@ -1732,6 +1732,10 @@
       "sorterHealthDetails": {
         "name": "Sorter health details",
         "description": "Shows failed servo moves, crash restarts and memory. Needs firmware 2.18.0."
+      },
+      "quickListing": {
+        "name": "Quick listing",
+        "description": "Adds Mark all ready with undo, and listing every ready card on Mana Pool."
       }
     }
   },

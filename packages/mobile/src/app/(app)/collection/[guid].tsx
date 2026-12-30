@@ -7,6 +7,7 @@ import { BlurView } from "expo-blur";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, FlatList, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { RefreshingList } from "@/components/ui/refreshing-list";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import {
   buildCardGridTiles,
@@ -14,6 +15,7 @@ import {
   DEFAULT_MODULE_COUNT,
   deviceTimeZone,
   EMPTY_CARD_FILTERS,
+  LISTING_READINESS_FILTERS,
   formatScanTimelineBucketLabel,
   groupCardsByScanTime,
   cardFilterableFields,
@@ -112,11 +114,12 @@ import { BUTTON_HEIGHTS, TRANSIENT_ENTER_MS, TRANSIENT_EXIT_MS } from "@/lib/con
 import type { CardSize, CardViewMode, CollectionScanTimeline, ScanTimelineListRow } from "@/lib/interfaces/collections";
 import { opensReviewScreen } from "@/lib/review-layout";
 import { readKv, writeKv } from "@/lib/storage/kv";
+import { OpenIntakeNotice } from "@/features/business/components/open-intake-notice";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 import { errorMessageWithReason } from "@/lib/error-reason";
 
 export default function CollectionScreen() {
-  const { guid } = useLocalSearchParams<{ guid: string }>();
+  const { guid, listingReadiness } = useLocalSearchParams<{ guid: string; listingReadiness?: string }>();
   const { t, i18n } = useTranslation();
   const colors = useTheme();
   const pricing = usePricing();
@@ -131,7 +134,10 @@ export default function CollectionScreen() {
   useRecordLastOpenedCollection(orgId, guid);
   const [grouped, setGrouped] = useState(viewMemory?.grouped ?? true);
   const [sort, setSort] = useState<string | null>(viewMemory?.sort ?? null);
-  const [filters, setFilters] = useState<CardFilters>(EMPTY_CARD_FILTERS);
+  const [filters, setFilters] = useState<CardFilters>(() => ({
+    ...EMPTY_CARD_FILTERS,
+    listingReadiness: LISTING_READINESS_FILTERS.find((filter) => filter === listingReadiness) ?? EMPTY_CARD_FILTERS.listingReadiness,
+  }));
   const [viewOptionsOpen, setViewOptionsOpen] = useState(false);
   const [cardSize, setCardSize] = useState<CardSize>(() => {
     const stored = readKv(COLLECTION_CARD_SIZE_KEY);
@@ -164,7 +170,7 @@ export default function CollectionScreen() {
   const prefetchCollectionCard = usePrefetchCollectionCard();
   const listRef = useRef<FlatList<CardGridTile> | FlatList<ScanTimelineListRow> | null>(null);
   const [initialScrollRestoreOffset] = useState(() =>
-    viewMemory && viewMemory.scrollOffset > 0 && viewMemory.scanTimeline === scanTimeline ? viewMemory.scrollOffset : null,
+    !listingReadiness && viewMemory && viewMemory.scrollOffset > 0 && viewMemory.scanTimeline === scanTimeline ? viewMemory.scrollOffset : null,
   );
   const scrollOffsetRef = useRef(initialScrollRestoreOffset ?? 0);
   const pendingScrollRestoreRef = useRef<number | null>(initialScrollRestoreOffset);
@@ -537,6 +543,7 @@ export default function CollectionScreen() {
             onPress={openStats}
           />
         ) : null}
+        {openBuy ? <OpenIntakeNotice lot={openBuy} /> : null}
         <BulkJobSections subjectGuid={guid} />
         {stream.errors.map((message, index) => (
           <Callout key={`${index}-${message}`} tone="destructive" title={t("monitor.scanError")} description={message} />
@@ -664,104 +671,106 @@ export default function CollectionScreen() {
         onClose={() => setActionsOpen(false)}
       />
 
-      {scanTimelineGrouping ? (
-        <FlatList<ScanTimelineListRow>
-          key={`scan-timeline-${viewMode}-${gridColumns}`}
-          ref={(list) => {
-            listRef.current = list;
-          }}
-          data={scanTimelineRows}
-          keyExtractor={(row) => row.key}
-          {...sharedListProps}
-          stickyHeaderIndices={scanTimelineStickyHeaderIndices}
-          contentContainerStyle={{ ...sharedListProps.contentContainerStyle, gap: isListView ? 0 : CARD_GRID_GAP_Y }}
-          renderItem={({ item: row }) =>
-            row.kind === "header" ? (
-              <BlurView
-                tint={SCAN_TIMELINE_HEADER_BLUR_TINT}
-                intensity={SCAN_TIMELINE_HEADER_BLUR_INTENSITY}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: SPACING.md,
-                  paddingVertical: SPACING.sm,
-                }}
-              >
-                <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-                <View
+      <RefreshingList isRefreshing={cards.isPlaceholderData}>
+        {scanTimelineGrouping ? (
+          <FlatList<ScanTimelineListRow>
+            key={`scan-timeline-${viewMode}-${gridColumns}`}
+            ref={(list) => {
+              listRef.current = list;
+            }}
+            data={scanTimelineRows}
+            keyExtractor={(row) => row.key}
+            {...sharedListProps}
+            stickyHeaderIndices={scanTimelineStickyHeaderIndices}
+            contentContainerStyle={{ ...sharedListProps.contentContainerStyle, gap: isListView ? 0 : CARD_GRID_GAP_Y }}
+            renderItem={({ item: row }) =>
+              row.kind === "header" ? (
+                <BlurView
+                  tint={SCAN_TIMELINE_HEADER_BLUR_TINT}
+                  intensity={SCAN_TIMELINE_HEADER_BLUR_INTENSITY}
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
-                    gap: SPACING.sm,
-                    flexShrink: 1,
-                    paddingHorizontal: SPACING.md,
-                    paddingVertical: SPACING.xs,
-                    borderRadius: RADIUS.full,
-                    backgroundColor: colors.tonal,
+                    gap: SPACING.md,
+                    paddingVertical: SPACING.sm,
                   }}
                 >
-                  <AppText size="xs" weight="semibold" accessibilityRole="header" numberOfLines={1} style={{ flexShrink: 1 }}>
-                    {formatScanTimelineBucketLabel(row.bucketKey, scanTimelineGrouping, i18n.language)}
-                  </AppText>
-                  <AppText size="xs" tone="secondary">
-                    {t("collection.scanTimelineBlockCount", { count: row.cardCount })}
-                  </AppText>
-                </View>
-                <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-              </BlurView>
-            ) : isListView ? (
-              <ListGroupItem
-                index={scanTimelineListPositions.get(row.key)?.index ?? 0}
-                count={scanTimelineListPositions.get(row.key)?.count ?? 1}
-              >
-                {row.cards.map(renderCardListRow)}
-              </ListGroupItem>
-            ) : (
-              <View style={{ flexDirection: "row", gap: CARD_GRID_GAP_X }}>
-                {row.cards.map(renderCardTile)}
-              </View>
-            )
-          }
-        />
-      ) : (
-        <FlatList<CardGridTile>
-          key={`cards-${viewMode}-${gridColumns}`}
-          ref={(list) => {
-            listRef.current = list;
-          }}
-          data={gridTiles}
-          keyExtractor={(tile) =>
-            tile.kind === "moreUnmatched" ? `more-unmatched-${tile.position}` : `${tile.kind}-${tile.entry.scanId}`
-          }
-          numColumns={gridColumns}
-          columnWrapperStyle={isListView ? undefined : { gap: CARD_GRID_GAP_X }}
-          {...sharedListProps}
-          contentContainerStyle={{ ...sharedListProps.contentContainerStyle, gap: isListView ? 0 : CARD_GRID_GAP_Y }}
-          renderItem={({ item: tile, index }) =>
-            tile.kind === "card" ? (
-              isListView ? (
-                <ListGroupItem index={index} count={listRowCount}>
-                  {renderCardListRow(tile.entry)}
+                  <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: SPACING.sm,
+                      flexShrink: 1,
+                      paddingHorizontal: SPACING.md,
+                      paddingVertical: SPACING.xs,
+                      borderRadius: RADIUS.full,
+                      backgroundColor: colors.tonal,
+                    }}
+                  >
+                    <AppText size="xs" weight="semibold" accessibilityRole="header" numberOfLines={1} style={{ flexShrink: 1 }}>
+                      {formatScanTimelineBucketLabel(row.bucketKey, scanTimelineGrouping, i18n.language)}
+                    </AppText>
+                    <AppText size="xs" tone="secondary">
+                      {t("collection.scanTimelineBlockCount", { count: row.cardCount })}
+                    </AppText>
+                  </View>
+                  <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+                </BlurView>
+              ) : isListView ? (
+                <ListGroupItem
+                  index={scanTimelineListPositions.get(row.key)?.index ?? 0}
+                  count={scanTimelineListPositions.get(row.key)?.count ?? 1}
+                >
+                  {row.cards.map(renderCardListRow)}
                 </ListGroupItem>
               ) : (
-                renderCardTile(tile.entry)
+                <View style={{ flexDirection: "row", gap: CARD_GRID_GAP_X }}>
+                  {row.cards.map(renderCardTile)}
+                </View>
               )
-            ) : tile.kind === "unmatched" ? (
-              <CollectionUnmatchedTile
-                entry={tile.entry}
-                width={tileWidth}
-                onOpen={openUnmatchedCard}
-                onLongPress={showsUnmatchedCardActions ? setUnmatchedActionsEntry : undefined}
-                isSelecting={selection.isSelecting}
-                isSelected={unmatchedSelection.isSelected(tile.entry.scanId)}
-                onToggleSelected={showsUnmatchedCardActions ? unmatchedSelection.toggle : undefined}
-              />
-            ) : (
-              <CollectionMoreUnmatchedTile hiddenCount={tile.hiddenCount} width={tileWidth} onOpen={openUnmatched} />
-            )
-          }
-        />
-      )}
+            }
+          />
+        ) : (
+          <FlatList<CardGridTile>
+            key={`cards-${viewMode}-${gridColumns}`}
+            ref={(list) => {
+              listRef.current = list;
+            }}
+            data={gridTiles}
+            keyExtractor={(tile) =>
+              tile.kind === "moreUnmatched" ? `more-unmatched-${tile.position}` : `${tile.kind}-${tile.entry.scanId}`
+            }
+            numColumns={gridColumns}
+            columnWrapperStyle={isListView ? undefined : { gap: CARD_GRID_GAP_X }}
+            {...sharedListProps}
+            contentContainerStyle={{ ...sharedListProps.contentContainerStyle, gap: isListView ? 0 : CARD_GRID_GAP_Y }}
+            renderItem={({ item: tile, index }) =>
+              tile.kind === "card" ? (
+                isListView ? (
+                  <ListGroupItem index={index} count={listRowCount}>
+                    {renderCardListRow(tile.entry)}
+                  </ListGroupItem>
+                ) : (
+                  renderCardTile(tile.entry)
+                )
+              ) : tile.kind === "unmatched" ? (
+                <CollectionUnmatchedTile
+                  entry={tile.entry}
+                  width={tileWidth}
+                  onOpen={openUnmatchedCard}
+                  onLongPress={showsUnmatchedCardActions ? setUnmatchedActionsEntry : undefined}
+                  isSelecting={selection.isSelecting}
+                  isSelected={unmatchedSelection.isSelected(tile.entry.scanId)}
+                  onToggleSelected={showsUnmatchedCardActions ? unmatchedSelection.toggle : undefined}
+                />
+              ) : (
+                <CollectionMoreUnmatchedTile hiddenCount={tile.hiddenCount} width={tileWidth} onOpen={openUnmatched} />
+              )
+            }
+          />
+        )}
+      </RefreshingList>
       {collection && !selection.isSelecting ? (
         <Animated.View
           entering={FadeIn.duration(TRANSIENT_ENTER_MS)}

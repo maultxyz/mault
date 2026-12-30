@@ -440,6 +440,10 @@
       "sorterHealthDetails": {
         "title": "Zustand des Sortierers",
         "description": "Fehlgeschlagene Servobewegungen, Absturz-Neustarts und Speicher je Sortierer."
+      },
+      "quickListing": {
+        "title": "Alle als bereit markieren",
+        "description": "Markiere eine Sammlung, einen Ankauf oder den ganzen Bestand auf einmal als bereit."
       }
     }
   },

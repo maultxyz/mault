@@ -1,6 +1,8 @@
 import { ListPagination } from "@/components/list-pagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useMarkReadyToList } from "@/features/business/api/use-mark-ready-to-list";
 import { ListingCount } from "@/features/business/components/listings-count";
+import { MarkReadyToListButton } from "@/features/business/components/mark-ready-to-list-button";
 import { useClientPagination } from "@/hooks/use-client-pagination";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { collectionViewPath } from "@/lib/constants/collections";
@@ -41,6 +43,11 @@ export function ListingsCollections({ rows }: ListingsCollectionsProps) {
       label={countLabel("listed", row.listedCardCount, row.name)}
     />
   );
+  const { canMarkAll } = useMarkReadyToList();
+  const markButton = (row: CollectionListingRow) =>
+    row.notReadyCardCount > 0 && (
+      <MarkReadyToListButton scope={{ collectionGuid: row.guid }} scopeName={row.name} />
+    );
   const nameLink = (row: CollectionListingRow) => (
     <Link
       to={collectionViewPath(row.guid)}
@@ -74,6 +81,7 @@ export function ListingsCollections({ rows }: ListingsCollectionsProps) {
                   <dd>{listedCount(row)}</dd>
                 </div>
               </dl>
+              {canMarkAll && <div className="pt-1">{markButton(row)}</div>}
             </li>
           ))}
         </ul>
@@ -85,6 +93,7 @@ export function ListingsCollections({ rows }: ListingsCollectionsProps) {
               <TableHead className="w-40 text-right">{t("listings.columns.notReady")}</TableHead>
               <TableHead className="w-40 text-right">{t("listings.columns.ready")}</TableHead>
               <TableHead className="w-40 text-right">{t("listings.columns.listed")}</TableHead>
+              {canMarkAll && <TableHead className="w-44 text-right">{t("listings.columns.actions")}</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -94,6 +103,7 @@ export function ListingsCollections({ rows }: ListingsCollectionsProps) {
                 <TableCell className="text-right">{notReadyCount(row)}</TableCell>
                 <TableCell className="text-right">{readyCount(row)}</TableCell>
                 <TableCell className="text-right">{listedCount(row)}</TableCell>
+                {canMarkAll && <TableCell className="text-right">{markButton(row)}</TableCell>}
               </TableRow>
             ))}
           </TableBody>
