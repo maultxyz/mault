@@ -1,10 +1,10 @@
 import { MobileScannerBuy } from "@/features/business/components/mobile-scanner-buy";
 import { usePriceSource } from "@/hooks/use-price-source";
-import { MOBILE_SCAN_RESULT_CHIP_CLASS } from "@/lib/constants/scanner";
+import { MOBILE_SCAN_BUY_CHIP_CLASS } from "@/lib/constants/scanner";
 import type { MobileScanBuyChipProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
 import { bulkJobLabel, bulkJobPercent } from "@magic-vault/shared";
-import { IconChevronRight, IconCoins } from "@tabler/icons-react";
+import { IconChevronRight, IconCoins, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function MobileScanBuyChip({ collectionGuid, isRemoveModeActive }: MobileScanBuyChipProps) {
@@ -14,7 +14,7 @@ export function MobileScanBuyChip({ collectionGuid, isRemoveModeActive }: Mobile
   return (
     <MobileScannerBuy
       collectionGuid={collectionGuid}
-      renderTrigger={({ openBuy, acceptingBuy, openSheet }) => {
+      renderTrigger={({ openBuy, acceptingBuy, canCancel, openSheet, requestCancel }) => {
         const buy = openBuy ?? acceptingBuy;
         if (isRemoveModeActive || !buy) return null;
         const title = t("scannerBuy.chipTitle", { name: buy.customerName, count: buy.cardCount });
@@ -39,21 +39,33 @@ export function MobileScanBuyChip({ collectionGuid, isRemoveModeActive }: Mobile
                 .filter(Boolean)
                 .join(" · ") || null;
         return (
-          <button
-            type="button"
-            aria-label={[title, offerText, t("scannerBuy.chipOpen")].filter(Boolean).join(", ")}
-            onClick={openSheet}
-            className={cn(MOBILE_SCAN_RESULT_CHIP_CLASS, "max-w-full self-start text-left")}
-          >
-            <IconCoins aria-hidden className="size-5 shrink-0" />
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-xs font-medium">{title}</span>
-              {offerText && (
-                <span className="truncate text-base font-semibold tabular-nums">{offerText}</span>
-              )}
-            </span>
-            <IconChevronRight aria-hidden className="size-4 shrink-0" />
-          </button>
+          <div className={cn(MOBILE_SCAN_BUY_CHIP_CLASS, "max-w-full self-start")}>
+            <button
+              type="button"
+              aria-label={[title, offerText, t("scannerBuy.chipOpen")].filter(Boolean).join(", ")}
+              onClick={openSheet}
+              className="flex min-w-0 items-center gap-2 px-3 py-1.5 text-left active:opacity-70"
+            >
+              <IconCoins aria-hidden className="size-5 shrink-0" />
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-xs font-medium">{title}</span>
+                {offerText && (
+                  <span className="truncate text-base font-semibold tabular-nums">{offerText}</span>
+                )}
+              </span>
+              <IconChevronRight aria-hidden className="size-4 shrink-0" />
+            </button>
+            {canCancel && (
+              <button
+                type="button"
+                aria-label={t("intake.cancelLot")}
+                onClick={requestCancel}
+                className="grid w-11 shrink-0 place-items-center active:opacity-70"
+              >
+                <IconX aria-hidden className="size-5" />
+              </button>
+            )}
+          </div>
         );
       }}
     />

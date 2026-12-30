@@ -1,3 +1,4 @@
+import { LoadingResults } from "@/components/loading-results";
 import type { CardGridProps, SelectToggleOptions } from "@/lib/interfaces/cards";
 import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -293,8 +294,6 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
   const isGridReviewing =
     !openScanId && reviewParam === CARD_REVIEW_GRID_PARAM_VALUE;
   const isMobile = useIsMobile();
-  const hasMobileQuickAdd = useFeatureFlag("mobileScanTools");
-  const canQuickAdd = !isMobile || hasMobileQuickAdd;
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useCardFilterSidebarOpen();
   const hasFilterSidebar = offersFilterSidebar && showsAdvancedFilters && !isMobile;
   const { isDraggingCard } = useExternalCardDrop({
@@ -1060,13 +1059,11 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         collectionGuid={viewedCollection.guid}
         initialQuery={addCardInitialQuery}
       />
-      {canQuickAdd && (
-        <QuickAddDialog
-          open={quickAddOpen}
-          onOpenChange={setQuickAddOpen}
-          collectionGuid={viewedCollection.guid}
-        />
-      )}
+      <QuickAddDialog
+        open={quickAddOpen}
+        onOpenChange={setQuickAddOpen}
+        collectionGuid={viewedCollection.guid}
+      />
       {isDraggingCard && (
         <ExternalCardDropOverlay collectionName={viewedCollection.name} />
       )}
@@ -1480,13 +1477,12 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
           }
         />
       )}
-      <div
-        aria-busy={isCardListRefreshing}
-        className={cn(
-          "p-2 flex-1 transition-opacity duration-150 motion-reduce:transition-none",
-          CARD_GRID_SELECTION_GROUP_CLASS,
-          isCardListRefreshing && "opacity-60",
-        )}
+      <LoadingResults
+        isLoading={isCardListRefreshing}
+        isAnnounced={false}
+        stickyTop={`${toolbarHeight}px`}
+        className="flex-1"
+        contentClassName={cn("p-2", CARD_GRID_SELECTION_GROUP_CLASS)}
       >
         {showsCardListLoadError ? (
           <CardListLoadError
@@ -1568,7 +1564,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
             />
           </>
         )}
-      </div>
+      </LoadingResults>
       </div>
       </div>
 

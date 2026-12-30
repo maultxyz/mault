@@ -3,7 +3,7 @@ import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { Button } from "@/components/ui/button";
 import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
 import { useOrg } from "@/features/companies/api/use-organization";
-import { useIdentifyVideoCard } from "@/features/storage/api/use-identify-video-card";
+import { useCardScanQueue } from "@/features/storage/api/use-card-scan-queue";
 import { CardScanCamera } from "@/features/storage/components/card-scan-camera";
 import { findInPersonTradeGivenCopies } from "@/features/trade-offers/api/in-person-trades";
 import { IN_PERSON_TRADE_SCAN_NOTICE_VARIANTS } from "@/lib/constants/trade-offers";
@@ -20,7 +20,7 @@ import {
 } from "@magic-vault/shared";
 import { IconX } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function InPersonTradeScanPanel({
@@ -42,6 +42,7 @@ export function InPersonTradeScanPanel({
   const [side, setSide] = useState<InPersonTradeSide>("give");
   const [notice, setNotice] = useState<InPersonTradeScanNotice | null>(null);
   const [copyChoices, setCopyChoices] = useState<InPersonTradeGivenCopy[]>([]);
+  const finishCopyChoice = useRef<(() => void) | null>(null);
   const noticeId = useRef(0);
   const latestGivenScanIds = useRef(givenScanIds);
   latestGivenScanIds.current = givenScanIds;
@@ -52,8 +53,21 @@ export function InPersonTradeScanPanel({
     setNotice({ ...next, noticeId: noticeId.current });
   };
 
-  const giveCopy = (copy: InPersonTradeGivenCopy, isUnsureMatch: boolean) => {
+  const waitForCopyChoice = (copies: InPersonTradeGivenCopy[]) =>
+    new Promise<void>((resolve) => {
+      finishCopyChoice.current = resolve;
+      setNotice(null);
+      setCopyChoices(copies);
+    });
+  const closeCopyChoice = () => {
     setCopyChoices([]);
+    finishCopyChoice.current?.();
+    finishCopyChoice.current = null;
+  };
+  useEffect(() => () => finishCopyChoice.current?.(), []);
+  useEffect(() => closeCopyChoice(), [collection.guid]);
+
+  const giveCopy = (copy: InPersonTradeGivenCopy, isUnsureMatch: boolean) => {
     const isAdded = onAddGiven({
       scanId: copy.scanId,
       name: copy.cardName,
@@ -67,16 +81,17 @@ export function InPersonTradeScanPanel({
     );
   };
 
-  const { isScanning, scanVideoFrame } = useIdentifyVideoCard({
+  const { isScanning, canQueueCard, scanVideoFrame, scanSettledCard } = useCardScanQueue<InPersonTradeSide>({
     collectionGuid: gameKey ? collection.guid : null,
+    captureContext: () => side,
     onFailed: () => showNotice({ kind: "failed" }),
-    onIdentified: async ({ card, matched }, isCurrent) => {
+    onIdentified: async ({ card, matched }, isCurrent, scannedSide) => {
       if (!card) {
         showNotice({ kind: "no-match" });
         return;
       }
       const isUnsureMatch = matched?.lowConfidenceMatch === true;
-      if (side === "give") {
+      if (scannedSide === "give") {
         const choice = chooseInPersonTradeGivenCopy(
           await findInPersonTradeGivenCopies({
             gameKey,
@@ -88,10 +103,7 @@ export function InPersonTradeScanPanel({
         if (!isCurrent()) return;
         if (choice.kind === "not-owned") showNotice({ kind: "not-owned", cardName: card.name });
         else if (choice.kind === "add") giveCopy(choice.copy, isUnsureMatch);
-        else {
-          setNotice(null);
-          setCopyChoices(choice.copies);
-        }
+        else await waitForCopyChoice(choice.copies);
         return;
       }
       const received = {
@@ -143,9 +155,12 @@ export function InPersonTradeScanPanel({
           scanLabel={t("tradeOffers.inPerson.scanButton")}
           cameraFailedMessage={t("tradeOffers.inPerson.cameraFailed")}
           videoClassName="aspect-[4/3]"
-          onScan={(video, canvas) => {
-            setCopyChoices([]);
-            void scanVideoFrame(video, canvas);
+          onScan={(video, canvas) => void scanVideoFrame(video, canvas)}
+          automatic={{
+            canCapture: canQueueCard,
+            offersScanAgain: notice?.kind === "no-match" || notice?.kind === "failed",
+            scanAgainLabel: t("tradeOffers.inPerson.scanAgain"),
+            onCapture: scanSettledCard,
           }}
         />
       </div>
@@ -170,7 +185,7 @@ export function InPersonTradeScanPanel({
           onChange={(next) => {
             setSide(next);
             setNotice(null);
-            setCopyChoices([]);
+            closeCopyChoice();
           }}
           items={[
             { key: "give", label: t("tradeOffers.inPerson.giveTitle", { count: givenScanIds.length }) },
@@ -214,27 +229,35 @@ export function InPersonTradeScanPanel({
           </Button>
         )}
         {copyChoices.length > 0 && (
-          <ul aria-labelledby={copiesHeadingId} className="flex max-h-56 flex-col gap-1.5 overflow-y-auto">
-            {copyChoices.map((copy) => (
-              <li key={copy.scanId}>
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-2 rounded-lg bg-foreground/6 p-2 text-left outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                  onClick={() => giveCopy(copy, false)}
-                >
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-control font-medium">{copy.cardName}</span>
-                    <span className="text-xs text-foreground/70">
-                      {inPersonTradeGivenCopySubtitle(copy, tCards("foil"))}
+          <>
+            <ul aria-labelledby={copiesHeadingId} className="flex max-h-56 flex-col gap-1.5 overflow-y-auto">
+              {copyChoices.map((copy) => (
+                <li key={copy.scanId}>
+                  <button
+                    type="button"
+                    className="flex w-full items-center gap-2 rounded-lg bg-foreground/6 p-2 text-left outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    onClick={() => {
+                      giveCopy(copy, false);
+                      closeCopyChoice();
+                    }}
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-control font-medium">{copy.cardName}</span>
+                      <span className="text-xs text-foreground/70">
+                        {inPersonTradeGivenCopySubtitle(copy, tCards("foil"))}
+                      </span>
                     </span>
-                  </span>
-                  <span className="shrink-0 text-xs text-foreground/70 tabular-nums">
-                    {t("tradeOffers.inPerson.copiesOwned", { count: copy.copyCount })}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+                    <span className="shrink-0 text-xs text-foreground/70 tabular-nums">
+                      {t("tradeOffers.inPerson.copiesOwned", { count: copy.copyCount })}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Button type="button" variant="outline" className="self-start" onClick={closeCopyChoice}>
+              {t("actions.cancel")}
+            </Button>
+          </>
         )}
       </div>
     </section>

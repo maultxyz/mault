@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { bulkJobLabel, bulkJobPercent, buylistOfferFor, intakeReference, SALES_REPORT_BUY_PARAM, type BulkJobQueued, type IntakeLotCard } from "@magic-vault/shared";
+import { bulkJobLabel, bulkJobPercent, buylistOfferFor, intakeReference, SALES_REPORT_BUY_PARAM, type IntakeLotCard } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
@@ -21,16 +21,15 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SectionSkeleton } from "@/components/ui/section-skeleton";
 import {
   buyPerformanceQueryOptions,
-  cancelIntakeLot,
   deleteIntakeLot,
   reopenIntakeLot,
   intakeLotCardsQueryOptions,
   intakeLotQueryOptions,
 } from "@/features/business/api/business";
 import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-workflow-enabled";
-import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { BusinessDetailSkeleton } from "@/features/business/components/business-detail-skeleton";
+import { useMarkReadyToList } from "@/features/business/api/use-mark-ready-to-list";
 import { BusinessNextSteps } from "@/features/business/components/business-next-steps";
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
@@ -41,6 +40,7 @@ import { useMobileShopToolsEnabled } from "@/features/business/api/use-mobile-sh
 import { PRICE_LABELS_PATHNAME } from "@/lib/constants/price-labels";
 import { useStartIntakeReview } from "@/features/business/api/use-start-intake-review";
 import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
+import { useCancelIntake } from "@/features/business/api/use-cancel-intake";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { useIntakeCardEdits } from "@/features/business/api/use-intake-card-edits";
 import { IntakeGoneCards } from "@/features/business/components/intake-gone-cards";
@@ -93,13 +93,14 @@ export default function IntakeLotScreen() {
   const isMobileShopToolsEnabled = useMobileShopToolsEnabled();
   const isSellingToolsEnabled = useMobileSellingToolsEnabled();
   const isCatchUpEnabled = useMobileCatchUpEnabled();
+  const { canMarkAll, isMarking, markAll } = useMarkReadyToList();
   const canOpenListings = useBusinessStages().some(({ views }) => views.includes(BUSINESS_LISTINGS_VIEW));
-  const hasScanTools = useMobileScanToolsEnabled();
   const isWorkflowEnabled = useBusinessWorkflowEnabled();
   const startReview = useStartIntakeReview(guid);
   const tips = useBusinessTips("buys");
   const canAccept = !!access.data?.canAcceptIntake;
   const canCancel = !!access.data?.canCancelIntakes;
+  const { requestCancel } = useCancelIntake(lot);
   const showMoney = !!access.data?.canViewCosts;
   const cardItems = cards.data?.pages.flatMap((page) => page.items) ?? [];
   const canTransfer =
@@ -121,25 +122,6 @@ export default function IntakeLotScreen() {
           ? "editOffer"
           : "showOffer"
       : "showCost";
-
-  const cancelledMessage = (result: BulkJobQueued | null) =>
-    result?.queuedJob ? t("bulkJobs.started") : t("business.intake.cancelled");
-
-  const confirmCancel = () => {
-    if (!lot) return;
-    Alert.alert(t("business.intake.cancelTitle"), t("business.intake.cancelDescription", { name: lot.customerName }), [
-      { text: t("business.back"), style: "cancel" },
-      {
-        text: t("business.intake.cancelKeepCards"),
-        onPress: () => void runAction(() => cancelIntakeLot(lot.guid, { removeCards: false }), cancelledMessage),
-      },
-      {
-        text: t("business.intake.cancelRemoveCards", { count: lot.cardCount }),
-        style: "destructive",
-        onPress: () => void runAction(() => cancelIntakeLot(lot.guid, { removeCards: true }), cancelledMessage),
-      },
-    ]);
-  };
 
   const confirmDelete = () => {
     if (!lot) return;
@@ -207,7 +189,6 @@ export default function IntakeLotScreen() {
       ? [{ value: "review", label: t("business.intake.review.start") }]
       : []),
     ...(canEditCards ? [{ value: "addCard", label: t("business.intake.addCard") }] : []),
-    ...(canEditCards && hasScanTools ? [{ value: "quickAdd", label: t("quickAdd.button") }] : []),
     ...(canEditCards && cardItems.length > 0 && !isSelecting
       ? [{ value: "select", label: t("business.intake.selectCards") }]
       : []),
@@ -231,9 +212,6 @@ export default function IntakeLotScreen() {
       router.push({ pathname: "/business/intake-receipt", params: { guid: lot.guid } });
     }
     if (action === "addCard" && lot) {
-      router.push({ pathname: "/add-card", params: { addToCollection: lot.collectionGuid } });
-    }
-    if (action === "quickAdd" && lot) {
       router.push({
         pathname: "/quick-add",
         params: { collectionGuid: lot.collectionGuid, addsToIntakeLot: "1" } satisfies QuickAddScreenParams,
@@ -244,7 +222,7 @@ export default function IntakeLotScreen() {
       setEditingScanId(null);
       setSelectedScanIds(new Set());
     }
-    if (action === "cancel") confirmCancel();
+    if (action === "cancel") requestCancel();
     if (action === "delete") confirmDelete();
     if (action === "priceLabels" && lot) {
       router.push({ pathname: PRICE_LABELS_PATHNAME, params: { source: "lot", guid: lot.guid } });
@@ -289,6 +267,19 @@ export default function IntakeLotScreen() {
                 title: t("business.nextSteps.prices.title"),
                 description: t("business.nextSteps.prices.description"),
                 onPress: () => router.push(BUSINESS_PRICING_PATH),
+              },
+            ]
+          : []),
+        ...(canPriceCards && canMarkAll
+          ? [
+              {
+                key: "markReady",
+                icon: "bookmark" as const,
+                title: t("business.readyToList.markAll"),
+                description: t("business.readyToList.intakeDescription"),
+                onPress: () => {
+                  if (!isMarking) markAll({ intakeGuid: lot.guid });
+                },
               },
             ]
           : []),

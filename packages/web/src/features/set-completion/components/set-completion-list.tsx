@@ -1,3 +1,4 @@
+import { LoadingResults } from "@/components/loading-results";
 import { CardFilterRadioGroup } from "@/components/card-filter-groups";
 import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
@@ -23,7 +24,6 @@ import {
 } from "@/lib/constants/set-completion";
 import type { SetCompletionListProps } from "@/lib/interfaces/set-completion";
 import { toServerPagination } from "@/lib/pagination";
-import { cn } from "@/lib/utils";
 import {
   completionPercent,
   formatCompletionPercent,
@@ -164,18 +164,13 @@ export function SetCompletionList({ scope, collectionSelect }: SetCompletionList
         />
       ) : (
         <>
-          <ul
-            aria-busy={isPlaceholderData}
-            className={cn(
-              isMobile ? MOBILE_LIST_CLASS : COLLECTIONS_GRID_CLASS,
-              "transition-opacity motion-reduce:transition-none",
-              isPlaceholderData && "opacity-60",
-            )}
-          >
-            {sets.map((set) => (
-              <SetItem key={set.code} set={set} scope={scope} goal={goal} />
-            ))}
-          </ul>
+          <LoadingResults isLoading={isPlaceholderData}>
+            <ul className={isMobile ? MOBILE_LIST_CLASS : COLLECTIONS_GRID_CLASS}>
+              {sets.map((set) => (
+                <SetItem key={set.code} set={set} scope={scope} goal={goal} />
+              ))}
+            </ul>
+          </LoadingResults>
           <ListPagination
             pagination={pagination}
             onPageIntent={(nextPage) =>

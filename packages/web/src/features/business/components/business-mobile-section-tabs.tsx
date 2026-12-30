@@ -36,11 +36,11 @@ export function BusinessMobileSectionTabs({ view }: BusinessMobileSectionTabsPro
 
   if (planLockFor(ORDERS_PATH)) return null;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <div ref={scrollerRef} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]">
         <ViewTabs<BusinessStage | typeof BUSINESS_OVERVIEW_MAIN_VIEW>
           label={t("overview.title")}
-          className="w-max border-b-0"
+          className="w-max border-b-0 max-md:gap-8"
           items={[
             { key: BUSINESS_OVERVIEW_MAIN_VIEW, label: t("views.overview") },
             ...stages.map(({ stage }) => ({ key: stage, label: t(`stages.${stage}`) })),

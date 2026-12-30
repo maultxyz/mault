@@ -71,6 +71,9 @@ export function useLookingForListDraft(): LookingForListDraft {
     }
   };
 
+  const showInvalidList = () =>
+    showToast({ tone: "destructive", message: t("lookingFor.saveErrors.invalid") });
+
   return {
     control: form.control,
     canEdit: !!data?.canEdit,
@@ -87,7 +90,7 @@ export function useLookingForListDraft(): LookingForListDraft {
     isSaving: form.formState.isSubmitting,
     saveError,
     save: () => {
-      if (data?.canEdit) void form.handleSubmit(submit)();
+      if (data?.canEdit) void form.handleSubmit(submit, showInvalidList)();
     },
     discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };

@@ -30,9 +30,13 @@ export function MobileScannerBuy({ collectionGuid, renderTrigger }: MobileScanne
         acceptingBuy,
         canStartBuy: state.canStartBuy,
         canFinish: !!lot && lot.cardCount > 0 && (access?.canAcceptIntake ?? false),
+        canCancel: !!openBuy && (access?.canCancelIntakes ?? false),
         openSheet: () => setIsSheetOpen(true),
         requestFinish: () => {
           if (lot) state.setDialog({ kind: "finish", lot });
+        },
+        requestCancel: () => {
+          if (openBuy) state.setDialog({ kind: "cancel", lot: openBuy });
         },
         requestStart: () => state.setDialog({ kind: "start" }),
       })}

@@ -17,6 +17,7 @@ export function combineMonitorCardPages(
   return {
     entries,
     firstPage: pageQueries[0]?.data,
+    isRefreshing: pageQueries[0]?.isPlaceholderData ?? false,
     isFirstPagePending: pageQueries[0]?.isPending ?? true,
     isLoadingMoreCards: pageQueries.some(
       (pageQuery, page) => page > 0 && pageQuery.isPending,

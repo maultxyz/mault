@@ -28,7 +28,7 @@ export function Slider({
   };
 
   return (
-    <Host colorScheme={colorScheme} matchContents={{ vertical: true }} style={{ alignSelf: "stretch" }}>
+    <Host colorScheme={colorScheme} ignoreSafeArea="all" matchContents={{ vertical: true }} style={{ alignSelf: "stretch" }}>
       <SwiftUISlider
         value={value}
         min={min}

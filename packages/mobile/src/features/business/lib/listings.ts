@@ -25,6 +25,7 @@ export function listingMarketplaceRows({
       marketplace,
       listedCardCount: listings?.listedCardCount ?? 0,
       recentlyListedCardCount: listings?.recentlyListedCardCount ?? 0,
+      readyCardCount: overview.listingReadiness?.readyCardCount ?? 0,
       priceUpdateCount: comparesPrices
         ? (priceUpdates.counts.find((count) => count.marketplace === marketplace.key)?.copyCount ?? 0)
         : null,

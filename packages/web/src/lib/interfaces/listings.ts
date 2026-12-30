@@ -13,6 +13,7 @@ export interface MarketplaceListingRow {
   marketplace: Marketplace;
   listedCardCount: number;
   recentlyListedCardCount: number;
+  readyCardCount: number;
   listedPath: string | null;
   priceUpdateCount: number | null;
   status: MarketplaceStatus | null;
@@ -79,4 +80,8 @@ export interface ListedCardsResultsProps {
 export interface ListedCardsListProps {
   data: ListedCardsPage;
   onOpen: (card: ListedCard) => void;
+}
+
+export interface ManapoolListReadyButtonProps {
+  readyCardCount: number;
 }

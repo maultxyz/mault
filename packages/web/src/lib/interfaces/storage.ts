@@ -1,4 +1,4 @@
-import type { ScanOutcome } from "@/lib/interfaces/scanner";
+import type { QueuedHandScanCard, ScanOutcome, SettledCardCapture } from "@/lib/interfaces/scanner";
 import type { ReactNode } from "react";
 import type { RuleFieldScope } from "@/lib/interfaces/bins";
 import type { ClientPagination } from "@/lib/interfaces/pagination";
@@ -303,6 +303,7 @@ export interface StorageLocationCardQueryState {
 
 export interface StorageCardQueryToolbarProps extends CardFilterSidebarToggleProps {
   cardQuery: StorageLocationCardQueryState;
+  isLoadingCards: boolean;
   allSelected: boolean;
   canSelectAll: boolean;
   onToggleSelectAll: () => void;
@@ -460,6 +461,7 @@ export interface ScanCardsResult {
   cardName?: string;
   locationName?: string;
   position?: string;
+  checkedScanId?: string;
 }
 
 export interface ScanCardsCard extends ScanCheckCard {
@@ -477,8 +479,11 @@ export interface ScanCardsSource {
 
 export interface ScanCards {
   canScan: boolean;
+  canQueueCard: boolean;
   isScanning: boolean;
   result: ScanCardsResult | null;
+  scanSettledCard: (card: QueuedHandScanCard) => void;
+  undoCheck: (scanId: string) => void;
   scanVideoFrame: (
     video: HTMLVideoElement,
     canvas: HTMLCanvasElement,
@@ -487,13 +492,38 @@ export interface ScanCards {
 
 export interface IdentifyVideoCardInput {
   collectionGuid: string | null;
+  scopeKey?: string | null;
   onIdentified: (outcome: ScanOutcome, isCurrent: () => boolean) => void | Promise<void>;
   onFailed: () => void;
 }
 
-export type IdentifyVideoCard = Pick<ScanCards, "isScanning" | "scanVideoFrame">;
+export interface IdentifyVideoCard extends Pick<ScanCards, "isScanning" | "scanVideoFrame"> {
+  identifySettledCard: (settled: SettledCardCapture) => Promise<void>;
+}
+
+export interface QueuedCardScan<Context> extends QueuedHandScanCard {
+  context: Context;
+}
+
+export interface CardScanQueueInput<Context> {
+  collectionGuid: string | null;
+  scopeKey?: string | null;
+  captureContext: () => Context;
+  onIdentified: (outcome: ScanOutcome, isCurrent: () => boolean, context: Context) => void | Promise<void>;
+  onFailed: () => void;
+}
+
+export type CardScanQueue = Pick<ScanCards, "isScanning" | "canQueueCard" | "scanVideoFrame" | "scanSettledCard">;
+
+export interface AutomaticCardScan {
+  canCapture: boolean;
+  offersScanAgain: boolean;
+  scanAgainLabel: string;
+  onCapture: (card: QueuedHandScanCard) => void;
+}
 
 export interface CardScanCameraProps {
+  automatic: AutomaticCardScan;
   canScan: boolean;
   isScanning: boolean;
   scanLabel: string;

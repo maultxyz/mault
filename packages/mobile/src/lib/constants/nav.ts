@@ -4,7 +4,7 @@ export const TAB_ICONS: Record<string, IconName> = {
   index: "home",
   scan: "scan",
   collections: "collections",
-  "buy-and-sell": "store",
+  "buy-and-sell": "cards",
   search: "search",
 };
 
@@ -60,6 +60,6 @@ export const ANDROID_TAB_SYMBOLS = {
   index: "home",
   scan: "document_scanner",
   collections: "collections_bookmark",
-  "buy-and-sell": "storefront",
+  "buy-and-sell": "playing_cards",
   search: "search",
 } as const;

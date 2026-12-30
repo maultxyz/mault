@@ -256,9 +256,9 @@
       "body": "Angebote folgen deinen Ankaufsstufen, mit festen Bulk-Preisen und optionalem Guthabenbonus.",
       "steps": [
         "Richte deine Stufen unter An- & Verkauf, dann Preise ein.",
-        "Öffne An- & Verkauf, dann Wareneingang, und klick auf Neuer Wareneingang. Wähle, woher die Karten kommen und wohin sie gehen.",
+        "Öffne An- & Verkauf, dann Wareneingang, und klick auf Neuer Wareneingang. Wähle, woher die Karten kommen und wohin sie gehen. Die obere Leiste zeigt Wareneingang, solange einer läuft.",
         "Scanne die Karten. Das Angebot aktualisiert sich live, und du kannst es für jede Karte ändern.",
-        "Klick auf Abschließen, wähle Bar oder Guthaben und druck den Beleg. Such im Wareneingang nach der Referenz auf dem Beleg, um ihn wiederzufinden, samt aller seitdem verkauften Karten."
+        "Klick auf Abschließen, wähle Bar oder Guthaben und druck den Beleg. Guthaben zählt samt Bonus als Einkaufspreis der Karten. Such im Wareneingang nach der Referenz auf dem Beleg, um ihn wiederzufinden, samt aller seitdem verkauften Karten."
       ]
     },
     "picks": {

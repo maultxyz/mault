@@ -208,7 +208,7 @@ export default function HomeScreen() {
               actions={[
                 { key: "scan", icon: "scan", label: t("home.quickActions.scan"), isPrimary: true, onPress: () => router.navigate("/scan") },
                 { key: "photoScan", icon: "multiCard", label: t("home.quickActions.photoScan"), onPress: () => router.push("/batch-scan") },
-                { key: "addCard", icon: "plus", label: t("home.quickActions.addCard"), onPress: () => router.push("/add-card") },
+                { key: "addCard", icon: "plus", label: t("home.quickActions.addCard"), onPress: () => router.push("/quick-add") },
                 { key: "trade", icon: "transfer", label: t("home.quickActions.trade"), onPress: () => setNewTradeSheet("kind") },
               ]}
             />

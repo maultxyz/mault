@@ -1647,7 +1647,7 @@
       },
       "mobileScanTools": {
         "name": "Scan- und Karten-Werkzeuge fürs Handy",
-        "description": "Bringt Sitzungsstatistik, Fach-Füllstände und Schnelles Hinzufügen aufs Handy. Das Markieren des letzten Scans braucht zusätzlich diese Funktion."
+        "description": "Bringt Sitzungsstatistik und Fach-Füllstände aufs Handy. Das Markieren des letzten Scans braucht zusätzlich diese Funktion."
       },
       "mobileSorterTools": {
         "name": "Sortierer-Werkzeuge fürs Handy",
@@ -1732,6 +1732,10 @@
       "sorterHealthDetails": {
         "name": "Zustandsdetails des Sortierers",
         "description": "Zeigt fehlgeschlagene Servobewegungen, Absturz-Neustarts und Speicher. Benötigt Firmware 2.18.0."
+      },
+      "quickListing": {
+        "name": "Schnelles Einstellen",
+        "description": "Markiert alle Karten auf einmal als bereit und stellt sie auf Mana Pool ein."
       }
     }
   },

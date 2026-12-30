@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 
 export function StorageCardQueryToolbar({
   cardQuery,
+  isLoadingCards,
   allSelected,
   canSelectAll,
   onToggleSelectAll,
@@ -49,6 +50,7 @@ export function StorageCardQueryToolbar({
         onValueChange={setSearchQuery}
         placeholder={t("cards.searchPlaceholder")}
         delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
+        isLoading={isLoadingCards}
         variant={isMobile ? "mobile" : "desktop"}
       />
       {(!isMobile || hasQuery) && (

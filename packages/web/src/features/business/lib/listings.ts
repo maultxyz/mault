@@ -69,6 +69,7 @@ export function marketplaceListingRows({
       marketplace,
       listedCardCount: listings?.listedCardCount ?? 0,
       recentlyListedCardCount: listings?.recentlyListedCardCount ?? 0,
+      readyCardCount: overview.listingReadiness?.readyCardCount ?? 0,
       listedPath: listedCardsPath({ marketplace: marketplace.key }),
       priceUpdateCount:
         priceUpdates && comparesPrices

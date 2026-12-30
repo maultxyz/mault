@@ -5,6 +5,7 @@ import { InPersonTradeScanPanel } from "./in-person-trade-scan-panel";
 
 const mocks = vi.hoisted(() => ({
   findCopies: vi.fn(),
+  scan: Promise.resolve(),
   outcome: { card: { id: "card", name: "Sol Ring", set: "cmm" }, matched: null as unknown },
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -13,12 +14,19 @@ vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/features/companies/api/use-organization", () => ({ useOrg: () => ({ activeOrg: { id: "org" } }) }));
 vi.mock("@/features/companies/api/org-settings", () => ({ orgSettingsQueryOptions: () => ({}) }));
 vi.mock("@/features/trade-offers/api/in-person-trades", () => ({ findInPersonTradeGivenCopies: mocks.findCopies }));
-vi.mock("@/features/storage/api/use-identify-video-card", () => ({
-  useIdentifyVideoCard: ({
+vi.mock("@/features/storage/api/use-card-scan-queue", () => ({
+  useCardScanQueue: ({
+    captureContext,
     onIdentified,
   }: {
-    onIdentified: (outcome: unknown, isCurrent: () => boolean) => Promise<void>;
-  }) => ({ isScanning: false, scanVideoFrame: () => onIdentified(mocks.outcome, () => true) }),
+    captureContext: () => unknown;
+    onIdentified: (outcome: unknown, isCurrent: () => boolean, context: unknown) => Promise<void>;
+  }) => ({
+    isScanning: false,
+    canQueueCard: true,
+    scanVideoFrame: () => (mocks.scan = onIdentified(mocks.outcome, () => true, captureContext())),
+    scanSettledCard: () => {},
+  }),
 }));
 vi.mock("@/features/storage/components/card-scan-camera", () => ({
   CardScanCamera: ({ onScan }: { onScan: (video: unknown, canvas: unknown) => void }) => (
@@ -83,4 +91,19 @@ it("adds scans to the received side without looking at the inventory", async () 
   fireEvent.click(screen.getByText("scan"));
   await waitFor(() => expect(handlers.onAddReceived).toHaveBeenCalledOnce());
   expect(mocks.findCopies).not.toHaveBeenCalled();
+});
+
+it("holds back the next card until a copy is chosen or the choice is cancelled", async () => {
+  mocks.findCopies.mockResolvedValue([copy("a"), copy("b", true)]);
+  const handlers = renderPanel();
+  fireEvent.click(screen.getByText("scan"));
+  const cancel = await screen.findByText("actions.cancel");
+  const isFinished = vi.fn();
+  void mocks.scan.then(isFinished);
+  await Promise.resolve();
+  expect(isFinished).not.toHaveBeenCalled();
+  fireEvent.click(cancel);
+  await waitFor(() => expect(isFinished).toHaveBeenCalled());
+  expect(handlers.onAddGiven).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: /Sol Ring/ })).toBeNull();
 });

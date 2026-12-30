@@ -2,6 +2,7 @@ import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
 import { LoadErrorCallout } from "@/components/load-error-callout";
+import { LoadingResults } from "@/components/loading-results";
 import { MobileListSkeleton } from "@/components/mobile-list-skeleton";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { PageHeader } from "@/components/page-header";
@@ -84,10 +85,12 @@ function ListedCardsResults({ filters, onClearFilters }: ListedCardsResultsProps
       <p role="status" className="text-xs text-foreground/70 tabular-nums">
         {t("listedCards.total", { count: data.total, formattedCount: data.total.toLocaleString(i18n.language) })}
       </p>
-      <List
-        data={data}
-        onOpen={({ collectionGuid, scanId }: ListedCard) => setOpenCard({ collectionGuid, scanId })}
-      />
+      <LoadingResults isLoading={listedCards.isPlaceholderData}>
+        <List
+          data={data}
+          onOpen={({ collectionGuid, scanId }: ListedCard) => setOpenCard({ collectionGuid, scanId })}
+        />
+      </LoadingResults>
       <ListPagination
         alignsEnd
         pagination={toServerPagination({ ...data, items: data.cards }, setPage)}

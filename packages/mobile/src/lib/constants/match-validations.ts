@@ -9,7 +9,6 @@ export const MATCH_VALIDATION_VIEWS: readonly MatchValidationView[] = ["review",
 export const MATCH_VALIDATION_ALL_GAMES = "";
 export const MATCH_VALIDATION_SCANS_PAGE_SIZE = 24;
 export const MATCH_VALIDATION_THUMBNAIL_WIDTH = 56;
-export const TOP_BAR_PROGRESS_WIDTH = 20;
 export const LABEL_QUEUE_REFILL_THRESHOLD = 10;
 export const LABEL_QUEUE_PREFETCH_COUNT = 3;
 

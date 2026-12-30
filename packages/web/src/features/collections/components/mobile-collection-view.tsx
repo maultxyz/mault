@@ -1,5 +1,6 @@
 import { LIBRARY_PATH } from "@/lib/constants/nav";
 import { Button } from "@/components/ui/button";
+import { OpenIntakeNotice } from "@/features/business/components/open-intake-notice";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { MobileCollectionActionsMenu } from "@/features/collections/components/mobile-collection-actions-menu";
 import { ShareMonitorLinkDialog } from "@/features/collections/components/share-monitor-link-dialog";
@@ -48,6 +49,7 @@ export function MobileCollectionView({
             <MobileCollectionActionsMenu collectionGuid={collectionGuid} />
           </>
         }
+        notice={<OpenIntakeNotice collectionGuid={collectionGuid} />}
         binCount={computeBinCount(moduleCount)}
         canEditCards={isActive}
         backHref={LIBRARY_PATH}

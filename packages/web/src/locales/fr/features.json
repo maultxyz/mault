@@ -256,9 +256,9 @@
       "body": "Les offres suivent vos paliers de rachat, avec un prix fixe pour le vrac et un bonus d'avoir facultatif.",
       "steps": [
         "Configurez vos paliers dans Achat & vente, puis Prix.",
-        "Ouvrez Achat & vente, puis Entrées de stock, et appuyez sur Nouvelle entrée de stock. Choisissez d'où viennent les cartes et où elles vont.",
+        "Ouvrez Achat & vente, puis Entrées de stock, et appuyez sur Nouvelle entrée de stock. Choisissez d'où viennent les cartes et où elles vont. La barre du haut affiche Entrée de stock tant qu’une entrée est en cours.",
         "Scannez les cartes. L'offre se met à jour en direct, et vous pouvez la modifier pour chaque carte.",
-        "Appuyez sur Terminer, choisissez espèces ou avoir et imprimez le reçu. Cherchez la référence du reçu dans les entrées de stock pour la retrouver, avec toutes les cartes vendues depuis."
+        "Appuyez sur Terminer, choisissez espèces ou avoir et imprimez le reçu. L'avoir, bonus compris, devient le coût des cartes. Cherchez la référence du reçu dans les entrées de stock pour la retrouver, avec toutes les cartes vendues depuis."
       ]
     },
     "picks": {

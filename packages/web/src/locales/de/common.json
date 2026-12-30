@@ -875,7 +875,7 @@
       "getEmptyScan": "Scanne oder suche, um die Karten hinzuzufügen, die du bekommst.",
       "scanAddedGiven": "{{name}} zu den Karten hinzugefügt, die du gibst",
       "scanNotOwned": "Du hast keine weiteren Exemplare von {{name}} zum Geben",
-      "scanGiveHint": "Halte eine Karte, die du gibst, in den Rahmen und scanne sie.",
+      "scanGiveHint": "Halte eine Karte, die du gibst, ins Bild. Sie wird automatisch gescannt.",
       "scanUnsure": "Dieser Treffer ist unsicher. Prüfe die Druckversion.",
       "scanUndo": "Rückgängig",
       "chooseCopyTitle": "Welches Exemplar gibst du?",
@@ -887,7 +887,7 @@
       "scanSide": "Welche Seite scannen",
       "scanButton": "Karte scannen",
       "scanAdded": "{{name}} zu den Karten hinzugefügt, die du bekommst",
-      "scanGetHint": "Halte eine Karte, die du bekommst, vor die Kamera und scanne sie.",
+      "scanGetHint": "Halte eine Karte, die du bekommst, ins Bild. Sie wird automatisch gescannt.",
       "scanNoMatch": "Kein Treffer. Halte die Karte flach und versuche es noch einmal.",
       "scanFailed": "Die Karte konnte nicht gescannt werden. Versuche es noch einmal.",
       "cameraFailed": "Die Kamera konnte nicht gestartet werden. Prüfe, ob dieser Browser sie verwenden darf.",
@@ -946,7 +946,8 @@
       "searchCatalog": "Karten suchen",
       "noResults": "Keine Karten gefunden",
       "editCardHint": "Anzahl, Zustand oder Foil ändern",
-      "remove": "Entfernen"
+      "remove": "Entfernen",
+      "scanAgain": "Erneut scannen"
     },
     "received": {
       "title_one": "Erhaltene Karte hinzufügen",

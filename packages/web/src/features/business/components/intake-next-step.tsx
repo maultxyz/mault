@@ -8,6 +8,7 @@ import {
   useBusinessWorkflowEnabled,
 } from "@/features/business/api/use-business-stages";
 import { BusinessNextStep } from "@/features/business/components/business-next-step";
+import { MarkReadyToListButton } from "@/features/business/components/mark-ready-to-list-button";
 import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
@@ -204,6 +205,7 @@ export function IntakeNextStep({
         description={t("intake.nextStep.list.description")}
         actions={
           <>
+            <MarkReadyToListButton scope={{ intakeGuid: lot.guid }} variant="default" />
             {salesLink}
             {pricesLink}
             {labelsPath && (

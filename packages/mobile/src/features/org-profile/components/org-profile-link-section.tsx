@@ -41,6 +41,7 @@ export function OrgProfileLinkSection({ control, disabled, savedProfile }: OrgPr
         name="handle"
         render={({ field, fieldState }) => (
           <TextField
+            inputRef={field.ref}
             label={t("settings.orgProfile.handleLabel")}
             prefix={ORG_PROFILE_HANDLE_PREFIX}
             placeholder={t("settings.orgProfile.handlePlaceholder")}

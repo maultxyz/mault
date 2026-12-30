@@ -1,4 +1,5 @@
 import { DeferredSearchInput } from "@/components/deferred-search-input";
+import { LoadingResults } from "@/components/loading-results";
 import { CARD_LIST_SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import {
   type GroupedScannedCard,
@@ -9,7 +10,7 @@ import { MobileCardActionsDrawer } from "@/features/scanner/components/mobile-ca
 import { EmptyState } from "@/components/empty-state";
 import { Callout } from "@/components/callout";
 import { useInView } from "@/hooks/use-in-view";
-import { MOBILE_CARD_LIST_LOAD_AHEAD_MARGIN } from "@/lib/constants/scanner";
+import { MOBILE_CARD_LIST_LOAD_AHEAD_MARGIN, MOBILE_MONITOR_TOOLBAR_HEIGHT } from "@/lib/constants/scanner";
 import { Button } from "@/components/ui/button";
 import {
   MOBILE_FILTER_CHIP_CLASS,
@@ -64,6 +65,7 @@ export function MobileMonitorCards({
     setGroupDuplicates,
     entries,
     isLoading,
+    isRefreshing,
     hasMoreCards,
     isLoadingMoreCards,
     loadMoreCards,
@@ -99,6 +101,7 @@ export function MobileMonitorCards({
             onValueChange={setSearchQuery}
             placeholder={t("mobileMonitor.searchPlaceholder")}
             delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
+            isLoading={isRefreshing}
             variant="mobile"
           />
           {(!!searchQuery.trim() || activeFilterCount > 0) && (
@@ -213,7 +216,12 @@ export function MobileMonitorCards({
           title={t("monitorPage.noCardsMatchSearch")}
         />
       ) : (
-        <div className="grid grid-cols-3 gap-x-3 gap-y-5 px-4 pt-2 pb-4">
+        <LoadingResults
+          isLoading={isRefreshing}
+          isAnnounced={false}
+          stickyTop={MOBILE_MONITOR_TOOLBAR_HEIGHT}
+          contentClassName="grid grid-cols-3 gap-x-3 gap-y-5 px-4 pt-2 pb-4"
+        >
           {entries.map((entry) => (
             <MobileCardTile
               key={entry.scanId}
@@ -225,7 +233,7 @@ export function MobileMonitorCards({
               }
             />
           ))}
-        </div>
+        </LoadingResults>
       )}
 
       <div ref={loadMoreSentinelRef} className="px-4 pb-8">

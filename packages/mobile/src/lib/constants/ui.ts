@@ -31,6 +31,7 @@ export const TOP_BAR_HEIGHT = 44;
 export const TOP_BAR_BRAND_ICON_SIZE = 34;
 export const TOP_BAR_SWITCHER_HEIGHT = 32;
 export const TOP_BAR_AVATAR_SIZE = 28;
+export const TOP_BAR_PROGRESS_WIDTH = 20;
 export const PRESSED_OPACITY = 0.7;
 export const CARD_LIST_FIGURES_HIT_SLOP = { top: 10, bottom: 10, left: 8, right: 8 } as const;
 export const QUICK_ACTION_ICON_SIZE = 48;

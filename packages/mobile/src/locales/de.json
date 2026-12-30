@@ -29,7 +29,8 @@
     "cancel": "Abbrechen",
     "decreaseBy": "Um {{step}} verringern",
     "increaseBy": "Um {{step}} erhöhen",
-    "changesSaved": "Änderungen gespeichert"
+    "changesSaved": "Änderungen gespeichert",
+    "loadingResults": "Ergebnisse werden geladen"
   },
   "tabs": {
     "search": "Suche",
@@ -49,7 +50,8 @@
   "topBar": {
     "openMenu": "Menü öffnen",
     "switchOrganization": "Organisation wechseln",
-    "switchOrganizationFrom": "{{name}}, Organisation wechseln"
+    "switchOrganizationFrom": "{{name}}, Organisation wechseln",
+    "intake": "Wareneingang"
   },
   "auth": {
     "tagline": "Scanne, sortiere und verwalte deine Karten vom Handy aus.",
@@ -1579,8 +1581,8 @@
       "start": "Wareneingang starten",
       "openBuy": "Wareneingang öffnen",
       "cancelFailed": "Wareneingang konnte nicht abgebrochen werden",
-      "chipTitle_one": "{{name}} · {{count}} Karte",
-      "chipTitle_other": "{{name}} · {{count}} Karten",
+      "chipTitle_one": "Wareneingang: {{name}} · {{count}} Karte",
+      "chipTitle_other": "Wareneingang: {{name}} · {{count}} Karten",
       "chipCash": "Bar {{amount}}",
       "chipCredit": "Guthaben {{amount}}",
       "chipMarket": "Markt {{amount}}",
@@ -3533,11 +3535,13 @@
         "picked": "{{name}} aus {{location}}, Platz {{position}} herausgesucht",
         "failed": "Scannen fehlgeschlagen. Versuche es erneut.",
         "title": "Zum Abhaken scannen",
-        "hint": "Halte eine Karte in den Rahmen und tippe auf den Auslöser.",
+        "hint": "Halte eine Karte ins Bild. Sie wird automatisch gescannt.",
         "done": "Fertig",
         "remaining": "Noch {{count}} herauszusuchen",
         "loadingModels": "Scanner wird vorbereitet",
-        "alreadyPicked": "Alle Exemplare von {{name}} auf deiner Pickliste sind bereits herausgesucht."
+        "alreadyPicked": "Alle Exemplare von {{name}} auf deiner Pickliste sind bereits herausgesucht.",
+        "undo": "Rückgängig",
+        "scanAgain": "Erneut scannen"
       },
       "finishFailed": "Die herausgesuchten Karten konnten nicht entfernt werden. Versuche es erneut.",
       "finishCount_one": "{{count}} herausgesuchte Karte aus ihrem Lagerort entfernen",
@@ -3566,7 +3570,7 @@
         "verified": "{{name}} geprüft, Platz {{position}}",
         "alreadyVerified": "Alle Exemplare von {{name}} an diesem Lagerort sind bereits geprüft.",
         "notInLocation": "{{name}} ist nicht an diesem Lagerort gelagert.",
-        "hint": "Halte eine Karte von diesem Lagerort in den Rahmen und tippe auf den Auslöser.",
+        "hint": "Halte eine Karte von diesem Lagerort ins Bild. Sie wird automatisch gescannt.",
         "title": "Karten prüfen",
         "remaining": "Noch {{count}} zu prüfen"
       },
@@ -7188,7 +7192,7 @@
       "getEmptyScan": "Scanne oder suche, um die Karten hinzuzufügen, die du bekommst.",
       "scanAddedGiven": "{{name}} zu den Karten hinzugefügt, die du gibst",
       "scanNotOwned": "Du hast keine weiteren Exemplare von {{name}} zum Geben",
-      "scanGiveHint": "Halte eine Karte, die du gibst, in den Rahmen und scanne sie.",
+      "scanGiveHint": "Halte eine Karte, die du gibst, ins Bild. Sie wird automatisch gescannt.",
       "scanUnsure": "Dieser Treffer ist unsicher. Prüfe die Druckversion.",
       "scanUndo": "Rückgängig",
       "chooseCopyTitle": "Welches Exemplar gibst du?",
@@ -7245,7 +7249,7 @@
       "scanAdded": "{{name}} zu den Karten hinzugefügt, die du bekommst",
       "scannedCount_one": "{{count}} gescannt",
       "scannedCount_other": "{{count}} gescannt",
-      "scanHint": "Halte eine Karte, die du bekommst, in den Rahmen und tippe auf den Auslöser.",
+      "scanHint": "Halte eine Karte, die du bekommst, ins Bild. Sie wird automatisch gescannt.",
       "reviewTitle": "Tausch vor Ort mit {{name}}",
       "recordedOn": "Vor Ort erfasst am {{date}}",
       "youGave_one": "Du hast {{count}} Karte gegeben",
@@ -7463,8 +7467,7 @@
     "noCollectionCards": "Keine Karten gefunden",
     "collectionCardsLoadFailed": "Die Karten dieser Sammlung konnten nicht geladen werden",
     "scanCollectionLabel": "Karten abgleichen mit",
-    "scanHint": "Halte eine deiner Karten in den Rahmen und tippe auf den Auslöser.",
-    "scanButton": "Karte scannen",
+    "scanHint": "Halte eine deiner Karten ins Bild. Sie wird automatisch gescannt.",
     "scanNoMatch": "Karte nicht erkannt. Versuch es noch einmal.",
     "scanFailed": "Scannen fehlgeschlagen. Versuch es noch einmal.",
     "sendTitle": "Angebot senden",
@@ -7474,7 +7477,8 @@
       "description_other": "Du möchtest {{count}} Karten von {{source}}. Angebote mit Karten oder Bargeld werden eher angenommen.",
       "confirm": "Trotzdem senden",
       "cancel": "Etwas hinzufügen"
-    }
+    },
+    "scanAgain": "Erneut scannen"
   },
   "widgets": {
     "collectionValueTitle": "Sammlungswert",
@@ -8127,7 +8131,6 @@
       },
       "overrideLabel": "Anderen Gesamtbetrag verwenden",
       "overrideAmount": "Gesamtbetrag bar",
-      "costBasisNote": "Erfasster Einkaufspreis: {{amount}}",
       "transfer": "Karten in den Bestand verschieben",
       "contact": "Kontakt",
       "notesTitle": "Notizen",
@@ -8197,7 +8200,11 @@
       },
       "reference": "Referenz",
       "noCardsLeft": "Keine dieser Karten ist noch im Bestand.",
-      "addCollection": "Neue Sammlung"
+      "addCollection": "Neue Sammlung",
+      "inProgress": {
+        "title": "Wareneingang läuft: {{name}}",
+        "description": "Jede Karte, die du in {{collection}} scannst, landet in diesem Wareneingang."
+      }
     },
     "transfer": {
       "title": "Karten des Wareneingangs verschieben",
@@ -8283,7 +8290,7 @@
       },
       "scan": {
         "title": "Scannen zum Picken",
-        "hint": "Halte eine Karte aus dem Pick in den Rahmen und tippe auf den Auslöser.",
+        "hint": "Halte eine Karte aus dem Pick ins Bild. Sie wird automatisch gescannt.",
         "remaining_one": "Noch {{count}} zu picken",
         "remaining_other": "Noch {{count}} zu picken",
         "picked": "{{name}} aus {{spot}} gepickt",
@@ -8701,7 +8708,8 @@
         "move": "In den Bestand",
         "moveHint": "Öffnet das Verschieben für diesen Wareneingang"
       },
-      "contactAndNotes": "Kontakt und Notizen"
+      "contactAndNotes": "Kontakt und Notizen",
+      "totalPaidCreditHint": "Barbetrag vor dem Bonus. Das gesamte Guthaben wird zum Einkaufspreis der Karten."
     },
     "sales": {
       "fromBuy": "Aus {{name}}",
@@ -9552,11 +9560,6 @@
         "heading": "Nach Sammlung"
       },
       "partialLoadFailed": "Zu sendende Preise und Marktplatz-Aktivitäten konnten nicht geladen werden.",
-      "nextStep": {
-        "title": "Wähle aus, was verkauft wird",
-        "description": "Füge Karten in einer Sammlung die Markierung Bereit zum Einstellen hinzu, um sie anzubieten.",
-        "action": "{{collection}} öffnen"
-      },
       "empty": {
         "title": "Nichts auf Lager zum Einstellen",
         "description": "Kaufe Karten an oder scanne sie in eine Sammlung, um sie anzubieten.",
@@ -9687,6 +9690,34 @@
         "clearFilters": "Filter zurücksetzen"
       },
       "open": "Alle angebotenen Karten ansehen"
+    },
+    "pricingReadyToList": {
+      "title_one": "{{formattedCount}} Karte ist nicht zum Einstellen markiert",
+      "title_other": "{{formattedCount}} Karten sind nicht zum Einstellen markiert",
+      "description": "Nur markierte Karten werden angeboten. Karten auswählen, dann Aktionen, Bereit zum Einstellen.",
+      "action": "Karten auswählen"
+    },
+    "readyToList": {
+      "markAll": "Alle als bereit markieren",
+      "markAllIn": "Alle als bereit markieren: {{name}}",
+      "description": "Nur markierte Karten werden angeboten. Markiere alle oder wähle einzelne aus.",
+      "intakeDescription": "Markiert die Karten dieses Ankaufs als Bereit zum Einstellen.",
+      "marked_one": "{{formattedCount}} Karte als bereit markiert.",
+      "marked_other": "{{formattedCount}} Karten als bereit markiert.",
+      "skippedForReview_one": "{{formattedCount}} Karte muss zuerst geprüft werden.",
+      "skippedForReview_other": "{{formattedCount}} Karten müssen zuerst geprüft werden.",
+      "nothingMarked": "Keine neuen Karten zum Markieren.",
+      "undo": "Rückgängig",
+      "undone_one": "{{formattedCount}} Karte ist nicht mehr markiert.",
+      "undone_other": "{{formattedCount}} Karten sind nicht mehr markiert.",
+      "markFailed": "Es konnten nicht alle Karten markiert werden.",
+      "undoFailed": "Die Markierung konnte nicht vollständig rückgängig gemacht werden.",
+      "howAutomatic": "Mault stellt deine als bereit markierten Karten für dich ein.",
+      "manapool": {
+        "action": "Bereite Karten einstellen",
+        "title": "Alle bereiten Karten auf Mana Pool einstellen?",
+        "description": "Alle als bereit markierten Magic-Karten werden zu deinen Verkaufspreisen angeboten."
+      }
     }
   },
   "machines": {
@@ -10638,7 +10669,6 @@
     "cancel": "Abbrechen"
   },
   "quickAdd": {
-    "button": "Schnell hinzufügen",
     "title": "Karten schnell hinzufügen",
     "description": "Gib eine Karte ein und tippe auf die Eingabetaste, um sie hinzuzufügen.",
     "searchLabel": "Hinzuzufügende Karte",

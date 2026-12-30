@@ -39,6 +39,7 @@ import { useDiscardChangesGuard } from "@/features/settings/lib/use-leave-guard"
 import { useActiveOrg } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { SPACING } from "@/lib/constants/theme";
 import type { ShopCatalogSourceSwitchesProps } from "@/lib/interfaces/settings";
 
 function ShopCatalogSourceSwitches({ options, value, onChange, emptyLabel }: ShopCatalogSourceSwitchesProps) {
@@ -329,7 +330,7 @@ export default function ShopCatalogEditScreen() {
               control={form.control}
               name="collectionGuids"
               render={({ field, fieldState }) => (
-                <View>
+                <View style={{ gap: SPACING.sm }}>
                   <SectionHeader title={t("settings.shopCatalogs.collectionsLabel")} />
                   <ShopCatalogSourceSwitches
                     options={(collections.data ?? []).map((collection) => ({ guid: collection.guid, name: collection.name }))}
@@ -349,7 +350,7 @@ export default function ShopCatalogEditScreen() {
               control={form.control}
               name="storageLocationGuids"
               render={({ field }) => (
-                <View>
+                <View style={{ gap: SPACING.sm }}>
                   <SectionHeader title={t("settings.shopCatalogs.storageLocationsLabel")} />
                   <ShopCatalogSourceSwitches
                     options={(storageLocations.data ?? []).map((location) => ({ guid: location.guid, name: location.name }))}

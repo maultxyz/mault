@@ -245,11 +245,13 @@
       "notOnList": "{{name}} ist nicht mehr auf deiner Pickliste.",
       "picked": "{{name}} aus {{location}}, Platz {{position}} herausgesucht",
       "failed": "Scannen fehlgeschlagen. Versuche es erneut.",
-      "hint": "Halte eine Karte vor die Kamera und drücke auf Karte scannen.",
+      "hint": "Halte eine Karte ins Bild. Sie wird automatisch gescannt.",
       "scanCard": "Karte scannen",
       "cameraFailed": "Die Kamera konnte nicht gestartet werden. Prüfe, ob dieser Browser sie verwenden darf.",
       "stop": "Scannen beenden",
-      "alreadyPicked": "Alle Exemplare von {{name}} auf deiner Pickliste sind bereits herausgesucht."
+      "alreadyPicked": "Alle Exemplare von {{name}} auf deiner Pickliste sind bereits herausgesucht.",
+      "undo": "Rückgängig",
+      "scanAgain": "Erneut scannen"
     },
     "toasts": {
       "removed_one": "{{count}} Karte aus ihrem Lagerort entfernt",
@@ -288,7 +290,7 @@
       "verified": "{{name}} geprüft, Platz {{position}}",
       "alreadyVerified": "Alle Exemplare von {{name}} an diesem Lagerort sind bereits geprüft.",
       "notInLocation": "{{name}} ist nicht an diesem Lagerort gelagert.",
-      "hint": "Halte eine Karte von diesem Lagerort vor die Kamera und drücke auf Karte scannen."
+      "hint": "Halte eine Karte von diesem Lagerort ins Bild. Sie wird automatisch gescannt."
     },
     "start": "Karten prüfen"
   },

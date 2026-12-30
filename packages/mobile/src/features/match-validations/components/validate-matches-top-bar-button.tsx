@@ -7,8 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { matchValidationProgressQueryOptions } from "@/features/match-validations/api/match-validations";
 import { useTheme } from "@/hooks/use-theme";
 import { CONTROL_RADIUS, RADIUS } from "@/lib/constants/theme";
-import { MIN_TOUCH_TARGET, TOP_BAR_SWITCHER_HEIGHT } from "@/lib/constants/ui";
-import { TOP_BAR_PROGRESS_WIDTH } from "@/lib/constants/match-validations";
+import { MIN_TOUCH_TARGET, TOP_BAR_PROGRESS_WIDTH, TOP_BAR_SWITCHER_HEIGHT } from "@/lib/constants/ui";
 
 export function ValidateMatchesTopBarButton() {
   const { t } = useTranslation();

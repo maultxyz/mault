@@ -81,11 +81,12 @@ export default function StorageLabelsScreen() {
   const isRoll = isLabelRoll(LABEL_SHEET_TEMPLATES[templateId]);
   const dividerPlan = planBatchDividers(selectedLocations, customDividerText);
   const { skippedLocationNames } = dividerPlan;
+  const { isValid } = form.formState;
   const canPrint =
     runningAction === null &&
     (printsBatchDividers
       ? dividerPlan.dividers.length > 0
-      : selectedLocations.length > 0 && form.formState.isValid);
+      : selectedLocations.length > 0 && isValid);
 
   const selectLocations = (guids: ReadonlySet<string>) =>
     form.setValue(

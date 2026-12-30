@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { TorchButton } from "@/features/scanner/components/torch-button";
 import { NewBoardFlashDialog } from "@/features/scanner/components/new-board-flash-dialog";
 import { WifiSorterMenuItems } from "@/features/scanner/components/wifi-sorter-menu-items";
 import { MAX_CONNECTED_SORTERS } from "@magic-vault/shared";
@@ -32,7 +33,7 @@ import type {
   ScannerConnectionState,
   ScannerStatusBarProps,
 } from "@/lib/interfaces/scanner";
-import { SORTER_LIMIT_MESSAGE_KEYS } from "@/lib/constants/scanner";
+import { SCANNER_STATUS_PILL_CLASS, SORTER_LIMIT_MESSAGE_KEYS } from "@/lib/constants/scanner";
 import { cn } from "@/lib/utils";
 import { ConnectSorterMenuItems } from "@/features/scanner/components/connect-sorter-menu-items";
 import { CameraMenuItems } from "@/features/scanner/components/camera-menu-items";
@@ -53,7 +54,7 @@ function ConnectionStatusPill({
   return (
     <Button
       variant="secondary"
-      className="rounded-full bg-background/85 backdrop-blur-sm hover:bg-background aria-expanded:bg-background dark:bg-background/85 dark:hover:bg-background dark:aria-expanded:bg-background"
+      className={SCANNER_STATUS_PILL_CLASS}
       aria-label={`${accessibleLabel ?? label}: ${stateLabel}`}
       title={stateLabel}
       {...buttonProps}
@@ -79,6 +80,7 @@ function ConnectionStatusPill({
 }
 
 export function ScannerStatusBar({
+  torch,
   isCameraActive,
   isConnected,
   autoFeed,
@@ -196,6 +198,7 @@ export function ScannerStatusBar({
           data-tour="camera-status"
         />
       )}
+      <TorchButton torch={torch} variant="secondary" className={SCANNER_STATUS_PILL_CLASS} />
       <DropdownMenu>
         <DropdownMenuTrigger
           render={

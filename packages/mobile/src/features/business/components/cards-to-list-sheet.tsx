@@ -4,7 +4,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { ListingCollectionRows } from "@/features/business/components/listing-collection-rows";
 import type { CardsToListSheetProps } from "@/lib/interfaces/business";
 
-export function CardsToListSheet({ collections, visible, onClose }: CardsToListSheetProps) {
+export function CardsToListSheet({ collections, visible, onClose, onOpenCollection }: CardsToListSheetProps) {
   const { t } = useTranslation();
   return (
     <Sheet
@@ -17,7 +17,8 @@ export function CardsToListSheet({ collections, visible, onClose }: CardsToListS
         collections={collections}
         onOpenCollection={(guid) => {
           onClose();
-          router.push({ pathname: "/collection/[guid]", params: { guid } });
+          if (onOpenCollection) onOpenCollection(guid);
+          else router.push({ pathname: "/collection/[guid]", params: { guid } });
         }}
       />
     </Sheet>

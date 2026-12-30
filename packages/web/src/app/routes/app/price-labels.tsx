@@ -112,7 +112,8 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
   const deselected = new Set(deselectedScanIds);
   const selectedItems = items.filter((item) => !deselected.has(item.card.scanId));
   const template = LABEL_SHEET_TEMPLATES[templateId];
-  const canPrint = selectedItems.length > 0 && form.formState.isValid && !access?.isLocked;
+  const { isValid } = form.formState;
+  const canPrint = selectedItems.length > 0 && isValid && !access?.isLocked;
   const preview = useLabelSheetPreview(
     labelSheetPageCount(template, selectedItems.length, startPosition),
     isLabelRoll(template),
