@@ -3064,7 +3064,12 @@
       "overlappingRoutesConfirmDescription": "Cards can collide, jam, get damaged or land in the wrong bin. Test with cards you don't mind damaging and stay near the sorter.",
       "overlappingRoutesConfirm": "Turn on",
       "overlappingRoutesDescription": "Sorts cards in parallel. Needs “Scan the next card while sorting”. Turn off if cards jam.",
-      "firmwareNote": "Firmware updates need the desktop app, since they're flashed over USB."
+      "firmwareNote": "Firmware updates need the desktop app, since they're flashed over USB.",
+      "commLogTitle": "Communication log",
+      "commLogDescription": "The latest messages between this app and the sorter, newest first.",
+      "commLogCopy": "Copy communication log",
+      "commLogCopied": "Communication log copied",
+      "commLogCopyFailed": "Couldn't copy the communication log"
     },
     "ir": {
       "label": "IR sensors",

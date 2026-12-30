@@ -1,6 +1,7 @@
 import { SaveBar } from "@/components/save-bar";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useDeviceTogglesDraft } from "@/features/calibration/api/use-device-toggles-draft";
+import { CommLogPanel } from "@/features/calibration/components/comm-log-panel";
 import { ConnectionSettingsPanel } from "@/features/calibration/components/connection-settings-panel";
 import { ExperimentalFeaturesPanel } from "@/features/calibration/components/experimental-features-panel";
 import { FirmwarePanel } from "@/features/calibration/components/firmware-panel";
@@ -41,6 +42,7 @@ export default function CalibrateConnectionPage() {
         isLoaded={deviceToggles.isLoaded}
         onChange={deviceToggles.set}
       />
+      <CommLogPanel />
 
       <SaveBar
         show={deviceToggles.isDirty}

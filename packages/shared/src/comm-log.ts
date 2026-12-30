@@ -1,6 +1,5 @@
-import { COMM_LOG_MARKER_LABELS } from "@/lib/constants/scanner";
-import { type CommLogEntry } from "@magic-vault/shared";
-
+import { COMM_LOG_MARKER_LABELS } from "./constants/comm-log.constant";
+import type { CommLogEntry } from "./interfaces/serial-session.interface";
 
 export function formatCommLog(entries: CommLogEntry[]): string {
   const lines = [

@@ -3064,7 +3064,12 @@
       "overlappingRoutesConfirmDescription": "Karten können zusammenstoßen, klemmen, beschädigt werden oder im falschen Fach landen. Teste mit Karten, bei denen Schäden egal sind, und bleib beim Sortierer.",
       "overlappingRoutesConfirm": "Einschalten",
       "overlappingRoutesDescription": "Sortiert mehrere Karten gleichzeitig. Erfordert „Nächste Karte während des Sortierens scannen“. Ausschalten, wenn Karten klemmen.",
-      "firmwareNote": "Firmware-Updates brauchen die Desktop-App, da sie über USB geflasht werden."
+      "firmwareNote": "Firmware-Updates brauchen die Desktop-App, da sie über USB geflasht werden.",
+      "commLogTitle": "Kommunikationsprotokoll",
+      "commLogDescription": "Die letzten Nachrichten zwischen dieser App und dem Sortierer, die neueste zuerst.",
+      "commLogCopy": "Kommunikationsprotokoll kopieren",
+      "commLogCopied": "Kommunikationsprotokoll kopiert",
+      "commLogCopyFailed": "Kommunikationsprotokoll konnte nicht kopiert werden"
     },
     "ir": {
       "label": "IR-Sensoren",

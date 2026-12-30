@@ -3064,7 +3064,12 @@
       "overlappingRoutesConfirmDescription": "Les cartes peuvent se percuter, se coincer, s'abîmer ou tomber dans le mauvais bac. Essaie avec des cartes que tu peux abîmer et reste près de la trieuse.",
       "overlappingRoutesConfirm": "Activer",
       "overlappingRoutesDescription": "Trie plusieurs cartes à la fois. Nécessite « Scanner la carte suivante pendant le tri ». Désactive si des cartes se coincent.",
-      "firmwareNote": "Les mises à jour du firmware nécessitent l'application de bureau, car elles sont flashées via USB."
+      "firmwareNote": "Les mises à jour du firmware nécessitent l'application de bureau, car elles sont flashées via USB.",
+      "commLogTitle": "Journal de communication",
+      "commLogDescription": "Les derniers messages entre cette app et le trieur, le plus récent en premier.",
+      "commLogCopy": "Copier le journal de communication",
+      "commLogCopied": "Journal de communication copié",
+      "commLogCopyFailed": "Impossible de copier le journal de communication"
     },
     "ir": {
       "label": "Capteurs IR",

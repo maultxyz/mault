@@ -997,6 +997,11 @@ export interface CommLogEntriesProps {
   entries: CommLogEntry[];
 }
 
+export interface CommLogViewProps {
+  entries: CommLogEntry[];
+  className?: string;
+}
+
 export type ConnectionStatus = "connecting" | "connected" | "error" | "closed";
 
 export interface SessionError {

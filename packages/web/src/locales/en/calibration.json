@@ -1080,5 +1080,9 @@
     "offlineHint": "Connect the sorter to preview the lights. You can still save the brightness.",
     "previewFailed": "The sorter didn't confirm the lights. Check that the LED strip is connected to GPIO 14 and update the sorter's firmware.",
     "unsupported": "This sorter can't control an LED strip. Lights need firmware {{version}} or newer on an Arduino or ESP32 board."
+  },
+  "commLog": {
+    "title": "Communication log",
+    "description": "Every message between this app and the sorter, newest at the bottom."
   }
 }

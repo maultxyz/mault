@@ -1080,5 +1080,9 @@
     "offlineHint": "Connecte le trieur pour tester l'éclairage. Tu peux quand même enregistrer la luminosité.",
     "previewFailed": "Le trieur n'a pas confirmé l'éclairage. Vérifie que la bande LED est branchée sur GPIO 14 et mets à jour le firmware du trieur.",
     "unsupported": "Ce trieur ne peut pas piloter de bande LED. L'éclairage nécessite le firmware {{version}} ou plus récent sur une carte Arduino ou ESP32."
+  },
+  "commLog": {
+    "title": "Journal de communication",
+    "description": "Tous les messages entre cette app et le trieur, le plus récent en bas."
   }
 }

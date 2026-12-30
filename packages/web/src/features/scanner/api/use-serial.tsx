@@ -20,7 +20,6 @@ import {
 import { refreshPiScanHold } from "@/features/scanner/api/pi-scan-session";
 import { useStation, useStations } from "@/features/scanner/api/use-stations";
 import { useStationConnection } from "@/features/scanner/api/use-station-connection";
-import { formatCommLog } from "@/features/scanner/lib/comm-log";
 import { rememberBleDevice } from "@/features/scanner/lib/ble-device-map";
 import { rememberRecentSorterForOrg } from "@/features/scanner/lib/recent-sorters";
 import {
@@ -89,6 +88,7 @@ import {
   SERIAL_PUSH_BLOCKED_ERROR,
   isBootBanner,
   routeOptionsForFirmware,
+  formatCommLog,
   isServoDriverMissing,
   type SerialMessageListener,
   type SerialRequestResult,

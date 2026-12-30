@@ -169,6 +169,8 @@ export * from "./multi-card-detection";
 export * from "./text-match";
 export * from "./consensus";
 export * from "./serial-protocol";
+export * from "./comm-log";
+export * from "./constants/comm-log.constant";
 export * from "./feeder-test";
 export * from "./stored-calibration";
 export * from "./constants/stored-calibration.constant";
