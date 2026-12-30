@@ -45,7 +45,7 @@ The API log is at `/var/lib/mault/.local/state/mault/api.log` (`sudo mault logs`
 
 ## Installing
 
-Nothing is cloned or built on the board: it runs a prebuilt release. Pi Release runs nightly on master and can be dispatched by hand: from master it publishes `pi-v<app version>` (bundle and installer) and points `pi-latest`'s `manifest.json` and `install.sh` at it. Each production release also builds the SD image. From dev it publishes `<version>-dev.<run>` to the `pi-dev` pre-release. The bundle holds its own Node, the built API with its runtime dependencies, the Pi-mode web build and the Pi helpers.
+Nothing is cloned or built on the board: it runs a prebuilt release. Pi Release runs nightly on master and can be dispatched by hand: from master it publishes `pi-v<app version>` (bundle and installer) and points `pi-latest`'s `manifest.json` and `install.sh` at it. The SD image is rebuilt only by the Sunday run (or a manual run with the image input on); the release `pi-latest` points at gets it. From dev it publishes `<version>-dev.<run>` to the `pi-dev` pre-release. The bundle holds its own Node, the built API with its runtime dependencies, the Pi-mode web build and the Pi helpers.
 
 ### Raspberry Pi 4 or 5
 

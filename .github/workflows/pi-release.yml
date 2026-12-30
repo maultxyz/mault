@@ -60,7 +60,7 @@ jobs:
           fi
           gh release upload "$LATEST_TAG" rollback/install.sh --clobber
           gh release upload "$LATEST_TAG" rollback/manifest.json --clobber
-          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${ROLLBACK_TAG}](https://github.com/${GH_REPO}/releases/tag/${ROLLBACK_TAG}) (rollback). **mault-pi.img.xz** here is the newest SD image, built with every release. A board that boots an older image updates itself during first setup."
+          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${ROLLBACK_TAG}](https://github.com/${GH_REPO}/releases/tag/${ROLLBACK_TAG}) (rollback). **mault-pi.img.xz** here is the newest SD image, rebuilt every Sunday. A board that boots an older image updates itself during first setup."
           {
             echo "## Pi rollback to ${ROLLBACK_TAG}"
             echo ""
@@ -140,7 +140,7 @@ jobs:
           # the bundle of the release pi-latest points at).
           WANTS_IMAGE=false
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${{ github.event.schedule }}" = "$WEEKLY_IMAGE_CRON" ] || [ "$IS_DEV" != "true" ]; then WANTS_IMAGE=true; fi
+            if [ "${{ github.event.schedule }}" = "$WEEKLY_IMAGE_CRON" ]; then WANTS_IMAGE=true; fi
           elif [ "${{ inputs.image }}" = "true" ]; then
             WANTS_IMAGE=true
           fi
@@ -366,7 +366,7 @@ jobs:
           if [ -f artifacts/mault-pi.img.xz ]; then
             gh release upload "$LATEST_TAG" artifacts/mault-pi.img.xz --clobber
           fi
-          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${TAG}](https://github.com/${GH_REPO}/releases/tag/${TAG}). **mault-pi.img.xz** here is the newest SD image, built with every release. A board that boots an older image updates itself during first setup."
+          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${TAG}](https://github.com/${GH_REPO}/releases/tag/${TAG}). **mault-pi.img.xz** here is the newest SD image, rebuilt every Sunday. A board that boots an older image updates itself during first setup."
 
       - name: Summary
         run: |
@@ -400,7 +400,7 @@ jobs:
         run: |
           gh release upload "$IMAGE_TAG" artifacts/mault-pi.img.xz --clobber
           gh release upload "$LATEST_TAG" artifacts/mault-pi.img.xz --clobber
-          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${IMAGE_TAG}](https://github.com/${GH_REPO}/releases/tag/${IMAGE_TAG}). **mault-pi.img.xz** here is the newest SD image, built with every release. A board that boots an older image updates itself during first setup."
+          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${IMAGE_TAG}](https://github.com/${GH_REPO}/releases/tag/${IMAGE_TAG}). **mault-pi.img.xz** here is the newest SD image, rebuilt every Sunday. A board that boots an older image updates itself during first setup."
           {
             echo "## Mault for Raspberry Pi SD image rebuilt"
             echo ""
