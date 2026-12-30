@@ -166,6 +166,14 @@ export interface BuyStartDialogProps {
   onStarted?: (intakeGuid: string) => void;
 }
 
+export interface BuyStartScanPileChoiceProps {
+  pileCardCount: number;
+  isStarting: boolean;
+  onUseForIntake: () => void;
+  onSaveToCollection: () => void;
+  onCancel: () => void;
+}
+
 export interface OpenBuyState {
   openBuy: IntakeLot | null;
   acceptingBuy: IntakeLot | null;

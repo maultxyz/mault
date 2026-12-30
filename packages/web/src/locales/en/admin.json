@@ -1732,6 +1732,10 @@
       "sorterHealthDetails": {
         "name": "Sorter health details",
         "description": "Shows failed servo moves, crash restarts and memory. Needs firmware 2.18.0."
+      },
+      "intakeScanPileChoice": {
+        "name": "Pile on intake start",
+        "description": "Asks phones what to do with pile cards when an intake starts."
       }
     }
   },

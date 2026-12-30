@@ -8701,7 +8701,14 @@
         "move": "In den Bestand",
         "moveHint": "Öffnet das Verschieben für diesen Wareneingang"
       },
-      "contactAndNotes": "Kontakt und Notizen"
+      "contactAndNotes": "Kontakt und Notizen",
+      "scanPileTitle": "Karten bereits im Stapel",
+      "scanPileMessage_one": "Dein Stapel enthält {{count}} Karte. Für diesen Wareneingang verwenden oder zuerst in einer Sammlung speichern?",
+      "scanPileMessage_other": "Dein Stapel enthält {{count}} Karten. Für diesen Wareneingang verwenden oder zuerst in einer Sammlung speichern?",
+      "scanPileUse": "Für diesen Wareneingang verwenden",
+      "scanPileSave": "In einer Sammlung speichern",
+      "scanPileLeft_one": "{{count}} Karte bleibt im Stapel, weil diese Sammlung sie nicht aufnehmen kann.",
+      "scanPileLeft_other": "{{count}} Karten bleiben im Stapel, weil diese Sammlung sie nicht aufnehmen kann."
     },
     "sales": {
       "fromBuy": "Aus {{name}}",

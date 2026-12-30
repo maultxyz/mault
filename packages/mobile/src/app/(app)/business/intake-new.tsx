@@ -1,11 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BUY_SOURCE_TYPES, buyStartSchema, type BuySourceType, type BuyStartFormValues } from "@magic-vault/shared";
+import {
+  BUY_SOURCE_TYPES,
+  buyStartSchema,
+  type BuySourceType,
+  type BuyStartFormValues,
+  type BuyStartRequest,
+} from "@magic-vault/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -23,7 +29,10 @@ import { readBuyStartDefaults, saveBuyStartDefaults } from "@/features/business/
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { listenForCreatedCollection } from "@/features/collections/lib/created-collection-listener";
 import { billingQueryOptions } from "@/features/org/api/billing";
+import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
+import { useToast } from "@/components/ui/toast-provider";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -46,6 +55,11 @@ export default function StartBuyScreen() {
   const canStore = !!billing && billing.storage !== false;
   const { data: storageLocations = [] } = useQuery(storageLocationsQueryOptions(orgId, canStore));
   const [sheet, setSheet] = useState<"collection" | "location" | null>(null);
+  const { showToast } = useToast();
+  const pile = useScanPile();
+  const pileFiling = useScanPileFiling(pile);
+  const asksAboutScanPile =
+    billing?.featureFlags?.intakeScanPileChoice === true && pile.isEnabled && pile.cards.length > 0;
   const form = useForm<BuyStartFormValues>({
     resolver: zodResolver(buyStartSchema),
     defaultValues: BUY_START_DEFAULT_VALUES,
@@ -92,16 +106,28 @@ export default function StartBuyScreen() {
   }, [storageLocations, form]);
 
   const create = useMutation({
-    mutationFn: (values: BuyStartFormValues) =>
-      createIntakeLot({
+    mutationFn: async ({ values, usesScanPile }: BuyStartRequest) => {
+      const created = await createIntakeLot({
         sourceType: values.sourceType,
         customerName: values.name,
         customerContact: values.sourceType === "customer" ? values.contact || null : null,
         notes: values.notes || null,
         collectionGuid: values.collectionGuid,
         destinationStorageLocationGuid: canStore && values.storageLocationGuid ? values.storageLocationGuid : null,
-      }),
-    onSuccess: (created, values) => {
+      });
+      const intakeCollection = collections.find(
+        (candidate) => candidate.guid === (created.collectionGuid ?? values.collectionGuid),
+      );
+      if (!usesScanPile || !intakeCollection) return created;
+      const pileCardCount = pile.cards.length;
+      const { filedScanIds } = await pileFiling.fileIntoCollection(intakeCollection);
+      const leftInPileCount = pileCardCount - filedScanIds.length;
+      if (leftInPileCount > 0) {
+        showToast({ message: t("business.buy.scanPileLeft", { count: leftInPileCount }) });
+      }
+      return created;
+    },
+    onSuccess: (created, { values }) => {
       const startedCollectionGuid = created.collectionGuid ?? values.collectionGuid;
       if (orgId) {
         saveBuyStartDefaults(orgId, {
@@ -118,6 +144,24 @@ export default function StartBuyScreen() {
     },
   });
 
+  const startBuy = (values: BuyStartFormValues) => {
+    if (!asksAboutScanPile) {
+      create.mutate({ values, usesScanPile: false });
+      return;
+    }
+    Alert.alert(t("business.buy.scanPileTitle"), t("business.buy.scanPileMessage", { count: pile.cards.length }), [
+      { text: t("business.buy.scanPileUse"), onPress: () => create.mutate({ values, usesScanPile: true }) },
+      {
+        text: t("business.buy.scanPileSave"),
+        onPress: () => {
+          router.back();
+          router.push("/scan-pile");
+        },
+      },
+      { text: t("common.cancel"), style: "cancel" },
+    ]);
+  };
+
   const selectedCollection = collections.find((candidate) => candidate.guid === collectionGuid) ?? null;
   const selectedLocation = storageLocations.find((location) => location.guid === storageLocationGuid) ?? null;
 
@@ -131,7 +175,7 @@ export default function StartBuyScreen() {
             icon="scan"
             label={t("business.buy.startAndScan")}
             loading={create.isPending}
-            onPress={form.handleSubmit((values) => create.mutate(values))}
+            onPress={form.handleSubmit(startBuy)}
           />
         }
       >

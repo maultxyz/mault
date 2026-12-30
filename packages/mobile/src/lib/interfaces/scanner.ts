@@ -935,6 +935,7 @@ export interface ScanPileFilingState {
   canFile: boolean;
   progress: ScanPileFilingProgress | null;
   file: () => Promise<ScanPileFilingResult>;
+  fileIntoCollection: (collection: Collection) => Promise<ScanPileFilingResult>;
 }
 
 export interface ScanDestinationState {

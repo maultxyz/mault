@@ -580,7 +580,16 @@
         "collectionDeleted": "Collection deleted"
       }
     },
-    "addCollection": "New collection"
+    "addCollection": "New collection",
+    "scanPile": {
+      "title": "Cards already in your pile",
+      "message_one": "Your pile has {{count}} card. Use it for this intake, or save it to a collection first?",
+      "message_other": "Your pile has {{count}} cards. Use them for this intake, or save them to a collection first?",
+      "use": "Use for this intake",
+      "save": "Save to a collection",
+      "left_one": "{{count}} card stayed in the pile because this collection can't hold it.",
+      "left_other": "{{count}} cards stayed in the pile because this collection can't hold them."
+    }
   },
   "receipt": {
     "title": "Purchase receipt",

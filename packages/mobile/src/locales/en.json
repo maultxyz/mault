@@ -8701,7 +8701,14 @@
         "move": "Move into stock",
         "moveHint": "Opens the move for this intake"
       },
-      "contactAndNotes": "Contact and notes"
+      "contactAndNotes": "Contact and notes",
+      "scanPileTitle": "Cards already in your pile",
+      "scanPileMessage_one": "Your pile has {{count}} card. Use it for this intake, or save it to a collection first?",
+      "scanPileMessage_other": "Your pile has {{count}} cards. Use them for this intake, or save them to a collection first?",
+      "scanPileUse": "Use for this intake",
+      "scanPileSave": "Save to a collection",
+      "scanPileLeft_one": "{{count}} card stayed in the pile because this collection can't hold it.",
+      "scanPileLeft_other": "{{count}} cards stayed in the pile because this collection can't hold them."
     },
     "sales": {
       "fromBuy": "From {{name}}",

@@ -1732,6 +1732,10 @@
       "sorterHealthDetails": {
         "name": "Zustandsdetails des Sortierers",
         "description": "Zeigt fehlgeschlagene Servobewegungen, Absturz-Neustarts und Speicher. Benötigt Firmware 2.18.0."
+      },
+      "intakeScanPileChoice": {
+        "name": "Stapel beim Start eines Wareneingangs",
+        "description": "Fragt auf Handys, was mit Karten im Stapel beim Ankaufsstart passiert."
       }
     }
   },

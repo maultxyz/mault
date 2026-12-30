@@ -12,6 +12,7 @@ import {
   sessionFoilTypeForGame,
   summarizeScanPileGroups,
   scanPileCollectionsFor,
+  scanPileGroupsForCollection,
   scanPileFilingOutcomeOf,
   scanPileLanguageGroups,
   scanPileSaveRecord,
@@ -269,4 +270,13 @@ test("a card search is scoped to a collection or to a whole game", () => {
   assert.deepEqual(cardSearchScopeParams({ gameKey: "mtg" }), { gameKey: "mtg" });
   assert.equal(cardSearchScopeAllowsAllLanguages({ collectionGuid: "c1" }), true);
   assert.equal(cardSearchScopeAllowsAllLanguages({ gameKey: "mtg" }), false);
+});
+
+test("an intake uses only the pile cards its collection can hold", () => {
+  const cards = [pileCard("a", "en"), pileCard("b", "ja"), pileCard("c", "en")];
+  const groups = scanPileGroupsForCollection(cards, collection("intake", "mtg", "en"));
+  assert.deepEqual(
+    groups.map((group) => [group.lang, group.cards.length, group.collectionGuid]),
+    [["en", 2, "intake"], ["ja", 1, null]],
+  );
 });

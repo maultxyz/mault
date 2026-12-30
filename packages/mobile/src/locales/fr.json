@@ -8701,7 +8701,14 @@
         "move": "Mettre en stock",
         "moveHint": "Ouvre le déplacement pour cette entrée de stock"
       },
-      "contactAndNotes": "Contact et notes"
+      "contactAndNotes": "Contact et notes",
+      "scanPileTitle": "Des cartes sont déjà dans ta pile",
+      "scanPileMessage_one": "Ta pile contient {{count}} carte. L'utiliser pour cette entrée de stock ou d'abord l'enregistrer dans une collection ?",
+      "scanPileMessage_other": "Ta pile contient {{count}} cartes. Les utiliser pour cette entrée de stock ou d'abord les enregistrer dans une collection ?",
+      "scanPileUse": "Utiliser pour cette entrée de stock",
+      "scanPileSave": "Enregistrer dans une collection",
+      "scanPileLeft_one": "{{count}} carte reste dans la pile, car cette collection ne peut pas la contenir.",
+      "scanPileLeft_other": "{{count}} cartes restent dans la pile, car cette collection ne peut pas les contenir."
     },
     "sales": {
       "fromBuy": "De {{name}}",

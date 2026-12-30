@@ -1732,6 +1732,10 @@
       "sorterHealthDetails": {
         "name": "Détails de l'état du trieur",
         "description": "Affiche les mouvements de servo échoués, les plantages et la mémoire. Firmware 2.18.0 requis."
+      },
+      "intakeScanPileChoice": {
+        "name": "Pile au début d'une entrée de stock",
+        "description": "Demande sur téléphone quoi faire des cartes de la pile au début d'une entrée de stock."
       }
     }
   },
