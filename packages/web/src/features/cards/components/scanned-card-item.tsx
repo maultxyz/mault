@@ -25,6 +25,7 @@ import { StorageLocationBadge } from "@/features/cards/components/storage-locati
 import { MarketplaceListedBadges } from "@/features/cards/components/marketplace-listed-badge";
 import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
+import { useConditionScale } from "@/hooks/use-condition-scale";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
@@ -33,7 +34,7 @@ import {
   cardMarketplaceListings,
   cardReviewStatus,
   needsTokenBackChoice,
-  DEFAULT_CARD_CONDITION,
+  conditionBadgeGrade,
   isUnexpectedScanRoute,
   scanRouteReasonMessage,
   cardTileImageUrl,
@@ -58,6 +59,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   foilType,
   stamp,
   condition,
+  cardmarketCondition,
   language,
   marketplaceListings,
   isReadyToList = false,
@@ -77,6 +79,8 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   const showsMatchConfidence = useShowsMatchConfidence();
   const matchPercent = showsMatchConfidence && card.distance != null ? getMatchPercent(card) : null;
   const { priceOf, priceAtScanOf } = usePriceSource();
+  const conditionScale = useConditionScale();
+  const conditionBadge = conditionBadgeGrade({ condition, cardmarketCondition }, conditionScale);
   const showsPriceChangeSinceScan = useFeatureFlag("gridPriceChange");
   const needsFinishChoice =
     useFeatureFlag("finishChoicePrompts") &&
@@ -221,9 +225,9 @@ export const ScannedCardItem = memo(function ScannedCardItem({
                   </TooltipContent>
                 </Tooltip>
               )}
-              {condition && condition !== DEFAULT_CARD_CONDITION && (
+              {conditionBadge && (
                 <Badge variant="secondary" className="shadow-md">
-                  {condition}
+                  {conditionBadge}
                 </Badge>
               )}
             </div>
