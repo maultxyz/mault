@@ -138,8 +138,8 @@
         "description": "Swipe right to accept a card, or left to fix it."
       },
       "tokenBackChoices": {
-        "title": "Double-sided tokens",
-        "description": "Choose what is on the back of a Magic token to get the right product and price."
+        "title": "Cards with several backs",
+        "description": "Pick a card's other side from pictures to get the right product and price."
       },
       "finishChoicePrompts": {
         "title": "Foil pattern choices",

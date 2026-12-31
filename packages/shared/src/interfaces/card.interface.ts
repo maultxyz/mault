@@ -72,6 +72,13 @@ export interface TokenBack {
   name: string;
   tcgplayerProductId: number;
   cardmarketProductId?: number;
+  image?: PlayingCardImage;
+}
+
+export interface TokenBackLabelParts {
+  name: string;
+  number: string | null;
+  detail: string | null;
 }
 
 export type CardStampPrices = Partial<

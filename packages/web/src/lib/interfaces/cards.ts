@@ -85,6 +85,31 @@ export interface FinishChoicePromptProps {
   onChoose: (foilType: string) => void;
 }
 
+export interface OtherSidePickerProps {
+  sides: TokenBack[];
+  selectedSide: string | null;
+  disabled?: boolean;
+  onChoose: (side: string) => void;
+  onChooseNone?: () => void;
+}
+
+export interface OtherSideDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  sides: TokenBack[];
+  selectedSide: string | null;
+  onChange: (side: string | null) => void;
+}
+
+export interface OtherSideFieldProps {
+  id?: string;
+  card: Pick<PlayingCard, "tokenBacks"> | null | undefined;
+  selectedSide: string | null;
+  disabled?: boolean;
+  className?: string;
+  onChange: (side: string | null) => void;
+}
+
 export interface TokenBackPromptProps {
   tokenBacks: TokenBack[];
   onChoose: (tokenBack: string) => void;

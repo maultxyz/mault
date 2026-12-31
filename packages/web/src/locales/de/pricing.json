@@ -138,8 +138,8 @@
         "description": "Wische nach rechts zum Bestätigen oder nach links zum Korrigieren."
       },
       "tokenBackChoices": {
-        "title": "Doppelseitige Spielsteine",
-        "description": "Wähle die Rückseite eines Magic-Spielsteins für das richtige Produkt und den richtigen Preis."
+        "title": "Karten mit mehreren Rückseiten",
+        "description": "Wähle die andere Seite einer Karte per Bild, für das richtige Produkt und den Preis."
       },
       "finishChoicePrompts": {
         "title": "Auswahl des Foil-Musters",

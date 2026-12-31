@@ -1,4 +1,5 @@
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
+import { OtherSideField } from "@/features/cards/components/other-side-field";
 import { FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import {
@@ -96,6 +97,15 @@ export function ReviewGridAttributeFields({
           >
             {stampLabel}
           </Label>
+          {areTokenBacksEnabled && card.card?.tokenBacks?.length ? (
+            <OtherSideField
+              id={stampSelectId}
+              card={card.card}
+              selectedSide={attributes.stamp}
+              className="w-full"
+              onChange={(stamp) => onChange({ ...attributes, stamp })}
+            />
+          ) : (
           <Select
             value={attributes.stamp ?? REVIEW_GRID_NO_SELECTION_VALUE}
             onValueChange={(value) =>
@@ -119,6 +129,7 @@ export function ReviewGridAttributeFields({
               ))}
             </SelectContent>
           </Select>
+          )}
         </div>
       )}
       <div className="flex min-w-0 flex-col gap-1">

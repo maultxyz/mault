@@ -1698,8 +1698,8 @@
         "description": "Admins choose in App settings whether match percentages are shown on cards."
       },
       "tokenBackChoices": {
-        "name": "Choose the other side of tokens",
-        "description": "Marks scanned Magic tokens for review so you can choose their other side."
+        "name": "Choose a card's other side",
+        "description": "Asks which side is on the back of cards sold with different backs."
       },
       "finishChoicePrompts": {
         "name": "Choose the foil pattern",

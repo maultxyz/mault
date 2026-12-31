@@ -306,6 +306,22 @@ export interface FinishChoicePromptProps {
   onChoose: (foilType: string) => void;
 }
 
+export interface OtherSidePickerProps {
+  sides: TokenBack[];
+  selectedSide: string | null;
+  disabled?: boolean;
+  onChoose: (side: string) => void;
+  onChooseNone?: () => void;
+}
+
+export interface OtherSideSheetProps {
+  visible: boolean;
+  sides: TokenBack[];
+  selectedSide: string | null;
+  onChange: (side: string | null) => void;
+  onClose: () => void;
+}
+
 export interface TokenBackPromptProps {
   tokenBacks: TokenBack[];
   disabled: boolean;

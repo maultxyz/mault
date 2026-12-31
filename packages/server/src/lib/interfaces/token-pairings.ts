@@ -2,6 +2,7 @@ export interface TcgtrackingTokenPairing {
   back: string;
   productId: number;
   cardmarketId?: number;
+  backCardId?: string;
 }
 
 export interface TokenPairingSide {

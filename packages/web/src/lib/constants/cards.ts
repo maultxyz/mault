@@ -185,3 +185,5 @@ export const REVIEW_SWIPE_BADGE_CLASS =
 export const REVIEW_SWIPE_IMAGE_BUTTON_CLASS =
   "relative aspect-[2.5/3.5] w-full overflow-hidden rounded-lg bg-muted outline-none focus-visible:ring-2 focus-visible:ring-primary";
 export const FOCUS_REVEALED_CLASS = "not-focus-within:sr-only";
+
+export const OTHER_SIDE_PICKER_GRID_CLASS = "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2";

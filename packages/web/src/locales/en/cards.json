@@ -284,10 +284,11 @@
   "tokenBack": {
     "badge": "Choose other side",
     "title": "What is on the other side?",
-    "description": "TCGplayer and Cardmarket sell each token pair as its own product.",
-    "none": "No token on the back",
+    "description": "This card comes with different backs. Pick the one on your card.",
+    "none": "None of these",
     "chosen": "Other side set to {{back}}",
-    "noneChosen": "Saved without a token on the back"
+    "noneChosen": "Saved without another side",
+    "number": "#{{number}}"
   },
   "finishChoice": {
     "badge": "Choose finish",

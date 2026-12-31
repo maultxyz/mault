@@ -25,6 +25,8 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import { Label } from "@/components/ui/label";
 import { FinishChoicePrompt } from "@/features/cards/components/finish-choice-prompt";
 import { TokenBackPrompt } from "@/features/cards/components/token-back-prompt";
+import { OtherSideDialog } from "@/features/cards/components/other-side-dialog";
+import { OtherSideField } from "@/features/cards/components/other-side-field";
 import { useCardPricing } from "@/features/business/api/use-business";
 import { CardPricingBlock } from "@/features/business/components/card-pricing-block";
 import {
@@ -690,6 +692,8 @@ export function CardDetailPanel({
     areYugiohEditionsEnabled,
     showsTokenBackPrompts,
   );
+  const [isChoosingOtherSide, setIsChoosingOtherSide] = useState(false);
+  const choosesOtherSide = showsTokenBackPrompts && !!selectedCard?.tokenBacks?.length;
   const stampLabelKeys = cardStampLabelKeys(selectedCard);
   const stampLabel = t(stampLabelKeys.label);
   const stampNoneLabel = t(stampLabelKeys.none);
@@ -1121,6 +1125,18 @@ export function CardDetailPanel({
       {cardStampOptions.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={stampSelectId}>{stampLabel}</Label>
+          {choosesOtherSide ? (
+            <OtherSideField
+              id={stampSelectId}
+              card={selectedCard}
+              selectedSide={currentStamp}
+              disabled={!scanId}
+              className="w-56 max-md:w-full"
+              onChange={(side) => {
+                if (scanId) scanDraft.setStamp(side);
+              }}
+            />
+          ) : (
           <Select
             value={currentStamp ?? "none"}
             onValueChange={(value) => {
@@ -1142,6 +1158,7 @@ export function CardDetailPanel({
               ))}
             </SelectContent>
           </Select>
+          )}
         </div>
       )}
       <div className="flex flex-col gap-1.5">
@@ -1314,7 +1331,14 @@ export function CardDetailPanel({
         icon={currentFoilType ? <IconSparkles data-icon="inline-start" aria-hidden /> : undefined}
         className={currentFoilType ? FOIL_BADGE_CLASS : undefined}
       />
-      {cardStampOptions.length > 0 && (
+      {cardStampOptions.length > 0 && choosesOtherSide && (
+        <OtherSideField
+          card={selectedCard}
+          selectedSide={currentStamp}
+          onChange={(side) => scanDraft.setStamp(side)}
+        />
+      )}
+      {cardStampOptions.length > 0 && !choosesOtherSide && (
         <CardAttributeBadgeMenu
           label={stampLabel}
           value={currentStamp ?? "none"}
@@ -1474,7 +1498,7 @@ export function CardDetailPanel({
             <CardAttributeChip
               label={currentStamp ?? stampNoneLabel}
               accessibleName={`${stampLabel}: ${currentStamp ?? stampNoneLabel}`}
-              onClick={() => setAttributePicker("stamp")}
+              onClick={() => (choosesOtherSide ? setIsChoosingOtherSide(true) : setAttributePicker("stamp"))}
             />
           )}
           <CardTagsMenu
@@ -2165,6 +2189,15 @@ export function CardDetailPanel({
                 ]
               : []),
           ]}
+        />
+      )}
+      {choosesOtherSide && (
+        <OtherSideDialog
+          open={isChoosingOtherSide}
+          onOpenChange={setIsChoosingOtherSide}
+          sides={selectedCard?.tokenBacks ?? []}
+          selectedSide={currentStamp}
+          onChange={(side) => scanDraft.setStamp(side)}
         />
       )}
       {inCardDrawer && (

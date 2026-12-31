@@ -1698,8 +1698,8 @@
         "description": "Les admins choisissent dans Paramètres de l’app si les cartes affichent leur pourcentage de correspondance."
       },
       "tokenBackChoices": {
-        "name": "Choisir l'autre face des jetons",
-        "description": "Marque les jetons Magic scannés à vérifier pour que vous choisissiez leur autre face."
+        "name": "Choisir l'autre face d'une carte",
+        "description": "Demande la face au dos des cartes vendues avec des dos différents."
       },
       "finishChoicePrompts": {
         "name": "Choisir le motif foil",

@@ -41,6 +41,7 @@ import { useReviewAutoCheck } from "@/features/cards/api/use-review-auto-check";
 import { loadCardLanguagePrintingAvailability } from "@/features/collections/api/collection-cards";
 import { useSwipeReviewEnabled } from "@/features/cards/api/use-swipe-review-enabled";
 import { ReviewAutoCheckGlow } from "@/features/cards/components/review-auto-check-glow";
+import { OtherSideSheet } from "@/features/cards/components/other-side-sheet";
 import { ReviewGridTile } from "@/features/cards/components/review-grid-tile";
 import { ReviewGridTileSkeleton } from "@/features/cards/components/review-grid-tile-skeleton";
 import { ReviewSwipeDeck } from "@/features/cards/components/review-swipe-deck";
@@ -235,6 +236,8 @@ export default function ReviewGridScreen() {
 
   const pickerAttributes = attributePicker ? attributesOf(attributePicker.card) : null;
   const pickerStampLabelKeys = cardStampLabelKeys(attributePicker?.card.card);
+  const choosesOtherSide =
+    areTokenBacksEnabled && attributePicker?.field === "stamp" && !!attributePicker.card.card?.tokenBacks?.length;
   const pickerOptions =
     attributePicker && pickerAttributes
       ? {
@@ -487,8 +490,15 @@ export default function ReviewGridScreen() {
         )}
         <ReviewAutoCheckGlow isActive={autoCheck.status === "running" || autoCheck.status === "pausing"} />
       </View>
+      <OtherSideSheet
+        visible={choosesOtherSide}
+        sides={attributePicker?.card.card?.tokenBacks ?? []}
+        selectedSide={pickerAttributes?.stamp ?? null}
+        onChange={(side) => choosePickerOption(side ?? "")}
+        onClose={() => setAttributePicker(null)}
+      />
       <OptionSheet
-        visible={!!attributePicker}
+        visible={!!attributePicker && !choosesOtherSide}
         title={attributePicker ? pickerTitles[attributePicker.field] : ""}
         options={pickerOptions}
         selected={

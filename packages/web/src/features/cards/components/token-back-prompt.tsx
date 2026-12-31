@@ -1,5 +1,5 @@
 import { Callout } from "@/components/callout";
-import { Button } from "@/components/ui/button";
+import { OtherSidePicker } from "@/features/cards/components/other-side-picker";
 import type { TokenBackPromptProps } from "@/lib/interfaces/cards";
 import { IconCards } from "@tabler/icons-react";
 import { useRef, useState } from "react";
@@ -27,32 +27,19 @@ export function TokenBackPrompt({
       {tokenBacks.length > 0 && (
         <Callout variant="warning" icon={IconCards} title={t("tokenBack.title")}>
           <p>{t("tokenBack.description")}</p>
-          <div
-            role="group"
-            aria-label={t("tokenBack.title")}
-            className="mt-1.5 flex flex-wrap gap-1.5"
-          >
-            {tokenBacks.map(({ name }) => (
-              <Button
-                key={name}
-                variant="outline"
-                onClick={() => {
-                  finishChoice(t("tokenBack.chosen", { back: name }));
-                  onChoose(name);
-                }}
-              >
-                {name}
-              </Button>
-            ))}
-            <Button
-              variant="outline"
-              onClick={() => {
+          <div className="mt-2">
+            <OtherSidePicker
+              sides={tokenBacks}
+              selectedSide={null}
+              onChoose={(side) => {
+                finishChoice(t("tokenBack.chosen", { back: side }));
+                onChoose(side);
+              }}
+              onChooseNone={() => {
                 finishChoice(t("tokenBack.noneChosen"));
                 onChooseNone();
               }}
-            >
-              {t("tokenBack.none")}
-            </Button>
+            />
           </div>
         </Callout>
       )}

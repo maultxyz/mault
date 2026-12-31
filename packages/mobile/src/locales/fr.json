@@ -1975,10 +1975,11 @@
   "tokenBack": {
     "badge": "Choisir l'autre face",
     "title": "Qu'y a-t-il sur l'autre face ?",
-    "description": "TCGplayer et Cardmarket vendent chaque paire de jetons comme un produit distinct.",
-    "none": "Pas de jeton au dos",
+    "description": "Cette carte existe avec plusieurs dos. Choisissez celui de votre carte.",
+    "none": "Aucune de celles-ci",
     "chosen": "Autre face définie sur {{back}}",
-    "noneChosen": "Enregistré sans jeton au dos"
+    "noneChosen": "Enregistrée sans autre face",
+    "number": "n° {{number}}"
   },
   "finishChoice": {
     "badge": "Choisir la finition",

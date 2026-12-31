@@ -8,7 +8,7 @@ vi.mock("react-i18next", async (importOriginal) => ({
 }));
 
 const tokenBacks = [
-  { name: "Treasure (29)", tcgplayerProductId: 100 },
+  { name: "Treasure (29)", tcgplayerProductId: 100, image: { small: "https://cards.scryfall.io/small/front/a/b/ab.jpg", normal: "https://cards.scryfall.io/normal/front/a/b/ab.jpg" } },
   { name: "Cat (26)", tcgplayerProductId: 101 },
 ];
 
@@ -17,7 +17,8 @@ it("offers each other side and reports the chosen one once the prompt closes", (
   const { rerender } = render(
     <TokenBackPrompt tokenBacks={tokenBacks} onChoose={onChoose} onChooseNone={vi.fn()} />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Treasure (29)" }));
+  expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: /^Treasure/ }));
   expect(onChoose).toHaveBeenCalledExactlyOnceWith("Treasure (29)");
 
   rerender(<TokenBackPrompt tokenBacks={[]} onChoose={onChoose} onChooseNone={vi.fn()} />);

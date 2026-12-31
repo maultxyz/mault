@@ -284,10 +284,11 @@
   "tokenBack": {
     "badge": "Rückseite wählen",
     "title": "Was ist auf der anderen Seite?",
-    "description": "TCGplayer und Cardmarket verkaufen jedes Spielsteinpaar als eigenes Produkt.",
-    "none": "Kein Spielstein auf der Rückseite",
+    "description": "Diese Karte gibt es mit verschiedenen Rückseiten. Wähle die deiner Karte.",
+    "none": "Keine davon",
     "chosen": "Andere Seite auf {{back}} gesetzt",
-    "noneChosen": "Ohne Spielstein auf der Rückseite gespeichert"
+    "noneChosen": "Ohne andere Seite gespeichert",
+    "number": "Nr. {{number}}"
   },
   "finishChoice": {
     "badge": "Veredelung wählen",

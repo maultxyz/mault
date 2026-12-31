@@ -1,4 +1,4 @@
-import type { TokenBack } from "@magic-vault/shared";
+import type { PlayingCardImage, TokenBack } from "@magic-vault/shared";
 import {
   TOKEN_PAIRING_CARDMARKET_NAME_SEPARATOR_PATTERN,
   TOKEN_PAIRING_LAYOUTS,
@@ -24,6 +24,7 @@ import type {
   TokenPairingCard,
   TokenPairingSide,
 } from "../../interfaces/token-pairings";
+import { SCRYFALL_CARD_IMAGE_ROOT } from "../../constants/urls";
 import { groupBy } from "../../group-by";
 import { cardNameKey, collectorNumberKey } from "../../tcgtracking/keys";
 
@@ -202,10 +203,12 @@ export async function scryfallTokenPairings(
       if (!card) return;
       const cardPairings =
         pairingsByCardId.get(card.id) ?? new Map<number, TcgtrackingTokenPairing>();
+      const backCard = sideCards[1 - sideIndex];
       cardPairings.set(productId, {
         back: sides[1 - sideIndex].label,
         productId,
         ...(cardmarketId === null ? {} : { cardmarketId }),
+        ...(backCard ? { backCardId: backCard.id } : {}),
       });
       pairingsByCardId.set(card.id, cardPairings);
     });
@@ -221,11 +224,17 @@ export async function scryfallTokenPairings(
   );
 }
 
+function scryfallCardImage(cardId: string): PlayingCardImage {
+  const path = `front/${cardId[0]}/${cardId[1]}/${cardId}.jpg`;
+  return { small: `${SCRYFALL_CARD_IMAGE_ROOT}/small/${path}`, normal: `${SCRYFALL_CARD_IMAGE_ROOT}/normal/${path}` };
+}
+
 export function scryfallTokenBacks(raw: unknown): TokenBack[] {
   const pairings = (raw as TcgtrackingLinkData | null | undefined)?.tcgtrackingTokenPairings;
-  return (pairings ?? []).map(({ back, productId, cardmarketId }) => ({
+  return (pairings ?? []).map(({ back, productId, cardmarketId, backCardId }) => ({
     name: back,
     tcgplayerProductId: productId,
     ...(cardmarketId ? { cardmarketProductId: cardmarketId } : {}),
+    ...(backCardId ? { image: scryfallCardImage(backCardId) } : {}),
   }));
 }
