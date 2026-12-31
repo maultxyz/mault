@@ -32,12 +32,10 @@
     "loadFailed": "Der Preisverlauf konnte nicht geladen werden."
   },
   "priceTable": {
-    "heading": "TCGplayer",
-    "cardmarketHeading": "Cardmarket",
-    "cardKingdomHeading": "Card Kingdom",
     "showDetails": "Preisdetails anzeigen",
     "hideDetails": "Preisdetails ausblenden",
     "cardKingdomRetail": "Card Kingdom Verkaufspreis",
+    "manapoolMarket": "Mana-Pool-Marktpreis",
     "retail": "Verkauf",
     "buylist": "Ankauf",
     "avg": "Durchschnitt",
@@ -222,7 +220,8 @@
       "usd": "Preis (USD)",
       "eur": "Preis (EUR)",
       "change": "Preisänderung seit Scan (%)",
-      "changeAmount": "Preisänderung seit Scan (Betrag)"
+      "changeAmount": "Preisänderung seit Scan (Betrag)",
+      "source": "Preis {{source}}"
     },
     "duplicatesSort": "Duplikate",
     "deselectAll": "Alle abwählen",
@@ -285,10 +284,11 @@
   "tokenBack": {
     "badge": "Rückseite wählen",
     "title": "Was ist auf der anderen Seite?",
-    "description": "TCGplayer und Cardmarket verkaufen jedes Spielsteinpaar als eigenes Produkt.",
-    "none": "Kein Spielstein auf der Rückseite",
+    "description": "Diese Karte gibt es mit verschiedenen Rückseiten. Wähle die deiner Karte.",
+    "none": "Keine davon",
     "chosen": "Andere Seite auf {{back}} gesetzt",
-    "noneChosen": "Ohne Spielstein auf der Rückseite gespeichert"
+    "noneChosen": "Ohne andere Seite gespeichert",
+    "number": "Nr. {{number}}"
   },
   "finishChoice": {
     "badge": "Veredelung wählen",

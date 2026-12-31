@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 import { Alert } from "react-native";
 import {
   exportFilename,
-  PRICE_SOURCE_EXPORT_LABELS,
+  priceSourceName,
   UNMATCHED_EXPORT_CARDS_FILENAME_SLUG,
   unmatchedExportCardCount,
   unmatchedExportCardsCsv,
@@ -19,7 +19,7 @@ export async function warnAboutUnmatchedExportCards(
   t: TFunction,
 ): Promise<void> {
   if (!adapter.productMatch || cards.length === 0) return;
-  const source = PRICE_SOURCE_EXPORT_LABELS[adapter.productMatch.source];
+  const source = priceSourceName(adapter.productMatch.source);
   const lines = cards
     .slice(0, UNMATCHED_EXPORT_CARDS_ALERT_MAX_CARDS)
     .map(({ quantity, name, setName, number, finish }) =>

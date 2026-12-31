@@ -25,6 +25,8 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import { Label } from "@/components/ui/label";
 import { FinishChoicePrompt } from "@/features/cards/components/finish-choice-prompt";
 import { TokenBackPrompt } from "@/features/cards/components/token-back-prompt";
+import { OtherSideDialog } from "@/features/cards/components/other-side-dialog";
+import { OtherSideField } from "@/features/cards/components/other-side-field";
 import { useCardPricing } from "@/features/business/api/use-business";
 import { CardPricingBlock } from "@/features/business/components/card-pricing-block";
 import {
@@ -690,6 +692,8 @@ export function CardDetailPanel({
     areYugiohEditionsEnabled,
     showsTokenBackPrompts,
   );
+  const [isChoosingOtherSide, setIsChoosingOtherSide] = useState(false);
+  const choosesOtherSide = showsTokenBackPrompts && !!selectedCard?.tokenBacks?.length;
   const stampLabelKeys = cardStampLabelKeys(selectedCard);
   const stampLabel = t(stampLabelKeys.label);
   const stampNoneLabel = t(stampLabelKeys.none);
@@ -1038,6 +1042,19 @@ export function CardDetailPanel({
     </Accordion>
   );
 
+  const otherSides = choosesOtherSide && scanId && !editing && (
+    <TokenBackPrompt
+      key={`token-back-${scanId}`}
+      tokenBacks={selectedCard?.tokenBacks ?? []}
+      selectedSide={currentStamp}
+      needsChoice={
+        !scanDraft.isDirty && needsTokenBackChoice({ card: currentCard, stamp, reviewed: isReviewed })
+      }
+      onChoose={(side) => (scanDraft.isDirty ? scanDraft.setStamp(side) : chooseTokenBack(side))}
+      onChooseNone={chooseNoTokenBack}
+    />
+  );
+
   const correctionSection = reviewMode && scanId && currentCard && (
     <DetailSection title={t("cardPicker.correctCard")}>
       <div ref={correctionSearchRef} className="flex flex-col gap-2">
@@ -1121,6 +1138,18 @@ export function CardDetailPanel({
       {cardStampOptions.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={stampSelectId}>{stampLabel}</Label>
+          {choosesOtherSide ? (
+            <OtherSideField
+              id={stampSelectId}
+              card={selectedCard}
+              selectedSide={currentStamp}
+              disabled={!scanId}
+              className="w-56 max-md:w-full"
+              onChange={(side) => {
+                if (scanId) scanDraft.setStamp(side);
+              }}
+            />
+          ) : (
           <Select
             value={currentStamp ?? "none"}
             onValueChange={(value) => {
@@ -1142,6 +1171,7 @@ export function CardDetailPanel({
               ))}
             </SelectContent>
           </Select>
+          )}
         </div>
       )}
       <div className="flex flex-col gap-1.5">
@@ -1314,7 +1344,7 @@ export function CardDetailPanel({
         icon={currentFoilType ? <IconSparkles data-icon="inline-start" aria-hidden /> : undefined}
         className={currentFoilType ? FOIL_BADGE_CLASS : undefined}
       />
-      {cardStampOptions.length > 0 && (
+      {cardStampOptions.length > 0 && !choosesOtherSide && (
         <CardAttributeBadgeMenu
           label={stampLabel}
           value={currentStamp ?? "none"}
@@ -1474,7 +1504,7 @@ export function CardDetailPanel({
             <CardAttributeChip
               label={currentStamp ?? stampNoneLabel}
               accessibleName={`${stampLabel}: ${currentStamp ?? stampNoneLabel}`}
-              onClick={() => setAttributePicker("stamp")}
+              onClick={() => (choosesOtherSide ? setIsChoosingOtherSide(true) : setAttributePicker("stamp"))}
             />
           )}
           <CardTagsMenu
@@ -1768,19 +1798,6 @@ export function CardDetailPanel({
               onChoose={(finish) => setCardFoilType(scanId, finish)}
             />
           )}
-          {showsTokenBackPrompts && scanId && !editing && !isShowingActivity && (
-            <TokenBackPrompt
-              key={`token-back-${scanId}`}
-              tokenBacks={
-                !scanDraft.isDirty &&
-                needsTokenBackChoice({ card: currentCard, stamp, reviewed: isReviewed })
-                  ? (currentCard?.tokenBacks ?? [])
-                  : []
-              }
-              onChoose={chooseTokenBack}
-              onChooseNone={chooseNoTokenBack}
-            />
-          )}
           {scanId && currentCard?.isMissingFromCatalog && !editing && (
             <Callout
               variant="warning"
@@ -1827,6 +1844,7 @@ export function CardDetailPanel({
                       {cardImages}
                     </div>
                     {similarMatches}
+                    {otherSides}
                   </div>
                   <div className="flex min-w-0 flex-col gap-6 md:gap-2">
                     {correctionSection}
@@ -1846,12 +1864,14 @@ export function CardDetailPanel({
                 )}
 
                 {!reviewMode && isMobile && similarMatches}
+                {!reviewMode && isMobile && otherSides}
 
                 {selectedCard && (
                   <div className={CARD_DETAIL_SECTIONS_CLASS}>
                     {usesFocusedSectionOrder ? (
                       <>
                         {similarMatches}
+                        {otherSides}
 
                         <CardRulesSection card={selectedCard} />
 
@@ -2165,6 +2185,15 @@ export function CardDetailPanel({
                 ]
               : []),
           ]}
+        />
+      )}
+      {choosesOtherSide && (
+        <OtherSideDialog
+          open={isChoosingOtherSide}
+          onOpenChange={setIsChoosingOtherSide}
+          sides={selectedCard?.tokenBacks ?? []}
+          selectedSide={currentStamp}
+          onChange={(side) => scanDraft.setStamp(side)}
         />
       )}
       {inCardDrawer && (

@@ -6,6 +6,7 @@ import {
   cardStampOptionsFor,
   needsTokenBackChoice,
   powertoolsCardmarketAdapter,
+  tokenBackLabelParts,
   tokenBackReviewPatch,
   type PlayingCardWithDistance,
 } from "@magic-vault/shared";
@@ -15,7 +16,13 @@ import {
   scryfallTokenPairings,
 } from "../src/lib/adapters/scryfall/token-pairings";
 import { allLanguagesPricesOf } from "../src/lib/card-search/all-languages-prices";
-import { withTokenBackPrices } from "../src/lib/card-search/cardmarket-prices";
+import { cardmarketTokenBackPriceSource } from "../src/lib/card-search/cardmarket-prices";
+import {
+  tcgplayerStampProductsOf,
+  tcgplayerTokenBackProducts,
+  withTokenBackPrices,
+} from "../src/lib/card-search/token-back-prices";
+import { scryfallAdapter } from "../src/lib/adapters/scryfall/search";
 import type { SyncSourceCard } from "../src/lib/interfaces/card-search";
 import type { TcgtrackingCatalogEntry } from "../src/lib/interfaces/tcgtracking";
 
@@ -67,11 +74,11 @@ test("token pairings: both sides list each other, with the checked Cardmarket pr
   );
 
   assert.deepEqual(pairings.get("rabbit"), [
-    { back: "Treasure (29)", productId: 100, cardmarketId: 900 },
+    { back: "Treasure (29)", productId: 100, cardmarketId: 900, backCardId: "treasure" },
   ]);
   assert.deepEqual(pairings.get("treasure"), [
-    { back: "Cat (26)", productId: 101, cardmarketId: 901 },
-    { back: "Rabbit (3)", productId: 100, cardmarketId: 900 },
+    { back: "Cat (26)", productId: 101, cardmarketId: 901, backCardId: "cat" },
+    { back: "Rabbit (3)", productId: 100, cardmarketId: 900, backCardId: "rabbit" },
   ]);
 });
 
@@ -83,7 +90,7 @@ test("token pairings: a Cardmarket product of another pairing is refused", async
     cardmarketProducts[1],
   ]);
 
-  assert.deepEqual(pairings.get("rabbit"), [{ back: "Treasure (29)", productId: 100 }]);
+  assert.deepEqual(pairings.get("rabbit"), [{ back: "Treasure (29)", productId: 100, backCardId: "treasure" }]);
 });
 
 test("token pairings: several matching Cardmarket products leave the ID blank", async () => {
@@ -119,7 +126,7 @@ test("token pairings: a card with two faces of its own gets no pairings", async 
 
 const tokenBacks = scryfallTokenBacks({
   tcgtrackingTokenPairings: [
-    { back: "Treasure (29)", productId: 100, cardmarketId: 900 },
+    { back: "Treasure (29)", productId: 100, cardmarketId: 900, backCardId: "4a1b2c3d" },
     { back: "Cat (26)", productId: 101 },
   ],
 });
@@ -137,9 +144,11 @@ const card = {
 } as unknown as PlayingCardWithDistance;
 const pricedCard = withTokenBackPrices(
   card,
-  new Map([
-    [900, { productId: 900, low: 0.1, trend: 0.3, avg: null, avg7: null, avg30: null } as never],
-  ]),
+  cardmarketTokenBackPriceSource(
+    new Map([
+      [900, { productId: 900, low: 0.1, trend: 0.3, avg: null, avg7: null, avg30: null } as never],
+    ]),
+  ),
 );
 
 test("token backs: the chosen side sets the price on both marketplaces", () => {
@@ -188,4 +197,34 @@ test("token backs: a copy waits for its other side until it is chosen or reviewe
 test("token backs: the picker lists them only with the flag on", () => {
   assert.deepEqual(cardStampOptionsFor(card, null, false), []);
   assert.deepEqual(cardStampOptionsFor(card, null, false, true), ["Treasure (29)", "Cat (26)"]);
+});
+
+test("token backs: TCGplayer sells each pair as the back's product in both finishes", () => {
+  const pricing = scryfallAdapter.tcgplayer!;
+  assert.equal(pricing.stampProducts, undefined);
+  assert.deepEqual(
+    tcgplayerStampProductsOf(pricing, card).map(({ stamp, isFoil, productId, subTypes }) => [stamp, isFoil, productId, subTypes]),
+    [
+      ["Treasure (29)", false, 100, ["Normal"]],
+      ["Treasure (29)", true, 100, ["Foil"]],
+      ["Cat (26)", false, 101, ["Normal"]],
+      ["Cat (26)", true, 101, ["Foil"]],
+    ],
+  );
+  const refusingCat = { ...card, raw: { ...(card.raw as object), tcgtrackingRefusedProductIds: [101] } };
+  assert.deepEqual(
+    [...new Set(tcgplayerTokenBackProducts(pricing, refusingCat).map(({ stamp }) => stamp))],
+    ["Treasure (29)"],
+  );
+});
+
+test("token backs show the back's own card art when sync found it, and split its label for display", () => {
+  assert.deepEqual(tokenBacks[0].image, {
+    small: "https://cards.scryfall.io/small/front/4/a/4a1b2c3d.jpg",
+    normal: "https://cards.scryfall.io/normal/front/4/a/4a1b2c3d.jpg",
+  });
+  assert.equal(tokenBacks[1].image, undefined);
+  assert.deepEqual(tokenBackLabelParts("Treasure (29)"), { name: "Treasure", number: "29", detail: null });
+  assert.deepEqual(tokenBackLabelParts("Spirit (0012) Foil"), { name: "Spirit", number: "0012", detail: "Foil" });
+  assert.deepEqual(tokenBackLabelParts("Copy"), { name: "Copy", number: null, detail: null });
 });

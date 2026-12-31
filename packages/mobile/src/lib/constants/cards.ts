@@ -66,3 +66,5 @@ export const REVIEW_SWIPE_DISTANCE = 100;
 export const REVIEW_SWIPE_LEAVE_MS = 200;
 export const REVIEW_SWIPE_MAX_TILT_DEGREES = 12;
 export const REVIEW_SWIPE_DECK_MAX_WIDTH = 480;
+
+export const OTHER_SIDE_TILE_WIDTH = 104;

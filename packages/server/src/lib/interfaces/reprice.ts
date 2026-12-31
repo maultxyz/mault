@@ -1,3 +1,4 @@
+import type { CardPriceKey } from "./card-prices";
 import type { RepricedPage } from "./price-sync-follow-up";
 import type { db, Transaction } from "../../db";
 import type { AuditRecorder } from "./audit";
@@ -63,8 +64,7 @@ export interface RepriceCardRow extends Record<string, unknown> {
   tcg_price: number | string | null;
   tcg_price_foil: number | string | null;
   cm_price_foil?: number | string | null;
-  ck_price: number | string | null;
-  ck_price_foil: number | string | null;
+  source_prices?: Partial<Record<CardPriceKey, number | null>> | null;
   details: RepriceCardPriceDetails | null;
   is_in_priced_language?: boolean | null;
   has_new_price_rules?: boolean | null;

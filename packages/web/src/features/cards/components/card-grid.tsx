@@ -267,7 +267,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
   } = useCardQueryState(
     fieldDefinitions,
     { filters, setFilters },
-    { persistsSearchAndSortInUrl: true, offersDuplicatesSort: true },
+    { persistsSearchAndSortInUrl: true, offersDuplicatesSort: true, priceSortGameKey: viewedCollection?.game?.key },
   );
   useRememberedCardView({
     collectionGuid: viewedCollection?.guid,

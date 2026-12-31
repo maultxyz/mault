@@ -47,6 +47,8 @@ export type CardPricesAtScan = Partial<
     | "priceEurFoil"
     | "priceCardKingdom"
     | "priceCardKingdomFoil"
+    | "priceManapool"
+    | "priceManapoolFoil"
   >
 >;
 
@@ -56,6 +58,7 @@ export type CardFinishPrices = Partial<
     | "priceFoil"
     | "priceEurFoil"
     | "priceCardKingdomFoil"
+    | "priceManapoolFoil"
     | "priceFoilByCondition"
     | "listingCountFoilByCondition"
   >
@@ -69,6 +72,13 @@ export interface TokenBack {
   name: string;
   tcgplayerProductId: number;
   cardmarketProductId?: number;
+  image?: PlayingCardImage;
+}
+
+export interface TokenBackLabelParts {
+  name: string;
+  number: string | null;
+  detail: string | null;
 }
 
 export type CardStampPrices = Partial<
@@ -84,6 +94,9 @@ export type CardStampPrices = Partial<
     | "priceEurFoil"
     | "cardmarketPrice"
     | "cardmarketPriceFoil"
+    | "priceManapool"
+    | "priceManapoolFoil"
+    | "manapoolUrl"
   >
 > & {
   lowPrice?: number | null;
@@ -135,6 +148,9 @@ export interface PlayingCard {
   priceCardKingdomFoil?: number | null;
   cardKingdomPrice?: PlayingCardCardKingdomPrice;
   cardKingdomPriceFoil?: PlayingCardCardKingdomPrice;
+  priceManapool?: number | null;
+  priceManapoolFoil?: number | null;
+  manapoolUrl?: string;
   pricesAtScan?: CardPricesAtScan;
   foilTypes?: string[];
   foilOnlyFoilType?: string;

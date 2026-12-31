@@ -14,6 +14,7 @@ import {
 } from "@magic-vault/shared";
 import type { RepriceCardRow } from "../src/lib/interfaces/reprice";
 import { distinctPricingTestCards, pricingPipelineExample } from "../src/lib/pricing-pipeline";
+import { repriceInputsFromRow } from "../src/lib/reprice";
 
 const RULE_A = "11111111-1111-4111-8111-111111111111";
 const CARD: PricingTestCard = {
@@ -54,8 +55,6 @@ function cardRow(overrides: Partial<RepriceCardRow>): RepriceCardRow {
     source_price_30_days_ago: null,
     tcg_price: "10",
     tcg_price_foil: null,
-    ck_price: null,
-    ck_price_foil: null,
     details: null,
     ...overrides,
   };
@@ -189,4 +188,24 @@ test("the request needs complete settings", () => {
     false,
   );
   assert.equal(pricingPipelineRequestSchema.safeParse({ ...request, priceSource: "ebay" }).success, false);
+});
+
+test("market rule inputs of every source follow the exact card, finish and stamp, scaled by condition", () => {
+  const row = cardRow({
+    source_prices: { priceManapool: 20, priceManapoolFoil: 30, priceCardKingdom: 18, priceCardKingdomFoil: null },
+    details: { stampPrices: { Spirit: { priceManapool: 50 } } },
+  });
+  const nearMint = { ...PRICING, conditionMultipliers: { ...PRICING.conditionMultipliers, LP: 50 } };
+  const regular = repriceInputsFromRow({ ...row, condition: "NM" }, nearMint, "USD").prices;
+  assert.equal(regular.manapoolMarket, 20);
+  assert.equal(regular.ckRetail, 18);
+  assert.equal(repriceInputsFromRow(row, nearMint, "USD").prices.manapoolMarket, 10);
+  const foil = repriceInputsFromRow({ ...row, condition: "NM", is_foil: true }, nearMint, "USD").prices;
+  assert.equal(foil.manapoolMarket, 30);
+  assert.equal(foil.ckRetail, null);
+  const stamped = repriceInputsFromRow({ ...row, condition: "NM", stamp: "Spirit" }, nearMint, "USD").prices;
+  assert.equal(stamped.manapoolMarket, 50);
+  assert.equal(stamped.ckRetail, null);
+  const otherLanguage = repriceInputsFromRow({ ...row, condition: "NM", is_in_priced_language: false }, nearMint, "USD").prices;
+  assert.equal(otherLanguage.manapoolMarket, null);
 });

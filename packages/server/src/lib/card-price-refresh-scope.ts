@@ -10,7 +10,8 @@ function hasNewPrices(adapter: CardSearchAdapter, changes: PriceSourceChanges): 
       changes.tcgplayerCategoryIds.includes(adapter.tcgplayer.categoryId)) ||
     (!!adapter.cardmarket &&
       changes.cardmarketGameIds.includes(adapter.cardmarket.gameId)) ||
-    (!!adapter.cardkingdom && changes.hasCardKingdomChanges)
+    (!!adapter.cardkingdom && changes.hasCardKingdomChanges) ||
+    (!!adapter.manapool && changes.hasManapoolChanges)
   );
 }
 

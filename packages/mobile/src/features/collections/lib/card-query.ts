@@ -13,6 +13,7 @@ import {
   type FieldMeta,
   isScanTimelineGrouping,
   type PriceSource,
+  priceSourceName,
 } from "@magic-vault/shared";
 import type { TFunction } from "i18next";
 import { COLLECTION_SCAN_TIMELINE_KEY } from "@/lib/constants/collections";
@@ -54,10 +55,14 @@ function collectionSortableFields(
   t: TFunction,
   includesPriceChangeSort: boolean,
   includesDuplicatesSort: boolean,
+  priceSortSources: readonly PriceSource[],
 ): FieldMeta[] {
   return cardSortableFields(fieldDefinitions, priceSource, {
     USD: t("collection.sort.priceUsd"),
     EUR: t("collection.sort.priceEur"),
+    priceSources: Object.fromEntries(
+      priceSortSources.map((source) => [source, t("collection.sort.priceSource", { source: priceSourceName(source) })]),
+    ),
     priceChange: includesPriceChangeSort ? t("collection.sort.priceChange") : undefined,
     priceChangeAmount: includesPriceChangeSort ? t("collection.sort.priceChangeAmount") : undefined,
     duplicates: includesDuplicatesSort ? t("collection.sort.duplicates") : undefined,
@@ -72,6 +77,7 @@ export function cardSortOptions(
   t: TFunction,
   includesPriceChangeSort = false,
   includesDuplicatesSort = false,
+  priceSortSources: readonly PriceSource[] = [],
 ): CardSortOption[] {
   return [
     {
@@ -80,7 +86,7 @@ export function cardSortOptions(
       selected: primaryCardSortKey(selectedSort) === null,
       sortKeyOnPress: DEFAULT_CARD_SORT,
     },
-    ...collectionSortableFields(fieldDefinitions, priceSource, t, includesPriceChangeSort, includesDuplicatesSort).map(
+    ...collectionSortableFields(fieldDefinitions, priceSource, t, includesPriceChangeSort, includesDuplicatesSort, priceSortSources).map(
       (field) => {
         const direction = cardSortDirectionForField(selectedSort, field.field);
         return {
@@ -100,10 +106,11 @@ export function cardThenSortOptions(
   priceSource: PriceSource,
   t: TFunction,
   includesPriceChangeSort = false,
+  priceSortSources: readonly PriceSource[] = [],
 ): CardSortOption[] {
   const primary = primaryCardSortKey(selectedSort);
   if (!primary || !offersThenCardSort(selectedSort)) return [];
-  return collectionSortableFields(fieldDefinitions, priceSource, t, includesPriceChangeSort, false)
+  return collectionSortableFields(fieldDefinitions, priceSource, t, includesPriceChangeSort, false, priceSortSources)
     .filter((field) => field.field !== cardSortKeyField(primary))
     .map((field) => {
       const direction = thenCardSortDirectionForField(selectedSort, field.field);

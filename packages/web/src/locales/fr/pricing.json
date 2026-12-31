@@ -113,6 +113,14 @@
         "title": "Prix du marché quotidiens",
         "description": "Les prix TCGplayer, Cardmarket ou Card Kingdom, ajustés selon l'état."
       },
+      "manapoolPrices": {
+        "title": "Prix Mana Pool",
+        "description": "Prix du marché Mana Pool et liens sur les cartes Magic, ou comme source de prix."
+      },
+      "priceSourceSorts": {
+        "title": "Trier par place de marché",
+        "description": "Triez votre collection selon les prix TCGplayer, Cardmarket ou d'autres places de marché."
+      },
       "collectionStats": {
         "title": "Statistiques de collection",
         "description": "Nombre de cartes, valeur totale et graphiques pour chaque collection."
@@ -130,8 +138,8 @@
         "description": "Balayez à droite pour accepter une carte, à gauche pour la corriger."
       },
       "tokenBackChoices": {
-        "title": "Jetons double face",
-        "description": "Choisissez le dos d'un jeton Magic pour obtenir le bon produit et le bon prix."
+        "title": "Cartes à plusieurs dos",
+        "description": "Choisissez l'autre face d'une carte en images pour le bon produit et le bon prix."
       },
       "finishChoicePrompts": {
         "title": "Choix du motif foil",

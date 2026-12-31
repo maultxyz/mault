@@ -5,13 +5,15 @@ import {
   DEFAULT_ORG_SETTINGS,
   isConditionMultiplier,
   isConditionScale,
-  isPriceSource,
+  isOrgPriceSource,
+  isPriceSourceReleased,
   ORG_SETTINGS_MANAGER_ONLY_KEYS,
   toConditionMultipliers,
   toConditionScale,
   toCorrectionAutoCloseSeconds,
-  toPriceSource,
+  toOrgPriceSource,
   type OrgPricing,
+  type PriceSource,
 } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
@@ -22,6 +24,7 @@ import { orgSettings } from "../../db/schema";
 import { eq, sql } from "drizzle-orm";
 import { ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS } from "../../lib/constants/org-settings-compatibility";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { clientKnownPriceSources, savedOrgPriceSource } from "../../lib/client-price-sources";
 import { acceptsCardmarketConditions } from "../../lib/condition-scale";
 import { orgHasFeature } from "../../lib/plan-config";
 import {
@@ -71,7 +74,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
         400,
       );
     }
-    if ("priceSource" in body && !isPriceSource(body.priceSource)) {
+    if ("priceSource" in body && !isOrgPriceSource(body.priceSource)) {
       return c.json(
         { success: false, message: "Invalid price source." },
         400,
@@ -119,6 +122,8 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       orgId,
       isStaff,
     });
+    const isPriceSourceEnabled = (source: PriceSource) =>
+      isPriceSourceReleased(source, (key) => isFeatureEnabled(key, { orgId, isStaff }));
     const pricingChange:{ savedPricing: OrgPricing | null } = { savedPricing: null };
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const existing = await tx.query.orgSettings.findFirst({
@@ -209,9 +214,12 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
             ? body.correctionAutoCloseSeconds
             : existing?.correctionAutoCloseSeconds,
         ),
-        priceSource: toPriceSource(
-          "priceSource" in body ? body.priceSource : existing?.priceSource,
-        ),
+        priceSource: savedOrgPriceSource({
+          requestedSource: "priceSource" in body ? toOrgPriceSource(body.priceSource) : undefined,
+          storedSource: toOrgPriceSource(existing?.priceSource),
+          isReleased: isPriceSourceEnabled,
+          knownSources: clientKnownPriceSources(c),
+        }),
         conditionMultipliers: toConditionMultipliers(
           "conditionMultipliers" in body
             ? body.conditionMultipliers
@@ -229,7 +237,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           existing?.discordNotifyOnScan ?? DEFAULT_ORG_SETTINGS.discordNotifyOnScan,
         discordScanUseThreads:
           existing?.discordScanUseThreads ?? DEFAULT_ORG_SETTINGS.discordScanUseThreads,
-        priceSource: toPriceSource(existing?.priceSource),
+        priceSource: toOrgPriceSource(existing?.priceSource),
         conditionMultipliers: toConditionMultipliers(existing?.conditionMultipliers),
         conditionScale: toConditionScale(existing?.conditionScale),
       };

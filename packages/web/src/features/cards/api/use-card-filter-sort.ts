@@ -12,7 +12,10 @@ import {
   splitCardSortKeys,
   type CardFilters,
   type FieldMeta,
+  priceSourceName,
+  sortablePriceSources,
 } from "@magic-vault/shared";
+import { useFeatureFlagLookup } from "@/features/feature-flags/api/use-feature-flag-lookup";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -33,6 +36,7 @@ export function useCardQueryState(
     setFilters: (filters: CardFilters) => void;
   },
   {
+    priceSortGameKey = null,
     persistsSearchAndSortInUrl = false,
     offersDuplicatesSort = false,
     filterFieldDefinitions = fieldDefinitions,
@@ -42,6 +46,11 @@ export function useCardQueryState(
   const { source: priceSource } = usePriceSource();
   const { isLoading: isBillingLoading } = useBilling();
   const showsPriceChangeSort = useFeatureFlag("gridPriceChange");
+  const isFeatureEnabled = useFeatureFlagLookup();
+  const priceSortSources = useMemo(
+    () => (priceSortGameKey ? sortablePriceSources(priceSortGameKey, isFeatureEnabled) : []),
+    [priceSortGameKey, isFeatureEnabled],
+  );
   const isDuplicatesSortEnabled = useFeatureFlag("duplicatesSort");
   const showsDuplicatesSort = offersDuplicatesSort && isDuplicatesSortEnabled;
   const showsAdvancedFilters = useFeatureFlag("advancedCardFilters");
@@ -89,6 +98,9 @@ export function useCardQueryState(
       cardSortableFields(fieldDefinitions, priceSource, {
         USD: t("cardToolbar.priceSort.usd"),
         EUR: t("cardToolbar.priceSort.eur"),
+        priceSources: Object.fromEntries(
+          priceSortSources.map((source) => [source, t("cardToolbar.priceSort.source", { source: priceSourceName(source) })]),
+        ),
         priceChange: showsPriceChangeSort
           ? t("cardToolbar.priceSort.change")
           : undefined,
@@ -99,7 +111,7 @@ export function useCardQueryState(
           ? t("cardToolbar.duplicatesSort")
           : undefined,
       }),
-    [fieldDefinitions, priceSource, showsPriceChangeSort, showsDuplicatesSort, t],
+    [fieldDefinitions, priceSource, priceSortSources, showsPriceChangeSort, showsDuplicatesSort, t],
   );
 
   useEffect(() => {

@@ -9,6 +9,7 @@ import {
   SCAN_RULE_CARDMARKET_AVG7_FIELD,
   SCAN_RULE_CARDMARKET_LOW_FIELD,
   SCAN_RULE_MARKET_VALUE_CARD_KINGDOM_FIELD,
+  SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD,
   SCAN_RULE_PRICE_FIGURE_FIELDS,
   SCAN_RULE_TCGPLAYER_LOW_FIELD,
   SCAN_RULE_MARKET_VALUE_EUR_FIELD,
@@ -16,6 +17,7 @@ import {
   SCAN_RULE_MARKET_VALUE_USD_FIELD,
   SCAN_RULE_PRICE_CURRENCY_BY_FIELD,
   toRuleCard,
+  withManapoolPriceRuleFieldWhenReleased,
   withPriceSourceRuleFieldsWhenReleased,
   withScanRuleFields,
   type BinConfig,
@@ -109,4 +111,21 @@ test("price figure fields follow their price source's games and are hidden until
   const released = withPriceSourceRuleFieldsWhenReleased(withScanRuleFields([], [], "mtg"), false).map((field) => field.field);
   for (const field of SCAN_RULE_PRICE_FIGURE_FIELDS) assert.ok(!released.includes(field), field);
   assert.equal(SCAN_RULE_PRICE_CURRENCY_BY_FIELD[SCAN_RULE_CARD_KINGDOM_STOCK_FIELD], undefined);
+});
+
+test("the Mana Pool price field reads the scanned finish, only for Magic and once released", () => {
+  const card = { id: "bolt", priceManapool: 3, priceManapoolFoil: 9 } as PlayingCard;
+  const valueOf = (isFoil: boolean, stamp?: string) =>
+    (toRuleCard(card, { isFoil, stamp }) as unknown as { $scan: Record<string, unknown> }).$scan[
+      SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD
+    ];
+  assert.deepEqual([valueOf(false), valueOf(true), valueOf(false, "Judge")], [3, 9, null]);
+  assert.ok(!withScanRuleFields([], [], "pokemon").some((field) => field.field === SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD));
+  const released = withPriceSourceRuleFieldsWhenReleased(withScanRuleFields([], [], "mtg"), false);
+  assert.ok(!released.some((field) => field.field === SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD));
+  const priceFields = withPriceSourceRuleFieldsWhenReleased(withScanRuleFields([], [], "mtg"), true);
+  const hasManapoolField = (fields: typeof priceFields) =>
+    fields.some((field) => field.field === SCAN_RULE_MARKET_VALUE_MANAPOOL_FIELD);
+  assert.ok(!hasManapoolField(withManapoolPriceRuleFieldWhenReleased(priceFields, false)));
+  assert.ok(hasManapoolField(withManapoolPriceRuleFieldWhenReleased(priceFields, true)));
 });

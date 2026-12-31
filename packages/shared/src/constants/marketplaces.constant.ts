@@ -1,10 +1,13 @@
+import { PRICE_SOURCE_DEFINITIONS } from "./price-source-definitions.constant";
+
 export const MARKETPLACES = [
   {
     key: "tcgplayer",
     name: "TCGplayer",
     listedTag: "listedOnTcgplayer",
     releaseFlag: null,
-    listingCurrency: "USD",
+    priceSource: "tcgplayer",
+    listingCurrency: PRICE_SOURCE_DEFINITIONS.tcgplayer.currency,
     integration: {
       listing: "chromeExtension",
       priceUpdates: "chromeExtension",
@@ -17,7 +20,8 @@ export const MARKETPLACES = [
     name: "Mana Pool",
     listedTag: "listedOnManapool",
     releaseFlag: "manapoolSync",
-    listingCurrency: "USD",
+    priceSource: "manapool",
+    listingCurrency: PRICE_SOURCE_DEFINITIONS.manapool.currency,
     integration: {
       listing: "automatic",
       priceUpdates: "automatic",
@@ -30,7 +34,8 @@ export const MARKETPLACES = [
     name: "Cardmarket",
     listedTag: "listedOnCardmarket",
     releaseFlag: "exportListingChoice",
-    listingCurrency: "EUR",
+    priceSource: "cardmarket",
+    listingCurrency: PRICE_SOURCE_DEFINITIONS.cardmarket.currency,
     integration: {
       listing: "csvExport",
       priceUpdates: "csvExport",

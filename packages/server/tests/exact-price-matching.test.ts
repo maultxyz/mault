@@ -59,7 +59,8 @@ test("a copy in another language keeps only its Cardmarket prices", async () => 
   await database.execute(sql`CREATE TABLE collections (id int, game_id int, lang text)`);
   await database.execute(sql`CREATE TABLE card_prices (game_key text, lang text, card_id text,
     price float8, price_foil float8, price_eur float8, price_eur_foil float8,
-    price_card_kingdom float8, price_card_kingdom_foil float8, details jsonb)`);
+    price_card_kingdom float8, price_card_kingdom_foil float8, price_manapool float8,
+    price_manapool_foil float8, details jsonb)`);
   await database.execute(sql`INSERT INTO games VALUES (1, 'mtg')`);
   await database.execute(sql`INSERT INTO collections VALUES (1, 1, 'en')`);
   const details = {
@@ -68,7 +69,7 @@ test("a copy in another language keeps only its Cardmarket prices", async () => 
     finishPrices: { Surge: { priceFoil: 50, priceEurFoil: 40 }, Halo: { priceFoil: 60 } },
   };
   await database.execute(sql`INSERT INTO card_prices VALUES
-    ('mtg', 'en', 'bolt', 10, 20, 9, 18, 8, 16, ${JSON.stringify(details)}::jsonb)`);
+    ('mtg', 'en', 'bolt', 10, 20, 9, 18, 8, 16, 7, 14, ${JSON.stringify(details)}::jsonb)`);
   const cardmarketPricing = { ...DEFAULT_ORG_PRICING, source: "cardmarket" as const };
   const { rows } = await database.execute<{ card: PlayingCard; usd: number | null; eur: number | null }>(sql`
     SELECT ${cardWithStoredPricesSql(sql`cc.card`, CC_ALIAS_SQL_COLUMNS)} AS card,
@@ -206,12 +207,12 @@ test("the shown price and the SQL price agree for every finish, stamp and condit
       Halo: { priceEurFoil: 12 },
       Foil: { priceEurFoil: 5 },
     },
-    stampPrices: { Judge: { price: 90, priceByCondition: { MP: 44 }, priceFoil: 95 } },
+    stampPrices: { Judge: { price: 90, priceByCondition: { MP: 44 }, priceFoil: 95, priceManapool: 80, priceManapoolFoil: 85 } },
   };
-  const prices = { price: 10, priceFoil: 20, priceEur: 9, priceEurFoil: null, priceCardKingdom: 8, priceCardKingdomFoil: 16 };
+  const prices = { price: 10, priceFoil: 20, priceEur: 9, priceEurFoil: null, priceCardKingdom: 8, priceCardKingdomFoil: 16, priceManapool: 6, priceManapoolFoil: 12 };
   const card = { id: "copy-prices", name: "Bolt", ...prices, ...details } as unknown as PlayingCard;
   await database.execute(sql`INSERT INTO card_prices VALUES
-    ('mtg', 'en', 'copy-prices', 10, 20, 9, NULL, 8, 16, ${JSON.stringify(details)}::jsonb)`);
+    ('mtg', 'en', 'copy-prices', 10, 20, 9, NULL, 8, 16, 6, 12, ${JSON.stringify(details)}::jsonb)`);
   const finishes = [
     { isFoil: false, foilType: null, stamp: null },
     ...[null, "Foil", "Traditional", "Etched", "Surge", "Halo", "Unknown"].map((foilType) => ({
@@ -241,6 +242,9 @@ test("the shown price and the SQL price agree for every finish, stamp and condit
     }
   }
   assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Foil" }, "cardmarket"), 5);
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Traditional" }, "manapool"), 12);
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Etched" }, "manapool"), null);
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: null, stamp: "Judge" }, "manapool"), 85);
   assert.equal(cardPriceFor(card, false, "tcgplayer", "LP", DEFAULT_ORG_PRICING.conditionMultipliers), 6);
 });
 

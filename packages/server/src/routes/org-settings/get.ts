@@ -3,7 +3,7 @@ import {
   toConditionMultipliers,
   toConditionScale,
   toCorrectionAutoCloseSeconds,
-  toPriceSource,
+  toOrgPriceSource,
   type OrgSettings,
 } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
@@ -101,7 +101,7 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
           correctionAutoCloseSeconds: toCorrectionAutoCloseSeconds(
             row?.correctionAutoCloseSeconds,
           ),
-          priceSource: toPriceSource(row?.priceSource),
+          priceSource: toOrgPriceSource(row?.priceSource),
           conditionMultipliers: toConditionMultipliers(
             row?.conditionMultipliers,
           ),

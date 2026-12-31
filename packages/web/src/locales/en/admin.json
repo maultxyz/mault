@@ -1293,6 +1293,10 @@
         "name": "Card Kingdom buylist sorting rules",
         "description": "Sort Magic cards by Card Kingdom buylist status and price. Turn on after a price sync."
       },
+      "manapoolPrices": {
+        "name": "Mana Pool prices",
+        "description": "Show Mana Pool market prices and links on Magic cards."
+      },
       "priceSourceRuleFields": {
         "name": "Price rule fields for every price source",
         "description": "Sort cards by more prices from each source, like lows and averages."
@@ -1694,8 +1698,8 @@
         "description": "Admins choose in App settings whether match percentages are shown on cards."
       },
       "tokenBackChoices": {
-        "name": "Choose the other side of tokens",
-        "description": "Marks scanned Magic tokens for review so you can choose their other side."
+        "name": "Choose a card's other side",
+        "description": "Asks which side is on the back of cards sold with different backs."
       },
       "finishChoicePrompts": {
         "name": "Choose the foil pattern",
@@ -1756,6 +1760,10 @@
       "quickListing": {
         "name": "Quick listing",
         "description": "Adds Mark all ready with undo, and listing every ready card on Mana Pool."
+      },
+      "priceSourceSorts": {
+        "name": "Prices by marketplace in grids",
+        "description": "Sort collection grids by any marketplace's price, not just the store's."
       }
     }
   },

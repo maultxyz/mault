@@ -113,6 +113,14 @@
         "title": "Tägliche Marktpreise",
         "description": "Preise von TCGplayer, Cardmarket oder Card Kingdom, an den Zustand angepasst."
       },
+      "manapoolPrices": {
+        "title": "Mana-Pool-Preise",
+        "description": "Mana-Pool-Marktpreise und Links auf Magic-Karten, auch als Preisquelle."
+      },
+      "priceSourceSorts": {
+        "title": "Nach jedem Marktplatz sortieren",
+        "description": "Sortiere deine Sammlung nach Preisen von TCGplayer, Cardmarket oder anderen Marktplätzen."
+      },
       "collectionStats": {
         "title": "Sammlungsstatistiken",
         "description": "Kartenanzahl, Gesamtwert und Diagramme für jede Sammlung."
@@ -130,8 +138,8 @@
         "description": "Wische nach rechts zum Bestätigen oder nach links zum Korrigieren."
       },
       "tokenBackChoices": {
-        "title": "Doppelseitige Spielsteine",
-        "description": "Wähle die Rückseite eines Magic-Spielsteins für das richtige Produkt und den richtigen Preis."
+        "title": "Karten mit mehreren Rückseiten",
+        "description": "Wähle die andere Seite einer Karte per Bild, für das richtige Produkt und den Preis."
       },
       "finishChoicePrompts": {
         "title": "Auswahl des Foil-Musters",

@@ -5,7 +5,7 @@ import type {
   ScannedCard,
 } from "@magic-vault/shared";
 
-export type MarketplaceListableCopy = Pick<ScannedCard, "scanId" | "card" | "language" | "condition" | "isFoil" | "foilType">;
+export type MarketplaceListableCopy = Pick<ScannedCard, "scanId" | "card" | "language" | "condition" | "isFoil" | "foilType" | "stamp">;
 
 export interface StockRemovalCopy {
   removalId: string;

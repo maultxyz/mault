@@ -151,21 +151,6 @@ export const scryfallAdapter: CardSearchAdapter = {
     productIdSql: sql`(data->>'tcgplayer_id')`,
     tokenPairingsSql: sql`(data->'tcgtrackingTokenPairings')`,
     separateProductIdsSql: sql`(jsonb_path_query_array(data, '$.tcgplayer_etched_id') || jsonb_path_query_array(data, '$.tcgtrackingFinishProducts[*].productId') || jsonb_path_query_array(data, '$.tcgtrackingTokenPairings[*].productId'))`,
-    stampProducts: (card) =>
-      (card.tokenBacks ?? []).flatMap(({ name, tcgplayerProductId }) => [
-        {
-          stamp: name,
-          isFoil: false,
-          productId: tcgplayerProductId,
-          subTypes: SCRYFALL_TCGPLAYER_NON_FOIL_SUBTYPES,
-        },
-        {
-          stamp: name,
-          isFoil: true,
-          productId: tcgplayerProductId,
-          subTypes: SCRYFALL_TCGPLAYER_FOIL_SUBTYPES,
-        },
-      ]),
   },
   cardmarket: {
     gameId: MTG_CARDMARKET_GAME_ID,
@@ -177,6 +162,9 @@ export const scryfallAdapter: CardSearchAdapter = {
     productIdSql: sql`coalesce(data->>'cardmarket_id', data->>'englishPrintingCardmarketId')`,
   },
   cardkingdom: {
+    scryfallIdFromRaw: (card) => (card.raw as ScryfallApiCard | undefined)?.id,
+  },
+  manapool: {
     scryfallIdFromRaw: (card) => (card.raw as ScryfallApiCard | undefined)?.id,
   },
 };

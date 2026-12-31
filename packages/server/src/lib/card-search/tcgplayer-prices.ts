@@ -28,7 +28,9 @@ import type {
   TcgplayerStampProduct,
   TcgplayerSubTypes,
 } from "../interfaces/card-search";
+import type { TokenBackPriceSource } from "../interfaces/token-back-prices";
 import { onlyPriceRecord } from "./only-price-record";
+import { tcgplayerTokenBackProducts, withTokenBackPrices } from "./token-back-prices";
 
 export function tcgplayerProductIdOf(
   pricing: TcgplayerPricing,
@@ -208,11 +210,13 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
   const stampProductsByCard = cards.map(
     (card) => pricing.stampProducts?.(card) ?? [],
   );
+  const tokenBackProductsByCard = cards.map((card) => tcgplayerTokenBackProducts(pricing, card));
   const productIds = [
     ...new Set([
       ...mainProductIdByCard.flatMap((productId) => productId ?? []),
       ...finishProductsByCard.flat().map((finish) => finish.productId),
       ...stampProductsByCard.flat().map((stamp) => stamp.productId),
+      ...tokenBackProductsByCard.flat().map((stamp) => stamp.productId),
     ]),
   ];
   const rows = await singleStatementDb
@@ -402,7 +406,17 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
       ? [soleSeparateFoil.foilType]
       : mainFoilTypesOf(pricing, card, mainFoilVariants, foilOnlyFoilType);
     const isPricedAsFoil = !!foilOnlyFoilType && !pricing.hasNoFoilVariants;
-    return {
+    const tokenBackProducts = tokenBackProductsByCard[i];
+    const tokenBackPrices: TokenBackPriceSource<TcgplayerStampProduct[]> = {
+      productIdOf: (back) =>
+        tokenBackProducts.some((product) => product.stamp === back.name) ? back.tcgplayerProductId : undefined,
+      recordFor: (productId) => tokenBackProducts.filter((product) => product.productId === productId),
+      stampPricesOf: (products) => {
+        const pricesByStamp = stampPricesFor(products, rangeOf, conditionPricesOf, listingCountsOf);
+        return pricesByStamp ? (Object.values(pricesByStamp)[0] ?? null) : null;
+      },
+    };
+    return withTokenBackPrices({
       ...card,
       price: isPricedAsFoil ? null : (range?.market ?? range?.low ?? null),
       priceFoil: rangeFoil?.market ?? rangeFoil?.low ?? null,
@@ -426,6 +440,6 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
       listingCountFoilByCondition:
         foilProduct ? listingCountsOf(foilProduct.productId, foilProduct.subTypes) : undefined,
       foilOnlyFoilType,
-    };
+    }, tokenBackPrices);
   });
 }

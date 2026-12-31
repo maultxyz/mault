@@ -85,8 +85,36 @@ export interface FinishChoicePromptProps {
   onChoose: (foilType: string) => void;
 }
 
+export interface OtherSidePickerProps {
+  sides: TokenBack[];
+  selectedSide: string | null;
+  disabled?: boolean;
+  isStrip?: boolean;
+  onChoose: (side: string) => void;
+  onChooseNone?: () => void;
+}
+
+export interface OtherSideDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  sides: TokenBack[];
+  selectedSide: string | null;
+  onChange: (side: string | null) => void;
+}
+
+export interface OtherSideFieldProps {
+  id?: string;
+  card: Pick<PlayingCard, "tokenBacks"> | null | undefined;
+  selectedSide: string | null;
+  disabled?: boolean;
+  className?: string;
+  onChange: (side: string | null) => void;
+}
+
 export interface TokenBackPromptProps {
   tokenBacks: TokenBack[];
+  selectedSide: string | null;
+  needsChoice: boolean;
   onChoose: (tokenBack: string) => void;
   onChooseNone: () => void;
 }
@@ -1228,6 +1256,7 @@ export interface CardGridLocationState {
 }
 
 export interface CardQueryStateOptions {
+  priceSortGameKey?: string | null;
   persistsSearchAndSortInUrl?: boolean;
   offersDuplicatesSort?: boolean;
   filterFieldDefinitions?: FieldMeta[];

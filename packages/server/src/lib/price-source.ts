@@ -1,6 +1,6 @@
 import {
   toConditionMultipliers,
-  toPriceSource,
+  toOrgPriceSource,
   type OrgPricing,
 } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
@@ -30,7 +30,7 @@ async function readOrgPricing(
     columns: { priceSource: true, conditionMultipliers: true },
   });
   return {
-    source: toPriceSource(row?.priceSource),
+    source: toOrgPriceSource(row?.priceSource),
     conditionMultipliers: toConditionMultipliers(row?.conditionMultipliers),
   };
 }

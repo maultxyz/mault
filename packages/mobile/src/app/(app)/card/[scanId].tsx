@@ -76,6 +76,7 @@ import { usePrefetchCardDetails } from "@/features/cards/api/use-prefetch-card-d
 import { BinLocationDiagram } from "@/features/cards/components/bin-location-diagram";
 import { FinishChoicePrompt } from "@/features/cards/components/finish-choice-prompt";
 import { TokenBackPrompt } from "@/features/cards/components/token-back-prompt";
+import { OtherSideSheet } from "@/features/cards/components/other-side-sheet";
 import { CandidateStrip } from "@/features/cards/components/candidate-strip";
 import { CardDetailSkeleton } from "@/features/cards/components/card-detail-skeleton";
 import { cardArtSources } from "@/lib/card-art";
@@ -414,6 +415,7 @@ export default function CardDetailScreen() {
   const showsTokenBackPrompts = billing.data?.featureFlags?.tokenBackChoices === true;
   const stampOptions = cardStampOptionsFor(card, draftStamp, areYugiohEditionsEnabled, showsTokenBackPrompts);
   const stampLabelKeys = cardStampLabelKeys(card);
+  const choosesOtherSide = showsTokenBackPrompts && !!card?.tokenBacks?.length;
   const stampLabel = t(`cardDetail.${stampLabelKeys.label}`);
   const stampNoneLabel = t(`cardDetail.${stampLabelKeys.none}`);
 
@@ -1438,8 +1440,20 @@ export default function CardDetailScreen() {
         }}
         onClose={() => setSheet(null)}
       />
+      {choosesOtherSide ? (
+        <OtherSideSheet
+          visible={sheet === "stamp"}
+          sides={card?.tokenBacks ?? []}
+          selectedSide={draftStamp}
+          onChange={(side) => {
+            form.setValue("stamp", side, { shouldDirty: true });
+            setSheet(null);
+          }}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
       <OptionSheet
-        visible={sheet === "stamp"}
+        visible={sheet === "stamp" && !choosesOtherSide}
         title={stampLabel}
         options={[
           { value: "", label: stampNoneLabel },

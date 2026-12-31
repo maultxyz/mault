@@ -21,20 +21,26 @@ import {
   ALL_LANGUAGES_PRICE_KEYS,
   CARDMARKET_STAMP_PRICE_KEYS,
   CARD_PRICE_COLUMNS,
+  CARD_PRICE_KEYS,
   COLLECTION_CARD_SQL_COLUMNS,
   INVENTORY_PRICE_DETAIL_KEYS,
-  PRICE_SOURCE_FOR_ALL_LANGUAGES,
+  PRICE_SOURCES_FOR_ALL_LANGUAGES,
   SAVED_CARD_PRICE_KEYS,
   STORED_SCANNED_PRICE_ALIAS,
 } from "./constants/card-prices";
 import type {
   CardFinishSqlColumns,
+  CardPriceAtScanKey,
   CardPriceKey,
   CardPriceMoveColumns,
   ScannedCardSqlColumns,
 } from "./interfaces/card-prices";
 import type { CatalogJoinScope } from "./interfaces/saved-cards";
 import { pgTextArray } from "./sql-arrays";
+
+function isCardPriceAtScanKey(key: CardPriceKey): key is CardPriceAtScanKey {
+  return (CARD_PRICE_AT_SCAN_KEYS as readonly string[]).includes(key);
+}
 
 function storedCardPriceSelect(cols: ScannedCardSqlColumns, select: SQL): SQL {
   return sql`(
@@ -97,7 +103,7 @@ function appliesToCopyLanguageSql(
   cardPricesAlias: string,
   cols: Pick<ScannedCardSqlColumns, "language">,
 ): SQL<boolean> {
-  return source === PRICE_SOURCE_FOR_ALL_LANGUAGES
+  return PRICE_SOURCES_FOR_ALL_LANGUAGES.includes(source)
     ? sql<boolean>`true`
     : isInPricedLanguageSql(cardPricesAlias, cols);
 }
@@ -180,7 +186,7 @@ function priceAtScanSql(
     pricing,
     cols,
     cardPricesAlias,
-    (key) => sql`${cols.savedPrices[key]}`,
+    (key) => (isCardPriceAtScanKey(key) ? sql`${cols.savedPrices[key]}` : sql`NULL::float8`),
     { includesFinishAndStampPrices: false },
   );
 }
@@ -250,14 +256,14 @@ export function cardPricesJoinSql(
 
 export function joinedCardPricesJsonSql(cardPricesAlias = "cp"): SQL {
   const cp = sql.raw(cardPricesAlias);
-  return sql`jsonb_strip_nulls(jsonb_build_object(
-      'price', ${cp}.price,
-      'priceFoil', ${cp}.price_foil,
-      'priceEur', ${cp}.price_eur,
-      'priceEurFoil', ${cp}.price_eur_foil,
-      'priceCardKingdom', ${cp}.price_card_kingdom,
-      'priceCardKingdomFoil', ${cp}.price_card_kingdom_foil
-    ) || COALESCE(${cp}.details, '{}'::jsonb))`;
+  return sql`jsonb_strip_nulls(${cardPriceColumnsJsonSql(cardPricesAlias)} || COALESCE(${cp}.details, '{}'::jsonb))`;
+}
+
+export function cardPriceColumnsJsonSql(cardPricesAlias: string): SQL {
+  const pairs = CARD_PRICE_KEYS.map(
+    (key) => sql`${key}::text, ${sql.raw(`${cardPricesAlias}.${CARD_PRICE_COLUMNS[key]}`)}`,
+  );
+  return sql`jsonb_build_object(${sql.join(pairs, sql`, `)})`;
 }
 
 function allLanguagesPricesJsonSql(cardPricesAlias: string): SQL {

@@ -1293,6 +1293,10 @@
         "name": "Sortierregeln nach Card-Kingdom-Ankaufsliste",
         "description": "Magic-Karten nach Card-Kingdom-Ankaufsliste und Ankaufspreis sortieren. Erst nach einer Preissynchronisierung aktivieren."
       },
+      "manapoolPrices": {
+        "name": "Mana-Pool-Preise",
+        "description": "Mana-Pool-Marktpreise und Links auf Magic-Karten anzeigen."
+      },
       "priceSourceRuleFields": {
         "name": "Preisfelder für jede Preisquelle in Regeln",
         "description": "Karten nach weiteren Preisen jeder Quelle sortieren, etwa Tiefstpreisen und Durchschnitten."
@@ -1694,8 +1698,8 @@
         "description": "Admins wählen in den App-Einstellungen, ob Karten die Trefferquote in Prozent zeigen."
       },
       "tokenBackChoices": {
-        "name": "Andere Seite von Spielsteinen wählen",
-        "description": "Markiert gescannte Magic-Spielsteine zur Prüfung, damit du ihre andere Seite wählen kannst."
+        "name": "Andere Seite einer Karte wählen",
+        "description": "Fragt nach der Rückseite von Karten, die mit verschiedenen Rückseiten verkauft werden."
       },
       "finishChoicePrompts": {
         "name": "Foil-Muster wählen",
@@ -1756,6 +1760,10 @@
       "quickListing": {
         "name": "Schnelles Einstellen",
         "description": "Markiert alle Karten auf einmal als bereit und stellt sie auf Mana Pool ein."
+      },
+      "priceSourceSorts": {
+        "name": "Preise nach Marktplatz in Rastern",
+        "description": "Sammlungsraster nach dem Preis jedes Marktplatzes sortieren, nicht nur dem des Ladens."
       }
     }
   },

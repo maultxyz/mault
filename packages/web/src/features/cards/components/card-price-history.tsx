@@ -11,7 +11,7 @@ import {
   CARD_PRICE_HISTORY_SHOWN_DAYS,
   mainPriceAppliesToFinish,
   PRICE_SOURCE_FIELDS,
-  PRICE_SOURCE_STORE_NAME_KEYS,
+  priceSourceName,
   utcDayOf,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -43,7 +43,7 @@ export function CardPriceHistory({ card, gameKey, lang, isFoil, foilType, stamp 
   const shownDay = series.days[Math.min(selectedIndex ?? lastIndex, lastIndex)];
   const shownDayLabel = shownDay ? formatPriceHistoryDay(shownDay.day, i18n.language) : "";
   const title = t(series.isFoilPrice ? "priceHistory.titleFoil" : "priceHistory.title", {
-    source: t(PRICE_SOURCE_STORE_NAME_KEYS[source]),
+    source: priceSourceName(source),
   });
 
   return (

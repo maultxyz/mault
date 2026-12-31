@@ -1924,7 +1924,8 @@
       "priceChange": "Price change since scan (%)",
       "priceChangeAmount": "Price change since scan (amount)",
       "duplicates": "Duplicates",
-      "thenBy": "Then by"
+      "thenBy": "Then by",
+      "priceSource": "{{source}} price"
     },
     "actions": {
       "copies_one": "{{count}} copy",
@@ -1974,10 +1975,11 @@
   "tokenBack": {
     "badge": "Choose other side",
     "title": "What is on the other side?",
-    "description": "TCGplayer and Cardmarket sell each token pair as its own product.",
-    "none": "No token on the back",
+    "description": "This card comes with different backs. Pick the one on your card.",
+    "none": "None of these",
     "chosen": "Other side set to {{back}}",
-    "noneChosen": "Saved without a token on the back"
+    "noneChosen": "Saved without another side",
+    "number": "#{{number}}"
   },
   "finishChoice": {
     "badge": "Choose finish",
@@ -2185,6 +2187,7 @@
       "cardKingdomBuylist": "On Card Kingdom buylist",
       "cardKingdomBuylistPrice": "Card Kingdom buylist price (USD)",
       "marketValueCardKingdom": "Card Kingdom price (USD)",
+      "marketValueManapool": "Mana Pool market (USD)",
       "marketValueUsd": "TCGplayer market (USD)",
       "marketValueEur": "Cardmarket trend (EUR)",
       "tcgplayerLowUsd": "TCGplayer low (USD)",
@@ -3971,11 +3974,6 @@
     "pricing": {
       "heading": "Pricing",
       "description": "Choose which marketplace prices your organization uses. Card Kingdom only covers Magic: The Gathering.",
-      "sources": {
-        "tcgplayer": "TCGplayer",
-        "cardmarket": "Cardmarket",
-        "cardkingdom": "Card Kingdom"
-      },
       "buying": {
         "heading": "Buying prices",
         "description": "What you offer per card, based on your price source and condition values."
@@ -5581,12 +5579,10 @@
     "loadFailed": "Couldn't load the price history."
   },
   "priceTable": {
-    "heading": "TCGplayer",
-    "cardmarketHeading": "Cardmarket",
-    "cardKingdomHeading": "Card Kingdom",
     "showDetails": "Show price details",
     "hideDetails": "Hide price details",
     "cardKingdomRetail": "Card Kingdom retail",
+    "manapoolMarket": "Mana Pool market",
     "retail": "Retail",
     "buylist": "Buylist",
     "avg": "Avg",
@@ -8819,7 +8815,8 @@
         "cmTrend": "Cardmarket trend price",
         "cmAvg7": "Cardmarket 7-day average",
         "cmAvg30": "Cardmarket 30-day average",
-        "ckRetail": "Card Kingdom price"
+        "ckRetail": "Card Kingdom price",
+        "manapoolMarket": "Mana Pool price"
       },
       "summary": {
         "heading": "This rule at a glance",
@@ -8882,7 +8879,8 @@
         "cmTrend": "Cardmarket's estimate of the current price.",
         "cmAvg7": "Average Cardmarket sale price over the last week.",
         "cmAvg30": "Average Cardmarket sale price over the last month. Steadier than the trend.",
-        "ckRetail": "What Card Kingdom sells the card for."
+        "ckRetail": "What Card Kingdom sells the card for.",
+        "manapoolMarket": "The market price of the card on Mana Pool."
       },
       "roundingOptions": {
         "none": "Don't round",

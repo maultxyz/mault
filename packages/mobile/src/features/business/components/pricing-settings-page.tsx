@@ -9,11 +9,13 @@ import {
   conditionMultiplierLabel,
   DEFAULT_CONDITION_SCALE,
   PRICE_SOURCE_FIELDS,
-  PRICE_SOURCES,
   pricingTabOfBusinessField,
+  priceSourceName,
+  selectableOrgPriceSources,
   type ConditionGradeLabels,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
+import { useFeatureFlagLookup } from "@/hooks/use-feature-flag-lookup";
 import { Callout } from "@/components/ui/callout";
 import { Input } from "@/components/ui/input";
 import { ListGroup } from "@/components/ui/list-group";
@@ -46,6 +48,7 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
   const { showToast } = useToast();
   const draft = useOrgSettingsDraft();
   const hasCardmarketConditions = useCardmarketConditionsEnabled();
+  const isFeatureEnabled = useFeatureFlagLookup();
   const draftConditionScale = useWatch({ control: draft.control, name: "conditionScale" });
   const conditionScale = hasCardmarketConditions ? draftConditionScale : DEFAULT_CONDITION_SCALE;
   const conditionLabels: ConditionGradeLabels = {
@@ -125,10 +128,10 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
               name="priceSource"
               render={({ field }) => (
                 <ListGroup>
-                  {PRICE_SOURCES.map((source) => (
+                  {selectableOrgPriceSources(isFeatureEnabled, field.value).map((source) => (
                     <ListRow
                       key={source}
-                      title={t(`settings.pricing.sources.${source}`)}
+                      title={priceSourceName(source)}
                       value={PRICE_SOURCE_FIELDS[source].currency}
                       selected={field.value === source}
                       disabled={disabled}

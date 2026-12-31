@@ -33,6 +33,7 @@ on:
       - "packages/desktop/**"
       - "packages/api-docs/**"
       - "packages/bot/**"
+      - "packages/mobile/src/locales/**"
   workflow_dispatch: {}
 
 permissions:
@@ -96,6 +97,8 @@ jobs:
                 packages/web/src/features/admin/lib/sync-image-url*|packages/web/src/features/scanner/lib/model-fetch*)
                   RUN[web]=true; RUN[server]=true ;;
                 packages/web/src/locales/en/admin.json) RUN[web]=true; RUN[cli]=true ;;
+                packages/web/src/locales/*/business.json) RUN[web]=true; RUN[server]=true ;;
+                packages/mobile/src/locales/*) RUN[server]=true ;;
                 packages/web/*) RUN[web]=true ;;
                 packages/shortener/*) RUN[shortener]=true ;;
                 packages/cli/*) RUN[cli]=true ;;

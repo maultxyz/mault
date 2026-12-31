@@ -1293,6 +1293,10 @@
         "name": "Règles de tri selon la liste de rachat Card Kingdom",
         "description": "Trier les cartes Magic selon la liste et le prix de rachat Card Kingdom. À activer après une synchronisation des prix."
       },
+      "manapoolPrices": {
+        "name": "Prix Mana Pool",
+        "description": "Afficher les prix du marché Mana Pool et les liens sur les cartes Magic."
+      },
       "priceSourceRuleFields": {
         "name": "Champs de prix pour chaque source dans les règles",
         "description": "Trier les cartes selon d'autres prix de chaque source, comme les plus bas et les moyennes."
@@ -1694,8 +1698,8 @@
         "description": "Les admins choisissent dans Paramètres de l’app si les cartes affichent leur pourcentage de correspondance."
       },
       "tokenBackChoices": {
-        "name": "Choisir l'autre face des jetons",
-        "description": "Marque les jetons Magic scannés à vérifier pour que vous choisissiez leur autre face."
+        "name": "Choisir l'autre face d'une carte",
+        "description": "Demande la face au dos des cartes vendues avec des dos différents."
       },
       "finishChoicePrompts": {
         "name": "Choisir le motif foil",
@@ -1756,6 +1760,10 @@
       "quickListing": {
         "name": "Mise en vente rapide",
         "description": "Ajoute Tout marquer prêt, avec annulation, et la mise en vente groupée sur Mana Pool."
+      },
+      "priceSourceSorts": {
+        "name": "Prix par place de marché dans les grilles",
+        "description": "Trier les grilles de collection selon le prix de chaque place de marché."
       }
     }
   },

@@ -11,6 +11,7 @@ import {
   CARD_PRICE_CHANGE_SORT_FIELD,
   cardPriceSortCurrencyOf,
   cardPriceSortSource,
+  cardPriceSourceSortOf,
   DEFAULT_CARD_SORT,
   EMPTY_CARD_FILTERS,
   PUBLIC_CARD_FILTER_VALUE_MAX_LENGTH,
@@ -30,7 +31,7 @@ import {
   type ScanTimelineGrouping,
   SORTABLE_FIELD_TYPES,
   toConditionMultipliers,
-  toPriceSource,
+  toOrgPriceSource,
   EXPORT_STATUS_FILTERS,
   LISTING_READINESS_FILTERS,
   MARKETPLACE_KEYS,
@@ -91,6 +92,7 @@ import {
   cardPricesJoinSql,
   cardWithoutSavedPricesSql,
   cardWithStoredPricesSql,
+  cardPriceColumnsJsonSql,
   joinedCardPricesJsonSql,
   joinedScannedCardPriceChangeAmountSql,
   joinedScannedCardPriceChangeRatioSql,
@@ -260,7 +262,7 @@ async function loadCardsCollection(
     lang: collection.lang,
     fieldDefinitions: (collection.fieldDefinitions as FieldMeta[] | null) ?? [],
     pricing: {
-      source: toPriceSource(collection.priceSource),
+      source: toOrgPriceSource(collection.priceSource),
       conditionMultipliers: toConditionMultipliers(collection.conditionMultipliers),
     },
   };
@@ -516,8 +518,9 @@ function parseSingleCardSort(
   }
 
   const currency = cardPriceSortCurrencyOf(field);
-  if (currency) {
-    return pricing ? { kind: "price", currency, pricing, dir } : null;
+  const source = currency && pricing ? cardPriceSortSource(currency, pricing.source) : cardPriceSourceSortOf(field);
+  if (source) {
+    return pricing ? { kind: "price", source, pricing, dir } : null;
   }
 
   const meta = fieldDefinitions.find(
@@ -590,7 +593,7 @@ function parsedCardSortKeySql(parsed: ParsedCardSort): SQL | null {
   if (parsed.kind === "price") {
     const pricing = {
       ...parsed.pricing,
-      source: cardPriceSortSource(parsed.currency, parsed.pricing.source),
+      source: parsed.source,
     };
     return sql`${joinedScannedCardPriceSql(pricing, CC_ALIAS_SQL_COLUMNS, "cp")} ${direction} NULLS LAST`;
   }
@@ -699,15 +702,7 @@ function storedPricesColumnSql(collection: CardsCollection | undefined): SQL {
   if (!collection?.gameKey) return sql``;
   return sql`,
   (
-    SELECT jsonb_build_object(
-      'price', p.price,
-      'priceFoil', p.price_foil,
-      'priceEur', p.price_eur,
-      'priceEurFoil', p.price_eur_foil,
-      'priceCardKingdom', p.price_card_kingdom,
-      'priceCardKingdomFoil', p.price_card_kingdom_foil,
-      'details', p.details
-    )
+    SELECT ${cardPriceColumnsJsonSql("p")} || jsonb_build_object('details', p.details)
     FROM card_prices p
     WHERE p.game_key = ${collection.gameKey}
       AND p.lang = COALESCE(cc.card_lang, ${collection.lang})

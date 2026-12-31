@@ -2,6 +2,7 @@ import { LANGUAGE_LABELS } from "./constants/card-language.constant";
 import {
   EMPTY_PRICING_RULE_MATCH,
   FALLBACK_PRICING_RULE_ID,
+  PRICE_SOURCE_BY_PRICING_INPUT,
   PRICING_INPUT_CURRENCIES,
   PRICING_INPUTS,
   PRICING_RULES_MAX,
@@ -20,14 +21,35 @@ import type {
   RepriceCardInputs,
 } from "./interfaces/pricing-rules.interface";
 import { roundPriceUp } from "./price-labels";
+import { isPriceSourceReleased } from "./price-source";
+import type { FeatureFlagKey } from "./interfaces/feature-flags.interface";
+import type { PriceSource } from "./interfaces/price-source.interface";
 import { pricingRuleSchema } from "./schemas/pricing-rules.schema";
 
 export function pricingInputCurrency(input: PricingInput, orgCurrency: string): string {
   return PRICING_INPUT_CURRENCIES[input] ?? orgCurrency;
 }
 
-export function pricingInputsForCurrency(currency: string): PricingInput[] {
-  return PRICING_INPUTS.filter((input) => pricingInputCurrency(input, currency) === currency);
+export function pricingInputsForCurrency(
+  currency: string,
+  isFeatureEnabled: (key: FeatureFlagKey) => boolean = () => true,
+): PricingInput[] {
+  return PRICING_INPUTS.filter(
+    (input) =>
+      pricingInputCurrency(input, currency) === currency &&
+      (input === "orgMarket" || isPriceSourceReleased(PRICE_SOURCE_BY_PRICING_INPUT[input], isFeatureEnabled)),
+  );
+}
+
+export function pricingRulePriceSources(rule: PricingRule): PriceSource[] {
+  const inputs = [...rule.price.inputs, ...(rule.price.floorInput ? [rule.price.floorInput] : [])];
+  return [
+    ...new Set(inputs.flatMap((input) => (input === "orgMarket" ? [] : [PRICE_SOURCE_BY_PRICING_INPUT[input]]))),
+  ];
+}
+
+export function isPricingRuleReadableBy(rule: PricingRule, knownSources: readonly PriceSource[]): boolean {
+  return pricingRulePriceSources(rule).every((source) => knownSources.includes(source));
 }
 
 export function toPricingRules(value: unknown): PricingRule[] {

@@ -101,6 +101,10 @@ export interface CardKingdomPricing {
   scryfallIdFromRaw(card: PlayingCard): string | null | undefined;
 }
 
+export interface ManapoolPricing {
+  scryfallIdFromRaw(card: PlayingCard): string | null | undefined;
+}
+
 export interface FoilPrintingVariants {
   isSameArtwork(card: PlayingCard, other: PlayingCard): boolean;
   matchesFoilType(card: PlayingCard, foilType: string | null): boolean;
@@ -144,6 +148,7 @@ export interface CardSearchAdapter {
   tcgplayer?: TcgplayerPricing;
   cardmarket?: CardmarketPricing;
   cardkingdom?: CardKingdomPricing;
+  manapool?: ManapoolPricing;
 }
 
 export interface GroupedCatalogSearchSqlParams {

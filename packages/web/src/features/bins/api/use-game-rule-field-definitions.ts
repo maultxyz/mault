@@ -5,6 +5,7 @@ import {
   CARD_LANGUAGE_RULES_FLAG,
   COLLECTOR_NUMBER_RULES_FLAG,
   DEPRECATED_RULE_FIELDS_FLAG,
+  MANAPOOL_PRICES_FLAG,
   PRICE_SOURCE_RULE_FIELDS_FLAG,
 } from "@/lib/constants/bins";
 import { EMPTY_LANGUAGES } from "@/lib/constants/languages";
@@ -14,6 +15,7 @@ import {
   withCardLanguageRuleField,
   withCollectorNumberRuleFieldWhenReleased,
   withDeprecatedDefaultRuleFields,
+  withManapoolPriceRuleFieldWhenReleased,
   withPriceSourceRuleFieldsWhenReleased,
   withScanRuleFields,
   withoutRuleFieldDeprecation,
@@ -36,6 +38,7 @@ export function useGameRuleFieldDefinitions({
   const usesCardLanguageRules = useFeatureFlag(CARD_LANGUAGE_RULES_FLAG);
   const usesPriceSourceRuleFields = useFeatureFlag(PRICE_SOURCE_RULE_FIELDS_FLAG);
   const usesDeprecatedRuleFields = useFeatureFlag(DEPRECATED_RULE_FIELDS_FLAG);
+  const usesManapoolPrices = useFeatureFlag(MANAPOOL_PRICES_FLAG);
   const gameGuid = game?.guid;
   const gameKey = game?.key ?? null;
   const fieldDefinitions = game?.fieldDefinitions;
@@ -61,12 +64,15 @@ export function useGameRuleFieldDefinitions({
       gameKey,
       usesCollectorNumberRules,
     );
-    const releasedScanRuleFields = withPriceSourceRuleFieldsWhenReleased(
-      withCardKingdomBuylistRuleFieldsWhenReleased(
-        releasedFields,
-        usesCardKingdomBuylistRules,
+    const releasedScanRuleFields = withManapoolPriceRuleFieldWhenReleased(
+      withPriceSourceRuleFieldsWhenReleased(
+        withCardKingdomBuylistRuleFieldsWhenReleased(
+          releasedFields,
+          usesCardKingdomBuylistRules,
+        ),
+        usesPriceSourceRuleFields,
       ),
-      usesPriceSourceRuleFields,
+      usesManapoolPrices,
     );
     const scanRuleFields = usesDeprecatedRuleFields
       ? withDeprecatedDefaultRuleFields(releasedScanRuleFields, deprecatedDefaultFields)
@@ -91,6 +97,7 @@ export function useGameRuleFieldDefinitions({
     usesCardLanguageRules,
     usesCollectorNumberRules,
     usesDeprecatedRuleFields,
+    usesManapoolPrices,
     usesPriceSourceRuleFields,
     t,
   ]);

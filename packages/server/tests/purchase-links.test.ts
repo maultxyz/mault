@@ -101,6 +101,15 @@ test("purchase links skip marketplaces the game has no listing for", () => {
   assert.deepEqual(links, {});
 });
 
+test("the Mana Pool link appears only when the price sync stored its page", () => {
+  const product = { name: "Black Lotus", tcgplayerProductId: 1234, cardKingdomUrl: null };
+  assert.equal(purchaseLinksForProduct(mtgAdapter, product).manapool, undefined);
+  assert.equal(
+    purchaseLinksForProduct(mtgAdapter, { ...product, manapoolUrl: "https://manapool.com/card/lea/232/black-lotus" }).manapool,
+    "https://manapool.com/card/lea/232/black-lotus",
+  );
+});
+
 test("purchase links build from a stored product id and Card Kingdom url", () => {
   const links = purchaseLinksForProduct(mtgAdapter, {
     name: "Black Lotus",

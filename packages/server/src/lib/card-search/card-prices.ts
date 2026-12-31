@@ -1,5 +1,6 @@
 import {
   cardPricesAtScan,
+  PRICE_SOURCES,
   tokenBackOf,
   type PlayingCard,
   type ScannedCard,
@@ -14,23 +15,18 @@ import type {
   StoredCardPrices,
 } from "../interfaces/card-prices";
 import type { CardSearchAdapter } from "../interfaces/card-search";
-import { applyCardKingdomPrices } from "./cardkingdom-prices";
-import { applyCardmarketPrices } from "./cardmarket-prices";
+import { cardPriceTableColumns } from "../card-price-columns";
+import { PRICE_SOURCE_PRICE_APPLIERS } from "../constants/price-source-providers";
 import { purchaseLinksFor, purchaseLinksForTokenBack } from "./purchase-links";
 import { ADAPTERS_BY_GAME_KEY } from "./resolve";
-import { applyTcgplayerPrices } from "./tcgplayer-prices";
 
 export async function resolveLiveCardPrices<T extends PlayingCard>(
   adapter: CardSearchAdapter,
   cards: T[],
 ): Promise<T[]> {
-  return applyCardKingdomPrices(
-    adapter,
-    await applyCardmarketPrices(
-      adapter,
-      await applyTcgplayerPrices(adapter, cards),
-    ),
-  );
+  let priced = cards;
+  for (const source of PRICE_SOURCES) priced = await PRICE_SOURCE_PRICE_APPLIERS[source](adapter, priced);
+  return priced;
 }
 
 export async function loadStoredCardPrices(
@@ -43,12 +39,7 @@ export async function loadStoredCardPrices(
   const rows = await reader
     .select({
       cardId: cardPrices.cardId,
-      price: cardPrices.price,
-      priceFoil: cardPrices.priceFoil,
-      priceEur: cardPrices.priceEur,
-      priceEurFoil: cardPrices.priceEurFoil,
-      priceCardKingdom: cardPrices.priceCardKingdom,
-      priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
+      ...cardPriceTableColumns(),
       details: cardPrices.details,
     })
     .from(cardPrices)
@@ -173,12 +164,7 @@ export async function loadStoredScanPrices(
     .select({
       lang: cardPrices.lang,
       cardId: cardPrices.cardId,
-      price: cardPrices.price,
-      priceFoil: cardPrices.priceFoil,
-      priceEur: cardPrices.priceEur,
-      priceEurFoil: cardPrices.priceEurFoil,
-      priceCardKingdom: cardPrices.priceCardKingdom,
-      priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
+      ...cardPriceTableColumns(),
       details: cardPrices.details,
     })
     .from(cardPrices)

@@ -16,6 +16,7 @@ import type {
   PricingRuleStepProps,
 } from "@/lib/interfaces/business";
 import { pricingInputsForCurrency, PRICING_INPUTS } from "@magic-vault/shared";
+import { useFeatureFlagLookup } from "@/features/feature-flags/api/use-feature-flag-lookup";
 import { useContext, useId } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -99,7 +100,8 @@ export function PricingInputSelect({
   "aria-describedby": describedBy,
 }: PricingInputSelectProps) {
   const { t } = useTranslation("business");
-  const available = pricingInputsForCurrency(currency).filter(
+  const isFeatureEnabled = useFeatureFlagLookup();
+  const available = pricingInputsForCurrency(currency, isFeatureEnabled).filter(
     (input) => input === value || !excluded.includes(input),
   );
   const showsExtraOption = !value && extraOption?.isSelected;

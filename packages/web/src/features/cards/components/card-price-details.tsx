@@ -12,8 +12,10 @@ import {
   priceChangeSinceScan,
   cardReferencePricesFor,
   tcgplayerHeadlinePrices,
+  priceSourceName,
 } from "@magic-vault/shared";
 import { MissingPrice } from "@/components/missing-price";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { IconChevronDown } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -143,16 +145,18 @@ export function CardPriceDetails({
   const { t, i18n } = useTranslation("cards");
   const { source } = usePriceSource();
   const [tablesOpen, setTablesOpen] = useState(false);
+  const showsManapoolPrices = useFeatureFlag("manapoolPrices");
 
   const toggleTables = () => setTablesOpen((open) => !open);
   const cardmarketReference = cardReferencePricesFor(card, foilType, "cardmarket", stamp);
   const cardkingdomReference = cardReferencePricesFor(card, foilType, "cardkingdom", stamp);
+  const manapoolReference = cardReferencePricesFor(card, foilType, "manapool", stamp);
   const { isConditionPrice, isLowestListing, isFoilLowestListing, ...tcgplayerHeadline } =
     tcgplayerHeadlinePrices(card, foilType, condition, stamp);
   const showsLowestListing =
     isFoil && tcgplayerHeadline.foilPrice != null ? isFoilLowestListing : isLowestListing;
 
-  const sections: PriceSourceSection[] = [
+  const allSections: PriceSourceSection[] = [
     {
       source: "tcgplayer",
       headline: {
@@ -166,7 +170,7 @@ export function CardPriceDetails({
         format: formatUsd,
       },
       table: {
-        heading: t("priceTable.heading"),
+        heading: priceSourceName("tcgplayer"),
         columns: [t("priceTable.low"), t("priceTable.market")],
         rows: [
           {
@@ -224,7 +228,7 @@ export function CardPriceDetails({
         format: formatEur,
       },
       table: {
-        heading: t("priceTable.cardmarketHeading"),
+        heading: priceSourceName("cardmarket"),
         columns: [
           t("priceTable.low"),
           t("priceTable.trend"),
@@ -273,7 +277,7 @@ export function CardPriceDetails({
         format: formatUsd,
       },
       table: {
-        heading: t("priceTable.cardKingdomHeading"),
+        heading: priceSourceName("cardkingdom"),
         columns: [t("priceTable.retail"), t("priceTable.buylist")],
         rows: [
           {
@@ -299,7 +303,29 @@ export function CardPriceDetails({
         format: formatUsd,
       },
     },
+    {
+      source: "manapool",
+      headline: {
+        label: t("priceTable.manapoolMarket"),
+        price: manapoolReference.regular,
+        foilPrice: manapoolReference.foil,
+        format: formatUsd,
+      },
+      table: {
+        heading: priceSourceName("manapool"),
+        columns: [t("priceTable.market")],
+        rows: [
+          { label: t("priceTable.regular"), values: [card.priceManapool ?? null] },
+          { label: t("priceTable.foil"), values: [card.priceManapoolFoil ?? null] },
+        ],
+        highlightColumn: 0,
+        format: formatUsd,
+      },
+    },
   ];
+  const sections = allSections.filter(
+    (section) => showsManapoolPrices || section.source !== "manapool",
+  );
 
   const hasAnyPrice = sections.some(({ table }) =>
     table.rows.some((row) => row.values.some((value) => value != null)),

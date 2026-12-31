@@ -32,12 +32,10 @@
     "loadFailed": "Couldn't load the price history."
   },
   "priceTable": {
-    "heading": "TCGplayer",
-    "cardmarketHeading": "Cardmarket",
-    "cardKingdomHeading": "Card Kingdom",
     "showDetails": "Show price details",
     "hideDetails": "Hide price details",
     "cardKingdomRetail": "Card Kingdom retail",
+    "manapoolMarket": "Mana Pool market",
     "retail": "Retail",
     "buylist": "Buylist",
     "avg": "Avg",
@@ -222,7 +220,8 @@
       "usd": "Price (USD)",
       "eur": "Price (EUR)",
       "change": "Price change since scan (%)",
-      "changeAmount": "Price change since scan (amount)"
+      "changeAmount": "Price change since scan (amount)",
+      "source": "{{source}} price"
     },
     "duplicatesSort": "Duplicates",
     "deselectAll": "Deselect all",
@@ -285,10 +284,11 @@
   "tokenBack": {
     "badge": "Choose other side",
     "title": "What is on the other side?",
-    "description": "TCGplayer and Cardmarket sell each token pair as its own product.",
-    "none": "No token on the back",
+    "description": "This card comes with different backs. Pick the one on your card.",
+    "none": "None of these",
     "chosen": "Other side set to {{back}}",
-    "noneChosen": "Saved without a token on the back"
+    "noneChosen": "Saved without another side",
+    "number": "#{{number}}"
   },
   "finishChoice": {
     "badge": "Choose finish",

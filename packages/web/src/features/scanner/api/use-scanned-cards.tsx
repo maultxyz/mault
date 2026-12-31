@@ -50,7 +50,8 @@ import {
   isOrderSortMode,
   tracksScanBinContents,
   CollectionCopyCounter,
-  changesCollectionCopyCounts,
+  changesCollectionCards,
+  SavedBinContentScans,
   type CollectionsChangedEvent,
   usesCollectionCopyRules,
   toRuleCard,
@@ -404,6 +405,8 @@ export function ScannedCardsProvider({
   const fieldDefinitionsRef = useRef(fieldDefinitions);
   const selectedSetRef = useRef(selectedSet);
   const binContentsRef = useRef<BinContentCard[]>([]);
+  const savedBinContentScansRef = useRef(new SavedBinContentScans());
+  const reloadBinContentsRef = useRef<(changed: CollectionsChangedEvent) => void>(() => {});
   const [orderSortContents, setOrderSortContents] = useState<BinContentCard[]>([]);
   const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
   const collectionCopiesGuidRef = useRef<string | undefined>(undefined);
@@ -868,26 +871,52 @@ export function ScannedCardsProvider({
 
   useEffect(() => {
     binContentsRef.current = [];
+    savedBinContentScansRef.current.forgetAll();
     const guid = activeCollection?.guid;
     if (!guid || !needsBinContents) return;
 
     let cancelled = false;
-    loadBinContents(guid, JSON.parse(binContentsWindowsKey))
-      .then((contents) => {
+    const loadContents = () => {
+      const mergeReloaded = savedBinContentScansRef.current.startReload();
+      return loadBinContents(guid, JSON.parse(binContentsWindowsKey)).then((contents) => {
         if (cancelled) return;
-        binContentsRef.current = contents.map((entry) => ({
-          ...entry,
-          card: toRuleCard(entry.card, entry),
-        }));
+        binContentsRef.current = mergeReloaded(
+          binContentsRef.current,
+          contents.map((entry) => ({ ...entry, card: toRuleCard(entry.card, entry) })),
+        );
         setOrderSortContents(binContentsRef.current);
-      })
-      .catch((err) => {
-        if (!cancelled) console.error("Failed to load bin contents:", err);
       });
+    };
+    loadContents().catch((err) => {
+      if (!cancelled) console.error("Failed to load bin contents:", err);
+    });
+    reloadBinContentsRef.current = (changed) => {
+      if (!changesCollectionCards(changed, guid)) return;
+      loadContents().catch((err) => {
+        if (!cancelled) console.error("Failed to reload bin contents:", err);
+      });
+    };
     return () => {
       cancelled = true;
+      reloadBinContentsRef.current = () => {};
     };
   }, [activeCollection?.guid, needsBinContents, binContentsWindowsKey]);
+
+  useEffect(() => {
+    const reloadAfterCollectionChange = (event: Event) =>
+      reloadBinContentsRef.current(
+        JSON.parse((event as MessageEvent).data) as CollectionsChangedEvent,
+      );
+    appStreamSource?.addEventListener(
+      "collections_changed",
+      reloadAfterCollectionChange,
+    );
+    return () =>
+      appStreamSource?.removeEventListener(
+        "collections_changed",
+        reloadAfterCollectionChange,
+      );
+  }, [appStreamSource]);
 
   const needsCollectionCopies =
     (isCollectionCopyRulesEnabled || isSetCompletionEnabled) && usesCollectionCopyRules(binConfigs);
@@ -923,7 +952,7 @@ export function ScannedCardsProvider({
       const changed = JSON.parse(
         (event as MessageEvent).data,
       ) as CollectionsChangedEvent;
-      if (changesCollectionCopyCounts(changed, guid)) void loadCounts();
+      if (changesCollectionCards(changed, guid)) void loadCounts();
     };
     appStreamSource?.addEventListener(
       "collections_changed",
@@ -1157,6 +1186,7 @@ export function ScannedCardsProvider({
               saveState: result.success ? "saved" : "failed",
             });
             if (result.success) {
+              savedBinContentScansRef.current.markSaved(record.scanId);
               const giftReveal = scanGiftRevealOf(
                 record,
                 orgPricingRef.current,

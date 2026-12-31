@@ -12,7 +12,7 @@ import {
   closeUnmatchedExportCards,
   usePendingUnmatchedExportCards,
 } from "@/lib/unmatched-export-cards";
-import { PRICE_SOURCE_EXPORT_LABELS, unmatchedExportCardCount } from "@magic-vault/shared";
+import { priceSourceName, unmatchedExportCardCount } from "@magic-vault/shared";
 import { IconDownload } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -21,7 +21,7 @@ export function UnmatchedExportCardsHost() {
   const warning = usePendingUnmatchedExportCards();
   const cards = warning?.cards ?? [];
   const count = unmatchedExportCardCount(cards);
-  const source = warning ? PRICE_SOURCE_EXPORT_LABELS[warning.source] : "";
+  const source = warning ? priceSourceName(warning.source) : "";
   return (
     <Dialog
       open={warning?.isOpen === true}

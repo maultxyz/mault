@@ -23,6 +23,7 @@ import {
   TCGPLAYER_SKU_CONDITION_PRICE_COLUMNS,
 } from "./constants/tcgtracking";
 import { onlyPriceRecord } from "./card-search/only-price-record";
+import { tcgplayerStampProductsOf } from "./card-search/token-back-prices";
 import type { TcgplayerPricing } from "./interfaces/card-search";
 import type { TcgplayerSkuRow, TcgplayerSkuTarget } from "./interfaces/tcgplayer-skus";
 
@@ -80,9 +81,9 @@ export function skuTargetsFor(
     mainProductId === null ? [] : [targetOf(mainProductId, variants)];
 
   if (stamp) {
-    const stamped = pricing
-      .stampProducts?.(card)
-      .find((product) => product.stamp === stamp && product.isFoil === isFoil);
+    const stamped = tcgplayerStampProductsOf(pricing, card).find(
+      (product) => product.stamp === stamp && product.isFoil === isFoil,
+    );
     return stamped
       ? [targetOf(stamped.productId, stamped.subTypes)]
       : mainTargets(pricing.stampSubTypes?.[stamp] ?? editionVariants(pricing, stamp, isFoil));

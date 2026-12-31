@@ -15,7 +15,7 @@ import {
 } from "../constants/form-validation.constant";
 import { CARD_RESERVATION_HOLD_DAY_CHOICES } from "../constants/card-reservations.constant";
 import { NOTIFICATION_RULE_NAME_MAX_LENGTH } from "../constants/integrations.constant";
-import { PRICE_SOURCES } from "../constants/price-source.constant";
+import { ORG_PRICE_SOURCES } from "../constants/price-source.constant";
 import {
   SHOP_CATALOG_NAME_MAX_LENGTH,
   SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
@@ -420,7 +420,7 @@ export const webhookFormSchema = z.object({
 });
 
 export const priceSourceSchema = z.custom<PriceSource>((value) =>
-  PRICE_SOURCES.includes(value as PriceSource),
+  ORG_PRICE_SOURCES.includes(value as PriceSource),
 );
 
 export const conditionMultipliersSchema = z.custom<ConditionMultipliers>(

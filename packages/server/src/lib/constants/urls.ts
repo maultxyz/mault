@@ -26,6 +26,8 @@ export function getSorterLinkUrl(): string | null {
 
 export const BMC_URL = "https://buymeacoffee.com/mault";
 
+export const SCRYFALL_CARD_IMAGE_ROOT = "https://cards.scryfall.io";
+
 export const GRAND_ARCHIVE_API_ROOT = "https://api.gatcg.com";
 export const GRAND_ARCHIVE_DEFAULT_URL = `${GRAND_ARCHIVE_API_ROOT}/cards`;
 export const GRAND_ARCHIVE_INDEX_URL = "https://index.gatcg.com";

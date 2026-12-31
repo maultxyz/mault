@@ -54,12 +54,7 @@
   },
   "pricing": {
     "heading": "Preise",
-    "description": "Wähle, welche Marktplatzpreise deine Organisation nutzt. Card Kingdom deckt nur Magic: The Gathering ab.",
-    "sources": {
-      "tcgplayer": "TCGplayer",
-      "cardmarket": "Cardmarket",
-      "cardkingdom": "Card Kingdom"
-    }
+    "description": "Wähle, welche Marktplatzpreise deine Organisation nutzt. Card Kingdom deckt nur Magic: The Gathering ab."
   },
   "conditionPricing": {
     "heading": "Preise nach Zustand",

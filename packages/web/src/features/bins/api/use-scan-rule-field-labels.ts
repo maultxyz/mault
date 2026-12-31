@@ -12,6 +12,7 @@ export function useScanRuleFieldLabels(): ScanRuleFieldLabels {
       marketValueUsd: t("scanRuleFields.marketValueUsd"),
       marketValueEur: t("scanRuleFields.marketValueEur"),
       marketValueCardKingdom: t("scanRuleFields.marketValueCardKingdom"),
+      marketValueManapool: t("scanRuleFields.marketValueManapool"),
       tcgplayerLowUsd: t("scanRuleFields.tcgplayerLowUsd"),
       cardmarketLowEur: t("scanRuleFields.cardmarketLowEur"),
       cardmarketAvg7Eur: t("scanRuleFields.cardmarketAvg7Eur"),

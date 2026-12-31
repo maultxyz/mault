@@ -6,6 +6,7 @@ import type { PriceSourceChanges } from "../src/lib/interfaces/card-price-refres
 import { adapterEntriesForGameKeys } from "../src/lib/card-search/resolve";
 import { syncCardKingdomPrices } from "../src/lib/cardkingdom-price-sync";
 import { syncCardmarketPrices } from "../src/lib/cardmarket-price-sync";
+import { syncManapoolPrices } from "../src/lib/manapool-price-sync";
 import {
   buildPriceSyncEmbed,
   postDiscordWebhook,
@@ -46,6 +47,9 @@ const gameKeys = process.argv
   .filter(Boolean);
 const syncCardKingdom = adapterEntriesForGameKeys(gameKeys).some(
   ([, adapter]) => !!adapter.cardkingdom,
+);
+const syncManapool = adapterEntriesForGameKeys(gameKeys).some(
+  ([, adapter]) => !!adapter.manapool,
 );
 
 async function notifyDiscord(summary: PriceSyncSummary): Promise<void> {
@@ -156,6 +160,7 @@ async function run(): Promise<boolean> {
     tcgplayerCategoryIds: [],
     cardmarketGameIds: [],
     hasCardKingdomChanges: false,
+    hasManapoolChanges: false,
   };
   try {
     log("TCGplayer: starting.");
@@ -237,6 +242,22 @@ async function run(): Promise<boolean> {
       console.error("[sync-prices] Card Kingdom sync failed:", err);
       ok = false;
       sources["Card Kingdom"] = { status: "failed" };
+    }
+  }
+  if (syncManapool) {
+    try {
+      log("Mana Pool: starting.");
+      const manapool = await syncManapoolPrices({ force, log });
+      pulled ||= manapool.prices > 0;
+      changes.hasManapoolChanges = manapool.prices > 0 || manapool.removed > 0;
+      sources["Mana Pool"] =
+        manapool.prices > 0
+          ? { status: "updated", prices: manapool.prices }
+          : { status: "unchanged" };
+    } catch (err) {
+      console.error("[sync-prices] Mana Pool sync failed:", err);
+      ok = false;
+      sources["Mana Pool"] = { status: "failed" };
     }
   }
   let refreshedCards: number | null = null;

@@ -14,6 +14,7 @@ import {
   signOutBecause,
 } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/config";
+import { KNOWN_PRICE_SOURCES_HEADERS } from "@/lib/constants/known-price-sources";
 import type { ApiRequestOptions, RequestAuth } from "@/lib/interfaces/api";
 import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 import { privateInventoryError } from "@/lib/private-inventory-errors";
@@ -31,6 +32,7 @@ export async function getAuthHeaders(orgId?: string | null): Promise<Record<stri
   const org = orgId === undefined ? auth.orgId : orgId;
   const planPreview = getPlanPreviewForSignedInAdmin();
   return {
+    ...KNOWN_PRICE_SOURCES_HEADERS,
     ...(auth.token ? { Authorization: `Bearer ${auth.token}` } : {}),
     ...(org ? { "X-Org-Id": org } : {}),
     ...(planPreview ? { [PLAN_PREVIEW_HEADER]: planPreview } : {}),

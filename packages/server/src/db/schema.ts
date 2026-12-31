@@ -25,6 +25,7 @@ import {
   type OrgCustomDomainStatus,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
+import { cardPriceCentsColumns, cardPriceColumns } from "./price-columns";
 import { authenticatedRole, crudPolicy } from "drizzle-orm/neon/rls";
 import {
   boolean,
@@ -2787,6 +2788,7 @@ export const marketplaceStockRemovals = pgTable(
     condition: text("condition").notNull(),
     isFoil: boolean("is_foil").notNull(),
     foilType: text("foil_type"),
+    stamp: text("stamp"),
     language: text("language"),
     reason: text("reason").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -3043,18 +3045,30 @@ export const cardKingdomPrices = pgTable(
   ],
 );
 
+export const manapoolPrices = pgTable(
+  "manapool_prices",
+  {
+    manapoolCardId: text("manapool_card_id").primaryKey(),
+    scryfallId: text("scryfall_id"),
+    tcgplayerProductId: integer("tcgplayer_product_id"),
+    market: doublePrecision("market"),
+    marketFoil: doublePrecision("market_foil"),
+    url: text("url"),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("manapool_prices_scryfall_idx").on(table.scryfallId),
+    index("manapool_prices_tcgplayer_product_idx").on(table.tcgplayerProductId),
+  ],
+);
+
 export const cardPrices = pgTable(
   "card_prices",
   {
     gameKey: text("game_key").notNull(),
     lang: text("lang").notNull(),
     cardId: text("card_id").notNull(),
-    price: doublePrecision("price"),
-    priceFoil: doublePrecision("price_foil"),
-    priceEur: doublePrecision("price_eur"),
-    priceEurFoil: doublePrecision("price_eur_foil"),
-    priceCardKingdom: doublePrecision("price_card_kingdom"),
-    priceCardKingdomFoil: doublePrecision("price_card_kingdom_foil"),
+    ...cardPriceColumns(),
     details: jsonb("details").$type<CardPriceDetails>(),
     rulesVersion: integer("rules_version"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -3077,12 +3091,7 @@ export const cardPriceHistory = pgTable(
     lang: text("lang").notNull(),
     cardId: text("card_id").notNull(),
     day: date("day", { mode: "string" }).notNull(),
-    priceCents: integer("price_cents"),
-    priceFoilCents: integer("price_foil_cents"),
-    priceEurCents: integer("price_eur_cents"),
-    priceEurFoilCents: integer("price_eur_foil_cents"),
-    priceCardKingdomCents: integer("price_card_kingdom_cents"),
-    priceCardKingdomFoilCents: integer("price_card_kingdom_foil_cents"),
+    ...cardPriceCentsColumns(),
     startsNewPriceBasis: boolean("starts_new_price_basis").default(false).notNull(),
   },
   (table) => [

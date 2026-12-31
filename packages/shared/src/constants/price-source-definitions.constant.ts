@@ -1,0 +1,58 @@
+import type { PriceSourceDefinition } from "../interfaces/price-source.interface";
+
+export const PRICE_SOURCE_DEFINITIONS = {
+  tcgplayer: {
+    name: "TCGplayer",
+    currency: "USD",
+    symbol: "$",
+    fields: { price: "price", priceFoil: "priceFoil" },
+    ruleField: "marketValueUsd",
+    gameKeys: null,
+    pricesEveryLanguage: false,
+    hasStampPrices: true,
+    releaseFlag: null,
+    fallbackForOlderApps: null,
+    pricingInputs: { tcgMarket: "market", tcgLow: "low", tcgConditionMarket: "conditionMarket" },
+  },
+  cardmarket: {
+    name: "Cardmarket",
+    currency: "EUR",
+    symbol: "€",
+    fields: { price: "priceEur", priceFoil: "priceEurFoil" },
+    ruleField: "marketValueEur",
+    gameKeys: null,
+    pricesEveryLanguage: true,
+    hasStampPrices: true,
+    releaseFlag: null,
+    fallbackForOlderApps: null,
+    pricingInputs: { cmLow: "low", cmTrend: "trend", cmAvg7: "avg7", cmAvg30: "avg30" },
+  },
+  cardkingdom: {
+    name: "Card Kingdom",
+    currency: "USD",
+    symbol: "$",
+    fields: { price: "priceCardKingdom", priceFoil: "priceCardKingdomFoil" },
+    ruleField: "marketValueCardKingdom",
+    gameKeys: ["mtg"],
+    pricesEveryLanguage: false,
+    hasStampPrices: false,
+    releaseFlag: null,
+    fallbackForOlderApps: null,
+    pricingInputs: { ckRetail: "market" },
+  },
+  manapool: {
+    name: "Mana Pool",
+    currency: "USD",
+    symbol: "$",
+    fields: { price: "priceManapool", priceFoil: "priceManapoolFoil" },
+    ruleField: "marketValueManapool",
+    gameKeys: ["mtg"],
+    pricesEveryLanguage: false,
+    hasStampPrices: true,
+    releaseFlag: "manapoolPrices",
+    fallbackForOlderApps: "tcgplayer",
+    pricingInputs: { manapoolMarket: "market" },
+  },
+} as const satisfies Record<string, PriceSourceDefinition>;
+
+export const PRICE_SOURCES_KNOWN_TO_APPS_WITHOUT_SOURCE_LIST = ["tcgplayer", "cardmarket", "cardkingdom"] as const;

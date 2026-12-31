@@ -27,6 +27,7 @@ import type { TradeLinkCardsQueryOptions } from "@/lib/interfaces/share-links";
 import type { TradeLinkInfo, TradeLinkRef } from "@/lib/interfaces/trade";
 import { ApiResultError } from "@/lib/api/api-result-error";
 import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
+import { KNOWN_PRICE_SOURCES_HEADERS } from "@/lib/constants/known-price-sources";
 
 function publicUrl(link: TradeLinkRef, path: string, params: Record<string, string> = {}): string {
   const query = new URLSearchParams({ token: link.token, ...params }).toString();
@@ -52,7 +53,7 @@ export const tradeLinkInfoQueryOptions = (link: TradeLinkRef) =>
     queryKey: [TRADE_LINK_INFO_QUERY_KEY, link.kind, link.guid, link.token] as const,
     queryFn: async (): Promise<TradeLinkInfo> => {
       if (link.kind === "collection") {
-        const info = await readLinkInfo<MonitorLinkInfo>(await fetch(publicUrl(link, "")));
+        const info = await readLinkInfo<MonitorLinkInfo>(await fetch(publicUrl(link, ""), { headers: KNOWN_PRICE_SOURCES_HEADERS }));
         return {
           name: info.collectionName,
           purpose: info.purpose,
@@ -62,7 +63,7 @@ export const tradeLinkInfoQueryOptions = (link: TradeLinkRef) =>
           requiresGuestContact: info.requiresGuestContact !== false,
         };
       }
-      const info = await readLinkInfo<StorageShareLinkInfo>(await fetch(publicUrl(link, "")));
+      const info = await readLinkInfo<StorageShareLinkInfo>(await fetch(publicUrl(link, ""), { headers: KNOWN_PRICE_SOURCES_HEADERS }));
       return {
         name: info.locationName,
         purpose: info.purpose,
@@ -78,7 +79,7 @@ export const tradeLinkInfoQueryOptions = (link: TradeLinkRef) =>
 export const tradeLinkGamesQueryOptions = (link: TradeLinkRef) =>
   queryOptions({
     queryKey: [TRADE_LINK_CARDS_QUERY_KEY, link.kind, link.guid, link.token, "games"] as const,
-    queryFn: async () => (await readResult<PublicCardBrowseInfo>(await fetch(publicUrl(link, "/browse")))).games,
+    queryFn: async () => (await readResult<PublicCardBrowseInfo>(await fetch(publicUrl(link, "/browse"), { headers: KNOWN_PRICE_SOURCES_HEADERS }))).games,
   });
 
 export const tradeLinkFacetsQueryOptions = (link: TradeLinkRef, gameKey: string | null = null) =>
@@ -122,7 +123,7 @@ export const tradeOfferQuoteQueryOptions = (
       readResult<TradeOfferQuote>(
         await fetch(publicUrl(link, "/trade-offers/quote"), {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { ...KNOWN_PRICE_SOURCES_HEADERS, "Content-Type": "application/json" },
           body: JSON.stringify(request),
         }),
       ),

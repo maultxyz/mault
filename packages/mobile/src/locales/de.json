@@ -1924,7 +1924,8 @@
       "priceChange": "Preisänderung seit Scan (%)",
       "priceChangeAmount": "Preisänderung seit Scan (Betrag)",
       "duplicates": "Duplikate",
-      "thenBy": "Dann nach"
+      "thenBy": "Dann nach",
+      "priceSource": "Preis {{source}}"
     },
     "actions": {
       "copies_one": "{{count}} Exemplar",
@@ -1974,10 +1975,11 @@
   "tokenBack": {
     "badge": "Rückseite wählen",
     "title": "Was ist auf der anderen Seite?",
-    "description": "TCGplayer und Cardmarket verkaufen jedes Spielsteinpaar als eigenes Produkt.",
-    "none": "Kein Spielstein auf der Rückseite",
+    "description": "Diese Karte gibt es mit verschiedenen Rückseiten. Wähle die deiner Karte.",
+    "none": "Keine davon",
     "chosen": "Andere Seite auf {{back}} gesetzt",
-    "noneChosen": "Ohne Spielstein auf der Rückseite gespeichert"
+    "noneChosen": "Ohne andere Seite gespeichert",
+    "number": "Nr. {{number}}"
   },
   "finishChoice": {
     "badge": "Veredelung wählen",
@@ -2185,6 +2187,7 @@
       "cardKingdomBuylist": "Auf der Card-Kingdom-Ankaufsliste",
       "cardKingdomBuylistPrice": "Card-Kingdom-Ankaufspreis (USD)",
       "marketValueCardKingdom": "Card-Kingdom-Preis (USD)",
+      "marketValueManapool": "Mana-Pool-Marktpreis (USD)",
       "marketValueUsd": "TCGplayer-Marktpreis (USD)",
       "marketValueEur": "Cardmarket-Trend (EUR)",
       "tcgplayerLowUsd": "TCGplayer-Tiefstpreis (USD)",
@@ -3971,11 +3974,6 @@
     "pricing": {
       "heading": "Preise",
       "description": "Wähle, welche Marktplatzpreise deine Organisation nutzt. Card Kingdom deckt nur Magic: The Gathering ab.",
-      "sources": {
-        "tcgplayer": "TCGplayer",
-        "cardmarket": "Cardmarket",
-        "cardkingdom": "Card Kingdom"
-      },
       "buying": {
         "heading": "Ankaufspreise",
         "description": "Was du pro Karte bietest, basierend auf deiner Preisquelle und deinen Zustandswerten."
@@ -5581,12 +5579,10 @@
     "loadFailed": "Der Preisverlauf konnte nicht geladen werden."
   },
   "priceTable": {
-    "heading": "TCGplayer",
-    "cardmarketHeading": "Cardmarket",
-    "cardKingdomHeading": "Card Kingdom",
     "showDetails": "Preisdetails anzeigen",
     "hideDetails": "Preisdetails ausblenden",
     "cardKingdomRetail": "Card Kingdom Verkaufspreis",
+    "manapoolMarket": "Mana-Pool-Marktpreis",
     "retail": "Verkauf",
     "buylist": "Ankauf",
     "avg": "Durchschnitt",
@@ -8819,7 +8815,8 @@
         "cmTrend": "Cardmarket Preistrend",
         "cmAvg7": "Cardmarket 7-Tage-Durchschnitt",
         "cmAvg30": "Cardmarket 30-Tage-Durchschnitt",
-        "ckRetail": "Card Kingdom Preis"
+        "ckRetail": "Card Kingdom Preis",
+        "manapoolMarket": "Mana Pool Preis"
       },
       "summary": {
         "heading": "Diese Regel auf einen Blick",
@@ -8882,7 +8879,8 @@
         "cmTrend": "Die Schätzung von Cardmarket für den aktuellen Preis.",
         "cmAvg7": "Durchschnittlicher Verkaufspreis auf Cardmarket in der letzten Woche.",
         "cmAvg30": "Durchschnittlicher Verkaufspreis auf Cardmarket im letzten Monat. Stabiler als der Trend.",
-        "ckRetail": "Wofür Card Kingdom die Karte verkauft."
+        "ckRetail": "Wofür Card Kingdom die Karte verkauft.",
+        "manapoolMarket": "Der Marktpreis der Karte auf Mana Pool."
       },
       "roundingOptions": {
         "none": "Nicht runden",

@@ -4,6 +4,7 @@ import {
   type ManapoolUploadSkipReason,
   type ManapoolUploadSkipped,
   type ScannedCard,
+  tokenBackOf,
 } from "@magic-vault/shared";
 import { scryfallFoilTreatment } from "../adapters/scryfall/foil-printings";
 import { SCRYFALL_ETCHED_FINISH } from "../constants/card-search";
@@ -44,6 +45,10 @@ function productIdOf(
   language: string,
   finishId: ManapoolFinishId,
 ): { idKind: ManapoolProductIdKind; productId: string } | null {
+  if (card.stamp) {
+    const tokenBack = tokenBackOf(card.card, card.stamp);
+    return tokenBack ? { idKind: "tcgplayer_id", productId: String(tokenBack.tcgplayerProductId) } : null;
+  }
   const scryfallProduct =
     language === MANAPOOL_ENGLISH_LANGUAGE && UUID_PATTERN.test(card.card.id)
       ? { idKind: "scryfall_id" as const, productId: card.card.id.toLowerCase() }

@@ -32,10 +32,10 @@ async function queueHeldCopies(
   await tx.execute(sql`
     INSERT INTO marketplace_stock_removals (
       org_id, marketplace, collection_card_guid, game_key, collection_lang,
-      card, condition, is_foil, foil_type, language, reason
+      card, condition, is_foil, foil_type, stamp, language, reason
     )
     SELECT cc.org_id, ${marketplace}, cc.guid, g.key, c.lang,
-      cc.card, cc.condition, cc.is_foil, cc.foil_type, cc.language, 'held'
+      cc.card, cc.condition, cc.is_foil, cc.foil_type, cc.stamp, cc.language, 'held'
     FROM collection_cards cc
     JOIN collections c ON c.id = cc.collection_id
     JOIN games g ON g.id = c.game_id
@@ -120,6 +120,7 @@ export async function loadStockRemovalCopies(
       condition: marketplaceStockRemovals.condition,
       isFoil: marketplaceStockRemovals.isFoil,
       foilType: marketplaceStockRemovals.foilType,
+      stamp: marketplaceStockRemovals.stamp,
       language: marketplaceStockRemovals.language,
       reason: marketplaceStockRemovals.reason,
       createdAt: marketplaceStockRemovals.createdAt,
@@ -143,6 +144,7 @@ export async function loadStockRemovalCopies(
       condition: row.condition as CardCondition,
       isFoil: row.isFoil,
       foilType: row.foilType ?? undefined,
+      stamp: row.stamp ?? undefined,
       language: row.language ?? undefined,
     },
   }));

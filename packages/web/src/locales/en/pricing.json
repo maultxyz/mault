@@ -113,6 +113,14 @@
         "title": "Daily market prices",
         "description": "TCGplayer, Cardmarket or Card Kingdom prices, adjusted for condition."
       },
+      "manapoolPrices": {
+        "title": "Mana Pool prices",
+        "description": "Mana Pool market prices and links on Magic cards, or as your price source."
+      },
+      "priceSourceSorts": {
+        "title": "Sort by any marketplace",
+        "description": "Sort your collection by TCGplayer, Cardmarket or other marketplace prices."
+      },
       "collectionStats": {
         "title": "Collection stats",
         "description": "Card counts, total value and charts for each collection."
@@ -130,8 +138,8 @@
         "description": "Swipe right to accept a card, or left to fix it."
       },
       "tokenBackChoices": {
-        "title": "Double-sided tokens",
-        "description": "Choose what is on the back of a Magic token to get the right product and price."
+        "title": "Cards with several backs",
+        "description": "Pick a card's other side from pictures to get the right product and price."
       },
       "finishChoicePrompts": {
         "title": "Foil pattern choices",

@@ -32,12 +32,10 @@
     "loadFailed": "Impossible de charger l'historique des prix."
   },
   "priceTable": {
-    "heading": "TCGplayer",
-    "cardmarketHeading": "Cardmarket",
-    "cardKingdomHeading": "Card Kingdom",
     "showDetails": "Afficher le détail des prix",
     "hideDetails": "Masquer le détail des prix",
     "cardKingdomRetail": "Prix de vente Card Kingdom",
+    "manapoolMarket": "Prix du marché Mana Pool",
     "retail": "Vente",
     "buylist": "Rachat",
     "avg": "Moyenne",
@@ -222,7 +220,8 @@
       "usd": "Prix (USD)",
       "eur": "Prix (EUR)",
       "change": "Variation de prix depuis le scan (%)",
-      "changeAmount": "Variation de prix depuis le scan (montant)"
+      "changeAmount": "Variation de prix depuis le scan (montant)",
+      "source": "Prix {{source}}"
     },
     "duplicatesSort": "Doublons",
     "deselectAll": "Tout désélectionner",
@@ -285,10 +284,11 @@
   "tokenBack": {
     "badge": "Choisir l'autre face",
     "title": "Qu'y a-t-il sur l'autre face ?",
-    "description": "TCGplayer et Cardmarket vendent chaque paire de jetons comme un produit distinct.",
-    "none": "Pas de jeton au dos",
+    "description": "Cette carte existe avec plusieurs dos. Choisissez celui de votre carte.",
+    "none": "Aucune de celles-ci",
     "chosen": "Autre face définie sur {{back}}",
-    "noneChosen": "Enregistré sans jeton au dos"
+    "noneChosen": "Enregistrée sans autre face",
+    "number": "n° {{number}}"
   },
   "finishChoice": {
     "badge": "Choisir la finition",
