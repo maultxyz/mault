@@ -18,6 +18,7 @@ import { useCollections } from "@/features/collections/api/use-collections";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useUnmatchedRateToast } from "@/features/scanner/api/use-unmatched-rate-toast";
 import { getDebugCards } from "@/features/scanner/lib/debug-cards";
+import { findDebugCardWithOtherSides } from "@/features/scanner/lib/debug-cards/other-sides";
 import { useForceCpuVectorize } from "@/features/scanner/lib/force-cpu-vectorize";
 import { useIgnoreIrSensors } from "@/features/scanner/lib/ignore-ir-sensors";
 import { showScanGiftReveal } from "@/features/scanner/lib/scan-gift-reveal-store";
@@ -29,11 +30,13 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { useRole } from "@/hooks/use-role";
 import { useSeasonalTheme } from "@/hooks/use-seasonal-decor";
 import { SCAN_GIFT_REVEAL_DEBUG_PRICE } from "@/lib/constants/scan-gift-reveal";
+import { OTHER_SIDES_DEBUG_MATCH_DISTANCE } from "@/lib/constants/scanner";
 import { PRICE_SOURCE_FIELDS } from "@magic-vault/shared";
 import { apiPost } from "@/lib/api/client";
 import {
   IconAlertCircle,
   IconAlertTriangle,
+  IconArrowsExchange,
   IconBug,
   IconCards,
   IconCpu,
@@ -77,6 +80,16 @@ export function ScannerDebug() {
 
   const handleSimulateNoMatch = () => {
     addUnmatchedCard(debugCards.multiMatch.imageUrl);
+  };
+
+  const handleSimulateOtherSides = async () => {
+    if (!activeCollection) return;
+    const card = await findDebugCardWithOtherSides(activeCollection.guid);
+    if (!card) {
+      toast.info(t("scannerDebug.otherSidesNeedCatalog"));
+      return;
+    }
+    addCard({ ...card, distance: OTHER_SIDES_DEBUG_MATCH_DISTANCE });
   };
 
   const handleSimulateGiftReveal = async () => {
@@ -151,6 +164,13 @@ export function ScannerDebug() {
           <DropdownMenuItem onClick={handleSimulateNoMatch}>
             <IconPhotoOff className="size-3.5" />
             {t("scannerDebug.simulateNoMatch")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => void handleSimulateOtherSides()}
+            disabled={!activeCollection}
+          >
+            <IconArrowsExchange className="size-3.5" />
+            {t("scannerDebug.simulateOtherSides")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => void handleSimulateGiftReveal()}>
             <IconGift className="size-3.5" />

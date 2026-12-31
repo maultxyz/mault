@@ -1042,6 +1042,19 @@ export function CardDetailPanel({
     </Accordion>
   );
 
+  const otherSides = choosesOtherSide && scanId && !editing && (
+    <TokenBackPrompt
+      key={`token-back-${scanId}`}
+      tokenBacks={selectedCard?.tokenBacks ?? []}
+      selectedSide={currentStamp}
+      needsChoice={
+        !scanDraft.isDirty && needsTokenBackChoice({ card: currentCard, stamp, reviewed: isReviewed })
+      }
+      onChoose={(side) => (scanDraft.isDirty ? scanDraft.setStamp(side) : chooseTokenBack(side))}
+      onChooseNone={chooseNoTokenBack}
+    />
+  );
+
   const correctionSection = reviewMode && scanId && currentCard && (
     <DetailSection title={t("cardPicker.correctCard")}>
       <div ref={correctionSearchRef} className="flex flex-col gap-2">
@@ -1331,13 +1344,6 @@ export function CardDetailPanel({
         icon={currentFoilType ? <IconSparkles data-icon="inline-start" aria-hidden /> : undefined}
         className={currentFoilType ? FOIL_BADGE_CLASS : undefined}
       />
-      {cardStampOptions.length > 0 && choosesOtherSide && (
-        <OtherSideField
-          card={selectedCard}
-          selectedSide={currentStamp}
-          onChange={(side) => scanDraft.setStamp(side)}
-        />
-      )}
       {cardStampOptions.length > 0 && !choosesOtherSide && (
         <CardAttributeBadgeMenu
           label={stampLabel}
@@ -1792,19 +1798,6 @@ export function CardDetailPanel({
               onChoose={(finish) => setCardFoilType(scanId, finish)}
             />
           )}
-          {showsTokenBackPrompts && scanId && !editing && !isShowingActivity && (
-            <TokenBackPrompt
-              key={`token-back-${scanId}`}
-              tokenBacks={
-                !scanDraft.isDirty &&
-                needsTokenBackChoice({ card: currentCard, stamp, reviewed: isReviewed })
-                  ? (currentCard?.tokenBacks ?? [])
-                  : []
-              }
-              onChoose={chooseTokenBack}
-              onChooseNone={chooseNoTokenBack}
-            />
-          )}
           {scanId && currentCard?.isMissingFromCatalog && !editing && (
             <Callout
               variant="warning"
@@ -1851,6 +1844,7 @@ export function CardDetailPanel({
                       {cardImages}
                     </div>
                     {similarMatches}
+                    {otherSides}
                   </div>
                   <div className="flex min-w-0 flex-col gap-6 md:gap-2">
                     {correctionSection}
@@ -1870,12 +1864,14 @@ export function CardDetailPanel({
                 )}
 
                 {!reviewMode && isMobile && similarMatches}
+                {!reviewMode && isMobile && otherSides}
 
                 {selectedCard && (
                   <div className={CARD_DETAIL_SECTIONS_CLASS}>
                     {usesFocusedSectionOrder ? (
                       <>
                         {similarMatches}
+                        {otherSides}
 
                         <CardRulesSection card={selectedCard} />
 

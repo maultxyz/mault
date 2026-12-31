@@ -1,6 +1,10 @@
 import { CardImage } from "@/components/card-image";
 import { Button } from "@/components/ui/button";
-import { OTHER_SIDE_PICKER_GRID_CLASS } from "@/lib/constants/cards";
+import {
+  OTHER_SIDE_PICKER_GRID_CLASS,
+  OTHER_SIDE_PICKER_STRIP_CLASS,
+  OTHER_SIDE_STRIP_TILE_CLASS,
+} from "@/lib/constants/cards";
 import type { OtherSidePickerProps } from "@/lib/interfaces/cards";
 import { cn } from "@/lib/utils";
 import { tokenBackLabelParts } from "@magic-vault/shared";
@@ -11,6 +15,7 @@ export function OtherSidePicker({
   sides,
   selectedSide,
   disabled = false,
+  isStrip = false,
   onChoose,
   onChooseNone,
 }: OtherSidePickerProps) {
@@ -18,7 +23,7 @@ export function OtherSidePicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <div role="group" aria-label={t("tokenBack.title")} className={OTHER_SIDE_PICKER_GRID_CLASS}>
+      <div role="group" aria-label={t("tokenBack.title")} className={isStrip ? OTHER_SIDE_PICKER_STRIP_CLASS : OTHER_SIDE_PICKER_GRID_CLASS}>
         {sides.map((side) => {
           const parts = tokenBackLabelParts(side.name);
           const isSelected = side.name === selectedSide;
@@ -31,6 +36,7 @@ export function OtherSidePicker({
               onClick={() => onChoose(side.name)}
               className={cn(
                 "group/side relative flex min-w-0 flex-col gap-1 rounded-lg border p-1.5 text-left outline-none transition-colors hover:bg-foreground/6 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+                isStrip && OTHER_SIDE_STRIP_TILE_CLASS,
                 isSelected && "border-primary ring-1 ring-primary",
               )}
             >

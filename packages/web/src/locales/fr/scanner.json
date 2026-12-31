@@ -410,6 +410,7 @@
     "simulateScan": "Simuler un scan",
     "simulateMultiMatch": "Simuler des correspondances multiples",
     "simulateNoMatch": "Simuler une carte non reconnue",
+    "simulateOtherSides": "Simuler une carte avec d'autres faces",
     "showUnmatchedRateToast": "Afficher l'alerte de cartes non reconnues",
     "forceCpu": "Forcer le CPU (sans WebGPU)",
     "forceError": "Forcer une erreur",
@@ -417,7 +418,8 @@
     "simulateGiftReveal": "Simuler la révélation : {{holiday}} (carte de 50 $ ou plus)",
     "simulateGiftRevealWithoutTheme": "Simuler la révélation de fête (carte de 50 $ ou plus)",
     "giftRevealNeedsCard": "Scannez d’abord une carte, puis simulez la révélation cadeau dessus.",
-    "giftRevealNeedsSeasonalTheme": "Aucune révélation de fête n’est active. Choisissez une fête dans Décorations saisonnières, dans les paramètres du compte, pour prévisualiser sa révélation."
+    "giftRevealNeedsSeasonalTheme": "Aucune révélation de fête n’est active. Choisissez une fête dans Décorations saisonnières, dans les paramètres du compte, pour prévisualiser sa révélation.",
+    "otherSidesNeedCatalog": "Aucune carte avec d'autres faces n'est encore dans le catalogue. Synchronisez d'abord le catalogue de cartes Magic."
   },
   "scanGiftReveal": {
     "heading": "Belle prise !",

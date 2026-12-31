@@ -186,4 +186,8 @@ export const REVIEW_SWIPE_IMAGE_BUTTON_CLASS =
   "relative aspect-[2.5/3.5] w-full overflow-hidden rounded-lg bg-muted outline-none focus-visible:ring-2 focus-visible:ring-primary";
 export const FOCUS_REVEALED_CLASS = "not-focus-within:sr-only";
 
+export const OTHER_SIDE_ACCORDION_VALUE = "other-side";
+export const OTHER_SIDE_SECTION_CLASS = "rounded-card border-b-0 bg-foreground/6 px-3 py-2 md:px-2.5 md:py-1.5";
+export const OTHER_SIDE_PICKER_STRIP_CLASS = "flex gap-2 overflow-x-auto p-1";
+export const OTHER_SIDE_STRIP_TILE_CLASS = "w-24 shrink-0 bg-card";
 export const OTHER_SIDE_PICKER_GRID_CLASS = "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2";

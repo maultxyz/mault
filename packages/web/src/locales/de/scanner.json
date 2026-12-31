@@ -410,6 +410,7 @@
     "simulateScan": "Scan simulieren",
     "simulateMultiMatch": "Mehrfachtreffer simulieren",
     "simulateNoMatch": "Nicht erkannte Karte simulieren",
+    "simulateOtherSides": "Karte mit anderen Seiten simulieren",
     "showUnmatchedRateToast": "Warnung zu nicht erkannten Karten zeigen",
     "forceCpu": "CPU erzwingen (ohne WebGPU)",
     "forceError": "Fehler erzwingen",
@@ -417,7 +418,8 @@
     "simulateGiftReveal": "Enthüllung simulieren: {{holiday}} (Karte ab 50 $)",
     "simulateGiftRevealWithoutTheme": "Feiertags-Enthüllung simulieren (Karte ab 50 $)",
     "giftRevealNeedsCard": "Scanne zuerst eine Karte und simuliere dann die Geschenkenthüllung darauf.",
-    "giftRevealNeedsSeasonalTheme": "Gerade ist keine Feiertags-Enthüllung aktiv. Wähle unter Saisonale Dekorationen in den Kontoeinstellungen einen Feiertag, um seine Enthüllung anzusehen."
+    "giftRevealNeedsSeasonalTheme": "Gerade ist keine Feiertags-Enthüllung aktiv. Wähle unter Saisonale Dekorationen in den Kontoeinstellungen einen Feiertag, um seine Enthüllung anzusehen.",
+    "otherSidesNeedCatalog": "Im Katalog ist noch keine Karte mit anderen Seiten. Synchronisiere zuerst den Magic-Kartenkatalog."
   },
   "scanGiftReveal": {
     "heading": "Großer Fang!",

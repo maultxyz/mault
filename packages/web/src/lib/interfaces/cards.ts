@@ -89,6 +89,7 @@ export interface OtherSidePickerProps {
   sides: TokenBack[];
   selectedSide: string | null;
   disabled?: boolean;
+  isStrip?: boolean;
   onChoose: (side: string) => void;
   onChooseNone?: () => void;
 }
@@ -112,6 +113,8 @@ export interface OtherSideFieldProps {
 
 export interface TokenBackPromptProps {
   tokenBacks: TokenBack[];
+  selectedSide: string | null;
+  needsChoice: boolean;
   onChoose: (tokenBack: string) => void;
   onChooseNone: () => void;
 }

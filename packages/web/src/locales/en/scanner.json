@@ -410,6 +410,7 @@
     "simulateScan": "Simulate Scan",
     "simulateMultiMatch": "Simulate Multi-Match",
     "simulateNoMatch": "Simulate no match",
+    "simulateOtherSides": "Simulate card with other sides",
     "showUnmatchedRateToast": "Show unmatched warning",
     "forceCpu": "Force CPU (skip WebGPU)",
     "forceError": "Force Error",
@@ -417,7 +418,8 @@
     "simulateGiftReveal": "Simulate {{holiday}} reveal ($50+ card)",
     "simulateGiftRevealWithoutTheme": "Simulate holiday reveal ($50+ card)",
     "giftRevealNeedsCard": "Scan a card first, then simulate the gift reveal on it.",
-    "giftRevealNeedsSeasonalTheme": "No holiday reveal is active. Pick a holiday under Seasonal decorations in Account settings to preview its reveal."
+    "giftRevealNeedsSeasonalTheme": "No holiday reveal is active. Pick a holiday under Seasonal decorations in Account settings to preview its reveal.",
+    "otherSidesNeedCatalog": "No card with other sides is in the catalog yet. Run the Magic card catalog sync first."
   },
   "scanGiftReveal": {
     "heading": "Big pull!",
