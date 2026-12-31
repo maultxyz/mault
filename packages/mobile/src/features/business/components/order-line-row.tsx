@@ -1,4 +1,4 @@
-import { MISSING_PRICE_TEXT, orderLineLabel } from "@magic-vault/shared";
+import { MISSING_PRICE_TEXT, orderLineConditionGrade, orderLineLabel } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { CardThumbnail } from "@/components/cards/card-thumbnail";
@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { pickPlaceTitle, pickWalkSpotLabel } from "@/features/business/lib/pick-walk-labels";
+import { useConditionScale } from "@/hooks/use-condition-grades";
 import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import { cardThumbnailUrl } from "@/lib/card-art";
@@ -19,6 +20,7 @@ export function OrderLineRow({ line, copies, pickedCount, isOpen, onOpenActions 
   const { t } = useTranslation();
   const colors = useTheme();
   const { format } = usePricing();
+  const conditionScale = useConditionScale();
   const firstCopy = copies[0];
   const isShort = isOpen && line.allocations.length < line.quantity;
   const isDone = isOpen && line.quantity > 0 && pickedCount >= line.quantity;
@@ -26,7 +28,7 @@ export function OrderLineRow({ line, copies, pickedCount, isOpen, onOpenActions 
   const printing = [
     (line.setCode ?? line.setName)?.toUpperCase(),
     line.collectorNumber ? `#${line.collectorNumber}` : null,
-    line.condition,
+    orderLineConditionGrade(line, conditionScale),
     line.language?.toUpperCase(),
     line.orderRef ? t("business.picks.walk.orderRef", { order: line.orderRef }) : null,
   ]

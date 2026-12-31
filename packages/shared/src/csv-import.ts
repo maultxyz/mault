@@ -3,6 +3,7 @@ import {
   conditionFromText,
   foilFromCondition,
   foilFromText,
+  orderLineConditionFields,
   orderLineIdentity,
   parseCsvRows,
   parsePrice,
@@ -34,6 +35,8 @@ import type {
   CsvOrderImportResult,
 } from "./interfaces/csv-import.interface";
 import type { OrderLineInput } from "./interfaces/business.interface";
+import type { ConditionScale } from "./interfaces/card-condition.interface";
+import { DEFAULT_CONDITION_SCALE } from "./constants/card-condition.constant";
 import type { PickListEntryInput } from "./interfaces/pick-list.interface";
 
 export function parseCsvTable(text: string): CsvImportTable {
@@ -226,6 +229,7 @@ function accumulateOrderField(
 function parseItemLine(
   row: string[],
   mapping: CsvImportMapping,
+  conditionScale: ConditionScale,
 ): OrderLineInput | null {
   const rawName = cleanText(cell(row, mapping, "name"));
   const tcgplayerProductId = parseProductId(cell(row, mapping, "tcgplayerId"));
@@ -238,7 +242,8 @@ function parseItemLine(
     ? null
     : splitShopifyName(rawName);
   const name = rawName ? (split?.name ?? (stripNameSuffix(rawName) || rawName)) : "";
-  const condition = conditionFromText(conditionText) ?? split?.condition ?? null;
+  const conditionFields = orderLineConditionFields(conditionText, conditionScale);
+  const condition = conditionFields.condition ?? split?.condition ?? null;
   const foilFromColumn = foilFromText(cell(row, mapping, "foil")) ?? split?.isFoil ?? null;
   const isFoil = foilFromColumn ?? foilFromCondition(conditionText);
   return {
@@ -250,6 +255,7 @@ function parseItemLine(
     setName: cleanText(cell(row, mapping, "setName")),
     collectorNumber: cleanText(cell(row, mapping, "collectorNumber")),
     condition,
+    ...(conditionFields.cardmarketCondition ? { cardmarketCondition: conditionFields.cardmarketCondition } : {}),
     isFoil,
     language: cardLanguageFromText(cell(row, mapping, "language")),
     quantity: parseQuantity(cell(row, mapping, "quantity")),
@@ -257,11 +263,15 @@ function parseItemLine(
   };
 }
 
+function mergedOrderLineIdentity(line: OrderLineInput): string {
+  return `${orderLineIdentity(line)}|${line.cardmarketCondition ?? ""}`;
+}
+
 function mergeOrderLines(lines: OrderLineInput[]): OrderLineInput[] {
   const merged: OrderLineInput[] = [];
   for (const line of lines) {
-    const identity = orderLineIdentity(line);
-    const existing = merged.find((l) => orderLineIdentity(l) === identity);
+    const identity = mergedOrderLineIdentity(line);
+    const existing = merged.find((l) => mergedOrderLineIdentity(l) === identity);
     if (existing) {
       existing.quantity = Math.min(
         existing.quantity + line.quantity,
@@ -277,6 +287,7 @@ function mergeOrderLines(lines: OrderLineInput[]): OrderLineInput[] {
 export function composeCsvOrders(
   rows: string[][],
   mapping: CsvImportMapping,
+  conditionScale: ConditionScale = DEFAULT_CONDITION_SCALE,
 ): CsvOrderImportResult {
   const conflicts: CsvFieldConflict[] = [];
   const skippedRows = { count: 0 };
@@ -319,7 +330,7 @@ export function composeCsvOrders(
     group.order.reference = cleanText(mapping.singleOrderName ?? undefined) ??
       CSV_IMPORT_SINGLE_ORDER_DEFAULT_NAME;
     for (const row of rows) {
-      const line = parseItemLine(row, mapping);
+      const line = parseItemLine(row, mapping, conditionScale);
       if (!line) {
         if (hasAnyValue(row, mapping, orderFieldKeys("orders"))) {
           accumulateOrderFields(row, group, group.order.reference);
@@ -333,7 +344,7 @@ export function composeCsvOrders(
   } else if (mapping.composition === "reference") {
     for (const row of rows) {
       const reference = cleanText(cell(row, mapping, "orderRef"));
-      const line = parseItemLine(row, mapping);
+      const line = parseItemLine(row, mapping, conditionScale);
       if (!line) {
         if (hasAnyValue(row, mapping, orderFieldKeys("orders"))) {
           const group = groupFor(reference ?? `\u0000empty`);
@@ -373,7 +384,7 @@ export function composeCsvOrders(
       }
       const group = groupFor(currentKey);
       accumulateOrderFields(row, group, group.order.reference);
-      const line = parseItemLine(row, mapping);
+      const line = parseItemLine(row, mapping, conditionScale);
       if (!line) {
         skippedRows.count++;
         continue;

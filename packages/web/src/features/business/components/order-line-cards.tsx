@@ -14,9 +14,11 @@ import {
   pickWalkPlaceTitle,
   pickWalkSpotLabel,
 } from "@/features/business/lib/pick-walk-labels";
+import { useConditionScale } from "@/hooks/use-condition-scale";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { OrderLineCardsProps } from "@/lib/interfaces/business";
 import {
+  orderLineConditionGrade,
   orderLineLabel,
   orderRefsOf,
   pickOrderGroups,
@@ -40,6 +42,7 @@ export function OrderLineCards({
 }: OrderLineCardsProps) {
   const { t } = useTranslation("business");
   const { format } = usePriceSource();
+  const conditionScale = useConditionScale();
   const isOpen = order.status === "open";
   const copiesByLine = new Map<number, PullSheetEntry[]>();
   for (const entry of order.pullSheet) {
@@ -71,7 +74,7 @@ export function OrderLineCards({
               const printing = [
                 (line.setCode ?? line.setName)?.toUpperCase(),
                 line.collectorNumber ? `#${line.collectorNumber}` : null,
-                line.condition,
+                orderLineConditionGrade(line, conditionScale),
                 line.language?.toUpperCase(),
               ]
                 .filter(Boolean)

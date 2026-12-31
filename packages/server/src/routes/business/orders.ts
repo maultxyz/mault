@@ -75,6 +75,7 @@ import {
   loadOrderLineSubstitutes,
   loadPullSheet,
   normalizeOrderLines,
+  orderLinesForConditionScaleAudience,
   orderCreatorName,
   orderLinesWithPicks,
   summarizeOrder,
@@ -88,6 +89,7 @@ import {
 import { getModuleCount } from "../bins/shared";
 import { parsePageParams, resolvePageWindow } from "../../lib/paging";
 import { loadOrgPricing } from "../../lib/price-source";
+import { requestAcceptsCardmarketConditions } from "../../lib/condition-scale";
 import { deleteScanImages } from "../../lib/scan-images";
 import { emitToOrg, emitToSession } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -311,7 +313,10 @@ export const ordersRoute = new Hono<AppEnv>()
   .post("/orders", requireAuth, requireOrg, async (c) => {
     const body = await readJson<FulfilmentOrderInput>(c);
     const name = cleanText(body.name, ORDER_NAME_MAX_LENGTH);
-    const lines = normalizeOrderLines(body.lines);
+    const lines = orderLinesForConditionScaleAudience(
+      normalizeOrderLines(body.lines),
+      await requestAcceptsCardmarketConditions(c),
+    );
     const source: OrderSource = ORDER_SOURCES.includes(
       body.source as OrderSource,
     )
@@ -457,7 +462,10 @@ export const ordersRoute = new Hono<AppEnv>()
         (id): id is string => typeof id === "string" && UUID_PATTERN.test(id),
       ),
     );
-    const lines = normalizeOrderLines(body.lines);
+    const lines = orderLinesForConditionScaleAudience(
+      normalizeOrderLines(body.lines),
+      await requestAcceptsCardmarketConditions(c),
+    );
     if (!name || !lines) {
       return c.json({ success: false, message: "Invalid pick." }, 400);
     }

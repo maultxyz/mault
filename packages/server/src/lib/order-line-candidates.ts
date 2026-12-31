@@ -50,6 +50,7 @@ export function toOrderLineCandidateRequest(
     collector_number: collectorNumber,
     collector_number_key: isNumberTotalUnchecked ? null : collectorNumberKey(collectorNumber),
     condition: line.condition || null,
+    cardmarket_condition: line.cardmarketCondition || null,
     is_foil: line.isFoil ?? null,
     language: line.language || null,
     card_keys: productMatch?.cardKeys ?? null,
