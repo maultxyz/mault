@@ -39,7 +39,7 @@ export function sortablePriceSources(
 ): PriceSource[] {
   if (!isFeatureEnabled("priceSourceSorts")) return [];
   return PRICE_SOURCES.filter((source) => {
-    const { gameKeys } = PRICE_SOURCE_DEFINITIONS[source];
+    const gameKeys: readonly string[] | null = PRICE_SOURCE_DEFINITIONS[source].gameKeys;
     const coversGame = !gameKey || !gameKeys || gameKeys.includes(gameKey);
     return coversGame && isPriceSourceReleased(source, isFeatureEnabled);
   });
