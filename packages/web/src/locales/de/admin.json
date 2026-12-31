@@ -589,7 +589,7 @@
     "types": {
       "collection": "Sammlung",
       "binSet": "Fach-Vorlage",
-      "presetWorkflow": "Mehrstufige Vorlage",
+      "presetWorkflow": "Vorlage mit Durchgängen",
       "bin": "Fach",
       "device": "Sortierer",
       "binRoute": "Fach-Route",
@@ -1219,7 +1219,7 @@
       },
       "sortingPasses": {
         "name": "Sortierdurchgänge",
-        "description": "Zeigt mehrstufige Vorlagen als Durchgang-Tabs auf der Seite der Sortierregeln (Desktop-Web)."
+        "description": "Zeigt Vorlagen mit Durchgängen als Tabs auf der Seite der Sortierregeln (Desktop-Web)."
       },
       "desktopSetupChecklist": {
         "name": "Einrichtungs-Checkliste (Desktop)",

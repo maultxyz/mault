@@ -165,7 +165,7 @@ export default function PresetStagesScreen() {
                   title={presetName(step.presetGuid)}
                   subtitle={[
                     t("rules.stages.stageHeading", { number: index + 1 }),
-                    index > 0 && step.isResortMode ? t("rules.stages.resort") : null,
+                    index > 0 ? t(step.isResortMode ? "rules.stages.resort" : "rules.stages.copies") : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}

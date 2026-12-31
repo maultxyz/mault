@@ -12,10 +12,10 @@ import { SPACING } from "@/lib/constants/theme";
 export function PresetStageCard() {
   const { t } = useTranslation();
   const moves = usePresetStageMoves();
-  const { workflow, stageNumber, stageCount, previousStep, nextStep, label, presetName } =
+  const { workflow, step, stageNumber, stageCount, previousStep, nextStep, label, presetName } =
     useActivePresetWorkflow();
 
-  if (!workflow) return null;
+  if (!workflow || !step) return null;
 
   return (
     <View style={{ gap: SPACING.md }}>
@@ -34,6 +34,11 @@ export function PresetStageCard() {
         <AppText size="xs" tone="secondary">
           {label}
         </AppText>
+        {stageNumber > 1 ? (
+          <AppText size="xs" tone="secondary">
+            {t(step.isResortMode ? "rules.stages.savingUpdates" : "rules.stages.savingCopies")}
+          </AppText>
+        ) : null}
       </View>
       {moves.isError ? <Callout tone="destructive" title={t("rules.stages.switchFailed")} /> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>

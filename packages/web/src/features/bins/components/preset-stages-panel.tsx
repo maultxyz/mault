@@ -7,10 +7,10 @@ import { Link } from "react-router-dom";
 
 export function PresetStagesPanel() {
   const { t } = useTranslation("bins");
-  const { workflow, stageNumber, stageCount, label } =
+  const { workflow, step, stageNumber, stageCount, label } =
     useActivePresetWorkflow();
 
-  if (!workflow) return null;
+  if (!workflow || !step) return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border bg-card p-3 md:p-2.5">
@@ -22,6 +22,15 @@ export function PresetStagesPanel() {
             count: stageCount,
           })}
         </span>
+        {stageNumber > 1 && (
+          <span className="text-xs text-foreground/70">
+            {t(
+              step.isResortMode
+                ? "presetWorkflows.savingUpdates"
+                : "presetWorkflows.savingCopies",
+            )}
+          </span>
+        )}
       </div>
       <Button
         variant="outline"

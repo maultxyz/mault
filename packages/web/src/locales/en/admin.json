@@ -652,7 +652,7 @@
     "types": {
       "collection": "Collection",
       "binSet": "Bin preset",
-      "presetWorkflow": "Multi-stage preset",
+      "presetWorkflow": "Multi-pass preset",
       "bin": "Bin",
       "device": "Sorter",
       "binRoute": "Bin route",
@@ -1219,7 +1219,7 @@
       },
       "sortingPasses": {
         "name": "Sorting passes",
-        "description": "Shows multi-stage presets as pass tabs on the sorting rules page (desktop web)."
+        "description": "Shows multi-pass presets as tabs on the sorting rules page (desktop web)."
       },
       "desktopSetupChecklist": {
         "name": "Desktop setup checklist",

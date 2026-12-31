@@ -146,3 +146,5 @@ export const GAME_SORT_BINS_FORM_ID = "game-sort-bins-form";
 export const ANY_BIN_VALUE = "any";
 
 export const ADD_STORAGE_LOCATIONS_BIN_ID = "add-storage-locations-bin";
+
+export const PASS_SAVING_CHOICES = ["update", "copy"] as const;

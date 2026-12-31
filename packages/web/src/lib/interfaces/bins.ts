@@ -161,6 +161,14 @@ export interface RemovePassDialogProps {
   onClose: () => void;
 }
 
+export interface PassSavingDialogProps {
+  workflow: PresetWorkflow;
+  step: PresetWorkflowStep;
+  number: number;
+  open: boolean;
+  onClose: () => void;
+}
+
 export interface ManagePassesDialogProps {
   workflow: PresetWorkflow;
   open: boolean;

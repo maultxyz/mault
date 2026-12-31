@@ -77,6 +77,12 @@ export type PresetWorkflowStagesFormValues = z.infer<
 
 export type PresetWorkflowRenameFormValues = CreateSetFormValues;
 
+export const passSavingSchema = z.object({
+  choice: z.enum(["update", "copy"]),
+});
+
+export type PassSavingFormValues = z.infer<typeof passSavingSchema>;
+
 export const binConfigSchema = z.object({
   isCatchAll: z.boolean(),
   isOverride: z.boolean(),

@@ -8,8 +8,14 @@ import { useActivePresetWorkflow } from "@/features/bins/api/use-active-preset-w
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { usePresetWorkflows } from "@/features/bins/api/use-preset-workflows";
 import { PresetStageMoveDialog } from "@/features/bins/components/preset-stage-dialogs";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
-import { presetWorkflowPath } from "@/lib/constants/bins";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import {
+  presetWorkflowPath,
+  SORTING_PASSES_FLAG,
+  sortingRulesPresetPath,
+} from "@/lib/constants/bins";
 import type { PresetWorkflowStepMove } from "@/lib/interfaces/bins";
 import {
   IconArrowLeft,
@@ -25,11 +31,14 @@ export function PresetStageControl() {
   const { isPresetMutating } = useBinConfigs();
   const { isEntering } = usePresetWorkflows();
   const { isTimerActive } = useScannedCards();
-  const { workflow, stageNumber, stageCount, previousStep, nextStep, label } =
+  const isPassTabsEnabled = useFeatureFlag(SORTING_PASSES_FLAG);
+  const isMobile = useIsMobile();
+  const usesPassTabs = isPassTabsEnabled && !isMobile;
+  const { workflow, step, stageNumber, stageCount, previousStep, nextStep, label } =
     useActivePresetWorkflow();
   const [move, setMove] = useState<PresetWorkflowStepMove | null>(null);
 
-  if (!workflow) return null;
+  if (!workflow || !step) return null;
 
   const isDisabled = isPresetMutating || isEntering || isTimerActive;
 
@@ -73,11 +82,28 @@ export function PresetStageControl() {
               count: stageCount,
             })}
           </span>
+          {stageNumber > 1 && (
+            <span className="text-xs text-foreground/70">
+              {t(
+                step.isResortMode
+                  ? "presetWorkflows.savingUpdates"
+                  : "presetWorkflows.savingCopies",
+              )}
+            </span>
+          )}
         </div>
         <Button
           variant="ghost"
           nativeButton={false}
-          render={<Link to={presetWorkflowPath(workflow.guid)} />}
+          render={
+            <Link
+              to={
+                usesPassTabs
+                  ? sortingRulesPresetPath(step.presetGuid)
+                  : presetWorkflowPath(workflow.guid)
+              }
+            />
+          }
         >
           <IconListNumbers /> {t("presetWorkflows.editStages")}
         </Button>

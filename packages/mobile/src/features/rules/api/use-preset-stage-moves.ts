@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
-import type { PresetWorkflow, PresetWorkflowStep } from "@magic-vault/shared";
+import { workflowStepNumber, type PresetWorkflow, type PresetWorkflowStep } from "@magic-vault/shared";
 import { binSetsQueryOptions } from "@/features/devices/api/devices";
 import { enterPresetWorkflowStep, presetWorkflowsQueryOptions } from "@/features/rules/api/preset-workflows";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -30,7 +30,7 @@ export function usePresetStageMoves(): PresetStageMoves {
 
   return {
     moveTo: (workflow, step, name) =>
-      Alert.alert(t("rules.stages.confirmMoveTitle", { name }), t("rules.stages.confirmMoveDescription", { name }), [
+      Alert.alert(t("rules.stages.confirmMoveTitle", { number: workflowStepNumber(workflow, step) }), t("rules.stages.confirmMoveDescription", { name }), [
         { text: t("common.cancel"), style: "cancel" },
         { text: t("rules.stages.confirm"), onPress: () => enter.mutate({ workflow, step, markBinsEmptied: true }) },
       ]),

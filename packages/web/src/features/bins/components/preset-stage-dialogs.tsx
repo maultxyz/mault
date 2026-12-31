@@ -3,6 +3,7 @@ import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { usePresetWorkflows } from "@/features/bins/api/use-preset-workflows";
 import type { PresetStageMoveDialogProps } from "@/lib/interfaces/bins";
+import { workflowStepNumber } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PresetStageMoveDialog({
@@ -15,6 +16,7 @@ export function PresetStageMoveDialog({
   const name =
     sets.find((preset) => preset.guid === move?.step.presetGuid)?.name ??
     t("presetWorkflows.missingPreset");
+  const number = move ? workflowStepNumber(move.workflow, move.step) : 1;
 
   const confirmMove = async () => {
     if (!move) return;
@@ -27,7 +29,7 @@ export function PresetStageMoveDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title={t("presetWorkflows.confirmMoveTitle", { name })}
+      title={t("presetWorkflows.confirmMoveTitle", { number })}
       description={t("presetWorkflows.confirmMoveDescription", { name })}
       footer={
         <>

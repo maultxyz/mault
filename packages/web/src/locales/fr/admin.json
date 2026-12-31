@@ -589,7 +589,7 @@
     "types": {
       "collection": "Collection",
       "binSet": "Préréglage de bacs",
-      "presetWorkflow": "Préréglage en plusieurs étapes",
+      "presetWorkflow": "Préréglage en plusieurs passes",
       "bin": "Bac",
       "device": "Trieuse",
       "binRoute": "Route de bac",
@@ -1219,7 +1219,7 @@
       },
       "sortingPasses": {
         "name": "Passes de tri",
-        "description": "Affiche les préréglages multi-étapes comme onglets de passes sur la page des règles de tri (web de bureau)."
+        "description": "Affiche les préréglages en plusieurs passes comme onglets sur la page des règles de tri (web de bureau)."
       },
       "desktopSetupChecklist": {
         "name": "Liste de démarrage (ordinateur)",

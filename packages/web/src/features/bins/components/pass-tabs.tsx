@@ -5,6 +5,7 @@ import { usePresetWorkflows } from "@/features/bins/api/use-preset-workflows";
 import { useSortingPasses } from "@/features/bins/api/use-sorting-passes";
 import { AddPassDialog } from "@/features/bins/components/add-pass-dialog";
 import { ManagePassesDialog } from "@/features/bins/components/manage-passes-dialog";
+import { PassSavingDialog } from "@/features/bins/components/pass-saving-dialog";
 import { RemovePassDialog } from "@/features/bins/components/remove-pass-dialog";
 import { PresetStageMoveDialog } from "@/features/bins/components/preset-stage-dialogs";
 import { sortingRulesPresetPath } from "@/lib/constants/bins";
@@ -12,12 +13,15 @@ import type { PresetWorkflowStepMove } from "@/lib/interfaces/bins";
 import { cn } from "@/lib/utils";
 import {
   IconArrowRight,
+  IconArrowsExchange,
+  IconChevronRight,
+  IconCopy,
   IconPlayerPlay,
   IconPlus,
   IconSettings,
   IconTrash,
 } from "@tabler/icons-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -30,6 +34,7 @@ export function PassTabs() {
   const [isAdding, setIsAdding] = useState(false);
   const [isManaging, setIsManaging] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
+  const [isChangingSaving, setIsChangingSaving] = useState(false);
   const [move, setMove] = useState<PresetWorkflowStepMove | null>(null);
 
   if (!isEnabled || !selectedSet) return null;
@@ -54,18 +59,25 @@ export function PassTabs() {
         <nav aria-label={t("passes.label")} className="flex flex-wrap items-center gap-1.5">
           {workflow ? (
             steps.map((step, index) => (
-              <Link
-                key={step.guid}
-                to={sortingRulesPresetPath(step.presetGuid)}
-                aria-current={step.guid === shownStep?.guid ? "page" : undefined}
-                title={presetName(step.presetGuid)}
-                className={tabClass(step.guid === shownStep?.guid)}
-              >
-                {t("passes.tab", { number: index + 1 })}
-                {step.guid === runningStep?.guid && (
-                  <Badge variant="success">{t("passes.running")}</Badge>
+              <Fragment key={step.guid}>
+                {index > 0 && (
+                  <IconChevronRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-foreground/50"
+                  />
                 )}
-              </Link>
+                <Link
+                  to={sortingRulesPresetPath(step.presetGuid)}
+                  aria-current={step.guid === shownStep?.guid ? "page" : undefined}
+                  title={presetName(step.presetGuid)}
+                  className={tabClass(step.guid === shownStep?.guid)}
+                >
+                  {t("passes.tab", { number: index + 1 })}
+                  {step.guid === runningStep?.guid && (
+                    <Badge variant="success">{t("passes.running")}</Badge>
+                  )}
+                </Link>
+              </Fragment>
             ))
           ) : (
             <span aria-current="page" className={tabClass(true)}>
@@ -129,16 +141,31 @@ export function PassTabs() {
           ? t("passes.introSingle")
           : shownNumber === 1
             ? t("passes.introFirst", { count: steps.length })
-            : shownStep?.isResortMode
-              ? t("passes.introLaterResort", {
-                  number: shownNumber,
-                  previous: shownNumber - 1,
-                })
-              : t("passes.introLater", {
-                  number: shownNumber,
-                  previous: shownNumber - 1,
-                })}
+            : t("passes.introLater", { previous: shownNumber - 1 })}
       </p>
+      {workflow && shownStep && shownNumber > 1 && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-1.5">
+          {shownStep.isResortMode ? (
+            <IconArrowsExchange aria-hidden className="size-4 shrink-0 text-foreground/70" />
+          ) : (
+            <IconCopy aria-hidden className="size-4 shrink-0 text-foreground/70" />
+          )}
+          <p className="min-w-0 flex-1 text-xs">
+            {t(
+              shownStep.isResortMode ? "passes.savingUpdates" : "passes.savingCopies",
+              { previous: shownNumber - 1 },
+            )}
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            aria-label={t("passes.savingChangeFor", { number: shownNumber })}
+            onClick={() => setIsChangingSaving(true)}
+          >
+            {t("passes.savingChange")}
+          </Button>
+        </div>
+      )}
       <AddPassDialog open={isAdding} onClose={() => setIsAdding(false)} />
       {workflow && (
         <ManagePassesDialog
@@ -153,6 +180,15 @@ export function PassTabs() {
           number={shownNumber}
           open={isRemoving}
           onClose={() => setIsRemoving(false)}
+        />
+      )}
+      {workflow && shownStep && shownNumber > 1 && (
+        <PassSavingDialog
+          workflow={workflow}
+          step={shownStep}
+          number={shownNumber}
+          open={isChangingSaving}
+          onClose={() => setIsChangingSaving(false)}
         />
       )}
       <PresetStageMoveDialog move={move} onClose={() => setMove(null)} />
