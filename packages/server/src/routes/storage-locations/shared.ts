@@ -60,7 +60,6 @@ import {
   INVENTORY_CARD_FILTER,
   INVENTORY_CARD_JOINS,
   STORED_CARD_POSITION_ORDER,
-  WANTED_LINE_NAME_MATCH,
   INVALID_STORAGE_LOCATION_LIMIT,
 } from "../../lib/constants/storage-locations";
 import {
@@ -73,6 +72,7 @@ import {
   sortUsesStoredPrices,
 } from "../collections/cards-query";
 import { CC_ALIAS_SQL_COLUMNS } from "../../lib/constants/card-prices";
+import { cardFrontNameMatchesSql } from "../../lib/card-front-name-match";
 import { loadOrgPricing } from "../../lib/price-source";
 import { hydrateSavedCards } from "../../lib/saved-cards";
 import { loadRankedIdPage } from "../../lib/ranked-id-page";
@@ -713,7 +713,7 @@ export async function loadStoragePickList(
           ORDER BY sl.name, sl.id, cc.location_position, cc.id
         ) AS rn
       FROM wanted w
-      JOIN collection_cards cc ON cc.org_id = ${orgId} AND ${WANTED_LINE_NAME_MATCH}
+      JOIN collection_cards cc ON cc.org_id = ${orgId} AND ${cardFrontNameMatchesSql(sql`w.name`)}
       ${INVENTORY_CARD_JOINS}
       WHERE ${INVENTORY_CARD_FILTER}
     )
