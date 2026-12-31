@@ -272,6 +272,7 @@ test("the scan save context maps one row to the values the save needs", () => {
       bin_fill: { height: 50, card_thickness: 0.3, count: 12 },
       resorts_matching_cards: null,
       resort_started_at: null,
+      workflow_run_started_at: "2026-12-30T10:00:00.000Z",
     }),
     {
       collection: {
@@ -291,6 +292,7 @@ test("the scan save context maps one row to the values the save needs", () => {
       binFill: { height: 50, card_thickness: 0.3, count: 12 },
       resortsMatchingCards: false,
       resortStartedAt: null,
+      workflowRunStartedAt: new Date("2026-12-30T10:00:00.000Z"),
     },
   );
 });

@@ -241,6 +241,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
           binFill,
           resortsMatchingCards,
           resortStartedAt,
+          workflowRunStartedAt,
         } = saveContext;
 
         const savedCardSnapshotsRequest =
@@ -340,6 +341,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
                 cardId: (card as PlayingCardWithDistance).id,
                 scanIsFoil: isFoil ?? false,
                 resortStartedAt,
+                workflowRunStartedAt,
               }),
         ]);
         if (!dailyScanConsumed) {

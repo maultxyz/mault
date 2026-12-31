@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { auditedQuery } from "../../lib/audit/audited-query";
-import { presetWorkflows } from "../../db/schema";
+import { binSets, presetWorkflows } from "../../db/schema";
 import {
   deactivatePresetWorkflows,
   findLivePreset,
@@ -33,6 +33,14 @@ export const runPresetWorkflowRoute = new Hono<AppEnv>().put(
         return { success: false as const, message: "That stage's preset was deleted." };
       }
       await switchActivePreset(tx, audit, orgId, preset, markBinsEmptied !== false);
+      const startsWorkflowRun =
+        step.position === Math.min(...found.steps.map((candidate) => candidate.position));
+      if (startsWorkflowRun) {
+        await tx
+          .update(binSets)
+          .set({ resortStartedAt: new Date() })
+          .where(eq(binSets.id, preset.id));
+      }
       await deactivatePresetWorkflows(tx, orgId, found.workflow.gameId);
       await tx
         .update(presetWorkflows)

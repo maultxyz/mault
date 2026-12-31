@@ -709,6 +709,7 @@ export async function insertPresetWithEmptyBins(
     .values({
       name: preset.name,
       isActive: true,
+      resortStartedAt: new Date(),
       gameId: preset.gameId,
       orgId: preset.orgId,
       skipSaving: preset.skipSaving ?? false,

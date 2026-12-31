@@ -5,6 +5,7 @@ export interface FindCardToResortInput {
   cardId: string;
   scanIsFoil: boolean;
   resortStartedAt: Date | null;
+  workflowRunStartedAt: Date | null;
 }
 
 export interface CardToResort {

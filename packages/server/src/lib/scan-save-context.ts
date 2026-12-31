@@ -45,6 +45,8 @@ export function toScanSaveContext(row: ScanSaveContextRow): ScanSaveContext {
     resortsMatchingCards: row.resorts_matching_cards === true,
     resortStartedAt:
       row.resort_started_at == null ? null : new Date(row.resort_started_at),
+    workflowRunStartedAt:
+      row.workflow_run_started_at == null ? null : new Date(row.workflow_run_started_at),
   };
 }
 
@@ -161,7 +163,38 @@ export async function loadScanSaveContext(
           AND s.org_id = col.org_id
           AND s.game_id IS NOT DISTINCT FROM col.game_id
         LIMIT 1
-      ) AS resort_started_at
+      ) AS resort_started_at,
+      (
+        SELECT first_preset.resort_started_at
+        FROM ${binSets} s
+        JOIN ${presetWorkflows} w
+          ON w.org_id = col.org_id
+          AND w.is_active
+          AND w.is_deleted = false
+          AND w.game_id IS NOT DISTINCT FROM col.game_id
+        JOIN ${presetWorkflowSteps} st
+          ON st.guid = w.active_step_guid
+          AND st.is_deleted = false
+          AND st.preset_guid = s.guid
+          AND st.is_resort_mode
+        JOIN LATERAL (
+          SELECT first_step.preset_guid
+          FROM ${presetWorkflowSteps} first_step
+          WHERE first_step.workflow_id = w.id
+            AND first_step.is_deleted = false
+          ORDER BY first_step.position
+          LIMIT 1
+        ) first_step ON true
+        JOIN ${binSets} first_preset
+          ON first_preset.guid = first_step.preset_guid
+          AND first_preset.org_id = col.org_id
+          AND first_preset.id <> s.id
+        WHERE s.is_active
+          AND s.is_deleted = false
+          AND s.org_id = col.org_id
+          AND s.game_id IS NOT DISTINCT FROM col.game_id
+        LIMIT 1
+      ) AS workflow_run_started_at
     FROM ${collections} col
     LEFT JOIN ${games} g ON g.id = col.game_id
     WHERE col.guid = ${collectionGuid}::uuid

@@ -24,6 +24,7 @@ export interface ScanSaveContextRow {
   bin_fill: BinFill | null;
   resorts_matching_cards: boolean | null;
   resort_started_at: string | Date | null;
+  workflow_run_started_at: string | Date | null;
 }
 
 export interface ScanSaveContext {
@@ -44,6 +45,7 @@ export interface ScanSaveContext {
   binFill: BinFill | null;
   resortsMatchingCards: boolean;
   resortStartedAt: Date | null;
+  workflowRunStartedAt: Date | null;
 }
 
 export interface UnmatchedSaveContextRow {
