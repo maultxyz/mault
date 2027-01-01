@@ -12,6 +12,7 @@ export interface OrderLineCandidateRequest {
   collector_number: string | null;
   collector_number_key: string | null;
   condition: string | null;
+  cardmarket_condition: string | null;
   is_foil: boolean | null;
   language: string | null;
   card_keys: string[] | null;

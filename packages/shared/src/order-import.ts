@@ -24,8 +24,10 @@ import type {
   OrderLineInput,
   OrderSource,
 } from "./interfaces/business.interface";
-import type { CardCondition } from "./interfaces/card-condition.interface";
+import type { CardCondition, ConditionScale } from "./interfaces/card-condition.interface";
 import { isCardCondition } from "./card-condition";
+import { conditionFieldsFromCardmarketText, conditionGradeOf } from "./card-condition-scales";
+import { DEFAULT_CONDITION_SCALE } from "./constants/card-condition.constant";
 import { cardLanguageFromText } from "./card-language";
 import { parseDecklist } from "./pick-list";
 
@@ -92,6 +94,31 @@ export function conditionFromText(
     ORDER_CONDITION_PATTERNS.find(({ pattern }) => pattern.test(text))
       ?.condition ?? null
   );
+}
+
+export function orderLineConditionFields(
+  value: string | null | undefined,
+  conditionScale: ConditionScale,
+): Pick<OrderLineInput, "condition" | "cardmarketCondition"> {
+  const cardmarketFields =
+    conditionScale === "cardmarket" ? conditionFieldsFromCardmarketText(value) : null;
+  return cardmarketFields ?? { condition: conditionFromText(value) };
+}
+
+export function orderImportConditionScale(
+  headers: string[],
+  conditionScale: ConditionScale,
+): ConditionScale {
+  return detectSource(headers.map((header) => header.trim().toLowerCase())) === "generic"
+    ? conditionScale
+    : DEFAULT_CONDITION_SCALE;
+}
+
+export function orderLineConditionGrade(
+  line: Pick<OrderLineInput, "condition" | "cardmarketCondition">,
+  conditionScale: ConditionScale,
+): string | null {
+  return line.condition || line.cardmarketCondition ? conditionGradeOf(line, conditionScale) : null;
 }
 
 export function foilFromText(value: string | null | undefined): boolean | null {
@@ -198,7 +225,7 @@ function parseShopifyRows(headers: string[], rows: string[][]) {
   return { lines, skipped };
 }
 
-function parseMappedRows(headers: string[], rows: string[][]) {
+function parseMappedRows(headers: string[], rows: string[][], conditionScale: ConditionScale) {
   const columns = Object.fromEntries(
     (Object.keys(ORDER_IMPORT_HEADER_ALIASES) as OrderField[]).map((field) => [
       field,
@@ -227,7 +254,7 @@ function parseMappedRows(headers: string[], rows: string[][]) {
       setCode: cleanText(cell(row, "setCode")),
       setName: cleanText(cell(row, "setName")),
       collectorNumber: cleanText(cell(row, "collectorNumber")),
-      condition: conditionFromText(conditionText),
+      ...orderLineConditionFields(conditionText, conditionScale),
       isFoil:
         foilFromText(cell(row, "foil")) ?? foilFromCondition(conditionText),
       quantity: parseQuantity(cell(row, "quantity")),
@@ -247,7 +274,10 @@ export function looksLikeCsv(rows: string[][]): boolean {
   ) || headers.includes(SHOPIFY_ORDER_HEADERS.name);
 }
 
-export function parseOrderImport(text: string): OrderImport {
+export function parseOrderImport(
+  text: string,
+  conditionScale: ConditionScale = DEFAULT_CONDITION_SCALE,
+): OrderImport {
   const rows = parseCsvRows(text);
   if (!looksLikeCsv(rows)) {
     const lines = parseDecklist(text).map(
@@ -267,7 +297,7 @@ export function parseOrderImport(text: string): OrderImport {
   const { lines, skipped } =
     source === "shopify"
       ? parseShopifyRows(headers, body)
-      : parseMappedRows(headers, body);
+      : parseMappedRows(headers, body, source === "generic" ? conditionScale : DEFAULT_CONDITION_SCALE);
   return {
     source,
     lines: lines.slice(0, ORDER_LINES_MAX),

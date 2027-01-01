@@ -63,12 +63,14 @@ import {
   reservationRequestsPath,
 } from "@/lib/constants/business";
 import { TRADES_PATH } from "@/lib/constants/trade-offers";
+import { useConditionScale } from "@/hooks/use-condition-scale";
 import type { OrderDetailProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import {
   copyConditionLanguageLabel,
   formatStorageSlot,
   formatDecklist,
+  orderLineConditionGrade,
   orderLineLabel,
   orderRefsOf,
   pickWalkPileCount,
@@ -107,6 +109,7 @@ import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tool
 
 export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
   const { t } = useTranslation("business");
+  const conditionScale = useConditionScale();
   const isMobile = useIsMobile();
   const hasSellingTools = useSellingToolsEnabled();
   const navigate = useNavigate();
@@ -379,7 +382,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                           {orderLineLabel(line)}
                           {line.isFoil && <FoilFinishBadge className="ml-1.5" />}
                         </TableCell>
-                        <TableCell>{line.condition ?? "-"}</TableCell>
+                        <TableCell>{orderLineConditionGrade(line, conditionScale) ?? "-"}</TableCell>
                         <TableCell className="text-right tabular-nums">
                           {isOpen
                             ? `${pickedCopyCount}/${line.quantity}`

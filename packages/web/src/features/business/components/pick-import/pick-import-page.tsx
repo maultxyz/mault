@@ -13,6 +13,7 @@ import { PickImportColumns } from "@/features/business/components/pick-import/pi
 import { PickImportReview } from "@/features/business/components/pick-import/pick-import-review";
 import { PickImportSource } from "@/features/business/components/pick-import/pick-import-source";
 import { PickImportSteps } from "@/features/business/components/pick-import/pick-import-steps";
+import { useConditionScale } from "@/hooks/use-condition-scale";
 import { useCsvImport } from "@/hooks/use-csv-import";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -29,6 +30,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   composeCsvOrders,
   detectSource,
+  orderImportConditionScale,
   MANAPOOL_MARKETPLACE_KEY,
   formValidationMessage,
   isSalesChannel,
@@ -85,9 +87,13 @@ export function PickImportPage() {
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const hasChangedStepRef = useRef(false);
 
+  const conditionScale = useConditionScale();
   const composed = useMemo(
-    () => (mapping && isTabular ? composeCsvOrders(table.rows, mapping) : null),
-    [mapping, isTabular, table.rows],
+    () =>
+      mapping && isTabular
+        ? composeCsvOrders(table.rows, mapping, orderImportConditionScale(table.headers, conditionScale))
+        : null,
+    [mapping, isTabular, table.rows, table.headers, conditionScale],
   );
   const plainListLines = useMemo<OrderLineInput[]>(
     () =>

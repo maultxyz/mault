@@ -312,6 +312,7 @@ export interface OrderLineInput {
   setName?: string | null;
   collectorNumber?: string | null;
   condition?: CardCondition | null;
+  cardmarketCondition?: CardmarketCondition | null;
   isFoil?: boolean | null;
   language?: string | null;
   quantity: number;
