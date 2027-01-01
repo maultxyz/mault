@@ -65,6 +65,14 @@ export function conditionGradeOf(
   return isCardCondition(copy.condition) ? copy.condition : DEFAULT_CARD_CONDITION;
 }
 
+export function conditionBadgeGrade(
+  copy: { condition?: string | null; cardmarketCondition?: string | null },
+  scale: ConditionScale,
+): string | null {
+  const grade = conditionGradeOf(copy, scale);
+  return grade === DEFAULT_CARD_CONDITION ? null : grade;
+}
+
 export function conditionGradeOptions(scale: ConditionScale): CardConditionGradeOption[] {
   if (scale === "cardmarket")
     return CARDMARKET_CONDITIONS.map((grade) => ({

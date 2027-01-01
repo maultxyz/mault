@@ -1,7 +1,8 @@
 import { memo } from "react";
-import { cardReviewStatus, DEFAULT_CARD_CONDITION, hasAlternativeMatches, MISSING_PRICE_TEXT, unresolvedFinishOptions, needsTokenBackChoice } from "@magic-vault/shared";
+import { cardReviewStatus, conditionBadgeGrade, hasAlternativeMatches, MISSING_PRICE_TEXT, unresolvedFinishOptions, needsTokenBackChoice } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { CardRow } from "@/components/cards/card-row";
+import { useConditionScale } from "@/hooks/use-condition-grades";
 import { cardThumbnailUrl } from "@/lib/card-art";
 import type { CollectionCardListRowProps } from "@/lib/interfaces/collections";
 
@@ -19,6 +20,7 @@ export const CollectionCardListRow = memo(function CollectionCardListRow({
   onToggleSelected,
 }: CollectionCardListRowProps) {
   const { t } = useTranslation();
+  const conditionScale = useConditionScale();
   const price = pricing.priceOf(item.card, { isFoil: item.isFoil, foilType: item.foilType, stamp: item.stamp }, item.condition);
   const needsReview =
     cardReviewStatus({
@@ -33,7 +35,7 @@ export const CollectionCardListRow = memo(function CollectionCardListRow({
       subtitle={[
         `${item.card.set.toUpperCase()} #${item.card.collectorNumber}`,
         item.isFoil ? (item.foilType ?? t("cardDetail.foil")) : null,
-        item.condition && item.condition !== DEFAULT_CARD_CONDITION ? item.condition : null,
+        conditionBadgeGrade(item, conditionScale),
       ]
         .filter(Boolean)
         .join(" · ")}
