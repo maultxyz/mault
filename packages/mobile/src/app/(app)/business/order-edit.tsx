@@ -31,6 +31,7 @@ import { orderQueryOptions, updateOrder } from "@/features/business/api/business
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { useSalesChannelsEnabled } from "@/features/business/api/use-sales-channels-enabled";
 import { salesChannelOptions } from "@/features/business/lib/sales-channel-options";
+import { useConditionScale } from "@/hooks/use-condition-grades";
 import { useTheme } from "@/hooks/use-theme";
 import { ORDER_EDIT_DEFAULT_VALUES } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
@@ -42,6 +43,7 @@ export default function OrderEditScreen() {
   const colors = useTheme();
   const order = useQuery(orderQueryOptions(guid));
   const { run } = useBusinessAction();
+  const conditionScale = useConditionScale();
   const hasSalesChannels = useSalesChannelsEnabled();
   const [isSalesChannelSheetOpen, setIsSalesChannelSheetOpen] = useState(false);
   const form = useForm<OrderEditFormValues>({
@@ -50,7 +52,7 @@ export default function OrderEditScreen() {
   });
   const { fields, replace, remove } = useFieldArray({ control: form.control, name: "lines" });
   const cardsToAdd = useWatch({ control: form.control, name: "cardsToAdd" });
-  const linesToAdd = parseOrderImport(cardsToAdd).lines;
+  const linesToAdd = parseOrderImport(cardsToAdd, conditionScale).lines;
   const detail = order.data;
   const editsSalesChannel = hasSalesChannels && !!detail && detail.salesChannel !== TRADE_SALES_CHANNEL;
   const loadedGuid = useRef<string | null>(null);
@@ -77,7 +79,7 @@ export default function OrderEditScreen() {
         updateOrder(guid, {
           name: values.name,
           ...(editsSalesChannel ? { salesChannel: values.salesChannel ?? null } : {}),
-          lines: addOrderLines(values.lines, parseOrderImport(values.cardsToAdd).lines),
+          lines: addOrderLines(values.lines, parseOrderImport(values.cardsToAdd, conditionScale).lines),
         }),
       t("business.order.edited"),
     );

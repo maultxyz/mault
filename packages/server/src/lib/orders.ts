@@ -1,6 +1,8 @@
 import {
   cardLanguageFromText,
   isCardCondition,
+  toCardmarketCondition,
+  usConditionOfCardmarketCondition,
   IMPLICIT_ORDER_REF,
   orderLineIdentity,
   orderRefsOf,
@@ -50,6 +52,7 @@ import type {
 } from "./interfaces/business";
 import { cardWithoutSavedPricesSql } from "./card-price-sql";
 import { cardFrontNameMatchesSql } from "./card-front-name-match";
+import { cardmarketConditionSql } from "./condition-scale";
 import { hydrateSavedCards } from "./saved-cards";
 import type {
   OrderLineCandidateRequest,
@@ -92,6 +95,7 @@ export function normalizeOrderLines(value: unknown): OrderLineInput[] | null {
     const cardmarketProductId = parseProductId(line.cardmarketProductId);
     if (!name && !tcgplayerProductId && !cardmarketProductId) return null;
     const quantity = Number(line.quantity);
+    const cardmarketCondition = toCardmarketCondition(line.cardmarketCondition);
     lines.push({
       name: name ?? "",
       tcgplayerProductId,
@@ -100,7 +104,12 @@ export function normalizeOrderLines(value: unknown): OrderLineInput[] | null {
       setCode: text(line.setCode),
       setName: text(line.setName),
       collectorNumber: text(line.collectorNumber),
-      condition: isCardCondition(line.condition) ? line.condition : null,
+      condition: cardmarketCondition
+        ? usConditionOfCardmarketCondition(cardmarketCondition)
+        : isCardCondition(line.condition)
+          ? line.condition
+          : null,
+      ...(cardmarketCondition ? { cardmarketCondition } : {}),
       isFoil: typeof line.isFoil === "boolean" ? line.isFoil : null,
       quantity:
         Number.isInteger(quantity) && quantity >= 1
@@ -112,6 +121,14 @@ export function normalizeOrderLines(value: unknown): OrderLineInput[] | null {
     });
   }
   return lines;
+}
+
+export function orderLinesForConditionScaleAudience(
+  lines: OrderLineInput[] | null,
+  acceptsCardmarketConditions: boolean,
+): OrderLineInput[] | null {
+  if (!lines || acceptsCardmarketConditions) return lines;
+  return lines.map(({ cardmarketCondition: _cardmarketCondition, ...line }) => line);
 }
 
 export function toOrderLines(value: unknown): OrderLine[] {
@@ -164,8 +181,12 @@ export function carryOverOrderAllocations(
         (candidate) => orderLineIdentity({ ...candidate, orderRef: null, tcgplayerSkuId: null }),
         line,
       );
+    const cardmarketCondition =
+      line.cardmarketCondition ??
+      (match?.condition === line.condition ? match?.cardmarketCondition : undefined);
     return {
       ...line,
+      ...(cardmarketCondition ? { cardmarketCondition } : {}),
       tcgplayerSkuId: line.tcgplayerSkuId ?? match?.tcgplayerSkuId ?? null,
       unitPrice: keepPreviousUnitPrices
         ? (match?.unitPrice ?? null)
@@ -245,7 +266,8 @@ async function findCandidatesForLines(
     WITH requested_lines AS (
       SELECT * FROM jsonb_to_recordset(${JSON.stringify(requests)}::jsonb) AS l(
         line_index int, name text, set_code text, set_name text, set_name_without_code text,
-        collector_number text, collector_number_key text, condition text, is_foil boolean, language text, card_keys text[],
+        collector_number text, collector_number_key text, condition text, cardmarket_condition text,
+        is_foil boolean, language text, card_keys text[],
         candidate_limit int
       )
     )
@@ -282,6 +304,7 @@ async function findCandidatesForLines(
         AND (l.collector_number IS NULL OR lower(cc.card_collector_number) = l.collector_number
           OR ltrim(split_part(lower(cc.card_collector_number), '/', 1), '0') = l.collector_number_key)
         AND (l.condition IS NULL OR cc.condition = l.condition)
+        AND (l.cardmarket_condition IS NULL OR ${cardmarketConditionSql("cc")} = l.cardmarket_condition)
         AND (l.is_foil IS NULL OR cc.is_foil = l.is_foil)
         AND (l.language IS NULL OR ${JOINED_COLLECTION_CARD_LANGUAGE_SQL} = l.language)
         ${excluded.size > 0 ? sql`AND NOT (cc.guid = ANY(${uuidArraySql([...excluded])}))` : sql``}

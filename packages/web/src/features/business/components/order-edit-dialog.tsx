@@ -34,6 +34,7 @@ import {
   type OrderEditFormValues,
 } from "@magic-vault/shared";
 import { IconLoader2, IconPlus, IconTrash } from "@tabler/icons-react";
+import { useConditionScale } from "@/hooks/use-condition-scale";
 import { useOnOpen } from "@/hooks/use-on-open";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -45,6 +46,7 @@ export function OrderEditDialog({
 }: OrderEditDialogProps) {
   const { t } = useTranslation("business");
   const run = useBusinessAction();
+  const conditionScale = useConditionScale();
   const editsSalesChannel = useFeatureFlag("salesChannels") && order.salesChannel !== TRADE_SALES_CHANNEL;
   const form = useForm<OrderEditFormValues>({
     resolver: zodResolver(orderEditSchema),
@@ -56,7 +58,7 @@ export function OrderEditDialog({
   });
   const lines = useWatch({ control: form.control, name: "lines" });
   const cardsToAdd = useWatch({ control: form.control, name: "cardsToAdd" });
-  const linesToAdd = parseOrderImport(cardsToAdd ?? "").lines;
+  const linesToAdd = parseOrderImport(cardsToAdd ?? "", conditionScale).lines;
 
   useOnOpen(open, () =>
     form.reset({
@@ -81,7 +83,7 @@ export function OrderEditDialog({
           ...(editsSalesChannel ? { salesChannel: values.salesChannel ?? null } : {}),
           lines: addOrderLines(
             values.lines,
-            parseOrderImport(values.cardsToAdd).lines,
+            parseOrderImport(values.cardsToAdd, conditionScale).lines,
           ),
         }),
       t("orders.edited"),

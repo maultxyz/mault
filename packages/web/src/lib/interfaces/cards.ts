@@ -662,6 +662,7 @@ export interface ScannedCardItemProps {
   foilType?: string;
   stamp?: string | null;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   language?: string | null;
   marketplaceListings?: CardMarketplaceListings;
   isReadyToList?: boolean;

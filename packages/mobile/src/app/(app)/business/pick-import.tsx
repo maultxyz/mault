@@ -3,6 +3,7 @@ import {
   applyPickImportOrderNames,
   buildPickImportRequests,
   composeCsvOrders,
+  orderImportConditionScale,
   detectSource,
   formValidationMessage,
   isSalesChannel,
@@ -39,6 +40,7 @@ import { PickImportColumnsStep } from "@/features/business/components/pick-impor
 import { PickImportReviewStep } from "@/features/business/components/pick-import-review-step";
 import { usePickImportColumns } from "@/features/business/lib/use-pick-import-columns";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { useConditionScale } from "@/hooks/use-condition-grades";
 import { useTheme } from "@/hooks/use-theme";
 import { COLLECTION_CSV_IMPORT_MIME_TYPES } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
@@ -64,9 +66,13 @@ export default function PickImportScreen() {
   });
   const columns = usePickImportColumns(text);
   const { table, isTabular, mapping } = columns;
+  const conditionScale = useConditionScale();
   const composed = useMemo(
-    () => (mapping && isTabular ? composeCsvOrders(table.rows, mapping) : null),
-    [mapping, isTabular, table.rows],
+    () =>
+      mapping && isTabular
+        ? composeCsvOrders(table.rows, mapping, orderImportConditionScale(table.headers, conditionScale))
+        : null,
+    [mapping, isTabular, table.rows, table.headers, conditionScale],
   );
   const plainListLines = useMemo<OrderLineInput[]>(
     () =>
