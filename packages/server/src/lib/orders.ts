@@ -51,6 +51,7 @@ import type {
   PullSheetRow,
 } from "./interfaces/business";
 import { cardWithoutSavedPricesSql } from "./card-price-sql";
+import { cardFrontNameMatchesSql } from "./card-front-name-match";
 import { cardmarketConditionSql } from "./condition-scale";
 import { hydrateSavedCards } from "./saved-cards";
 import type {
@@ -296,10 +297,7 @@ async function findCandidatesForLines(
                 ELSE ''
               END
             ) = ANY(l.card_keys)
-          ELSE (
-            lower(cc.card_name) = l.name
-            OR lower(split_part(cc.card_name, ' // ', 1)) = l.name
-          )
+          ELSE ${cardFrontNameMatchesSql(sql`l.name`)}
         END
         AND (l.set_code IS NULL OR lower(cc.card_set) = l.set_code)
         AND (l.set_name IS NULL OR ${CARD_SET_NAME_KEY_SQL} IN (l.set_name, l.set_name_without_code))
@@ -339,10 +337,7 @@ async function findSubstituteCandidates(
     WHERE cc.org_id = ${orgId}
       AND (il.id IS NULL OR il.status = 'accepted')
       AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
-      AND (
-        lower(cc.card_name) = ${name}
-        OR lower(split_part(cc.card_name, ' // ', 1)) = ${name}
-      )
+      AND ${cardFrontNameMatchesSql(sql`${name}`)}
       ${onlyScanIds ? sql`AND cc.guid = ANY(${uuidArraySql(onlyScanIds)})` : sql``}
       ${excluded.size > 0 ? sql`AND NOT (cc.guid = ANY(${uuidArraySql([...excluded])}))` : sql``}
     LIMIT ${ORDER_SUBSTITUTE_CANDIDATES_SCANNED}
